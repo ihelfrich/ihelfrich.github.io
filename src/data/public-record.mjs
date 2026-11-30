@@ -113,3 +113,6 @@ export const referees = Object.freeze([
   Object.freeze({ name: "Usha Nair-Reichert", title: "Associate Professor, School of Economics", institution: "Georgia Institute of Technology", email: "usha.nair@gatech.edu" }),
   Object.freeze({ name: "David V. Anderson", title: "", institution: "Georgia Institute of Technology", email: "anderson@gatech.edu" }),
 ]);
+
+// Availability feed (contract version 1) that /book draws as a timetable. Leave empty to show only the plain links.
+export const availabilityFeedUrl = "https://script.google.com/macros/s/AKfycbz2e5oBGlMS4Nonugdd3RT8fHzVOW2ff1ORPRvDaN09FrHGjM2kUZKuOp9YALWTR9D67w/exec";
