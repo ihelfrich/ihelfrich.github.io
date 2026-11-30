@@ -1,0 +1,179 @@
+{
+  "version": 2,
+  "generated": "2026-12-07T16:00:00Z",
+  "ok": true,
+  "tz": "America/Chicago",
+  "days": 28,
+  "step": 30,
+  "types": [
+    {
+      "id": "tutoring-session",
+      "label": "Tutoring session",
+      "lengths": [
+        {
+          "minutes": 45,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/tutoring-session-45",
+          "runs": [
+            [
+              "2026-12-08T14:00:00Z",
+              "2026-12-09T01:00:00Z"
+            ],
+            [
+              "2026-12-09T15:00:00Z",
+              "2026-12-09T22:00:00Z"
+            ],
+            [
+              "2026-12-10T15:00:00Z",
+              "2026-12-10T23:30:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 60,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/tutoring-session",
+          "runs": [
+            [
+              "2026-12-08T15:00:00Z",
+              "2026-12-09T00:30:00Z"
+            ],
+            [
+              "2026-12-09T15:00:00Z",
+              "2026-12-09T21:30:00Z"
+            ],
+            [
+              "2026-12-14T15:00:00Z",
+              "2026-12-14T23:00:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 90,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/tutoring-session-90",
+          "runs": [
+            [
+              "2026-12-08T16:00:00Z",
+              "2026-12-08T22:00:00Z"
+            ],
+            [
+              "2026-12-11T15:00:00Z",
+              "2026-12-11T21:00:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 120,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/tutoring-session-120",
+          "runs": []
+        }
+      ]
+    },
+    {
+      "id": "tutoring-intro",
+      "label": "Tutoring intro",
+      "lengths": [
+        {
+          "minutes": 20,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/tutoring-intro",
+          "runs": [
+            [
+              "2026-12-08T15:00:00Z",
+              "2026-12-08T20:30:00Z"
+            ],
+            [
+              "2026-12-09T15:00:00Z",
+              "2026-12-09T20:30:00Z"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consulting-intro",
+      "label": "Consulting intro",
+      "lengths": [
+        {
+          "minutes": 30,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/consulting-intro",
+          "runs": [
+            [
+              "2026-12-09T16:00:00Z",
+              "2026-12-09T20:00:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 60,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/consulting-intro-60",
+          "runs": [
+            [
+              "2026-12-10T16:00:00Z",
+              "2026-12-10T19:00:00Z"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "job-market",
+      "label": "Job market",
+      "lengths": [
+        {
+          "minutes": 30,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/job-market",
+          "runs": [
+            [
+              "2026-12-08T17:00:00Z",
+              "2026-12-08T21:00:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 60,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/job-market-60",
+          "runs": [
+            [
+              "2026-12-11T17:00:00Z",
+              "2026-12-11T20:00:00Z"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meeting",
+      "label": "Meeting",
+      "lengths": [
+        {
+          "minutes": 15,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/meeting-15",
+          "runs": [
+            [
+              "2026-12-08T16:00:00Z",
+              "2026-12-08T22:30:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 30,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/meeting",
+          "runs": [
+            [
+              "2026-12-09T16:00:00Z",
+              "2026-12-09T22:30:00Z"
+            ]
+          ]
+        },
+        {
+          "minutes": 60,
+          "href": "https://app.usemotion.com/meet/ianhelfrich/meeting-60",
+          "runs": [
+            [
+              "2026-12-10T16:00:00Z",
+              "2026-12-10T22:00:00Z"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

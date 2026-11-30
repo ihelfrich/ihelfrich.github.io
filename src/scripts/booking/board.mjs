@@ -1,0 +1,149 @@
+// Board model for /book: pure functions over the version 2 availability feed. A feed lists, per
+// meeting type and length, runs of open start times; everything here turns runs into starts,
+// filters them by the visitor's own local days and hours, and groups them into bands. No DOM.
+
+import { MOTION_PREFIX, isFreshFeed, localParts, visitorTimeZone, weekOf } from "./timetable.mjs";
+
+export { isFreshFeed, localParts, visitorTimeZone, weekOf };
+
+export const BOARD_FEED_VERSION = 2;
+export const STEP_MINUTES = 30;
+const STEP_MS = STEP_MINUTES * 6e4;
+const RUN_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 864e5;
+
+const parseStart = (value) => (typeof value === "string" && RUN_PATTERN.test(value) ? Date.parse(value) : NaN);
+const onGrid = (ms) => Number.isFinite(ms) && ms % STEP_MS === 0;
+const dayKeyOfNumber = (dayNumber) => new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
+const weekdayOfKey = (key) => {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
+};
+
+/** True for a successful version 2 feed with well-formed lengths and runs on the 30-minute UTC grid. */
+export function isValidBoardFeed(feed) {
+  if (!feed || typeof feed !== "object") return false;
+  if (feed.version !== BOARD_FEED_VERSION || feed.ok !== true) return false;
+  if (typeof feed.generated !== "string" || Number.isNaN(Date.parse(feed.generated))) return false;
+  if (!Array.isArray(feed.types) || feed.types.length === 0) return false;
+  return feed.types.every((type) =>
+    type && typeof type === "object"
+    && typeof type.id === "string" && /^[a-z0-9-]+$/.test(type.id)
+    && typeof type.label === "string" && type.label.trim() !== ""
+    && Array.isArray(type.lengths) && type.lengths.length > 0
+    && type.lengths.every((length) =>
+      length && typeof length === "object"
+      && Number.isFinite(length.minutes) && length.minutes > 0
+      && typeof length.href === "string" && length.href.startsWith(MOTION_PREFIX)
+      && /^[a-z0-9-]+$/.test(length.href.slice(MOTION_PREFIX.length))
+      && Array.isArray(length.runs)
+      && length.runs.every((run) => {
+        if (!Array.isArray(run) || run.length !== 2) return false;
+        const [first, last] = run.map(parseStart);
+        return onGrid(first) && onGrid(last) && last >= first;
+      })));
+}
+
+/** Every start from first through last, `stepMinutes` apart, as ascending unique Dates. */
+export function expandRuns(runs, stepMinutes = STEP_MINUTES) {
+  const step = stepMinutes * 6e4;
+  const seen = new Set();
+  for (const [first, last] of runs ?? []) {
+    const from = Date.parse(first);
+    const to = Date.parse(last);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) continue;
+    for (let at = from; at <= to; at += step) seen.add(at);
+  }
+  return [...seen].sort((a, b) => a - b).map((ms) => new Date(ms));
+}
+
+const findLength = (feed, typeId, minutes) =>
+  feed?.types?.find((type) => type.id === typeId)?.lengths?.find((length) => length.minutes === minutes);
+
+/** Open starts for one meeting type and length; empty when the length is unknown or has no runs. */
+export function openStarts(feed, typeId, minutes) {
+  return expandRuns(findLength(feed, typeId, minutes)?.runs ?? []);
+}
+
+const partOfHour = (hour) => (hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");
+
+/**
+ * Keeps starts matching every given filter, judged in the visitor's zone. A missing or empty key
+ * means no restriction. `from` and `to` are YYYY-MM-DD keys and are swapped when reversed;
+ * weekdays use getDay numbering (0 = Sunday).
+ */
+export function applyFilters(starts, { from, to, parts, weekdays } = {}, timeZone) {
+  let low = DAY_KEY.test(from ?? "") ? from : null;
+  let high = DAY_KEY.test(to ?? "") ? to : null;
+  if (low && high && low > high) [low, high] = [high, low];
+  const partSet = Array.isArray(parts) && parts.length ? new Set(parts) : null;
+  const daySet = Array.isArray(weekdays) && weekdays.length ? new Set(weekdays) : null;
+  return starts.filter((date) => {
+    const { key, hour } = localParts(date, timeZone);
+    if (low && key < low) return false;
+    if (high && key > high) return false;
+    if (partSet && !partSet.has(partOfHour(hour))) return false;
+    if (daySet && !daySet.has(weekdayOfKey(key))) return false;
+    return true;
+  });
+}
+
+/**
+ * Groups starts by the visitor's local day, then merges starts exactly 30 minutes apart into
+ * bands. A band ends when the meeting from its last start ends.
+ */
+export function bandsByDay(starts, minutes, timeZone) {
+  const days = new Map();
+  for (const date of [...starts].sort((a, b) => a - b)) {
+    const { key } = localParts(date, timeZone);
+    if (!days.has(key)) days.set(key, []);
+    days.get(key).push(date);
+  }
+  const result = new Map();
+  for (const [key, list] of [...days.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const bands = [];
+    for (const date of list) {
+      const band = bands.at(-1);
+      if (band && date - band.starts.at(-1) === STEP_MS) band.starts.push(date);
+      else bands.push({ starts: [date] });
+    }
+    result.set(key, bands.map(({ starts: run }) => ({
+      start: run[0], end: new Date(run.at(-1).getTime() + minutes * 6e4), starts: run,
+    })));
+  }
+  return result;
+}
+
+/** The start in a band nearest to `fraction` (0 to 1) of the way along it. */
+export function snapStart(band, fraction) {
+  const last = band.starts.length - 1;
+  const position = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
+  return band.starts[Math.round(position * last)];
+}
+
+/** The Monday (YYYY-MM-DD) of each week that has a start, ascending. */
+export function weeksOf(starts, timeZone) {
+  const weeks = new Set(starts.map((date) => weekOf(localParts(date, timeZone).key)));
+  return [...weeks].sort((a, b) => a - b).map(dayKeyOfNumber);
+}
+
+/**
+ * Earliest open time to suggest when the view is empty. Tries the chosen length first, then the
+ * type's other lengths nearest in duration. Within a length it prefers a start the filters hide,
+ * so the suggestion shows what the filters are excluding; otherwise the earliest start.
+ */
+export function nearestOpen(feed, typeId, minutes, filters, timeZone) {
+  const type = feed?.types?.find((entry) => entry.id === typeId);
+  if (!type) return null;
+  const others = type.lengths.map((length) => length.minutes).filter((value) => value !== minutes)
+    .sort((a, b) => Math.abs(a - minutes) - Math.abs(b - minutes) || a - b);
+  for (const length of [minutes, ...others]) {
+    const pool = openStarts(feed, typeId, length);
+    if (pool.length === 0) continue;
+    const shown = new Set(applyFilters(pool, filters, timeZone).map((date) => date.getTime()));
+    const start = pool.find((date) => !shown.has(date.getTime())) ?? pool[0];
+    return { start, minutes: length };
+  }
+  return null;
+}
