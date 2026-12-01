@@ -1471,7 +1471,11 @@ function renderBoard(root, initial, {
       const button = element(doc, "button", {
         type: "button", class: "board-soon", "data-start": date.toISOString(), "aria-pressed": String(date.toISOString() === state.selected),
         "aria-label": startLabel(date, state.minutes, state.timeZone),
-      }, shortWhen(date, state.timeZone));
+      });
+      // Day and time as two pieces, so phones can stack them in a compact grid.
+      const day = element(doc, "span", { class: "board-soon-day" }, formatDayShort(localParts(date, state.timeZone).key));
+      day.append(element(doc, "span", { class: "board-soon-sep" }, ", "));
+      button.append(day, element(doc, "span", { class: "board-soon-time" }, formatTime(date, state.timeZone)));
       button.addEventListener("click", () => pick(date));
       return button;
     }));

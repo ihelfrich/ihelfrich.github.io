@@ -457,6 +457,11 @@ const boardCopy = {
     .booking-board :global(.board-entry-more) { padding: 0 0.75rem 0.8rem; }
     .booking-board :global(.board-spread) { gap: 1rem; }
     /* Filters fold behind one button. */
+    .booking-board :global(.board-soonest-row) { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: 0.35rem; }
+    .booking-board :global(.board-soon) { display: grid; gap: 0.2rem; padding: 0.45rem 0.4rem 0.45rem 0.5rem; text-align: left; white-space: nowrap; }
+    .booking-board :global(.board-soon-sep) { display: none; }
+    .booking-board :global(.board-soon-day) { color: var(--board-ink-2); font-size: 0.75rem; letter-spacing: -0.01em; }
+    .booking-board :global(.board-soon[aria-pressed="true"] .board-soon-day) { color: inherit; }
     .booking-board :global(.board-filter-toggle) { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0.6rem; padding: 0.4rem 0.95rem; border: 1px solid var(--board-rule-mid); border-radius: 999px; background: transparent; color: var(--ink); font: 400 0.9rem/1.2 var(--font-display); cursor: pointer; }
     .booking-board :global(.board-filter-toggle[aria-expanded="true"]) { border-color: var(--ink); }
     .booking-board :global(.board-filters:not(.is-open)) { display: none; }
