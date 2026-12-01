@@ -1038,3 +1038,62 @@ test("on phones the filters fold behind one button that counts the active ones",
     window.close();
   }
 });
+
+/* Time zones */
+
+import { dualTime, readZone, saveZone, zoneShort } from "../../src/scripts/booking/board-view.mjs";
+
+test("the confirm bar names Ian's time only when the visitor's zone shows another", () => {
+  const evening = new Date("2026-12-09T23:30:00Z");
+  assert.equal(dualTime(evening, CHI), "");
+  assert.equal(dualTime(evening, "America/Winnipeg"), "", "a zone that shows the same time adds nothing");
+  assert.equal(dualTime(evening, "America/New_York"), "6:30 PM your time · 5:30 PM for Ian");
+  assert.equal(dualTime(evening, TOKYO), "Thu 8:30 AM your time · Wed 5:30 PM for Ian");
+  assert.equal(zoneShort(CHI, NOW), "Chicago (CST)");
+  assert.equal(zoneShort("Europe/Paris", NOW), "Paris (GMT+1)");
+  assert.equal(zoneShort("UTC", NOW), "UTC");
+});
+
+test("the zone chip changes the zone, remembers it, and the confirm bar shows both times", () => {
+  const { window, root, fallback } = page();
+  const storage = memoryStorage();
+  const told = [];
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, zoneStorage: storage, onZone: (zone) => told.push(zone) });
+    const chip = root.querySelector(".board-zone");
+    assert.equal(chip.textContent, "Times in your zone: Chicago (CST) · Change");
+    const changeButton = chip.querySelector("button");
+    const chooser = root.querySelector(".board-zone-chooser");
+    assert.equal(chooser.hidden, true);
+    changeButton.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(chooser.hidden, false);
+    assert.equal(changeButton.getAttribute("aria-expanded"), "true");
+    const options = [...chooser.querySelectorAll("option")];
+    assert.equal(options[0].value, CHI);
+    assert.equal(options[0].textContent, "Chicago (CST), this device");
+    assert.ok(options.some((o) => o.value === TOKYO));
+    assert.equal(new Set(options.map((o) => o.value)).size, options.length, "no zone twice");
+
+    chooseOn(window, root, "2026-12-08T15:00:00.000Z");
+    assert.equal(root.querySelector(".board-confirm-zones"), null, "a Chicago visitor sees one time");
+    const select = chooser.querySelector("select");
+    select.value = TOKYO;
+    select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    assert.equal(board.state.timeZone, TOKYO);
+    assert.equal(storage.getItem("book-zone"), TOKYO, "the choice is remembered");
+    assert.deepEqual(told, [TOKYO]);
+    assert.equal(chooser.hidden, true);
+    assert.equal(root.querySelector(".board-zone-text").textContent, "Times in your zone: Tokyo (GMT+9)");
+    assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z", "the chosen moment stays chosen");
+    assert.equal(root.querySelector(".board-confirm-when").textContent, "Wednesday, December 9, 12:00 to 1:00 AM");
+    assert.equal(root.querySelector(".board-confirm-zones").textContent, "Wed 12:00 AM your time · Tue 9:00 AM for Ian");
+    assert.ok(root.querySelector('.board-day[data-day="2026-12-09"]'), "the week is redrawn on Tokyo days");
+    assert.match(root.querySelector(".board-meta").textContent, /^Times in Tokyo time/);
+  } finally {
+    window.close();
+  }
+  assert.equal(readZone(memoryStorage({ "book-zone": "Asia/Tokyo" })), "Asia/Tokyo");
+  assert.equal(readZone(memoryStorage({ "book-zone": "Mars/Olympus" })), null, "an unknown zone is ignored");
+  assert.equal(readZone({ getItem: () => { throw new Error("blocked"); } }), null);
+  assert.doesNotThrow(() => saveZone({ setItem: () => { throw new Error("full"); } }, TOKYO));
+});

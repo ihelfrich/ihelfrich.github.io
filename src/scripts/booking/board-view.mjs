@@ -138,6 +138,10 @@ export function boardReducer(state, action) {
       const cleared = state.selected === entry.start ? null : state.selected;
       return settle({ ...state, taken, feed: dropTaken(state.feed, [entry]), selected: cleared }, { keepWeek: true });
     }
+    case "zone": {
+      if (!isZone(action.timeZone) || action.timeZone === state.timeZone) return state;
+      return settle({ ...state, timeZone: action.timeZone, week: null });
+    }
     case "jump": {
       if (!findType(state.feed, state.typeId)?.lengths.some((length) => length.minutes === action.minutes)) return state;
       const iso = new Date(action.start).toISOString();
@@ -281,6 +285,62 @@ export function zoneShort(timeZone, date = new Date()) {
   const { name, abbreviation } = zoneName(timeZone, date);
   const city = name.replace(/ time$/, "");
   return abbreviation && abbreviation !== city ? `${city} (${abbreviation})` : city;
+}
+
+/** Ian's own zone (St. Louis keeps Central time). */
+export const IAN_ZONE = "America/Chicago";
+const ZONE_KEY = "book-zone";
+
+/** Zones offered in the chooser, besides the device's own. */
+export const COMMON_ZONES = Object.freeze([
+  "Pacific/Honolulu", "America/Anchorage", "America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York",
+  "America/Sao_Paulo", "Europe/London", "Europe/Paris", "Europe/Athens", "Asia/Dubai", "Asia/Kolkata", "Asia/Singapore",
+  "Asia/Shanghai", "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland",
+]);
+
+/** True for an IANA zone this browser can format. */
+export function isZone(timeZone) {
+  if (typeof timeZone !== "string" || !timeZone) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The zone the visitor chose earlier (localStorage), or null. Blocked storage reads as none. */
+export function readZone(storage) {
+  try {
+    const value = storage?.getItem(ZONE_KEY);
+    return isZone(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remembers the visitor's zone. Storage that refuses is ignored. */
+export function saveZone(storage, timeZone) {
+  try {
+    if (isZone(timeZone)) storage?.setItem(ZONE_KEY, timeZone);
+  } catch {
+    // The choice still holds for this page view.
+  }
+}
+
+/**
+ * "5:30 PM your time · 4:30 PM for Ian", or "" when the visitor's zone shows the same time as
+ * Ian's. Weekdays are added when the two fall on different days.
+ */
+export function dualTime(date, timeZone) {
+  const yours = formatTime(date, timeZone);
+  const his = formatTime(date, IAN_ZONE);
+  const yourDay = localParts(date, timeZone).key;
+  const hisDay = localParts(date, IAN_ZONE).key;
+  if (yours === his && yourDay === hisDay) return "";
+  if (yourDay === hisDay) return `${yours} your time · ${his} for Ian`;
+  const weekday = (key) => formatDayShort(key).split(",")[0];
+  return `${weekday(yourDay)} ${yours} your time · ${weekday(hisDay)} ${his} for Ian`;
 }
 
 /* Motion handoff */
@@ -500,12 +560,13 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = FEED_TIMEOUT_MS, fetchImpl, clock = () => new Date(),
   checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3, deviceZone = visitorTimeZone(), loadFrame,
+  zoneStorage, onZone,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
     controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
-      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute, deviceZone, loadFrame,
+      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute, deviceZone, loadFrame, zoneStorage, onZone,
     });
   } catch {
     root.replaceChildren();
@@ -552,7 +613,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 
 function renderBoard(root, initial, {
   copy, generated, days, feedUrl, timeoutMs = FEED_TIMEOUT_MS, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
-  deviceZone = visitorTimeZone(), loadFrame = (frame, url) => { frame.src = url; },
+  deviceZone = visitorTimeZone(), loadFrame = (frame, url) => { frame.src = url; }, zoneStorage, onZone,
 }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
@@ -565,7 +626,6 @@ function renderBoard(root, initial, {
     return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", color: extra.color, events: extra.events ?? {} };
   };
   const lengthOf = () => findType(state.feed, state.typeId).lengths.find((length) => length.minutes === state.minutes);
-  const zone = zoneName(state.timeZone, state.now);
   const feedDays = Number.isInteger(days) && days > 0 ? days : 28;
 
   const sectionLabel = (numeral, text, attributes = {}, tag = "p") => {
@@ -632,10 +692,8 @@ function renderBoard(root, initial, {
     presets.append(option);
   }
   const custom = element(doc, "div", { class: "board-custom", hidden: true });
-  const today = localParts(state.now, state.timeZone).key;
-  const lastDay = addDays(today, feedDays);
-  const fromInput = element(doc, "input", { type: "date", min: today, max: lastDay, "aria-label": "From" });
-  const toInput = element(doc, "input", { type: "date", min: today, max: lastDay, "aria-label": "To" });
+  const fromInput = element(doc, "input", { type: "date", "aria-label": "From" });
+  const toInput = element(doc, "input", { type: "date", "aria-label": "To" });
   const fromLabel = element(doc, "label", {}, "From ");
   fromLabel.append(fromInput);
   const toLabel = element(doc, "label", {}, "To ");
@@ -668,15 +726,28 @@ function renderBoard(root, initial, {
   const headTitle = element(doc, "div", { class: "board-head-title" });
   const weekTitle = element(doc, "h2", { class: "board-week-title", "aria-live": "polite" });
   const weekSub = element(doc, "p", { class: "board-week-sub" });
-  headTitle.append(weekTitle, weekSub);
+  // The zone chip: which zone the times are in, and a small chooser to change it.
+  const zoneLine = element(doc, "p", { class: "board-zone" });
+  const zoneText = element(doc, "span", { class: "board-zone-text" });
+  const zoneChange = element(doc, "button", { type: "button", class: "board-zone-change", "aria-expanded": "false", "aria-controls": `${id}-zones` }, "Change");
+  zoneLine.append(zoneText, " · ", zoneChange);
+  const zoneChooser = element(doc, "div", { class: "board-zone-chooser", id: `${id}-zones`, hidden: true });
+  const zoneSelect = element(doc, "select", { id: `${id}-zone-select` });
+  const zoneLabel = element(doc, "label", { for: `${id}-zone-select` }, "Show times in");
+  zoneChooser.append(zoneLabel, zoneSelect);
+  const zoneOptions = [deviceZone, ...COMMON_ZONES.filter((zone) => zone !== deviceZone)].filter(isZone);
+  if (!zoneOptions.includes(state.timeZone)) zoneOptions.splice(1, 0, state.timeZone);
+  for (const zone of zoneOptions) {
+    const label = zoneShort(zone, state.now);
+    zoneSelect.append(element(doc, "option", { value: zone }, zone === deviceZone ? `${label}, this device` : label));
+  }
+  headTitle.append(weekTitle, weekSub, zoneLine, zoneChooser);
   head.append(prev, headTitle, next);
   const rule = element(doc, "div", { class: "board-rule", "aria-hidden": "true" });
   const meta = element(doc, "p", { class: "board-meta" });
   const countLine = element(doc, "span", { class: "board-count" });
-  meta.append(
-    element(doc, "span", {}, `Times in ${zone.name}${zone.abbreviation ? ` (${zone.abbreviation})` : ""} · Updated ${formatUpdated(generated, state.timeZone)}`),
-    countLine,
-  );
+  const metaZone = element(doc, "span", {});
+  meta.append(metaZone, countLine);
   const hint = element(doc, "p", { class: "sr-only", id: `${id}-hint` }, "Left and right arrow keys move through the open half hours. Enter chooses the time.");
   const week = element(doc, "div", { class: "board-week" });
   const list = element(doc, "ol", { class: "board-list" });
@@ -768,7 +839,7 @@ function renderBoard(root, initial, {
     detail.hidden = !info.detail;
 
     const type = findType(state.feed, state.typeId);
-    const signature = `${type.id}|${state.minutes}|${state.now.getTime()}`;
+    const signature = `${type.id}|${state.minutes}|${state.timeZone}|${state.now.getTime()}`;
     if (lengths.dataset.signature !== signature) {
       const hadFocus = lengths.contains(doc.activeElement);
       lengths.dataset.signature = signature;
@@ -788,6 +859,11 @@ function renderBoard(root, initial, {
       if (hadFocus) row.querySelector("input:checked")?.focus();
     }
 
+    const today = localParts(state.now, state.timeZone).key;
+    for (const input of [fromInput, toInput]) {
+      input.min = today;
+      input.max = addDays(today, feedDays);
+    }
     const preset = state.filters.preset ?? (state.filters.from || state.filters.to ? "custom" : "all");
     for (const input of presets.querySelectorAll("input")) input.checked = input.value === preset;
     custom.hidden = preset !== "custom";
@@ -802,6 +878,10 @@ function renderBoard(root, initial, {
     const active = activeFilterCount(state.filters);
     filterToggle.textContent = active ? `Filters · ${active}` : "Filters";
     filterToggle.setAttribute("aria-label", active ? `Filters, ${active} active` : "Filters");
+    const zone = zoneName(state.timeZone, state.now);
+    zoneText.textContent = `Times in your zone: ${zoneShort(state.timeZone, state.now)}`;
+    zoneSelect.value = state.timeZone;
+    metaZone.textContent = `Times in ${zone.name}${zone.abbreviation ? ` (${zone.abbreviation})` : ""} · Updated ${formatUpdated(generated, state.timeZone)}`;
   };
 
   const drawEmpty = (starts) => {
@@ -1147,7 +1227,7 @@ function renderBoard(root, initial, {
     top.append(title, close);
     const device = shortWhen(date, deviceZone);
     const sameZone = formatTime(date, deviceZone) === formatTime(date, state.timeZone) && localParts(date, deviceZone).key === localParts(date, state.timeZone).key;
-    const shown = sameZone ? `Your time: ${device}.` : `Your time: ${device} (${zoneShort(deviceZone, date)}, as the booking page shows it).`;
+    const shown = sameZone ? `Your time: ${device}.` : `Your time: ${device} (${zoneName(deviceZone, date).name}, as the booking page shows it).`;
     const time = element(doc, "p", { class: "board-dialog-time", id: `${id}-dialog-time` }, `${shown} Tap it below, then add your name and email.`);
     const frame = element(doc, "iframe", { class: "board-dialog-frame", title: "Ian Helfrich’s booking page on Motion", referrerpolicy: "strict-origin-when-cross-origin" });
     const bottom = element(doc, "p", { class: "board-dialog-bottom" });
@@ -1257,6 +1337,8 @@ function renderBoard(root, initial, {
     paintStatus();
     const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
     const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
+    const both = dualTime(date, state.timeZone);
+    const zones = both ? element(doc, "p", { class: "board-confirm-zones" }, both) : null;
     const href = motionHref(length.href, date, deviceZone);
     const eventName = info.events[state.minutes];
     const action = element(doc, "a", {
@@ -1288,7 +1370,7 @@ function renderBoard(root, initial, {
     const text = element(doc, "div", { class: "board-confirm-text" });
     // Phones show one short line in place of the long one and the meeting line.
     const short = element(doc, "p", { class: "board-confirm-short" }, `${shortWhen(date, state.timeZone)} · ${lengthShort(state.minutes)}`);
-    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, short, what, status);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, short, ...(zones ? [zones] : []), what, status);
     const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(action, change);
     confirm.append(text, actions, note);
@@ -1335,7 +1417,7 @@ function renderBoard(root, initial, {
     const starts = visibleStarts(state);
     drawEmpty(starts);
     drawLeads(starts);
-    const signature = JSON.stringify([state.typeId, state.minutes, state.filters, state.week, state.now.getTime(), starts.length, starts[0]?.getTime()]);
+    const signature = JSON.stringify([state.typeId, state.minutes, state.timeZone, state.filters, state.week, state.now.getTime(), starts.length, starts[0]?.getTime()]);
     const showBoard = starts.length > 0;
     for (const node of [head, rule, meta, week, list]) node.hidden = !showBoard;
     if (!showBoard) weekNote.hidden = true;
@@ -1386,6 +1468,34 @@ function renderBoard(root, initial, {
     dispatch({ type: "filter", filters: { [key]: nextValues } });
   });
   clear.addEventListener("click", () => dispatch({ type: "clearFilters" }));
+  const showChooser = (open) => {
+    zoneChooser.hidden = !open;
+    zoneChange.setAttribute("aria-expanded", String(open));
+  };
+  zoneChange.addEventListener("click", () => {
+    const open = zoneChooser.hidden;
+    showChooser(open);
+    if (open) zoneSelect.focus();
+  });
+  zoneSelect.addEventListener("change", () => {
+    const timeZone = zoneSelect.value;
+    if (!isZone(timeZone)) return;
+    saveZone(zoneStorage, timeZone);
+    dispatch({ type: "zone", timeZone });
+    showChooser(false);
+    zoneChange.focus();
+    live.textContent = `Times now shown in ${zoneName(timeZone, state.now).name}.`;
+    try {
+      onZone?.(timeZone);
+    } catch {
+      // The page heading is a courtesy.
+    }
+  });
+  zoneChooser.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    showChooser(false);
+    zoneChange.focus();
+  });
   filterToggle.addEventListener("click", () => {
     const open = filterToggle.getAttribute("aria-expanded") !== "true";
     filterToggle.setAttribute("aria-expanded", String(open));
