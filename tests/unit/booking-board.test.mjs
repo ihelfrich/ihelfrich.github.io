@@ -759,7 +759,7 @@ test("placing a block keeps the How long choice checked", () => {
 
 /* The board wins the race */
 
-import { bootBoard, FEED_TIMEOUT_MS, loadBoardFeed, readCachedFeed, watchEngagement, writeCachedFeed } from "../../src/scripts/booking/board-view.mjs";
+import { bootBoard, FEED_TIMEOUT_MS, loadBoardFeed, readCachedFeed, showSkeleton, watchEngagement, writeCachedFeed } from "../../src/scripts/booking/board-view.mjs";
 
 function memoryStorage(seed = {}) {
   const map = new Map(Object.entries(seed));
@@ -856,6 +856,7 @@ test("a cached fresh feed draws at once and is refreshed in the background", asy
     release();
     const board = await booting;
     assert.equal(board.generated, later.toISOString(), "the refreshed feed replaced it");
+    assert.match(root.querySelector(".board-meta").textContent, /Updated Mon, Dec 7, 10:05 AM/, "the meta line shows the refreshed feed's time");
     assert.equal(JSON.parse(storage.getItem("book-feed-v2")).generated, later.toISOString());
   } finally {
     window.close();
@@ -919,7 +920,8 @@ test("Continue to confirm opens Motion in an accessible panel on the chosen day,
     assert.equal(tab.textContent, "Open in a new tab instead");
     assert.equal(tab.getAttribute("href"), frames[0]);
     assert.equal(tab.getAttribute("target"), "_blank");
-    assert.equal(tab.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
+    assert.equal(tab.getAttribute("data-goatcounter-click"), null, "the opening click was already counted, so the fallback link does not count again");
+    assert.equal(button.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
     assert.ok(root.hasAttribute("inert") || root.closest("[inert]"), "the page behind is inert");
     assert.equal(doc.activeElement, dialog.querySelector(".board-dialog-close"), "focus moves into the dialog");
     const guards = doc.querySelectorAll(".board-dialog-guard");
@@ -945,10 +947,10 @@ test("Continue to confirm opens Motion in an accessible panel on the chosen day,
     assert.equal(doc.querySelector('[role="dialog"]'), null, "Motion's message closes the panel");
     const confirm = root.querySelector(".board-confirm");
     assert.equal(confirm.dataset.state, "booked");
-    assert.match(confirm.textContent, /You’re booked\./);
-    assert.match(confirm.textContent, /Watch for the confirmation email with the Zoom link\./);
+    assert.equal(confirm.querySelector(".board-booked-title").textContent, "You’re booked.");
+    assert.equal(confirm.querySelector(".board-confirm-what").textContent, "The confirmation email has the time and the Zoom link.");
+    assert.doesNotMatch(confirm.textContent, /\d{1,2}:\d{2}|AM|PM|December|Dec\b|Wednesday/, "Motion does not say which time was booked, so the card names none");
     assert.equal(confirm.querySelector(".board-confirm-button"), null, "the confirm bar gives way to the thanks");
-    assert.equal(root.querySelector('.board-time[data-start="2026-12-09T15:00:00.000Z"]'), null, "the booked time leaves the board");
     assert.equal(board.state.selected, null);
   } finally {
     window.close();
@@ -1178,6 +1180,139 @@ test("?for= and &minutes= preselect the meeting and its length", () => {
     assert.equal(fallbackLength.state.minutes, 30, "a length the meeting does not offer falls back to its usual one");
     const plain = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, ...deepLink("?for=nonsense") });
     assert.equal(plain.state.typeId, "tutoring-session");
+  } finally {
+    window.close();
+  }
+});
+
+/* Review fixes */
+
+test("a booking in the panel refetches the feed, in ticket order", async () => {
+  const { window, root, fallback } = page();
+  const later = new Date(NOW.getTime() + 2 * 6e4);
+  const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, check: true, ok: true, available: true }), feed: () => ({ ...clone(), generated: later.toISOString() }) });
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => later, checkDelayMs: 0, loadFrame: () => {} });
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    await settleTicks();
+    root.querySelector(".board-confirm-button").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    window.dispatchEvent(new window.MessageEvent("message", { origin: MOTION_ORIGIN, data: { type: "MOTION_BOOKING_CREATED", data: {} } }));
+    assert.equal(root.querySelector(".board-confirm").dataset.state, "booked");
+    await settleTicks();
+    assert.equal(calls.feed, 1, "the feed is fetched again");
+    assert.equal(board.generated, later.toISOString(), "and drawn");
+    assert.equal(root.querySelector(".board-confirm").dataset.state, "booked", "the thanks survives the redraw");
+    assert.ok(root.querySelector('.board-time[data-start="2026-12-09T15:00:00.000Z"]'), "no time is assumed taken; the feed decides");
+  } finally {
+    window.close();
+  }
+});
+
+test("only the panel's own frame, while open, can report a booking", () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  try {
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, loadFrame: () => {} });
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    const button = root.querySelector(".board-confirm-button");
+    button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    const data = { type: "MOTION_BOOKING_CREATED", data: {} };
+    const frameWindow = doc.querySelector(".board-dialog-frame").contentWindow ?? null;
+    const stranger = new Window();
+    window.dispatchEvent(new window.MessageEvent("message", { origin: MOTION_ORIGIN, data, source: stranger }));
+    assert.ok(doc.querySelector('[role="dialog"]'), "a message from another window is ignored");
+    assert.notEqual(root.querySelector(".board-confirm").dataset.state, "booked");
+    stranger.close();
+    doc.querySelector(".board-dialog-close").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    window.dispatchEvent(new window.MessageEvent("message", { origin: MOTION_ORIGIN, data, source: frameWindow }));
+    assert.notEqual(root.querySelector(".board-confirm").dataset.state, "booked", "a message after the panel closed is ignored");
+    assert.ok(root.querySelector(".board-confirm-button"));
+  } finally {
+    window.close();
+  }
+});
+
+test("the new-tab link closes the panel and returns focus to the confirm button", () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  try {
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, loadFrame: () => {} });
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    root.querySelector(".board-confirm-button").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    const tab = doc.querySelector(".board-dialog-tab");
+    tab.addEventListener("click", (event) => event.preventDefault()); // keep happy-dom from opening a tab
+    tab.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.equal(doc.querySelector('[role="dialog"]'), null);
+    assert.equal(doc.activeElement, root.querySelector(".board-confirm-button"));
+  } finally {
+    window.close();
+  }
+});
+
+test("the ?date day follows Chicago midnight and the March 2027 clock change", () => {
+  assert.equal(motionDate(new Date("2026-12-08T05:59:00Z"), CHI), "12-07-2026", "11:59 PM CST is still the 7th");
+  assert.equal(motionDate(new Date("2026-12-08T06:00:00Z"), CHI), "12-08-2026", "midnight CST is the 8th");
+  assert.equal(motionDate(new Date("2027-03-14T05:59:00Z"), CHI), "03-13-2027");
+  assert.equal(motionDate(new Date("2027-03-14T06:00:00Z"), CHI), "03-14-2027", "midnight CST on the day the clocks change");
+  assert.equal(motionDate(new Date("2027-03-15T04:59:00Z"), CHI), "03-14-2027", "11:59 PM CDT is still the 14th");
+  assert.equal(motionDate(new Date("2027-03-15T05:00:00Z"), CHI), "03-15-2027", "after the change, midnight is 05:00Z");
+});
+
+test("?for= ignores inherited names, and &minutes= needs a valid ?for=", () => {
+  for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    assert.deepEqual(deepLink(`?for=${name}&minutes=60`), { typeId: undefined, minutes: undefined }, name);
+  }
+  assert.deepEqual(deepLink("?minutes=60"), { typeId: undefined, minutes: undefined });
+});
+
+test("with time-of-day or weekday filters, the empty-week note names the filters", () => {
+  const { window, root, fallback } = page();
+  const early = new Date("2026-12-01T16:00:00Z");
+  try {
+    const board = mountBoard({ root, fallback, feed: { ...clone(), generated: early.toISOString() }, timeZone: CHI, deviceZone: CHI, now: early, copy: COPY });
+    board.dispatch({ type: "filter", filters: { parts: ["morning"] } });
+    assert.equal(root.querySelector(".board-week-note").textContent, "Nothing this week (November 30 to December 6) matches your filters. This is the first week that does.");
+  } finally {
+    window.close();
+  }
+});
+
+test("a zone change works the date preset out again in the new zone", () => {
+  // 20:00Z on Sunday Dec 13 is still Sunday in Chicago but already Monday Dec 14 in Tokyo.
+  const sunday = new Date("2026-12-13T20:00:00Z");
+  let state = initialBoardState({ feed: { ...clone(), generated: sunday.toISOString() }, timeZone: CHI, now: sunday });
+  state = boardReducer(state, { type: "filter", filters: { preset: "this-week", ...presetRange("this-week", sunday, CHI) } });
+  assert.deepEqual([state.filters.from, state.filters.to], ["2026-12-13", "2026-12-13"]);
+  state = boardReducer(state, { type: "zone", timeZone: TOKYO });
+  assert.deepEqual([state.filters.from, state.filters.to], ["2026-12-14", "2026-12-20"]);
+  assert.equal(state.filters.preset, "this-week");
+});
+
+test("the inline skeleton script in book.astro gives screen readers the loading text", () => {
+  const source = readFileSync(new URL("../../src/pages/book.astro", import.meta.url), "utf8");
+  const script = source.match(/<script is:inline>([\s\S]*?)<\/script>/)[1];
+  // Runs the page's own inline script (our source, no network) in a window that evaluates scripts.
+  const window = new Window({ url: "https://ihelfrich.github.io/book/", settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true, disableJavaScriptFileLoading: true, disableIframePageLoading: true } });
+  try {
+    const doc = window.document;
+    doc.body.innerHTML = '<div data-booking-links>links</div><div data-booking-board data-feed-url="https://example.test/feed" hidden></div>';
+    const tag = doc.createElement("script");
+    tag.textContent = script;
+    doc.body.append(tag);
+    const board = doc.querySelector("[data-booking-board]");
+    assert.equal(board.hidden, false, "the script ran");
+    assert.ok(board.querySelector(".board-skeleton"));
+    assert.equal(board.querySelector("[data-loading-text]")?.textContent, "Loading open times…");
+    assert.equal(board.getAttribute("aria-busy"), "true");
+    assert.equal(doc.querySelector("[data-booking-links]").hidden, true);
+    // bootBoard keeps that one line, and adds it when the skeleton came without it.
+    const bare = doc.createElement("div");
+    doc.body.append(bare);
+    bare.append(Object.assign(doc.createElement("div"), { className: "board-skeleton" }));
+    showSkeleton(bare, null);
+    assert.equal(bare.querySelectorAll("[data-loading-text]").length, 1);
+    showSkeleton(board, null);
+    assert.equal(board.querySelectorAll("[data-loading-text]").length, 1);
   } finally {
     window.close();
   }

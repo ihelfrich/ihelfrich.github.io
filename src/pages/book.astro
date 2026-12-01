@@ -69,7 +69,9 @@ const boardCopy = {
             skeleton.className = "board-skeleton";
             skeleton.setAttribute("aria-hidden", "true");
             for (let row = 0; row < 6; row += 1) skeleton.append(Object.assign(document.createElement("span"), { className: "board-skeleton-row" }));
-            board.replaceChildren(skeleton);
+            const loading = Object.assign(document.createElement("p"), { className: "sr-only", textContent: "Loading open times…" });
+            loading.setAttribute("data-loading-text", "");
+            board.replaceChildren(skeleton, loading);
             board.setAttribute("aria-busy", "true");
             board.setAttribute("data-loading", "");
             board.hidden = false;

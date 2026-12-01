@@ -100,8 +100,10 @@ export function deepLink(search = "") {
   } catch {
     return {};
   }
-  const typeId = DEEP_LINK_TYPES[(params.get("for") ?? "").trim().toLowerCase()];
-  const raw = params.get("minutes");
+  const name = (params.get("for") ?? "").trim().toLowerCase();
+  const typeId = Object.hasOwn(DEEP_LINK_TYPES, name) ? DEEP_LINK_TYPES[name] : undefined;
+  // A length means nothing without a known meeting, so &minutes= is read only with a valid ?for=.
+  const raw = typeId ? params.get("minutes") : null;
   const minutes = raw && /^\d{1,3}$/.test(raw.trim()) ? Number(raw.trim()) : undefined;
   return { typeId, minutes };
 }
@@ -163,7 +165,12 @@ export function boardReducer(state, action) {
     }
     case "zone": {
       if (!isZone(action.timeZone) || action.timeZone === state.timeZone) return state;
-      return settle({ ...state, timeZone: action.timeZone, week: null });
+      // A date preset names days in the visitor's zone, so it is worked out again for the new one.
+      let filters = state.filters;
+      if (["this-week", "next-week", "two-weeks"].includes(filters.preset)) {
+        filters = { ...filters, ...presetRange(filters.preset, state.now, action.timeZone) };
+      }
+      return settle({ ...state, timeZone: action.timeZone, filters, week: null });
     }
     case "jump": {
       if (!findType(state.feed, state.typeId)?.lengths.some((length) => length.minutes === action.minutes)) return state;
@@ -458,14 +465,18 @@ export function watchEngagement(fallback) {
   return () => engaged;
 }
 
+/** What a screen reader hears while the feed loads. The inline script in book.astro says the same. */
+export const LOADING_TEXT = "Loading open times…";
+
 /** Shows a quiet outline of the board in `root` while the feed loads, and hides the links. */
 export function showSkeleton(root, fallback) {
   const doc = root.ownerDocument;
   if (!root.querySelector(".board-skeleton")) {
     const skeleton = element(doc, "div", { class: "board-skeleton", "aria-hidden": "true" });
     for (let row = 0; row < 6; row += 1) skeleton.append(element(doc, "span", { class: "board-skeleton-row" }));
-    root.replaceChildren(skeleton, element(doc, "p", { class: "sr-only" }, "Loading open times…"));
+    root.replaceChildren(skeleton);
   }
+  if (!root.querySelector("[data-loading-text]")) root.append(element(doc, "p", { class: "sr-only", "data-loading-text": true }, LOADING_TEXT));
   root.setAttribute("aria-busy", "true");
   root.hidden = false;
   if (fallback) fallback.hidden = true;
@@ -810,7 +821,7 @@ function renderBoard(root, initial, {
   let checkKey = null;
   let checkState = null;
   let takenNotice = null;
-  // Set when Motion reports a booking made in the panel: {when, noun}. The bar then thanks the visitor.
+  // True once Motion reports a booking made in the panel. The bar then thanks the visitor.
   let booked = null;
   const status = element(doc, "p", { class: "board-confirm-status", hidden: true });
   let checkTimer = null;
@@ -908,7 +919,7 @@ function renderBoard(root, initial, {
     const zone = zoneName(state.timeZone, state.now);
     zoneText.textContent = `Times in your zone: ${zoneShort(state.timeZone, state.now)}`;
     zoneSelect.value = state.timeZone;
-    metaZone.textContent = `Times in ${zone.name}${zone.abbreviation ? ` (${zone.abbreviation})` : ""} · Updated ${formatUpdated(generated, state.timeZone)}`;
+    metaZone.textContent = `Times in ${zone.name}${zone.abbreviation ? ` (${zone.abbreviation})` : ""} · Updated ${formatUpdated(new Date(feedGenerated), state.timeZone)}`;
   };
 
   const drawEmpty = (starts) => {
@@ -1068,7 +1079,10 @@ function renderBoard(root, initial, {
     // When this week has nothing left, the board says so before showing the first week that does.
     const thisWeek = dayKeyOfNumber(firstWeek);
     const skipped = monday === weeks[0] && thisWeek < monday && !state.filters.from && !state.filters.to;
-    weekNote.textContent = skipped ? `Nothing is open this week (${formatWeek(thisWeek)}). This is the first week with openings.` : "";
+    const narrowed = (state.filters.parts?.length ?? 0) + (state.filters.weekdays?.length ?? 0) > 0;
+    weekNote.textContent = !skipped ? ""
+      : narrowed ? `Nothing this week (${formatWeek(thisWeek)}) matches your filters. This is the first week that does.`
+        : `Nothing is open this week (${formatWeek(thisWeek)}). This is the first week with openings.`;
     weekNote.hidden = !skipped;
     week.append(element(doc, "p", { class: "board-hint" }, `Move along a shaded stretch to try a ${lengthAdjective(state.minutes)} block, then click to place it.`));
     if (weekStarts.length === 0) week.append(element(doc, "p", { class: "board-week-empty" }, "Nothing is open this week. Try the next one."));
@@ -1253,7 +1267,7 @@ function renderBoard(root, initial, {
     }
   }
 
-  const openPanel = ({ href, eventName, date, slug, minutes, opener }) => {
+  const openPanel = ({ href, date, opener }) => {
     closePanel({ restoreFocus: false });
     // The panel hangs off <body>, outside the planner wrapper, so it names the planner surface itself.
     const shell = element(doc, "div", { class: "board-dialog-shell", "data-surface": "planner" });
@@ -1270,8 +1284,9 @@ function renderBoard(root, initial, {
     const time = element(doc, "p", { class: "board-dialog-time", id: `${id}-dialog-time` }, `${shown} Tap it below, then add your name and email.`);
     const frame = element(doc, "iframe", { class: "board-dialog-frame", title: "Ian Helfrich’s booking page on Motion", referrerpolicy: "strict-origin-when-cross-origin" });
     const bottom = element(doc, "p", { class: "board-dialog-bottom" });
-    const tab = element(doc, "a", { class: "board-dialog-tab", href, target: "_blank", rel: "noopener", "data-goatcounter-click": eventName }, "Open in a new tab instead");
-    tab.addEventListener("click", () => closePanel({ restoreFocus: false }));
+    // No click event here: the Continue to confirm click that opened the panel was already counted.
+    const tab = element(doc, "a", { class: "board-dialog-tab", href, target: "_blank", rel: "noopener" }, "Open in a new tab instead");
+    tab.addEventListener("click", () => closePanel());
     bottom.append(tab);
     box.append(top, time, frame, bottom);
     shell.append(first, box, last);
@@ -1285,10 +1300,9 @@ function renderBoard(root, initial, {
     const overflow = doc.documentElement.style.overflow;
     doc.documentElement.style.overflow = "hidden";
     doc.body.append(shell);
-    panel = { shell, frame, opener, inerted, overflow, slug, start: date.toISOString(), minutes };
+    panel = { shell, frame, opener, inerted, overflow };
     doc.addEventListener("keydown", onPanelKey, true);
     loadFrame(frame, href);
-    bindClickEvents(doc);
     close.focus();
   };
 
@@ -1296,14 +1310,17 @@ function renderBoard(root, initial, {
   // message from Motion's own origin, while the panel is open, is believed.
   view?.addEventListener?.("message", (event) => {
     if (!panel || !isBookingMessage(event)) return;
-    const source = panel.frame.contentWindow;
-    if (source && event.source && event.source !== source) return;
-    const { slug, start, minutes } = panel;
-    booked = { when: timeRange(new Date(start), minutes, state.timeZone), noun: typeCopy(state.typeId).noun };
+    // Only the panel's own frame may speak; a message from any other window is ignored.
+    if ((event.source ?? null) !== (panel.frame.contentWindow ?? null)) return;
     closePanel({ restoreFocus: false });
-    dispatch({ type: "taken", slug, start });
-    live.textContent = "You’re booked. Watch for the confirmation email with the Zoom link.";
+    // Motion does not say which time was booked (the visitor may have tapped another), so the
+    // card names none and the feed is fetched again to show what is still open.
+    dispatch({ type: "select", start: null });
+    booked = true;
+    drawSelection();
+    live.textContent = "You’re booked. The confirmation email has the time and the Zoom link.";
     confirm.querySelector(".board-booked-title")?.focus();
+    if (feedUrl) refetch().catch(() => {});
   });
 
   const drawBooked = () => {
@@ -1311,7 +1328,7 @@ function renderBoard(root, initial, {
     text.append(
       element(doc, "p", { class: "board-confirm-kicker" }, "Booked"),
       element(doc, "p", { class: "board-confirm-when board-booked-title", tabindex: "-1" }, "You’re booked."),
-      element(doc, "p", { class: "board-confirm-what" }, `${booked.noun}, ${booked.when}. Watch for the confirmation email with the Zoom link.`),
+      element(doc, "p", { class: "board-confirm-what" }, "The confirmation email has the time and the Zoom link."),
     );
     const done = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Done");
     done.addEventListener("click", () => {
@@ -1420,7 +1437,7 @@ function renderBoard(root, initial, {
     action.addEventListener("click", (event) => {
       if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      openPanel({ href, eventName, date, slug: slugOf(length), minutes: state.minutes, opener: action });
+      openPanel({ href, date, opener: action });
     });
     const note = element(doc, "p", { class: "board-confirm-note" },
       "Next: tap the same time on my booking page and add your name and email. It takes about a minute, and the confirmation email follows with the Zoom link.");
