@@ -268,6 +268,19 @@ const boardCopy = {
   .booking-board :global(.board-page:focus-visible) { border-radius: 50%; }
   .booking-board :global(.board-rule) { height: 4px; margin: 1rem 0 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
 
+  /* What is open first: the headline above the spread and the soonest strip at the top of the sheet */
+  .booking-board :global(.board-next) { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0 0 1.25rem; padding: 0.55rem 1rem 0.55rem 0.9rem; border: 1px solid var(--board-rule-mid); border-left: 3px solid var(--type-color); border-radius: 10px; background: var(--surface-raised); color: var(--ink); font: 400 clamp(1.1rem, 2vw, 1.3rem)/1.25 var(--font-text); text-align: left; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+  .booking-board :global(.board-next:hover) { border-color: var(--ink); border-left-color: var(--type-color); }
+  .booking-board :global(.board-next-label) { color: var(--ink-muted); font: 500 0.78rem/1 var(--font-data); letter-spacing: 0.08em; text-transform: uppercase; }
+  .booking-board :global(.board-next::after) { content: "→"; color: var(--type-color); font-family: var(--font-display); }
+  .booking-board :global(.board-soonest) { padding: 0 0 1rem; }
+  .booking-board :global(.board-soonest-row) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .booking-board :global(.board-soon) { min-height: 44px; padding: 0.5rem 0.8rem; border: 1px solid color-mix(in srgb, var(--type-color) 40%, transparent); border-left: 3px solid color-mix(in srgb, var(--type-color) 80%, var(--ink)); border-radius: 9px; background: color-mix(in srgb, var(--type-color) 12%, var(--surface-raised)); color: var(--ink); font: 500 0.86rem/1.1 var(--font-data); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .booking-board :global(.board-soon:hover) { background: color-mix(in srgb, var(--type-color) 20%, var(--surface-raised)); }
+  .booking-board :global(.board-soon[aria-pressed="true"]) { border-color: var(--type-color); background: var(--type-color); color: var(--accent-ink); }
+  .booking-board :global(.board-week-note) { margin: 0.4rem 0 0; color: var(--board-ink-2); font: italic 400 1rem/1.4 var(--font-text); text-align: center; }
+  .booking-board :global(.board-fold), .booking-board :global(.board-list-fold) { margin: 0; padding: 0.7rem 0 0.2rem; color: var(--ink-muted); font: italic 400 0.98rem/1.4 var(--font-text); list-style: none; }
+
   /* Notice */
   .booking-board :global(.board-empty) { margin: 1rem 0 0; padding: 0.8rem 1rem; border-left: 2px solid var(--ink); background: var(--surface-sunken); color: var(--board-ink-2); font: 400 1rem/1.45 var(--font-text); }
   .booking-board :global(.board-empty p) { margin: 0 0 0.35rem; }
@@ -289,7 +302,6 @@ const boardCopy = {
   .booking-board :global(.board-weekday) { width: 2rem; color: var(--ink-muted); font: 500 0.66rem/1 var(--font-data); letter-spacing: 0.1em; text-transform: uppercase; }
   .booking-board :global(.board-daynum) { color: var(--ink); font: 400 1.65rem/1 var(--font-text); font-variant-numeric: lining-nums; }
   .booking-board :global(.board-today) { display: block; margin-top: 0.25rem; color: var(--accent); font: 500 0.56rem/1 var(--font-data); letter-spacing: 0.1em; text-transform: uppercase; }
-  .booking-board :global(.board-day[data-empty] .board-day-label), .booking-board :global(.board-day[data-empty] .board-track) { opacity: 0.42; }
   .booking-board :global(.board-track) {
     position: relative;
     height: 3.4rem;
@@ -334,8 +346,6 @@ const boardCopy = {
   .booking-board :global(.board-list-day:last-child) { border-bottom: 1px solid var(--rule); }
   .booking-board :global(.board-list-date) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0 0 0.65rem; color: var(--ink); font: 400 1.2rem/1.2 var(--font-text); letter-spacing: 0; }
   .booking-board :global(.board-list-date .board-today) { display: inline; margin: 0; font-size: 0.58rem; }
-  .booking-board :global(.board-list-day[data-empty]) { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.55rem 0; opacity: 0.5; }
-  .booking-board :global(.board-list-day[data-empty] .board-list-date) { margin: 0; font-size: 1rem; }
   .booking-board :global(.board-list-day .board-none) { position: static; margin: 0; font-size: 0.9rem; transform: none; }
   .booking-board :global(.board-list-times) { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.4rem; }
   .booking-board :global(.board-time) { min-height: 44px; padding: 0.62rem 0.3rem; border: 1px solid color-mix(in srgb, var(--type-color) 34%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--type-color) 8%, var(--surface-raised)); color: var(--ink); font: 500 0.84rem/1 var(--font-data); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.15s, color 0.15s; animation: board-rise-in 0.35s var(--board-ease) both; }

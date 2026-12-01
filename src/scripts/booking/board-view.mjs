@@ -188,6 +188,30 @@ const formatHour = (minutes) => {
   return hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
 };
 
+const SHORT_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/**
+ * "Mon, Tue, Thu–Sun": the days of a week (offsets from Monday, 0 to 6) named in one quiet line.
+ * Three or more days in a row become a range; two stay as a pair.
+ */
+export function foldDays(offsets) {
+  const sorted = [...new Set(offsets)].filter((n) => n >= 0 && n <= 6).sort((a, b) => a - b);
+  const runs = [];
+  for (const offset of sorted) {
+    const run = runs.at(-1);
+    if (run && offset === run.at(-1) + 1) run.push(offset);
+    else runs.push([offset]);
+  }
+  return runs.map((run) => (run.length >= 3
+    ? `${SHORT_WEEKDAYS[run[0]]}–${SHORT_WEEKDAYS[run.at(-1)]}`
+    : run.map((n) => SHORT_WEEKDAYS[n]).join(", "))).join(", ");
+}
+
+/** The first `count` visible starts across every week: the soonest openings. */
+export function soonestStarts(state, count = 5) {
+  return visibleStarts(state).slice(0, count);
+}
+
 /** Hour span for a week: whole hours covering every visible meeting, at least six hours wide. */
 export function hourSpan(starts, minutes, timeZone) {
   if (starts.length === 0) return { from: 9 * 60, to: 17 * 60 };
@@ -650,13 +674,21 @@ function renderBoard(root, initial, {
   const list = element(doc, "ol", { class: "board-list" });
   const empty = element(doc, "div", { class: "board-empty", hidden: true });
   const live = element(doc, "p", { class: "sr-only", "aria-live": "polite" });
-  sheet.append(filters, head, rule, hint, empty, week, list, meta);
+  const weekNote = element(doc, "p", { class: "board-week-note", hidden: true });
+  // The soonest openings across every week, for the chosen meeting and length, after filters.
+  const soonest = element(doc, "div", { class: "board-soonest", role: "group", "aria-labelledby": `${id}-soonest` });
+  const soonestRow = element(doc, "div", { class: "board-soonest-row" });
+  soonest.append(element(doc, "p", { class: "board-legend", id: `${id}-soonest` }, "Soonest openings"), soonestRow);
+  sheet.append(soonest, filters, head, weekNote, rule, hint, empty, week, list, meta);
 
   // Confirm bar.
   const confirm = element(doc, "div", { class: "board-confirm", hidden: true, role: "region", "aria-label": "Chosen time" });
 
   const intro = copy.intro ? element(doc, "p", { class: "board-intro" }, copy.intro) : null;
   if (intro) board.append(intro);
+  // The headline: the next open time, which places the block when chosen.
+  const nextOpen = element(doc, "button", { type: "button", class: "board-next", hidden: true });
+  board.append(nextOpen);
   spread.append(index, sheet);
   // Announces the live check. It sits outside the confirm bar, which is rebuilt on every draw,
   // so screen readers keep one stable live region.
@@ -842,14 +874,18 @@ function renderBoard(root, initial, {
     scale.append(ticks);
     week.append(scale);
 
+    // Days with nothing open fold into one quiet line after the open ones, which keep their order.
+    const emptyOffsets = [];
     for (let offset = 0; offset < 7; offset += 1) {
       const key = dayKeyOfNumber(mondayNumber + offset);
       const dayBands = bands.get(key) ?? [];
+      if (!dayBands.length) {
+        emptyOffsets.push(offset);
+        continue;
+      }
       const label = formatDay(key);
       const isToday = key === todayKey;
-      const row = element(doc, "div", {
-        class: "board-day", "data-day": key, "data-empty": dayBands.length ? undefined : "true", "data-weekend": offset >= 5 ? "true" : undefined,
-      });
+      const row = element(doc, "div", { class: "board-day", "data-day": key, "data-weekend": offset >= 5 ? "true" : undefined });
       const name = element(doc, "span", { class: "board-day-label" });
       const weekday = element(doc, "span", { class: "board-weekday" }, label.split(", ")[0].slice(0, 3));
       if (isToday) weekday.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
@@ -873,32 +909,37 @@ function renderBoard(root, initial, {
         track.append(button);
       }
       track.append(ghost, chosen);
-      if (!dayBands.length) track.append(element(doc, "span", { class: "board-none" }, "Nothing open"));
       row.append(name, track);
       week.append(row);
       tracks.set(key, { track, ghost, chosen, span });
 
       // Phone list: the same day as a list of time buttons.
-      const item = element(doc, "li", { class: "board-list-day", "data-empty": dayBands.length ? undefined : "true" });
+      const item = element(doc, "li", { class: "board-list-day" });
       const heading = element(doc, "h3", { class: "board-list-date" }, label);
       if (isToday) heading.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
       item.append(heading);
-      if (dayBands.length) {
-        const times = element(doc, "div", { class: "board-list-times" });
-        for (const date of dayBands.flatMap((band) => band.starts)) {
-          const button = element(doc, "button", {
-            type: "button", class: "board-time", "data-start": date.toISOString(), "aria-pressed": "false",
-            "aria-label": startLabel(date, state.minutes, state.timeZone),
-          }, formatTime(date, state.timeZone));
-          button.addEventListener("click", () => dispatch({ type: "select", start: date.toISOString() }));
-          times.append(button);
-        }
-        item.append(times);
-      } else {
-        item.append(element(doc, "p", { class: "board-none" }, "Nothing open"));
+      const times = element(doc, "div", { class: "board-list-times" });
+      for (const date of dayBands.flatMap((band) => band.starts)) {
+        const button = element(doc, "button", {
+          type: "button", class: "board-time", "data-start": date.toISOString(), "aria-pressed": "false",
+          "aria-label": startLabel(date, state.minutes, state.timeZone),
+        }, formatTime(date, state.timeZone));
+        button.addEventListener("click", () => dispatch({ type: "select", start: date.toISOString() }));
+        times.append(button);
       }
+      item.append(times);
       list.append(item);
     }
+    if (emptyOffsets.length) {
+      const folded = `${foldDays(emptyOffsets)}: nothing open`;
+      week.append(element(doc, "p", { class: "board-fold" }, folded));
+      list.append(element(doc, "li", { class: "board-list-fold" }, folded));
+    }
+    // When this week has nothing left, the board says so before showing the first week that does.
+    const thisWeek = dayKeyOfNumber(firstWeek);
+    const skipped = monday === weeks[0] && thisWeek < monday && !state.filters.from && !state.filters.to;
+    weekNote.textContent = skipped ? `Nothing is open this week (${formatWeek(thisWeek)}). This is the first week with openings.` : "";
+    weekNote.hidden = !skipped;
     week.append(element(doc, "p", { class: "board-hint" }, `Move along a shaded stretch to try a ${lengthAdjective(state.minutes)} block, then click to place it.`));
     if (weekStarts.length === 0) week.append(element(doc, "p", { class: "board-week-empty" }, "Nothing is open this week. Try the next one."));
     countLine.textContent = bands.size ? `${bands.size} day${bands.size === 1 ? "" : "s"} with room this week` : "";
@@ -1247,13 +1288,44 @@ function renderBoard(root, initial, {
     }
   };
 
+  const pick = (date) => {
+    dispatch({ type: "select", start: date.toISOString() });
+  };
+
+  const drawLeads = (starts) => {
+    const first = starts[0];
+    nextOpen.hidden = !first;
+    if (first) {
+      const when = `${formatDayShort(localParts(first, state.timeZone).key)} at ${formatTime(first, state.timeZone)}`;
+      nextOpen.replaceChildren(element(doc, "span", { class: "board-next-label" }, "Next open:"), ` ${when}`);
+      nextOpen.dataset.start = first.toISOString();
+      nextOpen.setAttribute("aria-label", `Next open: ${startLabel(first, state.minutes, state.timeZone)}. Choose it.`);
+    }
+    const soon = starts.slice(0, 5);
+    soonest.hidden = soon.length === 0;
+    soonestRow.replaceChildren(...soon.map((date) => {
+      const button = element(doc, "button", {
+        type: "button", class: "board-soon", "data-start": date.toISOString(), "aria-pressed": String(date.toISOString() === state.selected),
+        "aria-label": startLabel(date, state.minutes, state.timeZone),
+      }, shortWhen(date, state.timeZone));
+      button.addEventListener("click", () => pick(date));
+      return button;
+    }));
+  };
+
+  nextOpen.addEventListener("click", () => {
+    if (nextOpen.dataset.start) pick(new Date(nextOpen.dataset.start));
+  });
+
   function draw() {
     drawControls();
     const starts = visibleStarts(state);
     drawEmpty(starts);
+    drawLeads(starts);
     const signature = JSON.stringify([state.typeId, state.minutes, state.filters, state.week, state.now.getTime(), starts.length, starts[0]?.getTime()]);
     const showBoard = starts.length > 0;
     for (const node of [head, rule, meta, week, list]) node.hidden = !showBoard;
+    if (!showBoard) weekNote.hidden = true;
     if (showBoard && (signature !== drawnWeek || state.feed !== drawnFeed)) {
       const focused = doc.activeElement?.closest?.(".board-band") ? cursor : null;
       drawWeek(starts);

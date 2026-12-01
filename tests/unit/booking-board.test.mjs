@@ -308,14 +308,16 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.deepEqual([...root.querySelectorAll(".board-segment b")].map((n) => n.textContent), ["45 min", "1 hour", "90 min", "2 hours"]);
   assert.match(root.querySelector('.board-segment input[value="120"]').parentElement.textContent, /none open/);
   assert.equal(root.querySelector(".board-ribbon").getAttribute("aria-hidden"), "true", "the bookmark ribbon is decorative");
-  assert.match(root.querySelector('.board-day[data-day="2026-12-07"] .board-weekday').textContent, /^Mon Today$/, "Today is set apart from the weekday");
-  assert.match(root.querySelector('.board-list-day .board-list-date').textContent, /^Monday, December 7 Today$/);
+  assert.equal(root.querySelector('.board-day[data-day="2026-12-07"]'), null, "today has nothing open, so it folds away");
+  assert.equal(root.querySelector(".board-fold").textContent, "Mon, Thu–Sun: nothing open");
+  assert.match(root.querySelector(".board-list-day .board-list-date").textContent, /^Tuesday, December 8/);
   assert.ok([...root.querySelectorAll('input[name$="-dates"]')].some((input) => input.parentElement.textContent === "All weeks"));
   assert.match(root.querySelector(".board-meta").textContent, /^Times in Chicago time \(CST\)/);
   assert.equal(root.querySelector(".board-segment input:checked").value, "60", "the board opens on the established 60 minutes");
   change(window, root.querySelector('.board-segment input[value="45"]'));
-  assert.equal(root.querySelectorAll(".board-day").length, 7, "the week keeps all seven days");
-  assert.ok(root.querySelector('.board-day[data-day="2026-12-07"][data-empty]'), "a day with nothing open is dimmed, not hidden");
+  assert.deepEqual([...root.querySelectorAll(".board-day")].map((row) => row.dataset.day), ["2026-12-08", "2026-12-09", "2026-12-10"], "the open days keep their order");
+  assert.equal(root.querySelector(".board-fold").textContent, "Mon, Fri–Sun: nothing open", "the empty days fold into one quiet line");
+  assert.equal(root.querySelector(".board-list-fold").textContent, "Mon, Fri–Sun: nothing open", "on the phone list too");
   const band = root.querySelector('.board-day[data-day="2026-12-08"] .board-band');
   assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 8:00 AM, 45 minutes");
   assert.equal(root.querySelector(".board-confirm").hidden, true);
@@ -399,7 +401,8 @@ test("week arrows page through the weeks with starts and stop at the ends", () =
   next.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.equal(board.state.week, "2026-12-14");
   assert.equal(next.disabled, true);
-  assert.equal(root.querySelectorAll(".board-list-day").length, 7, "the phone list shows the same week");
+  assert.equal(root.querySelectorAll(".board-list-day").length, 1, "the phone list shows the same week");
+  assert.equal(root.querySelector(".board-list-fold").textContent, "Tue–Sun: nothing open");
   window.close();
 });
 
@@ -944,5 +947,76 @@ test("Continue to confirm opens Motion in an accessible panel on the chosen day,
     assert.equal(board.state.selected, null);
   } finally {
     window.close();
+  }
+});
+
+/* Lead with what's open */
+
+import { foldDays } from "../../src/scripts/booking/board-view.mjs";
+
+test("empty days fold into one line, with ranges for three or more in a row", () => {
+  assert.equal(foldDays([0, 1, 3, 4, 5, 6]), "Mon, Tue, Thu–Sun");
+  assert.equal(foldDays([0, 4, 5, 6]), "Mon, Fri–Sun");
+  assert.equal(foldDays([2]), "Wed");
+  assert.equal(foldDays([5, 6]), "Sat, Sun");
+  assert.equal(foldDays([0, 1, 2, 3, 4, 5, 6]), "Mon–Sun");
+  assert.equal(foldDays([]), "");
+});
+
+test("the board leads with the next open time and the soonest openings, which place the block", () => {
+  const { window, root, fallback } = page();
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
+    const nextOpen = root.querySelector(".board-next");
+    assert.equal(nextOpen.hidden, false);
+    assert.equal(nextOpen.textContent, "Next open: Tue, Dec 8 at 9:00 AM");
+    assert.equal(nextOpen.closest(".board-spread"), null, "it sits at the top of the board, above the index and sheet");
+    const soon = [...root.querySelectorAll(".board-soonest .board-soon")];
+    assert.deepEqual(soon.map((b) => b.textContent), ["Tue, Dec 8, 9:00 AM", "Tue, Dec 8, 9:30 AM", "Tue, Dec 8, 10:00 AM", "Tue, Dec 8, 10:30 AM", "Tue, Dec 8, 11:00 AM"]);
+    nextOpen.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
+    assert.equal(root.querySelector(".board-confirm").hidden, false);
+    soon[2].dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(board.state.selected, "2026-12-08T16:00:00.000Z");
+    assert.equal(root.querySelector('.board-soon[data-start="2026-12-08T16:00:00.000Z"]').getAttribute("aria-pressed"), "true");
+
+    // Filters apply: only afternoons from Wednesday on.
+    board.dispatch({ type: "filter", filters: { parts: ["afternoon"], weekdays: [3, 4, 5] } });
+    assert.equal(root.querySelector(".board-next").textContent, "Next open: Wed, Dec 9 at 12:00 PM");
+    assert.ok([...root.querySelectorAll(".board-soon")].length <= 5);
+    for (const button of root.querySelectorAll(".board-soon")) {
+      const at = new Date(button.dataset.start);
+      assert.ok(localParts(at, CHI).hour >= 12 && localParts(at, CHI).hour < 17, button.textContent);
+    }
+    // A length with nothing open hides both.
+    board.dispatch({ type: "clearFilters" });
+    change(window, root.querySelector('.board-segment input[value="120"]'));
+    assert.equal(root.querySelector(".board-next").hidden, true);
+    assert.equal(root.querySelector(".board-soonest").hidden, true);
+  } finally {
+    window.close();
+  }
+});
+
+test("when this week has nothing left, the board says so plainly", () => {
+  const { window, root, fallback } = page();
+  const early = new Date("2026-12-01T16:00:00Z"); // a Tuesday; the fixture's first openings are the next week
+  try {
+    const board = mountBoard({ root, fallback, feed: { ...clone(), generated: early.toISOString() }, timeZone: CHI, deviceZone: CHI, now: early, copy: COPY });
+    assert.equal(board.state.week, "2026-12-07");
+    const note = root.querySelector(".board-week-note");
+    assert.equal(note.hidden, false);
+    assert.equal(note.textContent, "Nothing is open this week (November 30 to December 6). This is the first week with openings.");
+    board.dispatch({ type: "week", delta: 1 });
+    assert.equal(root.querySelector(".board-week-note").hidden, true, "only on the first week shown");
+  } finally {
+    window.close();
+  }
+  const other = page();
+  try {
+    mountBoard({ root: other.root, fallback: other.fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
+    assert.equal(other.root.querySelector(".board-week-note").hidden, true, "silent when this week has openings");
+  } finally {
+    other.window.close();
   }
 });
