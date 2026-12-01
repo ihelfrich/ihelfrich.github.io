@@ -207,6 +207,12 @@ export function foldDays(offsets) {
     : run.map((n) => SHORT_WEEKDAYS[n]).join(", "))).join(", ");
 }
 
+/** How many filters are on: a date range counts once, each time of day and weekday once. */
+export function activeFilterCount(filters = {}) {
+  const dates = filters.preset || filters.from || filters.to ? 1 : 0;
+  return dates + (filters.parts?.length ?? 0) + (filters.weekdays?.length ?? 0);
+}
+
 /** The first `count` visible starts across every week: the soonest openings. */
 export function soonestStarts(state, count = 5) {
   return visibleStarts(state).slice(0, count);
@@ -614,7 +620,9 @@ function renderBoard(root, initial, {
   const sheet = element(doc, "section", { class: "board-sheet", "aria-labelledby": `${id}-sheet` });
   sheet.append(element(doc, "span", { class: "board-ribbon", "aria-hidden": "true" }), sectionLabel("ii.", "Choose a time", { id: `${id}-sheet` }));
 
-  const filters = element(doc, "div", { class: "board-filters" });
+  const filters = element(doc, "div", { class: "board-filters", id: `${id}-filters` });
+  // On phones the filters fold behind one button that counts the active ones.
+  const filterToggle = element(doc, "button", { type: "button", class: "board-filter-toggle", "aria-expanded": "false", "aria-controls": `${id}-filters` }, "Filters");
   const dates = element(doc, "fieldset", { class: "board-filter" });
   dates.append(element(doc, "legend", { class: "board-legend" }, "Dates"));
   const presets = element(doc, "div", { class: "board-toggles" });
@@ -679,7 +687,7 @@ function renderBoard(root, initial, {
   const soonest = element(doc, "div", { class: "board-soonest", role: "group", "aria-labelledby": `${id}-soonest` });
   const soonestRow = element(doc, "div", { class: "board-soonest-row" });
   soonest.append(element(doc, "p", { class: "board-legend", id: `${id}-soonest` }, "Soonest openings"), soonestRow);
-  sheet.append(soonest, filters, head, weekNote, rule, hint, empty, week, list, meta);
+  sheet.append(soonest, filterToggle, filters, head, weekNote, rule, hint, empty, week, list, meta);
 
   // Confirm bar.
   const confirm = element(doc, "div", { class: "board-confirm", hidden: true, role: "region", "aria-label": "Chosen time" });
@@ -791,6 +799,9 @@ function renderBoard(root, initial, {
       button.setAttribute("aria-pressed", String(values.includes(value)));
     }
     clear.hidden = Object.keys(state.filters).length === 0;
+    const active = activeFilterCount(state.filters);
+    filterToggle.textContent = active ? `Filters · ${active}` : "Filters";
+    filterToggle.setAttribute("aria-label", active ? `Filters, ${active} active` : "Filters");
   };
 
   const drawEmpty = (starts) => {
@@ -1275,7 +1286,9 @@ function renderBoard(root, initial, {
       back?.focus();
     });
     const text = element(doc, "div", { class: "board-confirm-text" });
-    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, what, status);
+    // Phones show one short line in place of the long one and the meeting line.
+    const short = element(doc, "p", { class: "board-confirm-short" }, `${shortWhen(date, state.timeZone)} · ${lengthShort(state.minutes)}`);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, short, what, status);
     const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(action, change);
     confirm.append(text, actions, note);
@@ -1373,6 +1386,11 @@ function renderBoard(root, initial, {
     dispatch({ type: "filter", filters: { [key]: nextValues } });
   });
   clear.addEventListener("click", () => dispatch({ type: "clearFilters" }));
+  filterToggle.addEventListener("click", () => {
+    const open = filterToggle.getAttribute("aria-expanded") !== "true";
+    filterToggle.setAttribute("aria-expanded", String(open));
+    filters.classList.toggle("is-open", open);
+  });
   prev.addEventListener("click", () => dispatch({ type: "week", delta: -1 }));
   next.addEventListener("click", () => dispatch({ type: "week", delta: 1 }));
   let resizeTimer;

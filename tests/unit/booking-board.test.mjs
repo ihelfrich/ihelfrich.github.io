@@ -1020,3 +1020,21 @@ test("when this week has nothing left, the board says so plainly", () => {
     other.window.close();
   }
 });
+
+test("on phones the filters fold behind one button that counts the active ones", () => {
+  const { window, root, fallback } = page();
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
+    const toggle = root.querySelector(".board-filter-toggle");
+    assert.equal(toggle.textContent, "Filters");
+    assert.equal(toggle.getAttribute("aria-controls"), root.querySelector(".board-filters").id);
+    board.dispatch({ type: "filter", filters: { parts: ["evening"], weekdays: [2, 3], preset: "next-week", ...presetRange("next-week", NOW, CHI) } });
+    assert.equal(toggle.textContent, "Filters · 4");
+    assert.equal(toggle.getAttribute("aria-label"), "Filters, 4 active");
+    toggle.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    assert.ok(root.querySelector(".board-filters").classList.contains("is-open"));
+  } finally {
+    window.close();
+  }
+});
