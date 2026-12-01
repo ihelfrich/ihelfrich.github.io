@@ -114,16 +114,17 @@ export const bookingLinks = Object.freeze([
  * src/styles/tokens.css; `events` gives each length's click-event id (for bookingEvent), keeping
  * the existing ids for the lengths that existed before the board.
  */
+const WYZANT_HINT = "Already working together through Wyzant? Please keep booking our lessons there.";
 const bookingTypeSpec = [
-  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", color: "--p-violet-33", detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we have not worked together yet, the intro call is a good first step.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
-  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", color: "--p-oxide", events: { 20: "tutoring-intro" } },
+  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", color: "--p-violet-33", hint: WYZANT_HINT, detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we have not worked together yet, the intro call is a good first step.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
+  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", color: "--p-oxide", hint: WYZANT_HINT, events: { 20: "tutoring-intro" } },
   { id: "consulting-intro", link: "consulting", noun: "Consulting intro call", color: "--p-violet-42", events: { 30: "consulting", 60: "consulting-intro-60" } },
   { id: "job-market", link: "job-market", noun: "Job-market meeting", color: "--p-teal", events: { 30: "job-market", 60: "job-market-60" } },
   { id: "meeting", link: "meeting", noun: "Meeting", color: "--p-neutral-49", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
 ];
-export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, color, detail, events }) => {
+export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, color, detail, hint, events }) => {
   const source = bookingLinks.find((entry) => entry.id === link);
-  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, color, events: Object.freeze(events) });
+  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", color, events: Object.freeze(events) });
 }));
 
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job

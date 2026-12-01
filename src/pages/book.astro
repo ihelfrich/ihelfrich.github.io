@@ -7,8 +7,8 @@ import { bookingEvent } from "../data/analytics.mjs";
 // Board copy per feed type: label, proper name, description and token color from bookingTypes,
 // and the click-event name for each length.
 const boardCopy = {
-  types: Object.fromEntries(bookingTypes.map(({ id, label, noun, detail, color, events }) => [id, {
-    label, noun, detail, color, events: Object.fromEntries(Object.entries(events).map(([minutes, event]) => [minutes, bookingEvent(event)])),
+  types: Object.fromEntries(bookingTypes.map(({ id, label, noun, detail, hint, color, events }) => [id, {
+    label, noun, detail, hint, color, events: Object.fromEntries(Object.entries(events).map(([minutes, event]) => [minutes, bookingEvent(event)])),
   }])),
 };
 ---
@@ -233,6 +233,7 @@ const boardCopy = {
   .booking-board :global(.board-entry.is-on .board-entry-title) { font-style: italic; }
   .booking-board :global(.board-entry-more) { padding: 0 1rem 1rem 3.15rem; animation: board-unfold 0.28s var(--board-ease); }
   .booking-board :global(.board-detail) { margin: 0 0 0.9rem; color: var(--board-ink-2); font: 400 0.98rem/1.45 var(--font-text); }
+  .booking-board :global(.board-entry-hint) { margin: -0.4rem 0 0.9rem; color: var(--ink-muted); font: italic 400 0.92rem/1.4 var(--font-text); }
   .booking-board :global(.board-legend) { margin: 0 0 0.5rem; padding: 0; color: var(--ink-muted); font: 500 0.75rem/1 var(--font-data); letter-spacing: 0.1em; text-transform: uppercase; }
   .booking-board :global(.board-segments) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .booking-board :global(.board-segment) { position: relative; display: grid; gap: 0.2rem; min-width: 4.6rem; padding: 0.5rem 0.7rem 0.45rem; border: 1px solid var(--board-rule-mid); border-radius: 9px; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
@@ -384,6 +385,7 @@ const boardCopy = {
   .booking-board :global(.board-confirm-button svg) { width: 14px; height: 14px; }
   .booking-board :global(.board-confirm-clear) { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink-muted); font: 400 0.8rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .booking-board :global(.board-confirm-short) { display: none; }
+  .booking-board :global(.board-chosen.is-stamped), .booking-board :global(.board-time.is-stamped) { animation: board-stamp 0.34s var(--board-ease); }
   .booking-board :global(.board-confirm-zones) { margin: 0.25rem 0 0; color: var(--ink); font: 500 0.82rem/1.3 var(--font-data); letter-spacing: 0.01em; }
   .booking-board :global(.board-confirm-note) { grid-column: 1 / -1; margin: 0; padding-top: 0.55rem; border-top: 1px dashed var(--board-rule-mid); color: var(--ink-muted); font: italic 400 0.93rem/1.4 var(--font-text); }
 
@@ -410,6 +412,7 @@ const boardCopy = {
     :global(.board-dialog-shell), :global(.board-dialog) { animation: none; }
   }
 
+  @keyframes board-stamp { 0% { transform: scale(1.07); } 55% { transform: scale(0.985); } 100% { transform: none; } }
   @keyframes board-breathe { from { opacity: 1; } to { opacity: 0.55; } }
   @keyframes board-unfold { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes board-ink { from { clip-path: inset(0 100% 0 0 round 7px); } to { clip-path: inset(0 0 0 0 round 7px); } }

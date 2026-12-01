@@ -623,7 +623,7 @@ function renderBoard(root, initial, {
     const fromFeed = findType(state.feed, typeId);
     const extra = copy.types?.[typeId] ?? {};
     const label = extra.label ?? fromFeed?.label ?? typeId;
-    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", color: extra.color, events: extra.events ?? {} };
+    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", hint: extra.hint ?? "", color: extra.color, events: extra.events ?? {} };
   };
   const lengthOf = () => findType(state.feed, state.typeId).lengths.find((length) => length.minutes === state.minutes);
   const feedDays = Number.isInteger(days) && days > 0 ? days : 28;
@@ -674,7 +674,8 @@ function renderBoard(root, initial, {
   const more = element(doc, "div", { class: "board-entry-more" });
   const detail = element(doc, "p", { class: "board-detail" });
   const lengths = element(doc, "fieldset", { class: "board-lengths" });
-  more.append(detail, lengths);
+  const entryHint = element(doc, "p", { class: "board-entry-hint" });
+  more.append(detail, entryHint, lengths);
 
   // ii. The sheet: filters, week head, the week itself.
   const sheet = element(doc, "section", { class: "board-sheet", "aria-labelledby": `${id}-sheet` });
@@ -838,6 +839,8 @@ function renderBoard(root, initial, {
     if (host && more.parentNode !== host) host.append(more);
     detail.textContent = info.detail;
     detail.hidden = !info.detail;
+    entryHint.textContent = info.hint;
+    entryHint.hidden = !info.hint;
 
     const type = findType(state.feed, state.typeId);
     const signature = `${type.id}|${state.minutes}|${state.timeZone}|${state.now.getTime()}`;
@@ -1193,9 +1196,9 @@ function renderBoard(root, initial, {
       if (checkKey !== key) return;
       if (available === false) {
         checkState = null;
-        takenNotice = { when: timeRange(new Date(start), minutes, state.timeZone) };
+        takenNotice = { when: timeRange(new Date(start), minutes, state.timeZone), start };
         dispatch({ type: "taken", slug, start });
-        live.textContent = "That time was just taken. Please choose another.";
+        live.textContent = "Someone just took that one. The week has been updated.";
         refetch().catch(() => {});
         return;
       }
@@ -1299,23 +1302,52 @@ function renderBoard(root, initial, {
     confirm.hidden = false;
   };
 
+  // The visible start closest in time to one that was just taken, earlier or later.
+  const closestTo = (iso) => {
+    const at = Date.parse(iso);
+    let best = null;
+    for (const date of visibleStarts(state)) {
+      if (!best || Math.abs(date - at) < Math.abs(best - at)) best = date;
+    }
+    return best;
+  };
+
   const drawTaken = () => {
     const text = element(doc, "div", { class: "board-confirm-text" });
+    const what = element(doc, "p", { class: "board-confirm-what" }, "Someone just took that one.");
     text.append(
       element(doc, "p", { class: "board-confirm-kicker" }, "Just taken"),
       element(doc, "p", { class: "board-confirm-when" }, takenNotice.when),
-      element(doc, "p", { class: "board-confirm-what" }, "That time was just taken. Please choose another; the week has been updated."),
+      what,
     );
+    const actions = element(doc, "div", { class: "board-confirm-actions" });
+    const near = closestTo(takenNotice.start);
+    if (near) {
+      what.textContent = "Someone just took that one. Here’s the next closest:";
+      const offer = element(doc, "button", { type: "button", class: "board-confirm-button board-confirm-offer" }, shortWhen(near, state.timeZone));
+      offer.setAttribute("aria-label", `Choose ${startLabel(near, state.minutes, state.timeZone)}`);
+      offer.addEventListener("click", () => pick(near));
+      actions.append(offer);
+    }
     const close = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Close");
     close.addEventListener("click", () => {
       takenNotice = null;
       drawSelection();
     });
-    const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(close);
     confirm.append(text, actions);
     confirm.dataset.state = "taken";
     confirm.hidden = false;
+  };
+
+  // A short settle on a newly placed block, so the choice lands. Reduced motion turns it off in CSS.
+  const stamp = () => {
+    const marks = [...week.querySelectorAll(".board-chosen:not([hidden])"), ...list.querySelectorAll('.board-time[aria-pressed="true"]')];
+    for (const node of marks) {
+      node.classList.remove("is-stamped");
+      void node.offsetWidth;
+      node.classList.add("is-stamped");
+    }
   };
 
   const drawSelection = () => {
@@ -1392,6 +1424,7 @@ function renderBoard(root, initial, {
     bindClickEvents(doc);
     if (state.selected !== shownSelection) {
       shownSelection = state.selected;
+      stamp();
       reveal();
     }
   };

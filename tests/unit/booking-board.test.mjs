@@ -605,14 +605,17 @@ test("a time Motion has just taken clears the choice, says so, refetches the fee
     const confirm = root.querySelector(".board-confirm");
     assert.equal(confirm.hidden, false);
     assert.equal(confirm.dataset.state, "taken");
-    assert.match(confirm.textContent, /That time was just taken/);
+    assert.match(confirm.querySelector(".board-confirm-what").textContent, /^Someone just took that one\. Here’s the next closest:$/);
     assert.match(confirm.querySelector(".board-confirm-when").textContent, /^Thursday, December 10, 2:00 to 2:45 PM$/);
     assert.equal(confirm.querySelector("a"), null, "no Book button for a taken time");
     assert.equal(root.querySelector(`.board-time[data-start="${chosen}"]`), null, "the redrawn board no longer offers it");
     assert.ok(root.querySelector('.board-time[data-start="2026-12-10T19:30:00.000Z"]'), "its neighbors remain");
-    assert.match(root.querySelector('.board > p[aria-live="polite"]').textContent, /just taken/);
-    // Choosing another time replaces the notice with the normal bar.
-    chooseOn(window, root, "2026-12-10T19:30:00.000Z");
+    assert.match(root.querySelector('.board > p[aria-live="polite"]').textContent, /Someone just took that one/);
+    // The nearest start is offered as a button; choosing it replaces the notice with the normal bar.
+    const offer = confirm.querySelector(".board-confirm-offer");
+    assert.equal(offer.textContent, "Thu, Dec 10, 1:30 PM");
+    offer.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(board.state.selected, "2026-12-10T19:30:00.000Z");
     assert.equal(confirm.dataset.state, undefined);
     assert.ok(confirm.querySelector("a.board-confirm-button"));
   } finally {
@@ -1123,6 +1126,28 @@ test("arrow keys announce each start with its place in the band", () => {
     band.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 9:30 AM, 60 minutes, 2 of 20 starts");
     assert.equal(root.querySelector('.board > p[aria-live="polite"]').textContent, "Tuesday December 8, 9:30 AM, 60 minutes, 2 of 20 starts");
+  } finally {
+    window.close();
+  }
+});
+
+/* Warmth */
+
+test("the tutoring entries carry the Wyzant hint, and a placed block gets a stamp", () => {
+  const { window, root, fallback } = page();
+  try {
+    const copy = { types: { ...COPY.types, "tutoring-session": { ...COPY.types["tutoring-session"], hint: "Already working together through Wyzant? Please keep booking our lessons there." } } };
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy });
+    const hint = root.querySelector('.board-entry.is-on[data-type="tutoring-session"] .board-entry-hint');
+    assert.equal(hint.hidden, false);
+    assert.equal(hint.textContent, "Already working together through Wyzant? Please keep booking our lessons there.");
+    change(window, root.querySelector('.board-chip input[value="meeting"]'));
+    assert.equal(root.querySelector(".board-entry-hint").hidden, true, "other meetings carry no hint");
+    chooseOn(window, root, "2026-12-09T16:00:00.000Z");
+    assert.ok(root.querySelector('.board-time[aria-pressed="true"]').classList.contains("is-stamped"));
+    const source = readFileSync(new URL("../../src/pages/book.astro", import.meta.url), "utf8");
+    assert.match(source, /@keyframes board-stamp/);
+    assert.match(source, /prefers-reduced-motion: reduce\)[^@]*\.booking-board :global\(\*\)[^}]*animation: none/, "reduced motion turns it off");
   } finally {
     window.close();
   }
