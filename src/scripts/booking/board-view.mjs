@@ -4,8 +4,8 @@
 // here runs and the page keeps its plain Motion links.
 
 import {
-  applyFilters, bandsByDay, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
-  snapStart, STEP_MINUTES, visitorTimeZone, weekOf, weeksOf,
+  applyFilters, bandsByDay, dropTaken, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
+  slugOf, snapStart, STEP_MINUTES, visitorTimeZone, weekOf, weeksOf,
 } from "./board.mjs";
 import { bindClickEvents, formatDay, formatTime, formatUpdated } from "./timetable.mjs";
 
@@ -79,14 +79,15 @@ export function initialBoardState({ feed, timeZone = visitorTimeZone(), now = ne
   const live = liveFeed(feed, now);
   const type = findType(live, typeId) ?? live.types[0];
   return settle({
-    feed: live, timeZone, now, typeId: type.id, minutes: establishedLength(type).minutes, filters: {}, week: null, selected: null,
+    feed: live, timeZone, now, typeId: type.id, minutes: establishedLength(type).minutes, filters: {}, week: null, selected: null, taken: [],
   });
 }
 
 /**
- * State is {typeId, minutes, filters, week, selected} plus the feed, zone and clock it is read
- * against. Actions: type, length, filter, clearFilters, week, select, feed, and jump (show one
- * suggested start: its length, without filters that hide it, chosen).
+ * State is {typeId, minutes, filters, week, selected, taken} plus the feed, zone and clock it is
+ * read against. Actions: type, length, filter, clearFilters, week, select, feed, jump (show one
+ * suggested start: its length, without filters that hide it, chosen), and taken (Motion has just
+ * refused {slug, start}: it leaves this feed and every later one).
  */
 export function boardReducer(state, action) {
   switch (action?.type) {
@@ -125,10 +126,17 @@ export function boardReducer(state, action) {
     case "feed": {
       if (!isValidBoardFeed(action.feed)) return state;
       const now = action.now ?? state.now;
-      const feed = liveFeed(action.feed, now);
+      const feed = dropTaken(liveFeed(action.feed, now), state.taken ?? []);
       const type = findType(feed, state.typeId) ?? feed.types[0];
       const minutes = type.lengths.some((length) => length.minutes === state.minutes) ? state.minutes : establishedLength(type).minutes;
       return settle({ ...state, feed, now, typeId: type.id, minutes }, { keepWeek: true });
+    }
+    case "taken": {
+      if (typeof action.slug !== "string" || !Number.isFinite(Date.parse(action.start))) return state;
+      const entry = { slug: action.slug, start: new Date(action.start).toISOString() };
+      const taken = [...(state.taken ?? []), entry];
+      const cleared = state.selected === entry.start ? null : state.selected;
+      return settle({ ...state, taken, feed: dropTaken(state.feed, [entry]), selected: cleared }, { keepWeek: true });
     }
     case "jump": {
       if (!findType(state.feed, state.typeId)?.lengths.some((length) => length.minutes === action.minutes)) return state;
@@ -274,6 +282,39 @@ export async function loadBoardFeed(url, { timeoutMs = 2500, fetchImpl = globalT
 }
 
 /**
+ * Asks the feed's live check (?v=2&check=<slug>&start=<ISO>) whether Motion still offers a start.
+ * Resolves true or false from a well-formed answer, and null on a failure, a timeout or anything
+ * malformed, in which case the caller changes nothing.
+ */
+export async function checkStart(feedUrl, slug, start, { timeoutMs = 2500, fetchImpl = globalThis.fetch } = {}) {
+  if (!feedUrl || typeof fetchImpl !== "function" || !/^[a-z0-9-]+$/.test(slug ?? "")) return null;
+  let url;
+  try {
+    url = new URL(feedUrl);
+  } catch {
+    return null;
+  }
+  url.searchParams.set("v", "2");
+  url.searchParams.set("check", slug);
+  url.searchParams.set("start", start);
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => { controller?.abort(); resolve(null); }, timeoutMs); });
+  const ask = (async () => {
+    const response = await fetchImpl(url.href, { signal: controller?.signal, cache: "no-store", credentials: "omit" });
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (!body || body.version !== 2 || body.check !== true || body.ok !== true || typeof body.available !== "boolean") return null;
+    return body.available;
+  })().catch(() => null);
+  try {
+    return await Promise.race([ask, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Draws the board into `root` and hides `fallback`. `copy.intro` is an optional opening sentence;
  * `copy.types` maps a feed type id to
  * {label, noun (the proper name used in sentences, defaulting to label), detail, color (a token
@@ -287,7 +328,9 @@ export function mountBoard({
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
-    controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), { copy, generated: new Date(feed.generated), days: feed.days });
+    controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
+      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, fetchImpl, clock,
+    });
   } catch {
     root.replaceChildren();
     root.hidden = true;
@@ -331,7 +374,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 }
 
 
-function renderBoard(root, initial, { copy, generated, days }) {
+function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date() }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
   const id = `board-${(boardCount += 1)}`;
@@ -474,11 +517,20 @@ function renderBoard(root, initial, { copy, generated, days }) {
   let drawnWeek = "";
   let drawnFeed = null;
   let shownSelection = null;
+  // Live check of the chosen time with Motion: the "slug|start" last asked about, its state
+  // ("checking", "free" or null when there is nothing to say), and the notice shown after Motion
+  // has refused the chosen time.
+  let checkKey = null;
+  let checkState = null;
+  let takenNotice = null;
+  const status = element(doc, "p", { class: "board-confirm-status", "aria-live": "polite", hidden: true });
   let cursor = null; // ms of the start the keyboard block sits on
   let weekStarts = [];
   const tracks = new Map(); // day key -> {track, ghost, chosen}
 
   const dispatch = (action) => {
+    // Any step the visitor takes retires the "just taken" notice.
+    if (action?.type !== "feed" && action?.type !== "taken") takenNotice = null;
     const nextState = boardReducer(state, action);
     if (nextState === state) return;
     state = nextState;
@@ -770,6 +822,60 @@ function renderBoard(root, initial, { copy, generated, days }) {
     });
   };
 
+  const paintStatus = () => {
+    const words = checkState === "checking" ? "Checking this time is still free…"
+      : checkState === "free" ? "Checked with my calendar just now." : "";
+    status.textContent = words;
+    status.hidden = !words;
+    status.dataset.state = checkState ?? "";
+  };
+
+  // After Motion refuses a time, the feed is fetched again so the rest of the week is current too.
+  const refetch = async () => {
+    const fresh = await loadBoardFeed(feedUrl, { timeoutMs, fetchImpl });
+    const at = clock();
+    if (fresh && isFreshFeed(fresh, at)) dispatch({ type: "feed", feed: fresh, now: at });
+  };
+
+  // Asks Motion whether the chosen start is still free. Only a clear "no" changes anything; a
+  // failure or timeout leaves the bar as it is, and Motion stays the final word at booking.
+  const runCheck = (key, slug, start, minutes) => {
+    checkKey = key;
+    checkState = "checking";
+    checkStart(feedUrl, slug, start, { timeoutMs, fetchImpl }).then((available) => {
+      if (checkKey !== key) return;
+      if (available === false) {
+        checkState = null;
+        takenNotice = { when: timeRange(new Date(start), minutes, state.timeZone) };
+        dispatch({ type: "taken", slug, start });
+        live.textContent = "That time was just taken. Please choose another.";
+        refetch().catch(() => {});
+        return;
+      }
+      checkState = available === true ? "free" : null;
+      paintStatus();
+    });
+  };
+
+  const drawTaken = () => {
+    const text = element(doc, "div", { class: "board-confirm-text" });
+    text.append(
+      element(doc, "p", { class: "board-confirm-kicker" }, "Just taken"),
+      element(doc, "p", { class: "board-confirm-when" }, takenNotice.when),
+      element(doc, "p", { class: "board-confirm-what" }, "That time was just taken. Please choose another; the week has been updated."),
+    );
+    const close = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Close");
+    close.addEventListener("click", () => {
+      takenNotice = null;
+      drawSelection();
+    });
+    const actions = element(doc, "div", { class: "board-confirm-actions" });
+    actions.append(close);
+    confirm.append(text, actions);
+    confirm.dataset.state = "taken";
+    confirm.hidden = false;
+  };
+
   const drawSelection = () => {
     for (const { chosen } of tracks.values()) chosen.hidden = true;
     for (const button of list.querySelectorAll(".board-time")) button.setAttribute("aria-pressed", String(button.dataset.start === state.selected));
@@ -778,17 +884,25 @@ function renderBoard(root, initial, { copy, generated, days }) {
       button.setAttribute("aria-pressed", String(holds));
     }
     confirm.replaceChildren();
+    delete confirm.dataset.state;
     if (!state.selected) {
-      confirm.hidden = true;
+      checkKey = null;
+      checkState = null;
       shownSelection = null;
+      if (takenNotice) drawTaken();
+      else confirm.hidden = true;
       return;
     }
+    takenNotice = null;
     const date = new Date(state.selected);
     const key = localParts(date, state.timeZone).key;
     const target = tracks.get(key);
     if (target) showBlock(target.chosen, date);
     const info = typeCopy(state.typeId);
     const length = lengthOf();
+    const checkFor = `${slugOf(length)}|${state.selected}`;
+    if (feedUrl && checkFor !== checkKey) runCheck(checkFor, slugOf(length), state.selected, state.minutes);
+    paintStatus();
     const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
     const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
     const action = element(doc, "a", {
@@ -813,7 +927,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
       back?.focus();
     });
     const text = element(doc, "div", { class: "board-confirm-text" });
-    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, what);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, what, status);
     const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(action, change);
     confirm.append(text, actions, note);

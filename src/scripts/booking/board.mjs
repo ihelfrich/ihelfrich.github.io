@@ -50,7 +50,7 @@ export function isValidBoardFeed(feed) {
 
 /** The length a type is known by: the one whose link slug is the type id itself, else its first. */
 export function establishedLength(type) {
-  return type.lengths.find((length) => length.href.slice(MOTION_PREFIX.length) === type.id) ?? type.lengths[0];
+  return type.lengths.find((length) => slugOf(length) === type.id) ?? type.lengths[0];
 }
 
 /**
@@ -61,6 +61,43 @@ export function needsRefresh(mountedAt, generated, now, timeZone = "America/Chic
   const age = now.getTime() - Date.parse(generated);
   if (!Number.isFinite(age) || age > REFRESH_AFTER_MS) return true;
   return localParts(now, timeZone).key !== localParts(mountedAt, timeZone).key;
+}
+
+/** The Motion link slug of a length ("tutoring-session-90"). */
+export const slugOf = (length) => length.href.slice(MOTION_PREFIX.length);
+
+/**
+ * A copy of the feed without the given starts. `taken` lists {slug, start}; each start is removed
+ * from the length with that slug only, splitting its run around it.
+ */
+export function dropTaken(feed, taken = []) {
+  if (!taken.length) return feed;
+  return {
+    ...feed,
+    types: feed.types.map((type) => ({
+      ...type,
+      lengths: type.lengths.map((length) => {
+        const gone = new Set(taken.filter((entry) => entry.slug === slugOf(length)).map((entry) => Date.parse(entry.start)));
+        if (!gone.size) return length;
+        const runs = length.runs.flatMap(([first, last]) => {
+          const from = Date.parse(first);
+          const to = Date.parse(last);
+          const pieces = [];
+          let open = null;
+          for (let at = from; at <= to; at += STEP_MS) {
+            if (gone.has(at)) {
+              if (open !== null) pieces.push([open, at - STEP_MS]);
+              open = null;
+            } else if (open === null) open = at;
+          }
+          if (open !== null) pieces.push([open, to]);
+          if (pieces.length === 1 && pieces[0][0] === from && pieces[0][1] === to) return [[first, last]];
+          return pieces.map(([a, b]) => [new Date(a).toISOString(), new Date(b).toISOString()]);
+        });
+        return { ...length, runs };
+      }),
+    })),
+  };
 }
 
 /** Every start from first through last, `stepMinutes` apart, as ascending unique Dates. */
