@@ -273,7 +273,8 @@ const COPY = {
 };
 
 function page() {
-  const window = new Window({ url: "https://ihelfrich.github.io/book/" });
+  // No test loads a Motion page: frames, scripts and stylesheets are never fetched.
+  const window = new Window({ url: "https://ihelfrich.github.io/book/", settings: { disableIframePageLoading: true, disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
   window.document.body.innerHTML = '<div id="links">five links</div><div id="board" hidden></div>';
   return { window, root: window.document.getElementById("board"), fallback: window.document.getElementById("links") };
 }
@@ -293,7 +294,7 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   const { window, root, fallback } = page();
   let binds = 0;
   window.goatcounter = { bind_events: () => { binds += 1; } };
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   assert.ok(board);
   assert.equal(fallback.hidden, true);
   assert.equal(root.hidden, false);
@@ -329,7 +330,7 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(confirm.querySelector(".board-confirm-when").textContent, "Tuesday, December 8, 9:00 to 9:45 AM");
   assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Tutoring session, 45 minutes, on Zoom");
   const link = confirm.querySelector("a");
-  assert.equal(link.getAttribute("href"), `${fixture.types[0].lengths[0].href}`);
+  assert.equal(link.getAttribute("href"), `${fixture.types[0].lengths[0].href}?date=12-08-2026`, "Motion opens on the chosen day");
   assert.equal(link.getAttribute("target"), "_blank");
   assert.equal(link.getAttribute("rel"), "noopener");
   assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session-45");
@@ -339,7 +340,7 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
 
   change(window, root.querySelector('.board-segment input[value="60"]'));
   assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
-  assert.equal(confirm.querySelector("a").getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session");
+  assert.equal(confirm.querySelector("a").getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-08-2026");
   assert.match(confirm.querySelector(".board-confirm-when").textContent, /9:00 to 10:00 AM$/);
   assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Tutoring session, 1 hour, on Zoom");
 
@@ -356,7 +357,7 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
 
 test("a length with no open time shows a message and the nearest time at another length", () => {
   const { window, root, fallback } = page();
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   change(window, root.querySelector('.board-segment input[value="120"]'));
   const empty = root.querySelector(".board-empty");
   assert.equal(empty.hidden, false);
@@ -372,7 +373,7 @@ test("a length with no open time shows a message and the nearest time at another
 
 test("filters that hide everything offer the nearest time and a clear button", () => {
   const { window, root, fallback } = page();
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   const sunday = root.querySelector('button[data-key="weekdays"][data-value="0"]');
   sunday.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.deepEqual(board.state.filters, { weekdays: [0] });
@@ -389,7 +390,7 @@ test("filters that hide everything offer the nearest time and a clear button", (
 
 test("week arrows page through the weeks with starts and stop at the ends", () => {
   const { window, root, fallback } = page();
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   change(window, root.querySelector('.board-segment input[value="60"]'));
   const [prev, next] = root.querySelectorAll(".board-page");
   assert.equal(prev.disabled, true);
@@ -404,7 +405,7 @@ test("week arrows page through the weeks with starts and stop at the ends", () =
 
 test("a refreshed feed that drops the chosen time hides the confirm bar", () => {
   const { window, root, fallback } = page();
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   change(window, root.querySelector('.board-segment input[value="45"]'));
   root.querySelector('.board-time[data-start="2026-12-10T20:00:00.000Z"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.equal(root.querySelector(".board-confirm").hidden, false);
@@ -427,7 +428,7 @@ test("returning to the tab refetches an old feed, redraws, and falls back to pla
     let reply = null;
     let calls = 0;
     const fetchImpl = async () => { calls += 1; return reply ? { ok: true, json: async () => reply } : { ok: false }; };
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: "https://example.test/feed?v=2", fetchImpl, clock: () => new Date(clock) });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: "https://example.test/feed?v=2", fetchImpl, clock: () => new Date(clock) });
     const fire = async () => { doc.dispatchEvent(new window.Event("visibilitychange")); await new Promise((r) => setTimeout(r, 10)); };
     clock += 10 * 6e4;
     await fire();
@@ -465,7 +466,7 @@ test("lengths and zones are named in friendly words", () => {
 
 test("a length change never dispatches a type action", () => {
   const { window, root, fallback } = page();
-  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
   change(window, root.querySelector('.board-chip input[value="meeting"]'));
   change(window, root.querySelector('.board-segment input[value="60"]'));
   assert.equal(board.state.typeId, "meeting");
@@ -549,7 +550,7 @@ test("placing a block checks it with Motion and says so once it is confirmed fre
   let release;
   const { fetchImpl, calls } = fakeFetch({ check: () => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ version: 2, check: true, ok: true, available: true, checkedAt: "x" }) }); }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     const confirm = root.querySelector(".board-confirm");
     await settleTicks();
@@ -564,7 +565,7 @@ test("placing a block checks it with Motion and says so once it is confirmed fre
     assert.equal(announcer.textContent, "Checking this time is still free…");
     assert.equal(status.getAttribute("aria-live"), null);
     const link = confirm.querySelector("a.board-confirm-button");
-    assert.equal(link.getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session", "the Book button stays usable while checking");
+    assert.equal(link.getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-08-2026", "the Book button stays usable while checking");
     assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
     release();
     await settleTicks();
@@ -590,7 +591,7 @@ test("a time Motion has just taken clears the choice, says so, refetches the fee
     feed: () => ({ ...clone(), generated: NOW.toISOString() }),
   });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     change(window, root.querySelector('.board-segment input[value="45"]'));
     chooseOn(window, root, chosen);
     await settleTicks();
@@ -619,7 +620,7 @@ test("a check that times out leaves the bar as it was", async () => {
   let aborted = false;
   const { fetchImpl } = fakeFetch({ check: (url, signal) => new Promise(() => { signal?.addEventListener("abort", () => { aborted = true; }); }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20, checkTimeoutMs: 20, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20, checkTimeoutMs: 20, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await new Promise((r) => setTimeout(r, 60));
     assert.equal(aborted, true);
@@ -637,7 +638,7 @@ test("a malformed check answer leaves the bar as it was and fetches nothing else
   const { window, root, fallback } = page();
   const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, ok: true, available: "taken" }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await settleTicks();
     assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
@@ -655,7 +656,7 @@ test("stepping through times sends one check after the selection settles", async
   const { window, root, fallback } = page();
   const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, check: true, ok: true, available: true }) });
   try {
-    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 40 });
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 40 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     chooseOn(window, root, "2026-12-08T15:30:00.000Z");
     chooseOn(window, root, "2026-12-08T16:00:00.000Z");
@@ -675,7 +676,7 @@ test("a page sends at most three checks a minute and skips the rest quietly", as
   let clock = NOW.getTime();
   const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, check: true, ok: true, available: true }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => new Date(clock), checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => new Date(clock), checkDelayMs: 0 });
     for (const start of ["2026-12-08T15:00:00.000Z", "2026-12-08T15:30:00.000Z", "2026-12-08T16:00:00.000Z", "2026-12-08T16:30:00.000Z"]) {
       chooseOn(window, root, start);
       await settleTicks();
@@ -713,7 +714,7 @@ test("an older feed refetch never overwrites a newer one", async () => {
     return new Promise((resolve) => setTimeout(() => resolve({ ok: true, json: async () => body }), delay));
   };
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => later, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => later, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await settleTicks(); // the check says taken and the slow refetch starts
     doc.dispatchEvent(new window.Event("visibilitychange")); // the fast refetch starts and lands
@@ -734,7 +735,7 @@ test("an older feed refetch never overwrites a newer one", async () => {
 test("placing a block keeps the How long choice checked", () => {
   const { window, root, fallback } = page();
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
     const checked = () => [...root.querySelectorAll(".board-segment input")].map((input) => (input.checked ? "1" : "0")).join("");
     assert.equal(checked(), "0100");
     root.querySelector('.board-day[data-day="2026-12-08"] .board-band').dispatchEvent(new window.MouseEvent("click", { detail: 1, bubbles: true }));
@@ -796,7 +797,7 @@ test("a skeleton shows while the feed loads, then the board replaces it and the 
   const { window, root, fallback } = page();
   const storage = memoryStorage();
   try {
-    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl: feedReply({ ...clone() }, 30), clock: () => NOW, timeZone: CHI, copy: COPY });
+    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl: feedReply({ ...clone() }, 30), clock: () => NOW, timeZone: CHI, deviceZone: CHI, copy: COPY });
     assert.ok(root.querySelector(".board-skeleton"), "the outline shows at once");
     assert.equal(root.hidden, false);
     assert.equal(fallback.hidden, true, "the links stay out of the way while loading");
@@ -820,14 +821,14 @@ test("the plain links return only on an error, an invalid or stale feed, or afte
     ["thrown", () => Promise.reject(new Error("offline"))],
   ]) {
     const { window, root, fallback } = page();
-    const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl, clock: () => NOW, timeZone: CHI, copy: COPY });
+    const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl, clock: () => NOW, timeZone: CHI, deviceZone: CHI, copy: COPY });
     assert.equal(board, null, name);
     assert.equal(fallback.hidden, false, name);
     assert.equal(root.hidden, true, name);
     window.close();
   }
   const { window, root, fallback } = page();
-  const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl: feedReply(clone()), clock: () => NOW, timeZone: CHI, copy: COPY, engaged: () => true });
+  const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl: feedReply(clone()), clock: () => NOW, timeZone: CHI, deviceZone: CHI, copy: COPY, engaged: () => true });
   assert.equal(board, null, "a visitor already using the links keeps them");
   assert.equal(fallback.hidden, false);
   window.close();
@@ -841,7 +842,7 @@ test("a cached fresh feed draws at once and is refreshed in the background", asy
   let release;
   const fetchImpl = () => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ ...clone(), generated: later.toISOString() }) }); });
   try {
-    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl, clock: () => later, timeZone: CHI, copy: COPY });
+    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl, clock: () => later, timeZone: CHI, deviceZone: CHI, copy: COPY });
     assert.ok(root.querySelector(".board-band"), "the cached feed is drawn before the network answers");
     assert.equal(fallback.hidden, true);
     release();
@@ -856,4 +857,92 @@ test("a cached fresh feed draws at once and is refreshed in the background", asy
   assert.equal(readCachedFeed(stale, new Date(NOW.getTime() + 7 * 36e5)), null, "a stale cached feed is ignored");
   assert.equal(readCachedFeed({ getItem: () => { throw new Error("blocked"); } }, NOW), null, "blocked storage is ignored");
   assert.equal(readCachedFeed(memoryStorage({ "book-feed-v2": "{not json" }), NOW), null);
+});
+
+/* Motion in a panel, opened on the chosen day */
+
+import { isBookingMessage, MOTION_ORIGIN, motionDate, motionHref } from "../../src/scripts/booking/board-view.mjs";
+
+test("Motion's ?date is MM-DD-YYYY in the device's zone", () => {
+  const evening = new Date("2026-12-09T23:30:00Z"); // 5:30 PM Wednesday in Chicago, Thursday morning in Tokyo
+  assert.equal(motionDate(evening, CHI), "12-09-2026");
+  assert.equal(motionDate(evening, TOKYO), "12-10-2026");
+  assert.equal(motionDate(new Date("2027-01-05T15:00:00Z"), CHI), "01-05-2027");
+  assert.equal(motionHref("https://app.usemotion.com/meet/ianhelfrich/meeting", evening, CHI), "https://app.usemotion.com/meet/ianhelfrich/meeting?date=12-09-2026");
+});
+
+test("only Motion's own origin can report a booking", () => {
+  const data = { type: "MOTION_BOOKING_CREATED", data: { bookingId: "x" } };
+  assert.equal(MOTION_ORIGIN, "https://app.usemotion.com");
+  assert.equal(isBookingMessage({ origin: "https://app.usemotion.com", data }), true);
+  for (const origin of ["https://evil.example", "http://app.usemotion.com", "https://app.usemotion.com.evil.example", "null", undefined]) {
+    assert.equal(isBookingMessage({ origin, data }), false, String(origin));
+  }
+  assert.equal(isBookingMessage({ origin: "https://app.usemotion.com", data: { type: "SOMETHING_ELSE" } }), false);
+  assert.equal(isBookingMessage({ origin: "https://app.usemotion.com", data: "MOTION_BOOKING_CREATED" }), false);
+});
+
+test("Continue to confirm opens Motion in an accessible panel on the chosen day, and a booking there thanks the visitor", () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  const frames = [];
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, loadFrame: (frame, url) => frames.push(url) });
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    const button = root.querySelector(".board-confirm-button");
+    assert.equal(button.textContent.trim(), "Continue to confirm");
+    assert.equal(button.getAttribute("aria-haspopup"), "dialog");
+    const modified = new window.MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    button.dispatchEvent(modified);
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "a modified click keeps the plain new tab");
+    assert.equal(modified.defaultPrevented, false);
+
+    const click = new window.MouseEvent("click", { bubbles: true, cancelable: true });
+    button.dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true);
+    const dialog = doc.querySelector('[role="dialog"]');
+    assert.ok(dialog);
+    assert.equal(dialog.getAttribute("aria-modal"), "true");
+    assert.equal(doc.getElementById(dialog.getAttribute("aria-labelledby")).textContent, "Confirm on my booking page");
+    assert.deepEqual(frames, ["https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-09-2026"], "the frame opens the chosen length on the chosen day");
+    assert.equal(dialog.querySelector("iframe").getAttribute("src"), null, "tests never load Motion");
+    assert.equal(dialog.querySelector(".board-dialog-time").textContent, "Your time: Wed, Dec 9, 9:00 AM. Tap it below, then add your name and email.");
+    const tab = dialog.querySelector(".board-dialog-tab");
+    assert.equal(tab.textContent, "Open in a new tab instead");
+    assert.equal(tab.getAttribute("href"), frames[0]);
+    assert.equal(tab.getAttribute("target"), "_blank");
+    assert.equal(tab.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
+    assert.ok(root.hasAttribute("inert") || root.closest("[inert]"), "the page behind is inert");
+    assert.equal(doc.activeElement, dialog.querySelector(".board-dialog-close"), "focus moves into the dialog");
+    const guards = doc.querySelectorAll(".board-dialog-guard");
+    guards[1].dispatchEvent(new window.FocusEvent("focus"));
+    assert.equal(doc.activeElement, dialog.querySelector(".board-dialog-close"), "tabbing past the end wraps to the start");
+    guards[0].dispatchEvent(new window.FocusEvent("focus"));
+    assert.equal(doc.activeElement, tab, "and before the start wraps to the end");
+
+    doc.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "Escape closes it");
+    assert.equal(doc.activeElement, root.querySelector(".board-confirm-button"), "focus returns to the button");
+    assert.equal(doc.querySelector("[inert]"), null);
+
+    root.querySelector(".board-confirm-button").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    doc.querySelector(".board-dialog-close").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "the close button closes it");
+
+    root.querySelector(".board-confirm-button").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    const data = { type: "MOTION_BOOKING_CREATED", data: { bookingId: "bk_1" } };
+    window.dispatchEvent(new window.MessageEvent("message", { origin: "https://evil.example", data }));
+    assert.ok(doc.querySelector('[role="dialog"]'), "a message from another origin is ignored");
+    window.dispatchEvent(new window.MessageEvent("message", { origin: MOTION_ORIGIN, data }));
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "Motion's message closes the panel");
+    const confirm = root.querySelector(".board-confirm");
+    assert.equal(confirm.dataset.state, "booked");
+    assert.match(confirm.textContent, /You’re booked\./);
+    assert.match(confirm.textContent, /Watch for the confirmation email with the Zoom link\./);
+    assert.equal(confirm.querySelector(".board-confirm-button"), null, "the confirm bar gives way to the thanks");
+    assert.equal(root.querySelector('.board-time[data-start="2026-12-09T15:00:00.000Z"]'), null, "the booked time leaves the board");
+    assert.equal(board.state.selected, null);
+  } finally {
+    window.close();
+  }
 });

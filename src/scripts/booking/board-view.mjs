@@ -7,7 +7,7 @@ import {
   applyFilters, bandsByDay, dropTaken, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
   slugOf, snapStart, STEP_MINUTES, visitorTimeZone, weekOf, weeksOf,
 } from "./board.mjs";
-import { bindClickEvents, formatDay, formatTime, formatUpdated } from "./timetable.mjs";
+import { bindClickEvents, formatDay, formatDayShort, formatTime, formatUpdated } from "./timetable.mjs";
 
 const STEP_MS = STEP_MINUTES * 6e4;
 const DAY_MS = 864e5;
@@ -246,6 +246,45 @@ export function zoneName(timeZone, date = new Date()) {
   return { name: abbreviation || "your time zone", abbreviation: "" };
 }
 
+/** "Chicago (CST)", "Paris (CET)", "UTC": a zone as the zone chip and chooser name it. */
+export function zoneShort(timeZone, date = new Date()) {
+  const { name, abbreviation } = zoneName(timeZone, date);
+  const city = name.replace(/ time$/, "");
+  return abbreviation && abbreviation !== city ? `${city} (${abbreviation})` : city;
+}
+
+/* Motion handoff */
+
+/** The only origin whose booking message the page believes. */
+export const MOTION_ORIGIN = "https://app.usemotion.com";
+
+/**
+ * "12-09-2026": the day of a start as Motion's booking page reads its ?date parameter. The page
+ * swaps the dashes for slashes and matches LL/dd/yyyy against days it formats in the browser's own
+ * zone, so `timeZone` must be the device's zone, whatever zone the board shows.
+ */
+export function motionDate(date, timeZone) {
+  const [year, month, day] = localParts(date, timeZone).key.split("-");
+  return `${month}-${day}-${year}`;
+}
+
+/** A Motion link that opens on the day of `date` (in the device's `timeZone`). */
+export function motionHref(href, date, timeZone) {
+  const url = new URL(href);
+  url.searchParams.set("date", motionDate(date, timeZone));
+  return url.href;
+}
+
+/** True only for Motion's booking-created message sent from Motion's own origin. */
+export function isBookingMessage(event) {
+  return event?.origin === MOTION_ORIGIN && event?.data?.type === "MOTION_BOOKING_CREATED";
+}
+
+/** "Wed, Dec 9, 5:30 PM". */
+export function shortWhen(date, timeZone) {
+  return `${formatDayShort(localParts(date, timeZone).key)}, ${formatTime(date, timeZone)}`;
+}
+
 /* DOM layer */
 
 const PARTS = [["morning", "Morning", "before noon"], ["afternoon", "Afternoon", "noon to 5 PM"], ["evening", "Evening", "after 5 PM"]];
@@ -430,13 +469,13 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
  */
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = FEED_TIMEOUT_MS, fetchImpl, clock = () => new Date(),
-  checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3,
+  checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3, deviceZone = visitorTimeZone(), loadFrame,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
     controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
-      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute,
+      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute, deviceZone, loadFrame,
     });
   } catch {
     root.replaceChildren();
@@ -483,6 +522,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 
 function renderBoard(root, initial, {
   copy, generated, days, feedUrl, timeoutMs = FEED_TIMEOUT_MS, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
+  deviceZone = visitorTimeZone(), loadFrame = (frame, url) => { frame.src = url; },
 }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
@@ -635,6 +675,8 @@ function renderBoard(root, initial, {
   let checkKey = null;
   let checkState = null;
   let takenNotice = null;
+  // Set when Motion reports a booking made in the panel: {when, noun}. The bar then thanks the visitor.
+  let booked = null;
   const status = element(doc, "p", { class: "board-confirm-status", hidden: true });
   let checkTimer = null;
   const checkTimes = []; // clock times of checks sent, for the per-page limit
@@ -651,7 +693,10 @@ function renderBoard(root, initial, {
 
   const dispatch = (action) => {
     // Any step the visitor takes retires the "just taken" notice.
-    if (action?.type !== "feed" && action?.type !== "taken") takenNotice = null;
+    if (action?.type !== "feed" && action?.type !== "taken") {
+      takenNotice = null;
+      booked = null;
+    }
     if (action?.type === "feed" && action.seq !== undefined) {
       if (action.seq <= feedDrawn) return false;
       feedDrawn = action.seq;
@@ -1014,6 +1059,101 @@ function renderBoard(root, initial, {
     });
   };
 
+  /* The Motion panel: a modal dialog holding Motion's page for the chosen length and day. */
+
+  let panel = null; // {shell, frame, opener, inerted, overflow, slug, start, minutes}
+
+  const closePanel = ({ restoreFocus = true } = {}) => {
+    if (!panel) return;
+    const { shell, opener, inerted, overflow } = panel;
+    panel = null;
+    shell.remove();
+    for (const node of inerted) node.removeAttribute("inert");
+    doc.documentElement.style.overflow = overflow;
+    doc.removeEventListener("keydown", onPanelKey, true);
+    if (restoreFocus) (opener?.isConnected ? opener : confirm.querySelector(".board-confirm-button"))?.focus();
+  };
+
+  function onPanelKey(event) {
+    if (!panel) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePanel();
+    }
+  }
+
+  const openPanel = ({ href, eventName, date, slug, minutes, opener }) => {
+    closePanel({ restoreFocus: false });
+    // The panel hangs off <body>, outside the planner wrapper, so it names the planner surface itself.
+    const shell = element(doc, "div", { class: "board-dialog-shell", "data-surface": "planner" });
+    const box = element(doc, "div", { class: "board-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-dialog-title`, "aria-describedby": `${id}-dialog-time` });
+    const first = element(doc, "span", { class: "board-dialog-guard", tabindex: "0" });
+    const last = element(doc, "span", { class: "board-dialog-guard", tabindex: "0" });
+    const top = element(doc, "div", { class: "board-dialog-top" });
+    const title = element(doc, "h2", { class: "board-dialog-title", id: `${id}-dialog-title` }, "Confirm on my booking page");
+    const close = element(doc, "button", { type: "button", class: "board-dialog-close", "aria-label": "Close" }, "×");
+    top.append(title, close);
+    const device = shortWhen(date, deviceZone);
+    const sameZone = formatTime(date, deviceZone) === formatTime(date, state.timeZone) && localParts(date, deviceZone).key === localParts(date, state.timeZone).key;
+    const shown = sameZone ? `Your time: ${device}.` : `Your time: ${device} (${zoneShort(deviceZone, date)}, as the booking page shows it).`;
+    const time = element(doc, "p", { class: "board-dialog-time", id: `${id}-dialog-time` }, `${shown} Tap it below, then add your name and email.`);
+    const frame = element(doc, "iframe", { class: "board-dialog-frame", title: "Ian Helfrich’s booking page on Motion", referrerpolicy: "strict-origin-when-cross-origin" });
+    const bottom = element(doc, "p", { class: "board-dialog-bottom" });
+    const tab = element(doc, "a", { class: "board-dialog-tab", href, target: "_blank", rel: "noopener", "data-goatcounter-click": eventName }, "Open in a new tab instead");
+    tab.addEventListener("click", () => closePanel({ restoreFocus: false }));
+    bottom.append(tab);
+    box.append(top, time, frame, bottom);
+    shell.append(first, box, last);
+    shell.addEventListener("click", (event) => { if (event.target === shell) closePanel(); });
+    close.addEventListener("click", () => closePanel());
+    // Focus that leaves either end of the dialog (including out of the frame) wraps to the other end.
+    first.addEventListener("focus", () => tab.focus());
+    last.addEventListener("focus", () => close.focus());
+    const inerted = [...doc.body.children].filter((node) => node !== shell && !node.hasAttribute("inert"));
+    for (const node of inerted) node.setAttribute("inert", "");
+    const overflow = doc.documentElement.style.overflow;
+    doc.documentElement.style.overflow = "hidden";
+    doc.body.append(shell);
+    panel = { shell, frame, opener, inerted, overflow, slug, start: date.toISOString(), minutes };
+    doc.addEventListener("keydown", onPanelKey, true);
+    loadFrame(frame, href);
+    bindClickEvents(doc);
+    close.focus();
+  };
+
+  // Motion posts MOTION_BOOKING_CREATED to this page after a booking made in the panel. Only a
+  // message from Motion's own origin, while the panel is open, is believed.
+  view?.addEventListener?.("message", (event) => {
+    if (!panel || !isBookingMessage(event)) return;
+    const source = panel.frame.contentWindow;
+    if (source && event.source && event.source !== source) return;
+    const { slug, start, minutes } = panel;
+    booked = { when: timeRange(new Date(start), minutes, state.timeZone), noun: typeCopy(state.typeId).noun };
+    closePanel({ restoreFocus: false });
+    dispatch({ type: "taken", slug, start });
+    live.textContent = "You’re booked. Watch for the confirmation email with the Zoom link.";
+    confirm.querySelector(".board-booked-title")?.focus();
+  });
+
+  const drawBooked = () => {
+    const text = element(doc, "div", { class: "board-confirm-text" });
+    text.append(
+      element(doc, "p", { class: "board-confirm-kicker" }, "Booked"),
+      element(doc, "p", { class: "board-confirm-when board-booked-title", tabindex: "-1" }, "You’re booked."),
+      element(doc, "p", { class: "board-confirm-what" }, `${booked.noun}, ${booked.when}. Watch for the confirmation email with the Zoom link.`),
+    );
+    const done = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Done");
+    done.addEventListener("click", () => {
+      booked = null;
+      drawSelection();
+    });
+    const actions = element(doc, "div", { class: "board-confirm-actions" });
+    actions.append(done);
+    confirm.append(text, actions);
+    confirm.dataset.state = "booked";
+    confirm.hidden = false;
+  };
+
   const drawTaken = () => {
     const text = element(doc, "div", { class: "board-confirm-text" });
     text.append(
@@ -1048,7 +1188,8 @@ function renderBoard(root, initial, {
       checkState = null;
       paintStatus();
       shownSelection = null;
-      if (takenNotice) drawTaken();
+      if (booked) drawBooked();
+      else if (takenNotice) drawTaken();
       else confirm.hidden = true;
       return;
     }
@@ -1064,16 +1205,23 @@ function renderBoard(root, initial, {
     paintStatus();
     const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
     const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
+    const href = motionHref(length.href, date, deviceZone);
+    const eventName = info.events[state.minutes];
     const action = element(doc, "a", {
-      class: "board-confirm-button", href: length.href, target: "_blank", rel: "noopener",
-      "data-goatcounter-click": info.events[state.minutes],
-    }, "Book this time ");
-    const arrow = chevron("M5 11 11 5M6 5h5v5");
+      class: "board-confirm-button", href, target: "_blank", rel: "noopener", "aria-haspopup": "dialog",
+      "data-goatcounter-click": eventName,
+    }, "Continue to confirm ");
+    const arrow = chevron("m6 3 5 5-5 5");
     arrow.setAttribute("stroke-width", "1.6");
     action.append(arrow);
-    action.setAttribute("aria-label", `Book this time on Motion, opens in a new tab`);
+    // A plain click opens Motion in the panel; a modified or middle click keeps the new tab.
+    action.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openPanel({ href, eventName, date, slug: slugOf(length), minutes: state.minutes, opener: action });
+    });
     const note = element(doc, "p", { class: "board-confirm-note" },
-      `My booking page opens in a new tab. Pick ${formatDay(key)} at ${formatTime(date, state.timeZone)} there too, and the confirmation email follows with the Zoom link.`);
+      "Next: tap the same time on my booking page and add your name and email. It takes about a minute, and the confirmation email follows with the Zoom link.");
     const change = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Choose another time");
     change.addEventListener("click", () => {
       const was = state.selected;
