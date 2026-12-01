@@ -1053,7 +1053,7 @@ import { dualTime, readZone, saveZone, zoneShort } from "../../src/scripts/booki
 test("the confirm bar names Ian's time only when the visitor's zone shows another", () => {
   const evening = new Date("2026-12-09T23:30:00Z");
   assert.equal(dualTime(evening, CHI), "");
-  assert.equal(dualTime(evening, "America/Winnipeg"), "", "a zone that shows the same time adds nothing");
+  assert.equal(dualTime(evening, "Etc/GMT+6"), "", "a zone that shows the same time adds nothing");
   assert.equal(dualTime(evening, "America/New_York"), "6:30 PM your time · 5:30 PM for Ian");
   assert.equal(dualTime(evening, TOKYO), "Thu 8:30 AM your time · Wed 5:30 PM for Ian");
   assert.equal(zoneShort(CHI, NOW), "Chicago (CST)");
