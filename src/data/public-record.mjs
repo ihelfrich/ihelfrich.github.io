@@ -106,6 +106,24 @@ export const bookingLinks = Object.freeze([
   { id: "meeting", label: "Anything else", minutes: 30, href: "https://app.usemotion.com/meet/ianhelfrich/meeting", detail: "A general meeting for whatever the other four do not cover." },
 ].map((link) => Object.freeze(link)));
 
+/**
+ * Meeting types on the /book board, keyed by the availability feed's type ids. Labels and
+ * descriptions come from bookingLinks so both lists say the same thing. `color` names a token in
+ * src/styles/tokens.css; `events` gives each length's click-event id (for bookingEvent), keeping
+ * the existing ids for the lengths that existed before the board.
+ */
+const bookingTypeSpec = [
+  { id: "tutoring-session", link: "tutoring-session", color: "--p-blue-vivid", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
+  { id: "tutoring-intro", link: "tutoring-intro", color: "--p-violet-42", events: { 20: "tutoring-intro" } },
+  { id: "consulting-intro", link: "consulting", color: "--p-teal", events: { 30: "consulting", 60: "consulting-intro-60" } },
+  { id: "job-market", link: "job-market", color: "--p-oxide", events: { 30: "job-market", 60: "job-market-60" } },
+  { id: "meeting", link: "meeting", color: "--p-neutral-40", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
+];
+export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, color, events }) => {
+  const source = bookingLinks.find((entry) => entry.id === link);
+  return Object.freeze({ id, label: source.label, detail: source.detail, color, events: Object.freeze(events) });
+}));
+
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job
 // applications since September 5, 2026). Office phone numbers are left off the public site.
 export const referees = Object.freeze([
@@ -114,5 +132,5 @@ export const referees = Object.freeze([
   Object.freeze({ name: "David V. Anderson", title: "", institution: "Georgia Institute of Technology", email: "anderson@gatech.edu" }),
 ]);
 
-// Availability feed (contract version 1) that /book draws as a timetable. Leave empty to show only the plain links.
+// Availability feed that /book draws as a booking board (the page asks for contract version 2 with ?v=2). Leave empty to show only the plain links.
 export const availabilityFeedUrl = "https://script.google.com/macros/s/AKfycbz2e5oBGlMS4Nonugdd3RT8fHzVOW2ff1ORPRvDaN09FrHGjM2kUZKuOp9YALWTR9D67w/exec";

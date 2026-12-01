@@ -145,3 +145,225 @@ test("nearestOpen falls back to another length when the chosen one has no runs",
   for (const length of empty.types[0].lengths) length.runs = [];
   assert.equal(nearestOpen(empty, "tutoring-session", 60, {}, CHI), null);
 });
+
+/* Task 5: reducer and view */
+
+import { Window } from "happy-dom";
+import {
+  boardReducer, initialBoardState, liveFeed, mountBoard, presetRange, visibleStarts,
+} from "../../src/scripts/booking/board-view.mjs";
+
+const NOW = new Date(fixture.generated);
+const start = (overrides = {}) => ({ ...initialBoardState({ feed: fixture, timeZone: CHI, now: NOW }), ...overrides });
+const visibleIso = (state) => iso(visibleStarts(state));
+
+test("changing type picks its first length and clears selection", () => {
+  let state = start();
+  assert.equal(state.typeId, "tutoring-session");
+  assert.equal(state.minutes, 45);
+  state = boardReducer(state, { type: "select", start: "2026-12-08T15:00:00.000Z" });
+  assert.equal(state.selected, "2026-12-08T15:00:00.000Z");
+  state = boardReducer(state, { type: "type", typeId: "consulting-intro" });
+  assert.equal(state.typeId, "consulting-intro");
+  assert.equal(state.minutes, 30);
+  assert.equal(state.selected, null);
+  assert.equal(boardReducer(state, { type: "type", typeId: "nope" }), state, "an unknown type is ignored");
+});
+
+test("changing length clears a selection that no longer fits", () => {
+  let state = boardReducer(start(), { type: "select", start: "2026-12-08T16:00:00.000Z" });
+  state = boardReducer(state, { type: "length", minutes: 90 });
+  assert.equal(state.minutes, 90);
+  assert.equal(state.selected, "2026-12-08T16:00:00.000Z", "a start open at both lengths stays chosen");
+  state = boardReducer(state, { type: "select", start: "2026-12-08T22:00:00.000Z" });
+  state = boardReducer(state, { type: "length", minutes: 60 });
+  assert.equal(state.selected, "2026-12-08T22:00:00.000Z");
+  state = boardReducer(state, { type: "select", start: "2026-12-09T00:30:00.000Z" });
+  state = boardReducer(state, { type: "length", minutes: 90 });
+  assert.equal(state.selected, null, "a start not open at 90 minutes is cleared");
+  assert.equal(boardReducer(state, { type: "length", minutes: 75 }), state, "an unknown length is ignored");
+});
+
+test("a refreshed feed without the selected start clears it", () => {
+  let state = boardReducer(start(), { type: "select", start: "2026-12-10T20:00:00.000Z" });
+  const refreshed = clone();
+  refreshed.types[0].lengths[0].runs = [["2026-12-08T14:00:00Z", "2026-12-09T01:00:00Z"]];
+  state = boardReducer(state, { type: "feed", feed: refreshed, now: NOW });
+  assert.equal(state.selected, null);
+  const kept = boardReducer(boardReducer(start(), { type: "select", start: "2026-12-08T15:00:00.000Z" }), { type: "feed", feed: refreshed, now: NOW });
+  assert.equal(kept.selected, "2026-12-08T15:00:00.000Z");
+  const later = boardReducer(kept, { type: "feed", feed: refreshed, now: new Date("2026-12-08T15:00:00Z") });
+  assert.equal(later.selected, null, "a start that is no longer in the future is cleared");
+  assert.ok(visibleStarts(later).every((d) => d > new Date("2026-12-08T15:00:00Z")));
+});
+
+test("clearFilters restores the full week", () => {
+  const full = visibleIso(start());
+  let state = boardReducer(start(), { type: "filter", filters: { parts: ["evening"], weekdays: [2] } });
+  assert.ok(visibleIso(state).length > 0 && visibleIso(state).length < full.length);
+  state = boardReducer(state, { type: "select", start: visibleIso(state)[0] });
+  state = boardReducer(state, { type: "clearFilters" });
+  assert.deepEqual(state.filters, {});
+  assert.deepEqual(visibleIso(state), full);
+  assert.notEqual(state.selected, null, "a chosen time survives clearing filters");
+});
+
+test("week paging stops at the first and last week with starts", () => {
+  let state = boardReducer(start(), { type: "length", minutes: 60 });
+  assert.equal(state.week, "2026-12-07");
+  state = boardReducer(state, { type: "week", delta: -1 });
+  assert.equal(state.week, "2026-12-07");
+  state = boardReducer(state, { type: "week", delta: 1 });
+  assert.equal(state.week, "2026-12-14");
+  state = boardReducer(state, { type: "week", delta: 1 });
+  assert.equal(state.week, "2026-12-14");
+  state = boardReducer(state, { type: "length", minutes: 90 });
+  assert.equal(state.week, "2026-12-07", "a length with no starts in the shown week moves to one that has them");
+});
+
+test("filters judge the visitor's zone and presets cover this and next week", () => {
+  assert.deepEqual(presetRange("this-week", NOW, CHI), { from: "2026-12-07", to: "2026-12-13" });
+  assert.deepEqual(presetRange("next-week", NOW, CHI), { from: "2026-12-14", to: "2026-12-20" });
+  assert.deepEqual(presetRange("two-weeks", NOW, CHI), { from: "2026-12-07", to: "2026-12-20" });
+  assert.deepEqual(presetRange("all", NOW, CHI), {});
+  const state = boardReducer(start({ minutes: 60 }), { type: "filter", filters: { preset: "next-week", ...presetRange("next-week", NOW, CHI) } });
+  assert.equal(state.week, "2026-12-14", "a date filter moves the board to the week it shows");
+});
+
+test("liveFeed drops starts at or before now", () => {
+  const trimmed = liveFeed(fixture, new Date("2026-12-08T15:10:00Z"));
+  assert.deepEqual(trimmed.types[0].lengths[1].runs[0], ["2026-12-08T15:30:00.000Z", "2026-12-09T00:30:00Z"]);
+  assert.equal(liveFeed(fixture, new Date("2026-12-09T01:00:00Z")).types[0].lengths[0].runs.length, 2);
+  assert.equal(fixture.types[0].lengths[1].runs[0][0], "2026-12-08T15:00:00Z", "the input feed is not changed");
+});
+
+const COPY = {
+  types: {
+    "tutoring-session": { label: "Tutoring session", detail: "Tutoring.", color: "--p-blue-vivid", events: { 45: "booking-tutoring-session-45", 60: "booking-tutoring-session", 90: "booking-tutoring-session-90", 120: "booking-tutoring-session-120" } },
+    meeting: { label: "Anything else", detail: "Anything.", color: "--p-teal", events: { 15: "booking-meeting-15", 30: "booking-meeting", 60: "booking-meeting-60" } },
+  },
+};
+
+function page() {
+  const window = new Window({ url: "https://ihelfrich.github.io/book/" });
+  window.document.body.innerHTML = '<div id="links">five links</div><div id="board" hidden></div>';
+  return { window, root: window.document.getElementById("board"), fallback: window.document.getElementById("links") };
+}
+const change = (window, input) => { input.checked = true; input.dispatchEvent(new window.Event("change", { bubbles: true })); };
+
+test("a stale, invalid or version 1 feed leaves the plain links", () => {
+  const { window, root, fallback } = page();
+  assert.equal(mountBoard({ root, fallback, feed: fixture, now: new Date("2026-12-08T12:00:00Z") }), false);
+  assert.equal(mountBoard({ root, fallback, feed: { ...fixture, version: 1 }, now: NOW }), false);
+  assert.equal(mountBoard({ root, fallback, feed: { version: 2, ok: false, types: [] }, now: NOW }), false);
+  assert.equal(fallback.hidden, false);
+  assert.equal(root.hidden, true);
+  window.close();
+});
+
+test("the board draws bands with spoken labels and the confirm bar opens the matching Motion link", () => {
+  const { window, root, fallback } = page();
+  let binds = 0;
+  window.goatcounter = { bind_events: () => { binds += 1; } };
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  assert.ok(board);
+  assert.equal(fallback.hidden, true);
+  assert.equal(root.hidden, false);
+  assert.ok(binds >= 1);
+  assert.equal(root.querySelectorAll(".board-chip input").length, 5);
+  assert.equal(root.querySelector(".board-detail").textContent, "Tutoring.");
+  assert.deepEqual([...root.querySelectorAll(".board-segment span")].map((n) => n.textContent), ["45 min", "60 min", "90 min", "120 min"]);
+  assert.equal(root.querySelectorAll(".board-day").length, 7, "the week keeps all seven days");
+  assert.ok(root.querySelector('.board-day[data-day="2026-12-07"][data-empty]'), "a day with nothing open is dimmed, not hidden");
+  const band = root.querySelector('.board-day[data-day="2026-12-08"] .board-band');
+  assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 8:00 AM, 45 minutes");
+  assert.equal(root.querySelector(".board-confirm").hidden, true);
+
+  band.dispatchEvent(new window.FocusEvent("focus"));
+  band.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  band.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  band.dispatchEvent(new window.MouseEvent("click", { detail: 0, bubbles: true }));
+  assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z", "arrow keys step the block through open half hours");
+  const confirm = root.querySelector(".board-confirm");
+  assert.equal(confirm.hidden, false);
+  assert.equal(confirm.querySelector(".board-confirm-summary").textContent,
+    "Tuesday, December 8, 9:00 to 9:45 AM, Tutoring session, 45 minutes, on Zoom");
+  const link = confirm.querySelector("a");
+  assert.equal(link.getAttribute("href"), `${fixture.types[0].lengths[0].href}`);
+  assert.equal(link.getAttribute("target"), "_blank");
+  assert.equal(link.getAttribute("rel"), "noopener");
+  assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session-45");
+  assert.equal(root.querySelector('.board-time[data-start="2026-12-08T15:00:00.000Z"]').getAttribute("aria-pressed"), "true");
+
+  change(window, root.querySelector('.board-segment input[value="60"]'));
+  assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
+  assert.equal(confirm.querySelector("a").getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session");
+  assert.match(confirm.querySelector(".board-confirm-summary").textContent, /9:00 to 10:00 AM, Tutoring session, 60 minutes/);
+
+  change(window, root.querySelector('.board-chip input[value="meeting"]'));
+  assert.equal(board.state.selected, null, "a new type clears the chosen time");
+  assert.equal(confirm.hidden, true, "and hides the confirm bar");
+  assert.equal(root.querySelector(".board").style.getPropertyValue("--type-color"), "var(--p-teal)");
+  window.close();
+});
+
+test("a length with no open time shows a message and the nearest time at another length", () => {
+  const { window, root, fallback } = page();
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  change(window, root.querySelector('.board-segment input[value="120"]'));
+  const empty = root.querySelector(".board-empty");
+  assert.equal(empty.hidden, false);
+  assert.match(empty.textContent, /No 120-minute tutoring session is open/);
+  assert.match(empty.textContent, /nearest open time at 90 minutes is Tuesday, December 8, 10:00 AM/);
+  assert.equal(root.querySelector(".board-week").hidden, true);
+  empty.querySelector(".board-nearest").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.equal(board.state.minutes, 90);
+  assert.equal(board.state.selected, "2026-12-08T16:00:00.000Z");
+  assert.equal(root.querySelector(".board-confirm").hidden, false);
+  window.close();
+});
+
+test("filters that hide everything offer the nearest time and a clear button", () => {
+  const { window, root, fallback } = page();
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  const sunday = root.querySelector('button[data-key="weekdays"][data-value="0"]');
+  sunday.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.deepEqual(board.state.filters, { weekdays: [0] });
+  assert.equal(sunday.getAttribute("aria-pressed"), "true");
+  const empty = root.querySelector(".board-empty");
+  assert.equal(empty.hidden, false);
+  assert.match(empty.textContent, /No open times match these filters/);
+  assert.equal(root.querySelector(".board-filters .board-clear").hidden, false);
+  empty.querySelector(".board-clear").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.deepEqual(board.state.filters, {});
+  assert.equal(empty.hidden, true);
+  window.close();
+});
+
+test("week arrows page through the weeks with starts and stop at the ends", () => {
+  const { window, root, fallback } = page();
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  change(window, root.querySelector('.board-segment input[value="60"]'));
+  const [prev, next] = root.querySelectorAll(".board-page");
+  assert.equal(prev.disabled, true);
+  assert.equal(root.querySelector(".board-week-title").textContent, "Week of December 7 to 13");
+  next.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.equal(board.state.week, "2026-12-14");
+  assert.equal(next.disabled, true);
+  assert.equal(root.querySelectorAll(".board-list-day").length, 7, "the phone list shows the same week");
+  window.close();
+});
+
+test("a refreshed feed that drops the chosen time hides the confirm bar", () => {
+  const { window, root, fallback } = page();
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  root.querySelector('.board-time[data-start="2026-12-10T20:00:00.000Z"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.equal(root.querySelector(".board-confirm").hidden, false);
+  const refreshed = clone();
+  refreshed.types[0].lengths[0].runs = [["2026-12-08T14:00:00Z", "2026-12-09T01:00:00Z"]];
+  board.dispatch({ type: "feed", feed: refreshed, now: NOW });
+  assert.equal(board.state.selected, null);
+  assert.equal(root.querySelector(".board-confirm").hidden, true);
+  assert.equal(root.querySelector('.board-time[data-start="2026-12-10T20:00:00.000Z"]'), null);
+  window.close();
+});
