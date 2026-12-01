@@ -1152,3 +1152,33 @@ test("the tutoring entries carry the Wyzant hint, and a placed block gets a stam
     window.close();
   }
 });
+
+/* Deep links */
+
+import { deepLink } from "../../src/scripts/booking/board-view.mjs";
+
+test("?for= and &minutes= preselect the meeting and its length", () => {
+  assert.deepEqual(deepLink("?for=tutoring"), { typeId: "tutoring-session", minutes: undefined });
+  assert.deepEqual(deepLink("?for=intro"), { typeId: "tutoring-intro", minutes: undefined });
+  assert.deepEqual(deepLink("?for=consulting&minutes=60"), { typeId: "consulting-intro", minutes: 60 });
+  assert.deepEqual(deepLink("?for=job-market"), { typeId: "job-market", minutes: undefined });
+  assert.deepEqual(deepLink("?for=Other"), { typeId: "meeting", minutes: undefined });
+  assert.deepEqual(deepLink("?for=nonsense&minutes=abc"), { typeId: undefined, minutes: undefined });
+  assert.deepEqual(deepLink(""), { typeId: undefined, minutes: undefined });
+
+  const { window, root, fallback } = page();
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, ...deepLink("?for=job-market&minutes=60") });
+    assert.equal(board.state.typeId, "job-market");
+    assert.equal(board.state.minutes, 60);
+    assert.equal(root.querySelector(".board-chip input:checked").value, "job-market");
+    assert.equal(root.querySelector(".board-segment input:checked").value, "60");
+    const fallbackLength = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, ...deepLink("?for=consulting&minutes=45") });
+    assert.equal(fallbackLength.state.typeId, "consulting-intro");
+    assert.equal(fallbackLength.state.minutes, 30, "a length the meeting does not offer falls back to its usual one");
+    const plain = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, ...deepLink("?for=nonsense") });
+    assert.equal(plain.state.typeId, "tutoring-session");
+  } finally {
+    window.close();
+  }
+});

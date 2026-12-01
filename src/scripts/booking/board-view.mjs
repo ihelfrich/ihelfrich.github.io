@@ -75,12 +75,35 @@ function settle(state, { keepWeek = false } = {}) {
 }
 
 /** The board's first state: the feed's first type at its established length, no filters, no selection. */
-export function initialBoardState({ feed, timeZone = visitorTimeZone(), now = new Date(), typeId } = {}) {
+export function initialBoardState({ feed, timeZone = visitorTimeZone(), now = new Date(), typeId, minutes } = {}) {
   const live = liveFeed(feed, now);
   const type = findType(live, typeId) ?? live.types[0];
+  const length = type.lengths.find((entry) => entry.minutes === minutes) ?? establishedLength(type);
   return settle({
-    feed: live, timeZone, now, typeId: type.id, minutes: establishedLength(type).minutes, filters: {}, week: null, selected: null, taken: [],
+    feed: live, timeZone, now, typeId: type.id, minutes: length.minutes, filters: {}, week: null, selected: null, taken: [],
   });
+}
+
+/** Short names a link may use in ?for=, mapped to the feed's type ids. */
+export const DEEP_LINK_TYPES = Object.freeze({
+  tutoring: "tutoring-session", intro: "tutoring-intro", consulting: "consulting-intro", "job-market": "job-market", other: "meeting",
+});
+
+/**
+ * The meeting a link asks for: ?for=tutoring|intro|consulting|job-market|other, with an optional
+ * &minutes=. Returns {typeId, minutes}, each undefined when absent or unknown.
+ */
+export function deepLink(search = "") {
+  let params;
+  try {
+    params = new URLSearchParams(search);
+  } catch {
+    return {};
+  }
+  const typeId = DEEP_LINK_TYPES[(params.get("for") ?? "").trim().toLowerCase()];
+  const raw = params.get("minutes");
+  const minutes = raw && /^\d{1,3}$/.test(raw.trim()) ? Number(raw.trim()) : undefined;
+  return { typeId, minutes };
 }
 
 /**
@@ -560,12 +583,12 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = FEED_TIMEOUT_MS, fetchImpl, clock = () => new Date(),
   checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3, deviceZone = visitorTimeZone(), loadFrame,
-  zoneStorage, onZone,
+  zoneStorage, onZone, typeId, minutes,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
-    controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
+    controller = renderBoard(root, initialBoardState({ feed, timeZone, now, typeId, minutes }), {
       copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute, deviceZone, loadFrame, zoneStorage, onZone,
     });
   } catch {

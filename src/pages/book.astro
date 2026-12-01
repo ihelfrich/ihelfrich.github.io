@@ -94,7 +94,7 @@ const boardCopy = {
 </Base>
 
 <script>
-  import { bootBoard, mountBoard, readZone, watchEngagement, zoneName } from "../scripts/booking/board-view.mjs";
+  import { bootBoard, deepLink, mountBoard, readZone, watchEngagement, zoneName } from "../scripts/booking/board-view.mjs";
   import { visitorTimeZone } from "../scripts/booking/board.mjs";
 
   const store = (name: "sessionStorage" | "localStorage") => {
@@ -115,6 +115,8 @@ const boardCopy = {
     const showZone = (zone: string) => { if (zoneLine) zoneLine.textContent = `Times shown in ${zoneName(zone).name}`; };
     showZone(timeZone);
     if (!root) return;
+    // ?for=tutoring|intro|consulting|job-market|other and &minutes= preselect the meeting.
+    const { typeId, minutes } = deepLink(location.search);
     // Only a click or keyboard focus on the plain links counts as choosing them; hover does not.
     const engaged = watchEngagement(fallback);
     let copy = {};
@@ -129,7 +131,7 @@ const boardCopy = {
       root.removeAttribute("data-loading");
       root.removeAttribute("aria-busy");
       // The fixture is a fixed snapshot; draw it as of its own generation time.
-      mountBoard({ root, fallback, feed, now: new Date(feed.generated), copy, timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone });
+      mountBoard({ root, fallback, feed, now: new Date(feed.generated), copy, timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes });
       return;
     }
     if (!root.dataset.feedUrl) return;
@@ -137,7 +139,7 @@ const boardCopy = {
     url.searchParams.set("v", "2");
     await bootBoard({
       root, fallback, feedUrl: url.href, copy, storage: store("sessionStorage"), engaged,
-      timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone,
+      timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes,
     });
   }
 
