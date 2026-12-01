@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, openStarts, snapStart, weeksOf,
+  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, needsRefresh, openStarts, snapStart, weeksOf,
 } from "../../src/scripts/booking/board.mjs";
 import { localParts } from "../../src/scripts/booking/timetable.mjs";
 
@@ -34,6 +34,28 @@ test("rejects version 1 and malformed runs", () => {
   const junk = clone();
   junk.types[0].lengths[0].runs = [["not a date", "2026-12-09T16:00:00Z"]];
   assert.equal(isValidBoardFeed(junk), false);
+});
+
+test("rejects a feed whose step is not 30 and runs longer than its days", () => {
+  assert.equal(isValidBoardFeed({ ...fixture, step: 15 }), false);
+  assert.equal(isValidBoardFeed({ ...fixture, step: undefined }), false);
+  assert.equal(isValidBoardFeed({ ...fixture, days: undefined }), false);
+  const long = clone();
+  long.types[0].lengths[0].runs = [["2026-12-08T14:00:00Z", "2027-01-05T14:30:00Z"]]; // 28 days and 30 minutes
+  assert.equal(isValidBoardFeed(long), false);
+  long.types[0].lengths[0].runs = [["2026-12-08T14:00:00Z", "2027-01-05T14:00:00Z"]]; // exactly 28 days
+  assert.equal(isValidBoardFeed(long), true);
+});
+
+test("needsRefresh when the Chicago date changed or the feed is over 30 minutes old", () => {
+  const mounted = new Date("2026-12-08T20:00:00Z");
+  const generated = "2026-12-08T19:55:00Z";
+  assert.equal(needsRefresh(mounted, generated, new Date("2026-12-08T20:20:00Z")), false);
+  assert.equal(needsRefresh(mounted, generated, new Date("2026-12-08T20:26:00Z")), true, "feed older than 30 minutes");
+  const lateGenerated = "2026-12-09T05:50:00Z"; // 11:50 PM Chicago on the 8th
+  assert.equal(needsRefresh(new Date("2026-12-09T05:55:00Z"), lateGenerated, new Date("2026-12-09T06:05:00Z")), true, "midnight in Chicago passed");
+  assert.equal(needsRefresh(mounted, generated, new Date("2026-12-08T20:00:00Z"), "Asia/Tokyo"), false);
+  assert.equal(needsRefresh(mounted, "garbage", mounted), true);
 });
 
 test("expands runs across the March 14 2027 DST change into 30-minute steps", () => {
@@ -157,10 +179,16 @@ const NOW = new Date(fixture.generated);
 const start = (overrides = {}) => ({ ...initialBoardState({ feed: fixture, timeZone: CHI, now: NOW }), ...overrides });
 const visibleIso = (state) => iso(visibleStarts(state));
 
-test("changing type picks its first length and clears selection", () => {
+test("opening state is the established length; changing type picks that type's established length", () => {
   let state = start();
   assert.equal(state.typeId, "tutoring-session");
-  assert.equal(state.minutes, 45);
+  assert.equal(state.minutes, 60, "Tutoring session opens at 60, not its first length of 45");
+  for (const [typeId, minutes] of [["tutoring-intro", 20], ["consulting-intro", 30], ["job-market", 30], ["meeting", 30], ["tutoring-session", 60]]) {
+    assert.equal(boardReducer(state, { type: "type", typeId }).minutes, minutes, typeId);
+  }
+  const noSlug = clone();
+  for (const length of noSlug.types[0].lengths) length.href = length.href.replace(/tutoring-session$/, "tutoring-session-60");
+  assert.equal(initialBoardState({ feed: noSlug, timeZone: CHI, now: NOW }).minutes, 45, "falls back to the first length");
   state = boardReducer(state, { type: "select", start: "2026-12-08T15:00:00.000Z" });
   assert.equal(state.selected, "2026-12-08T15:00:00.000Z");
   state = boardReducer(state, { type: "type", typeId: "consulting-intro" });
@@ -273,6 +301,8 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(root.querySelectorAll(".board-chip input").length, 5);
   assert.equal(root.querySelector(".board-detail").textContent, "Tutoring.");
   assert.deepEqual([...root.querySelectorAll(".board-segment span")].map((n) => n.textContent), ["45 min", "60 min", "90 min", "120 min"]);
+  assert.equal(root.querySelector(".board-segment input:checked").value, "60", "the board opens on the established 60 minutes");
+  change(window, root.querySelector('.board-segment input[value="45"]'));
   assert.equal(root.querySelectorAll(".board-day").length, 7, "the week keeps all seven days");
   assert.ok(root.querySelector('.board-day[data-day="2026-12-07"][data-empty]'), "a day with nothing open is dimmed, not hidden");
   const band = root.querySelector('.board-day[data-day="2026-12-08"] .board-band');
@@ -294,6 +324,8 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(link.getAttribute("rel"), "noopener");
   assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session-45");
   assert.equal(root.querySelector('.board-time[data-start="2026-12-08T15:00:00.000Z"]').getAttribute("aria-pressed"), "true");
+  assert.equal(band.getAttribute("aria-pressed"), "true", "the band holding the chosen start is pressed");
+  assert.equal(root.querySelector('.board-day[data-day="2026-12-09"] .board-band').getAttribute("aria-pressed"), "false");
 
   change(window, root.querySelector('.board-segment input[value="60"]'));
   assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
@@ -357,6 +389,7 @@ test("week arrows page through the weeks with starts and stop at the ends", () =
 test("a refreshed feed that drops the chosen time hides the confirm bar", () => {
   const { window, root, fallback } = page();
   const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  change(window, root.querySelector('.board-segment input[value="45"]'));
   root.querySelector('.board-time[data-start="2026-12-10T20:00:00.000Z"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.equal(root.querySelector(".board-confirm").hidden, false);
   const refreshed = clone();
@@ -366,4 +399,40 @@ test("a refreshed feed that drops the chosen time hides the confirm bar", () => 
   assert.equal(root.querySelector(".board-confirm").hidden, true);
   assert.equal(root.querySelector('.board-time[data-start="2026-12-10T20:00:00.000Z"]'), null);
   window.close();
+});
+
+test("returning to the tab refetches an old feed, redraws, and falls back to plain links when it cannot", async () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  let visible = "visible";
+  Object.defineProperty(doc, "visibilityState", { get: () => visible, configurable: true });
+  let clock = NOW.getTime();
+  try {
+    let reply = null;
+    let calls = 0;
+    const fetchImpl = async () => { calls += 1; return reply ? { ok: true, json: async () => reply } : { ok: false }; };
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: "https://example.test/feed?v=2", fetchImpl, clock: () => new Date(clock) });
+    const fire = async () => { doc.dispatchEvent(new window.Event("visibilitychange")); await new Promise((r) => setTimeout(r, 10)); };
+    clock += 10 * 6e4;
+    await fire();
+    assert.equal(calls, 0, "a feed ten minutes old is left alone");
+    clock += 25 * 6e4; // 35 minutes after generation
+    await fire();
+    assert.equal(calls, 1);
+    assert.equal(root.hidden, false, "a failed refetch keeps a still-fresh board");
+    reply = { ...clone(), generated: new Date(clock).toISOString() };
+    await fire();
+    assert.equal(calls, 2);
+    assert.equal(board.state.now.getTime(), clock, "the reducer received the new now");
+    clock += 31 * 6e4;
+    reply = null;
+    await fire();
+    assert.equal(calls, 3);
+    clock += 6 * 36e5;
+    await fire();
+    assert.equal(root.hidden, true, "a failed refetch with a stale feed shows the plain links");
+    assert.equal(fallback.hidden, false);
+  } finally {
+    window.close();
+  }
 });

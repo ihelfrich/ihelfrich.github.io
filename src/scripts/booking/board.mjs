@@ -12,6 +12,7 @@ const STEP_MS = STEP_MINUTES * 6e4;
 const RUN_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 864e5;
+const REFRESH_AFTER_MS = 30 * 6e4;
 
 const parseStart = (value) => (typeof value === "string" && RUN_PATTERN.test(value) ? Date.parse(value) : NaN);
 const onGrid = (ms) => Number.isFinite(ms) && ms % STEP_MS === 0;
@@ -25,6 +26,8 @@ const weekdayOfKey = (key) => {
 export function isValidBoardFeed(feed) {
   if (!feed || typeof feed !== "object") return false;
   if (feed.version !== BOARD_FEED_VERSION || feed.ok !== true) return false;
+  if (feed.step !== STEP_MINUTES) return false;
+  if (!Number.isFinite(feed.days) || feed.days <= 0) return false;
   if (typeof feed.generated !== "string" || Number.isNaN(Date.parse(feed.generated))) return false;
   if (!Array.isArray(feed.types) || feed.types.length === 0) return false;
   return feed.types.every((type) =>
@@ -41,8 +44,23 @@ export function isValidBoardFeed(feed) {
       && length.runs.every((run) => {
         if (!Array.isArray(run) || run.length !== 2) return false;
         const [first, last] = run.map(parseStart);
-        return onGrid(first) && onGrid(last) && last >= first;
+        return onGrid(first) && onGrid(last) && last >= first && last - first <= feed.days * DAY_MS;
       })));
+}
+
+/** The length a type is known by: the one whose link slug is the type id itself, else its first. */
+export function establishedLength(type) {
+  return type.lengths.find((length) => length.href.slice(MOTION_PREFIX.length) === type.id) ?? type.lengths[0];
+}
+
+/**
+ * Whether a board drawn at `mountedAt` from a feed generated at `generated` should be refetched at
+ * `now`: the Chicago date has changed since mounting, or the feed is over 30 minutes old.
+ */
+export function needsRefresh(mountedAt, generated, now, timeZone = "America/Chicago") {
+  const age = now.getTime() - Date.parse(generated);
+  if (!Number.isFinite(age) || age > REFRESH_AFTER_MS) return true;
+  return localParts(now, timeZone).key !== localParts(mountedAt, timeZone).key;
 }
 
 /** Every start from first through last, `stepMinutes` apart, as ascending unique Dates. */

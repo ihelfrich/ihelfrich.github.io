@@ -4,7 +4,7 @@
 // here runs and the page keeps its plain Motion links.
 
 import {
-  applyFilters, bandsByDay, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, openStarts,
+  applyFilters, bandsByDay, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
   snapStart, STEP_MINUTES, visitorTimeZone, weekOf, weeksOf,
 } from "./board.mjs";
 import { bindClickEvents, formatDay, formatTime, formatUpdated } from "./timetable.mjs";
@@ -74,12 +74,12 @@ function settle(state, { keepWeek = false } = {}) {
   return { ...state, selected, week };
 }
 
-/** The board's first state: the feed's first type at its first length, no filters, no selection. */
+/** The board's first state: the feed's first type at its established length, no filters, no selection. */
 export function initialBoardState({ feed, timeZone = visitorTimeZone(), now = new Date(), typeId } = {}) {
   const live = liveFeed(feed, now);
   const type = findType(live, typeId) ?? live.types[0];
   return settle({
-    feed: live, timeZone, now, typeId: type.id, minutes: type.lengths[0].minutes, filters: {}, week: null, selected: null,
+    feed: live, timeZone, now, typeId: type.id, minutes: establishedLength(type).minutes, filters: {}, week: null, selected: null,
   });
 }
 
@@ -93,7 +93,7 @@ export function boardReducer(state, action) {
     case "type": {
       const type = findType(state.feed, action.typeId);
       if (!type) return state;
-      return settle({ ...state, typeId: type.id, minutes: type.lengths[0].minutes, selected: null });
+      return settle({ ...state, typeId: type.id, minutes: establishedLength(type).minutes, selected: null });
     }
     case "length": {
       if (!findType(state.feed, state.typeId)?.lengths.some((length) => length.minutes === action.minutes)) return state;
@@ -127,7 +127,7 @@ export function boardReducer(state, action) {
       const now = action.now ?? state.now;
       const feed = liveFeed(action.feed, now);
       const type = findType(feed, state.typeId) ?? feed.types[0];
-      const minutes = type.lengths.some((length) => length.minutes === state.minutes) ? state.minutes : type.lengths[0].minutes;
+      const minutes = type.lengths.some((length) => length.minutes === state.minutes) ? state.minutes : establishedLength(type).minutes;
       return settle({ ...state, feed, now, typeId: type.id, minutes }, { keepWeek: true });
     }
     case "jump": {
@@ -240,7 +240,9 @@ export async function loadBoardFeed(url, { timeoutMs = 2500, fetchImpl = globalT
  * Returns a controller ({dispatch, state}) when drawn, or false when the feed is invalid or stale,
  * leaving the page untouched.
  */
-export function mountBoard({ root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {} }) {
+export function mountBoard({
+  root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(),
+}) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
@@ -253,7 +255,38 @@ export function mountBoard({ root, fallback, feed, timeZone = visitorTimeZone(),
   root.hidden = false;
   if (fallback) fallback.hidden = true;
   bindClickEvents(root.ownerDocument);
+  if (feedUrl) watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock, mountedAt: now, generated: feed.generated });
   return controller;
+}
+
+// When the tab becomes visible again, refetches the feed if the Chicago date has changed since
+// the board was drawn or the feed is over 30 minutes old. A failed refresh keeps the board
+// unless its feed has gone stale, in which case the plain links return.
+function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock, mountedAt, generated }) {
+  const doc = root.ownerDocument;
+  let busy = false;
+  doc.addEventListener("visibilitychange", async () => {
+    if (doc.visibilityState !== "visible" || busy) return;
+    const now = clock();
+    if (!needsRefresh(mountedAt, generated, now)) return;
+    busy = true;
+    try {
+      const fresh = await loadBoardFeed(feedUrl, { timeoutMs, ...(fetchImpl ? { fetchImpl } : {}) });
+      const at = clock();
+      if (fresh && isFreshFeed(fresh, at)) {
+        controller.dispatch({ type: "feed", feed: fresh, now: at });
+        mountedAt = at;
+        generated = fresh.generated;
+        root.hidden = false;
+        if (fallback) fallback.hidden = true;
+      } else if (!isFreshFeed({ generated }, at)) {
+        root.hidden = true;
+        if (fallback) fallback.hidden = false;
+      }
+    } finally {
+      busy = false;
+    }
+  });
 }
 
 function renderBoard(root, initial, { copy, generated, days }) {
@@ -479,8 +512,8 @@ function renderBoard(root, initial, { copy, generated, days }) {
       chosen.append(element(doc, "span", { class: "board-block-time" }));
       for (const [index, band] of dayBands.entries()) {
         const button = element(doc, "button", {
-          type: "button", class: "board-band", "data-start": band.start.toISOString(),
-          "aria-label": startLabel(band.start, state.minutes, state.timeZone), "aria-describedby": `${id}-hint`,
+          type: "button", class: "board-band", "data-start": band.start.toISOString(), "data-last": band.starts.at(-1).toISOString(),
+          "aria-pressed": "false", "aria-label": startLabel(band.start, state.minutes, state.timeZone), "aria-describedby": `${id}-hint`,
         });
         button.style.setProperty("--delay", `${Math.min(offset * 30 + index * 20, 240)}ms`);
         const at = minutesOfDay(band.start, state.timeZone);
@@ -596,7 +629,10 @@ function renderBoard(root, initial, { copy, generated, days }) {
   const drawSelection = () => {
     for (const { chosen } of tracks.values()) chosen.hidden = true;
     for (const button of list.querySelectorAll(".board-time")) button.setAttribute("aria-pressed", String(button.dataset.start === state.selected));
-    for (const button of week.querySelectorAll(".board-band")) button.removeAttribute("aria-pressed");
+    for (const button of week.querySelectorAll(".board-band")) {
+      const holds = state.selected !== null && state.selected >= button.dataset.start && state.selected <= button.dataset.last;
+      button.setAttribute("aria-pressed", String(holds));
+    }
     confirm.replaceChildren();
     if (!state.selected) {
       confirm.hidden = true;

@@ -85,6 +85,7 @@ const boardCopy = {
     for (const name of ["pointerover", "focusin", "touchstart"]) fallback?.addEventListener(name, engage, { once: true, passive: true });
 
     let feed = null;
+    let feedUrl;
     let now = new Date();
     if (import.meta.env.DEV && new URLSearchParams(location.search).has("fixture")) {
       feed = (await import("../data/booking-fixture-v2.json")).default;
@@ -93,11 +94,12 @@ const boardCopy = {
     } else if (root.dataset.feedUrl) {
       const url = new URL(root.dataset.feedUrl);
       url.searchParams.set("v", "2");
-      feed = await loadBoardFeed(url.href, { timeoutMs: 2500 });
+      feedUrl = url.href;
+      feed = await loadBoardFeed(feedUrl, { timeoutMs: 2500 });
       now = new Date();
     }
     if (!feed || engaged) return;
-    mountBoard({ root, fallback, feed, now, copy });
+    mountBoard({ root, fallback, feed, now, copy, feedUrl });
   }
 
   start().catch(() => {});
