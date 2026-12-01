@@ -319,7 +319,9 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(root.querySelector(".board-fold").textContent, "Mon, Fri–Sun: nothing open", "the empty days fold into one quiet line");
   assert.equal(root.querySelector(".board-list-fold").textContent, "Mon, Fri–Sun: nothing open", "on the phone list too");
   const band = root.querySelector('.board-day[data-day="2026-12-08"] .board-band');
-  assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 8:00 AM, 45 minutes");
+  assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 8:00 AM, 45 minutes, 1 of 23 starts", "the band says where in it the block sits");
+  assert.equal(root.querySelector('.board-day[data-day="2026-12-08"] .board-daycount').textContent, "23 times", "each day label counts its open times");
+  assert.match(root.querySelector(".board-list-day .board-list-date").textContent, /^Tuesday, December 8 · 23 times$/);
   assert.equal(root.querySelector(".board-confirm").hidden, true);
 
   band.dispatchEvent(new window.FocusEvent("focus"));
@@ -1096,4 +1098,32 @@ test("the zone chip changes the zone, remembers it, and the confirm bar shows bo
   assert.equal(readZone(memoryStorage({ "book-zone": "Mars/Olympus" })), null, "an unknown zone is ignored");
   assert.equal(readZone({ getItem: () => { throw new Error("blocked"); } }), null);
   assert.doesNotThrow(() => saveZone({ setItem: () => { throw new Error("full"); } }, TOKYO));
+});
+
+/* Grid readability */
+
+test("no label on the booking page is smaller than 0.75rem, and empty days are not faded with opacity", () => {
+  const source = readFileSync(new URL("../../src/pages/book.astro", import.meta.url), "utf8");
+  const styles = source.slice(source.indexOf("<style>"));
+  const sizes = [
+    ...[...styles.matchAll(/(?<![-\w])font:\s*[^;]*?(\d*\.?\d+)rem/g)].map((m) => Number(m[1])),
+    ...[...styles.matchAll(/font-size:\s*(\d*\.?\d+)rem/g)].map((m) => Number(m[1])),
+  ];
+  assert.ok(sizes.length > 20);
+  assert.deepEqual(sizes.filter((size) => size < 0.75), []);
+  assert.doesNotMatch(styles, /data-empty[^{]*\{[^}]*opacity/);
+});
+
+test("arrow keys announce each start with its place in the band", () => {
+  const { window, root, fallback } = page();
+  try {
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY });
+    const band = root.querySelector('.board-day[data-day="2026-12-08"] .board-band');
+    band.dispatchEvent(new window.FocusEvent("focus"));
+    band.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    assert.equal(band.getAttribute("aria-label"), "Tuesday December 8, 9:30 AM, 60 minutes, 2 of 20 starts");
+    assert.equal(root.querySelector('.board > p[aria-live="polite"]').textContent, "Tuesday December 8, 9:30 AM, 60 minutes, 2 of 20 starts");
+  } finally {
+    window.close();
+  }
 });

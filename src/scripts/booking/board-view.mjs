@@ -800,6 +800,7 @@ function renderBoard(root, initial, {
   let drawnAt = initial.now;
   let cursor = null; // ms of the start the keyboard block sits on
   let weekStarts = [];
+  let spoken = (date) => startLabel(date, state.minutes, state.timeZone);
   const tracks = new Map(); // day key -> {track, ghost, chosen}
 
   const dispatch = (action) => {
@@ -965,6 +966,15 @@ function renderBoard(root, initial, {
     scale.append(ticks);
     week.append(scale);
 
+    // Spoken name of a start on the grid, with its place in its band: "…, 2 of 5 starts".
+    const weekBands = [...bands.values()].flat();
+    spoken = (date) => {
+      const base = startLabel(date, state.minutes, state.timeZone);
+      const band = weekBands.find((entry) => entry.starts.some((at) => at.getTime() === date.getTime()));
+      if (!band) return base;
+      const place = band.starts.findIndex((at) => at.getTime() === date.getTime()) + 1;
+      return `${base}, ${place} of ${band.starts.length} start${band.starts.length === 1 ? "" : "s"}`;
+    };
     // Days with nothing open fold into one quiet line after the open ones, which keep their order.
     const emptyOffsets = [];
     for (let offset = 0; offset < 7; offset += 1) {
@@ -980,7 +990,9 @@ function renderBoard(root, initial, {
       const name = element(doc, "span", { class: "board-day-label" });
       const weekday = element(doc, "span", { class: "board-weekday" }, label.split(", ")[0].slice(0, 3));
       if (isToday) weekday.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
-      name.append(weekday, element(doc, "span", { class: "board-daynum" }, String(Number(key.slice(8)))));
+      const count = dayBands.reduce((sum, band) => sum + band.starts.length, 0);
+      const countWords = `${count} time${count === 1 ? "" : "s"}`;
+      name.append(weekday, element(doc, "span", { class: "board-daynum" }, String(Number(key.slice(8)))), element(doc, "span", { class: "board-daycount" }, countWords));
       const track = element(doc, "div", { class: "board-track" });
       const ghost = element(doc, "div", { class: "board-block board-ghost", hidden: true, "aria-hidden": "true" });
       ghost.append(element(doc, "span", { class: "board-block-time" }));
@@ -989,7 +1001,7 @@ function renderBoard(root, initial, {
       for (const [index, band] of dayBands.entries()) {
         const button = element(doc, "button", {
           type: "button", class: "board-band", "data-start": band.start.toISOString(), "data-last": band.starts.at(-1).toISOString(),
-          "aria-pressed": "false", "aria-label": startLabel(band.start, state.minutes, state.timeZone), "aria-describedby": `${id}-hint`,
+          "aria-pressed": "false", "aria-label": spoken(band.start), "aria-describedby": `${id}-hint`,
         });
         button.style.setProperty("--delay", `${Math.min(offset * 45 + index * 20, 320)}ms`);
         const at = minutesOfDay(band.start, state.timeZone);
@@ -1008,6 +1020,7 @@ function renderBoard(root, initial, {
       const item = element(doc, "li", { class: "board-list-day" });
       const heading = element(doc, "h3", { class: "board-list-date" }, label);
       if (isToday) heading.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
+      heading.append(" ", element(doc, "span", { class: "board-list-count" }, `· ${countWords}`));
       item.append(heading);
       const times = element(doc, "div", { class: "board-list-times" });
       for (const date of dayBands.flatMap((band) => band.starts)) {
@@ -1063,7 +1076,7 @@ function renderBoard(root, initial, {
     };
     button.addEventListener("pointermove", (event) => {
       const date = startAt(event.clientX);
-      button.setAttribute("aria-label", startLabel(date, state.minutes, state.timeZone));
+      button.setAttribute("aria-label", spoken(date));
       hover(date);
     });
     button.addEventListener("pointerleave", () => { ghost.hidden = true; });
@@ -1074,7 +1087,7 @@ function renderBoard(root, initial, {
         cursor = (chosen ?? band.starts[0]).getTime();
       }
       const date = new Date(cursor);
-      button.setAttribute("aria-label", startLabel(date, state.minutes, state.timeZone));
+      button.setAttribute("aria-label", spoken(date));
       hover(date);
     });
     button.addEventListener("blur", () => { ghost.hidden = true; });
@@ -1094,7 +1107,7 @@ function renderBoard(root, initial, {
       const date = weekStarts[target];
       if (!date) return;
       cursor = date.getTime();
-      const label = startLabel(date, state.minutes, state.timeZone);
+      const label = spoken(date);
       const key = localParts(date, state.timeZone).key;
       const holder = [...week.querySelectorAll(`.board-day[data-day="${key}"] .board-band`)]
         .filter((candidate) => Date.parse(candidate.dataset.start) <= cursor).at(-1);
