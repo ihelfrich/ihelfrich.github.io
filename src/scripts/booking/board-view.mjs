@@ -175,7 +175,7 @@ const formatWeek = (monday) => {
 
 const formatHour = (minutes) => {
   const hour = Math.floor(minutes / 60) % 24;
-  if (hour === 0) return "12 AM";
+  if (hour === 0) return "Midnight";
   if (hour === 12) return "Noon";
   return hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
 };
@@ -199,13 +199,53 @@ export function hourSpan(starts, minutes, timeZone) {
   return { from, to };
 }
 
+/** "1 hour", "2 hours", "45 minutes": a length as the confirm bar names it. */
+export function lengthWords(minutes) {
+  if (minutes === 60) return "1 hour";
+  if (minutes % 60 === 0) return `${minutes / 60} hours`;
+  return `${minutes} minutes`;
+}
+
+/** "45 min", "1 hour", "2 hours": a length on its button. */
+export function lengthShort(minutes) {
+  if (minutes === 60) return "1 hour";
+  if (minutes % 60 === 0) return `${minutes / 60} hours`;
+  return `${minutes} min`;
+}
+
+const HOUR_WORDS = ["", "one", "two", "three", "four"];
+/** "one-hour", "two-hour", "45-minute": a length before a noun. */
+export function lengthAdjective(minutes) {
+  if (minutes % 60 === 0 && HOUR_WORDS[minutes / 60]) return `${HOUR_WORDS[minutes / 60]}-hour`;
+  return `${minutes}-minute`;
+}
+
+/**
+ * A visitor's zone in friendly words: {name: "Chicago time", abbreviation: "CST"}. Zones without a
+ * city (UTC, Etc/...) fall back to their abbreviation or "your time zone"; never a raw IANA id.
+ */
+export function zoneName(timeZone, date = new Date()) {
+  let abbreviation = "";
+  try {
+    abbreviation = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }).formatToParts(date)
+      .find((part) => part.type === "timeZoneName")?.value ?? "";
+  } catch {
+    abbreviation = "";
+  }
+  const parts = String(timeZone ?? "").split("/");
+  const city = parts.length > 1 && parts[0] !== "Etc" ? parts.at(-1).replace(/_/g, " ") : "";
+  if (city) return { name: `${city} time`, abbreviation };
+  return { name: abbreviation || "your time zone", abbreviation: "" };
+}
+
 /* DOM layer */
 
 const PARTS = [["morning", "Morning", "before noon"], ["afternoon", "Afternoon", "noon to 5 PM"], ["evening", "Evening", "after 5 PM"]];
-const WEEKDAYS = [[1, "Mon", "Monday"], [2, "Tue", "Tuesday"], [3, "Wed", "Wednesday"], [4, "Thu", "Thursday"], [5, "Fri", "Friday"], [6, "Sat", "Saturday"], [0, "Sun", "Sunday"]];
-const PRESETS = [["this-week", "This week"], ["next-week", "Next week"], ["two-weeks", "Next two weeks"], ["all", "All four weeks"], ["custom", "Custom"]];
+const WEEKDAYS = [[1, "Mo", "Monday"], [2, "Tu", "Tuesday"], [3, "We", "Wednesday"], [4, "Th", "Thursday"], [5, "Fr", "Friday"], [6, "Sa", "Saturday"], [0, "Su", "Sunday"]];
+const PRESETS = [["this-week", "This week"], ["next-week", "Next week"], ["two-weeks", "Next two weeks"], ["all", "All four weeks"], ["custom", "Custom range"]];
 
 let boardCount = 0;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 function element(doc, tag, attributes = {}, text) {
   const node = doc.createElement(tag);
@@ -236,7 +276,8 @@ export async function loadBoardFeed(url, { timeoutMs = 2500, fetchImpl = globalT
 /**
  * Draws the board into `root` and hides `fallback`. `copy.intro` is an optional opening sentence;
  * `copy.types` maps a feed type id to
- * {label, detail, color (a token name such as "--p-blue-vivid"), events: {minutes: event name}}.
+ * {label, noun (the proper name used in sentences, defaulting to label), detail, color (a token
+ * name such as "--p-blue-vivid"), events: {minutes: event name}}.
  * Returns a controller ({dispatch, state}) when drawn, or false when the feed is invalid or stale,
  * leaving the page untouched.
  */
@@ -289,38 +330,74 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
   });
 }
 
+
 function renderBoard(root, initial, { copy, generated, days }) {
   const doc = root.ownerDocument;
+  const view = doc.defaultView;
   const id = `board-${(boardCount += 1)}`;
   let state = initial;
   const typeCopy = (typeId) => {
     const fromFeed = findType(state.feed, typeId);
     const extra = copy.types?.[typeId] ?? {};
-    return { label: extra.label ?? fromFeed?.label ?? typeId, detail: extra.detail ?? "", color: extra.color, events: extra.events ?? {} };
+    const label = extra.label ?? fromFeed?.label ?? typeId;
+    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", color: extra.color, events: extra.events ?? {} };
   };
   const lengthOf = () => findType(state.feed, state.typeId).lengths.find((length) => length.minutes === state.minutes);
+  const zone = zoneName(state.timeZone, state.now);
+  const feedDays = Number.isInteger(days) && days > 0 ? days : 28;
+
+  const sectionLabel = (numeral, text, attributes = {}, tag = "p") => {
+    const node = element(doc, tag, { class: "board-label", ...attributes });
+    node.append(element(doc, "span", { class: "board-roman" }, numeral), ` ${text}`);
+    return node;
+  };
+  const chevron = (path) => {
+    const svg = doc.createElementNS(SVG_NS, "svg");
+    for (const [name, value] of Object.entries({ viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.4", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(name, value);
+    const line = doc.createElementNS(SVG_NS, "path");
+    line.setAttribute("d", path);
+    svg.append(line);
+    return svg;
+  };
 
   root.replaceChildren();
   const board = element(doc, "div", { class: "board" });
+  const spread = element(doc, "div", { class: "board-spread" });
 
-  // Meeting type chips.
+  // i. The index of meeting types; the chosen entry unfolds its detail and lengths.
+  const index = element(doc, "section", { class: "board-index", "aria-labelledby": `${id}-index` });
+  index.append(sectionLabel("i.", "What we’ll talk about", { id: `${id}-index` }, "h2"));
   const types = element(doc, "fieldset", { class: "board-types" });
-  types.append(element(doc, "legend", { class: "board-legend" }, "What would you like to meet about?"));
-  const chips = element(doc, "div", { class: "board-chips" });
-  for (const type of state.feed.types) {
+  types.append(element(doc, "legend", { class: "sr-only" }, "What would you like to meet about?"));
+  const chips = element(doc, "ol", { class: "board-chips" });
+  const entries = new Map();
+  state.feed.types.forEach((type, position) => {
     const info = typeCopy(type.id);
-    const chip = element(doc, "label", { class: "board-chip", style: info.color ? `--chip-color: var(${info.color})` : undefined });
-    const input = element(doc, "input", { type: "radio", name: `${id}-type`, value: type.id });
-    chip.append(input, element(doc, "span", { class: "board-swatch", "aria-hidden": "true" }), element(doc, "span", {}, info.label));
-    chips.append(chip);
-  }
+    const entry = element(doc, "li", { class: "board-entry", "data-type": type.id, style: info.color ? `--chip-color: var(${info.color})` : undefined });
+    const chip = element(doc, "label", { class: "board-chip" });
+    const mins = element(doc, "span", { class: "board-mins" });
+    chip.append(
+      element(doc, "input", { type: "radio", name: `${id}-type`, value: type.id }),
+      element(doc, "span", { class: "board-no", "aria-hidden": "true" }, String(position + 1).padStart(2, "0")),
+      element(doc, "span", { class: "board-entry-title" }, info.label),
+      element(doc, "span", { class: "board-leader", "aria-hidden": "true" }),
+      mins,
+    );
+    entry.append(chip);
+    chips.append(entry);
+    entries.set(type.id, { entry, mins });
+  });
   types.append(chips);
+  index.append(types);
+  const more = element(doc, "div", { class: "board-entry-more" });
   const detail = element(doc, "p", { class: "board-detail" });
-
-  // Length.
   const lengths = element(doc, "fieldset", { class: "board-lengths" });
+  more.append(detail, lengths);
 
-  // Filters.
+  // ii. The sheet: filters, week head, the week itself.
+  const sheet = element(doc, "section", { class: "board-sheet", "aria-labelledby": `${id}-sheet` });
+  sheet.append(element(doc, "span", { class: "board-ribbon", "aria-hidden": "true" }), sectionLabel("ii.", "Choose a time", { id: `${id}-sheet` }));
+
   const filters = element(doc, "div", { class: "board-filters" });
   const dates = element(doc, "fieldset", { class: "board-filter" });
   dates.append(element(doc, "legend", { class: "board-legend" }, "Dates"));
@@ -332,7 +409,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
   }
   const custom = element(doc, "div", { class: "board-custom", hidden: true });
   const today = localParts(state.now, state.timeZone).key;
-  const lastDay = addDays(today, Number.isInteger(days) && days > 0 ? days : 28);
+  const lastDay = addDays(today, feedDays);
   const fromInput = element(doc, "input", { type: "date", min: today, max: lastDay, "aria-label": "From" });
   const toInput = element(doc, "input", { type: "date", min: today, max: lastDay, "aria-label": "To" });
   const fromLabel = element(doc, "label", {}, "From ");
@@ -359,32 +436,44 @@ function renderBoard(root, initial, { copy, generated, days }) {
   const clear = element(doc, "button", { type: "button", class: "board-clear", hidden: true }, "Clear filters");
   filters.append(dates, parts, weekdays, clear);
 
-  // Week head, board, phone list, empty message.
   const head = element(doc, "div", { class: "board-head" });
-  const prev = element(doc, "button", { type: "button", class: "board-page", "aria-label": "Previous week" }, "‹");
-  const next = element(doc, "button", { type: "button", class: "board-page", "aria-label": "Next week" }, "›");
+  const prev = element(doc, "button", { type: "button", class: "board-page", "aria-label": "Previous week" });
+  prev.append(chevron("M10 3 5 8l5 5"));
+  const next = element(doc, "button", { type: "button", class: "board-page", "aria-label": "Next week" });
+  next.append(chevron("m6 3 5 5-5 5"));
+  const headTitle = element(doc, "div", { class: "board-head-title" });
   const weekTitle = element(doc, "h2", { class: "board-week-title", "aria-live": "polite" });
-  head.append(prev, weekTitle, next);
+  const weekSub = element(doc, "p", { class: "board-week-sub" });
+  headTitle.append(weekTitle, weekSub);
+  head.append(prev, headTitle, next);
+  const rule = element(doc, "div", { class: "board-rule", "aria-hidden": "true" });
   const meta = element(doc, "p", { class: "board-meta" });
-  meta.append(element(doc, "span", {}, `Times in ${state.timeZone}`), element(doc, "span", {}, `Updated ${formatUpdated(generated, state.timeZone)}`));
+  const countLine = element(doc, "span", { class: "board-count" });
+  meta.append(
+    element(doc, "span", {}, `Times in ${zone.name}${zone.abbreviation ? ` (${zone.abbreviation})` : ""} · Updated ${formatUpdated(generated, state.timeZone)}`),
+    countLine,
+  );
   const hint = element(doc, "p", { class: "sr-only", id: `${id}-hint` }, "Left and right arrow keys move through the open half hours. Enter chooses the time.");
   const week = element(doc, "div", { class: "board-week" });
   const list = element(doc, "ol", { class: "board-list" });
   const empty = element(doc, "div", { class: "board-empty", hidden: true });
   const live = element(doc, "p", { class: "sr-only", "aria-live": "polite" });
+  sheet.append(filters, head, rule, hint, empty, week, list, meta);
 
   // Confirm bar.
   const confirm = element(doc, "div", { class: "board-confirm", hidden: true, role: "region", "aria-label": "Chosen time" });
 
   const intro = copy.intro ? element(doc, "p", { class: "board-intro" }, copy.intro) : null;
   if (intro) board.append(intro);
-  board.append(types, detail, lengths, filters, head, meta, hint, week, list, empty, confirm, live);
+  spread.append(index, sheet);
+  board.append(spread, confirm, live);
   root.append(board);
 
   /* Drawing */
 
   let drawnWeek = "";
   let drawnFeed = null;
+  let shownSelection = null;
   let cursor = null; // ms of the start the keyboard block sits on
   let weekStarts = [];
   const tracks = new Map(); // day key -> {track, ghost, chosen}
@@ -400,23 +489,35 @@ function renderBoard(root, initial, { copy, generated, days }) {
     const info = typeCopy(state.typeId);
     board.style.setProperty("--type-color", info.color ? `var(${info.color})` : "var(--accent)");
     for (const input of chips.querySelectorAll("input")) input.checked = input.value === state.typeId;
+    for (const [typeId, { entry, mins }] of entries) {
+      entry.classList.toggle("is-on", typeId === state.typeId);
+      const offered = (findType(state.feed, typeId)?.lengths ?? []).map((length) => length.minutes);
+      mins.textContent = offered.length > 1 ? `${Math.min(...offered)}–${Math.max(...offered)} min` : offered.length ? `${offered[0]} min` : "";
+    }
+    const host = entries.get(state.typeId)?.entry;
+    if (host && more.parentNode !== host) host.append(more);
     detail.textContent = info.detail;
     detail.hidden = !info.detail;
 
     const type = findType(state.feed, state.typeId);
-    const signature = `${type.id}|${state.minutes}`;
+    const signature = `${type.id}|${state.minutes}|${state.now.getTime()}`;
     if (lengths.dataset.signature !== signature) {
+      const hadFocus = lengths.contains(doc.activeElement);
       lengths.dataset.signature = signature;
-      lengths.replaceChildren(element(doc, "legend", { class: "board-legend" }, "How long?"));
+      lengths.replaceChildren(element(doc, "legend", { class: "board-legend" }, "How long"));
       const row = element(doc, "div", { class: "board-segments" });
       for (const length of type.lengths) {
-        const option = element(doc, "label", { class: "board-segment" });
+        const open = new Set(openStarts(state.feed, type.id, length.minutes).map((date) => localParts(date, state.timeZone).key)).size;
+        const option = element(doc, "label", { class: "board-segment", "data-open": open ? undefined : "none" });
         const input = element(doc, "input", { type: "radio", name: `${id}-length`, value: String(length.minutes) });
         input.checked = length.minutes === state.minutes;
-        option.append(input, element(doc, "span", {}, `${length.minutes} min`));
+        const note = element(doc, "small", {});
+        note.append(element(doc, "span", { class: "sr-only" }, ", "), open ? `${open} day${open === 1 ? "" : "s"} open` : "none open");
+        option.append(input, element(doc, "b", {}, lengthShort(length.minutes)), note);
         row.append(option);
       }
       lengths.append(row);
+      if (hadFocus) row.querySelector("input:checked")?.focus();
     }
 
     const preset = state.filters.preset ?? (state.filters.from || state.filters.to ? "custom" : "all");
@@ -438,14 +539,14 @@ function renderBoard(root, initial, { copy, generated, days }) {
     const info = typeCopy(state.typeId);
     const hasAny = openStarts(state.feed, state.typeId, state.minutes).length > 0;
     const message = hasAny
-      ? "No open times match these filters."
-      : `No ${state.minutes}-minute ${info.label.toLowerCase()} is open in the next four weeks.`;
+      ? "Nothing open matches these filters."
+      : `There are no openings for a ${lengthAdjective(state.minutes)} ${info.noun.toLowerCase()} in the next four weeks.`;
     empty.append(element(doc, "p", {}, message));
     const near = nearestOpen(state.feed, state.typeId, state.minutes, state.filters, state.timeZone);
     if (near && near.start.getTime() > state.now.getTime()) {
       const sameLength = near.minutes === state.minutes;
-      const text = `${sameLength ? "The nearest open time" : `The nearest open time at ${near.minutes} minutes`} is ${formatDay(localParts(near.start, state.timeZone).key)}, ${formatTime(near.start, state.timeZone)}.`;
-      const button = element(doc, "button", { type: "button", class: "board-nearest" }, "Show it");
+      const text = `The nearest ${sameLength ? "" : `${lengthAdjective(near.minutes)} `}opening is ${formatDay(localParts(near.start, state.timeZone).key)} at ${formatTime(near.start, state.timeZone)}.`;
+      const button = element(doc, "button", { type: "button", class: "board-nearest" }, "Show that time");
       button.addEventListener("click", () => dispatch({ type: "jump", minutes: near.minutes, start: near.start.toISOString() }));
       const line = element(doc, "p", {}, `${text} `);
       line.append(button);
@@ -461,11 +562,21 @@ function renderBoard(root, initial, { copy, generated, days }) {
     empty.hidden = starts.length > 0;
   };
 
+  // A block too narrow for its time tag carries the tag beside it, on the left near the end of the day.
+  const fitTag = (block) => {
+    const left = parseFloat(block.style.left) || 0;
+    const size = parseFloat(block.style.width) || 0;
+    const trackWidth = block.parentElement?.getBoundingClientRect?.().width ?? 0;
+    block.classList.toggle("is-narrow", trackWidth > 0 && (size / 100) * trackWidth < 76);
+    block.classList.toggle("is-flip", left + size > 82);
+  };
+
   const placeBlock = (block, date, span) => {
     const at = minutesOfDay(date, state.timeZone);
     const width = Math.min(state.minutes, 24 * 60 - at);
     block.style.left = `${((at - span.from) / (span.to - span.from)) * 100}%`;
     block.style.width = `${(width / (span.to - span.from)) * 100}%`;
+    fitTag(block);
   };
 
   const drawWeek = (starts) => {
@@ -478,7 +589,12 @@ function renderBoard(root, initial, { copy, generated, days }) {
     const weeks = weeksOf(starts, state.timeZone);
     prev.disabled = weeks.length === 0 || monday <= weeks[0];
     next.disabled = weeks.length === 0 || monday >= weeks.at(-1);
-    weekTitle.textContent = `Week of ${formatWeek(monday)}`;
+    const [first, last] = formatWeek(monday).split(" to ");
+    weekTitle.replaceChildren(`${first} `, element(doc, "em", {}, "to"), ` ${last}`);
+    const todayKey = localParts(state.now, state.timeZone).key;
+    const firstWeek = weekOf(todayKey);
+    const totalWeeks = (weekOf(addDays(todayKey, feedDays - 1)) - firstWeek) / 7 + 1;
+    weekSub.textContent = `Week ${Math.max(1, (mondayNumber - firstWeek) / 7 + 1)} of ${totalWeeks} · ${addDays(monday, 6).slice(0, 4)}`;
     week.replaceChildren();
     list.replaceChildren();
     tracks.clear();
@@ -488,9 +604,10 @@ function renderBoard(root, initial, { copy, generated, days }) {
     const scale = element(doc, "div", { class: "board-scale", "aria-hidden": "true" });
     scale.append(element(doc, "span", { class: "board-day-label" }));
     const ticks = element(doc, "div", { class: "board-ticks" });
-    const every = hours > 10 ? 2 : 1;
-    for (let at = span.from; at < span.to; at += 60 * every) {
-      const tick = element(doc, "span", { class: "board-tick" }, formatHour(at));
+    const every = hours > 12 ? 3 : hours > 9 ? 2 : 1;
+    for (let at = span.from; at <= span.to; at += 60 * every) {
+      const edge = at === span.from ? "is-start" : at === span.to ? "is-end" : "";
+      const tick = element(doc, "span", { class: `board-tick${edge ? ` ${edge}` : ""}` }, formatHour(at));
       tick.style.left = `${((at - span.from) / (span.to - span.from)) * 100}%`;
       ticks.append(tick);
     }
@@ -501,10 +618,14 @@ function renderBoard(root, initial, { copy, generated, days }) {
       const key = dayKeyOfNumber(mondayNumber + offset);
       const dayBands = bands.get(key) ?? [];
       const label = formatDay(key);
-      const row = element(doc, "div", { class: "board-day", "data-day": key, "data-empty": dayBands.length ? undefined : "true" });
+      const isToday = key === todayKey;
+      const row = element(doc, "div", {
+        class: "board-day", "data-day": key, "data-empty": dayBands.length ? undefined : "true", "data-weekend": offset >= 5 ? "true" : undefined,
+      });
       const name = element(doc, "span", { class: "board-day-label" });
-      const [weekday, date] = label.split(", ");
-      name.append(element(doc, "span", { class: "board-weekday" }, weekday.slice(0, 3)), element(doc, "span", {}, ` ${date}`));
+      const weekday = element(doc, "span", { class: "board-weekday" }, label.split(", ")[0].slice(0, 3));
+      if (isToday) weekday.append(element(doc, "span", { class: "board-today" }, "Today"));
+      name.append(weekday, element(doc, "span", { class: "board-daynum" }, String(Number(key.slice(8)))));
       const track = element(doc, "div", { class: "board-track" });
       const ghost = element(doc, "div", { class: "board-block board-ghost", hidden: true, "aria-hidden": "true" });
       ghost.append(element(doc, "span", { class: "board-block-time" }));
@@ -515,7 +636,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
           type: "button", class: "board-band", "data-start": band.start.toISOString(), "data-last": band.starts.at(-1).toISOString(),
           "aria-pressed": "false", "aria-label": startLabel(band.start, state.minutes, state.timeZone), "aria-describedby": `${id}-hint`,
         });
-        button.style.setProperty("--delay", `${Math.min(offset * 30 + index * 20, 240)}ms`);
+        button.style.setProperty("--delay", `${Math.min(offset * 45 + index * 20, 320)}ms`);
         const at = minutesOfDay(band.start, state.timeZone);
         const end = Math.min(24 * 60, minutesOfDay(band.starts.at(-1), state.timeZone) + state.minutes);
         button.style.left = `${((at - span.from) / (span.to - span.from)) * 100}%`;
@@ -531,7 +652,9 @@ function renderBoard(root, initial, { copy, generated, days }) {
 
       // Phone list: the same day as a list of time buttons.
       const item = element(doc, "li", { class: "board-list-day", "data-empty": dayBands.length ? undefined : "true" });
-      item.append(element(doc, "h3", { class: "board-list-date" }, label));
+      const heading = element(doc, "h3", { class: "board-list-date" }, label);
+      if (isToday) heading.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
+      item.append(heading);
       if (dayBands.length) {
         const times = element(doc, "div", { class: "board-list-times" });
         for (const date of dayBands.flatMap((band) => band.starts)) {
@@ -548,7 +671,9 @@ function renderBoard(root, initial, { copy, generated, days }) {
       }
       list.append(item);
     }
+    week.append(element(doc, "p", { class: "board-hint" }, `Move along a shaded stretch to try a ${lengthAdjective(state.minutes)} block, then click to place it.`));
     if (weekStarts.length === 0) week.append(element(doc, "p", { class: "board-week-empty" }, "Nothing is open this week. Try the next one."));
+    countLine.textContent = bands.size ? `${bands.size} day${bands.size === 1 ? "" : "s"} with room this week` : "";
   };
 
   const showBlock = (block, date) => {
@@ -626,6 +751,25 @@ function renderBoard(root, initial, { copy, generated, days }) {
     });
   }
 
+  // Keeps a newly chosen time clear of the confirm bar fixed at the bottom of the window.
+  const reveal = () => {
+    if (typeof view?.requestAnimationFrame !== "function") return;
+    view.requestAnimationFrame(() => {
+      try {
+        if (confirm.hidden) return;
+        const mark = [...week.querySelectorAll(".board-chosen:not([hidden])"), ...list.querySelectorAll('.board-time[aria-pressed="true"]')]
+          .find((node) => node.getBoundingClientRect().height > 0);
+        const cover = confirm.getBoundingClientRect().height;
+        if (!mark || !cover || !view.innerHeight) return;
+        const over = mark.getBoundingClientRect().bottom - (view.innerHeight - cover - 32);
+        const still = view.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        if (over > 0) view.scrollBy({ top: over + 12, behavior: still ? "auto" : "smooth" });
+      } catch {
+        // Scrolling is a courtesy; the choice stands without it.
+      }
+    });
+  };
+
   const drawSelection = () => {
     for (const { chosen } of tracks.values()) chosen.hidden = true;
     for (const button of list.querySelectorAll(".board-time")) button.setAttribute("aria-pressed", String(button.dataset.start === state.selected));
@@ -636,32 +780,50 @@ function renderBoard(root, initial, { copy, generated, days }) {
     confirm.replaceChildren();
     if (!state.selected) {
       confirm.hidden = true;
+      shownSelection = null;
       return;
     }
     const date = new Date(state.selected);
-    const target = tracks.get(localParts(date, state.timeZone).key);
+    const key = localParts(date, state.timeZone).key;
+    const target = tracks.get(key);
     if (target) showBlock(target.chosen, date);
     const info = typeCopy(state.typeId);
     const length = lengthOf();
-    const summary = element(doc, "p", { class: "board-confirm-summary" },
-      `${timeRange(date, state.minutes, state.timeZone)}, ${info.label}, ${state.minutes} minutes, on Zoom`);
+    const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
+    const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
     const action = element(doc, "a", {
       class: "board-confirm-button", href: length.href, target: "_blank", rel: "noopener",
       "data-goatcounter-click": info.events[state.minutes],
     }, "Book this time ");
-    action.append(element(doc, "span", { "aria-hidden": "true" }, "↗"));
+    const arrow = chevron("M5 11 11 5M6 5h5v5");
+    arrow.setAttribute("stroke-width", "1.6");
+    action.append(arrow);
     action.setAttribute("aria-label", `Book this time on Motion, opens in a new tab`);
-    const note = element(doc, "p", { class: "board-confirm-note" }, `Motion opens in a new tab. Pick ${formatTime(date, state.timeZone)} on ${formatDay(localParts(date, state.timeZone).key)} there to finish booking.`);
-    const change = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Clear");
-    change.addEventListener("click", () => dispatch({ type: "select", start: null }));
+    const note = element(doc, "p", { class: "board-confirm-note" },
+      `My booking page opens in a new tab. Pick ${formatDay(key)} at ${formatTime(date, state.timeZone)} there too, and the confirmation email follows with the Zoom link.`);
+    const change = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Choose another time");
+    change.addEventListener("click", () => {
+      const was = state.selected;
+      dispatch({ type: "select", start: null });
+      // Return focus to where the time was chosen: its band on the week, or its button in the phone list.
+      const phone = view?.matchMedia?.("(max-width: 40rem)")?.matches;
+      const back = phone
+        ? list.querySelector(`.board-time[data-start="${was}"]`)
+        : [...week.querySelectorAll(".board-band")].find((band) => was >= band.dataset.start && was <= band.dataset.last);
+      back?.focus();
+    });
     const text = element(doc, "div", { class: "board-confirm-text" });
-    text.append(summary, note);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, what);
     const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(action, change);
-    confirm.append(text, actions);
+    confirm.append(text, actions, note);
     confirm.hidden = false;
-    live.textContent = `Chosen: ${summary.textContent}`;
+    live.textContent = `Chosen: ${when.textContent}, ${what.textContent}`;
     bindClickEvents(doc);
+    if (state.selected !== shownSelection) {
+      shownSelection = state.selected;
+      reveal();
+    }
   };
 
   function draw() {
@@ -670,7 +832,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
     drawEmpty(starts);
     const signature = JSON.stringify([state.typeId, state.minutes, state.filters, state.week, state.now.getTime(), starts.length, starts[0]?.getTime()]);
     const showBoard = starts.length > 0;
-    for (const node of [head, meta, week, list]) node.hidden = !showBoard;
+    for (const node of [head, rule, meta, week, list]) node.hidden = !showBoard;
     if (showBoard && (signature !== drawnWeek || state.feed !== drawnFeed)) {
       const focused = doc.activeElement?.closest?.(".board-band") ? cursor : null;
       drawWeek(starts);
@@ -716,6 +878,13 @@ function renderBoard(root, initial, { copy, generated, days }) {
   clear.addEventListener("click", () => dispatch({ type: "clearFilters" }));
   prev.addEventListener("click", () => dispatch({ type: "week", delta: -1 }));
   next.addEventListener("click", () => dispatch({ type: "week", delta: 1 }));
+  let resizeTimer;
+  view?.addEventListener?.("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      for (const { ghost, chosen } of tracks.values()) for (const block of [ghost, chosen]) if (!block.hidden) fitTag(block);
+    }, 60);
+  });
 
   draw();
   return {

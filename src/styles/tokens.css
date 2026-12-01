@@ -680,6 +680,21 @@
   --atlas-button-line: #52756f;
 }
 
+/* Booking page (/book): a warm paper planner. Near-black ink, a warm white sheet, hairline rules,
+   and the site blue as the one bright note (book button, ribbon, today, focus). */
+[data-surface="planner"] {
+  --surface: var(--p-neutral-95);
+  --surface-raised: var(--p-neutral-99);
+  --surface-sunken: color-mix(in srgb, var(--p-neutral-99) 55%, var(--p-neutral-95));
+  --ink: var(--p-neutral-08b);
+  --ink-muted: color-mix(in srgb, var(--p-neutral-08b) 64%, var(--p-neutral-95));
+  --rule: color-mix(in srgb, var(--p-neutral-08b) 11%, var(--p-neutral-99));
+  --rule-strong: color-mix(in srgb, var(--p-neutral-08b) 32%, var(--p-neutral-99));
+  --accent: var(--p-blue-vivid);
+  --accent-ink: var(--p-figure);
+  --focus-ring: var(--p-blue-vivid);
+}
+
 /* Site map (/field/): graphite UI with four vivid topic colors. Topic colors appear only when a topic
    or page is selected; everything else is graphite. Wide-gamut values replace the sRGB ones where supported. */
 :root {

@@ -108,20 +108,22 @@ export const bookingLinks = Object.freeze([
 
 /**
  * Meeting types on the /book board, keyed by the availability feed's type ids. Labels and
- * descriptions come from bookingLinks so both lists say the same thing. `color` names a token in
+ * descriptions come from bookingLinks so both lists say the same thing, unless `detail` is given
+ * here (the board offers lengths the single links do not). `noun` is the type's proper name in
+ * sentences and in the confirm bar ("Meeting, 30 minutes"). `color` names a token in
  * src/styles/tokens.css; `events` gives each length's click-event id (for bookingEvent), keeping
  * the existing ids for the lengths that existed before the board.
  */
 const bookingTypeSpec = [
-  { id: "tutoring-session", link: "tutoring-session", color: "--p-blue-vivid", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
-  { id: "tutoring-intro", link: "tutoring-intro", color: "--p-violet-42", events: { 20: "tutoring-intro" } },
-  { id: "consulting-intro", link: "consulting", color: "--p-teal", events: { 30: "consulting", 60: "consulting-intro-60" } },
-  { id: "job-market", link: "job-market", color: "--p-oxide", events: { 30: "job-market", 60: "job-market-60" } },
-  { id: "meeting", link: "meeting", color: "--p-neutral-40", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
+  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", color: "--p-violet-33", detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we have not worked together yet, the intro call is a good first step.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
+  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", color: "--p-oxide", events: { 20: "tutoring-intro" } },
+  { id: "consulting-intro", link: "consulting", noun: "Consulting intro call", color: "--p-violet-42", events: { 30: "consulting", 60: "consulting-intro-60" } },
+  { id: "job-market", link: "job-market", noun: "Job-market meeting", color: "--p-teal", events: { 30: "job-market", 60: "job-market-60" } },
+  { id: "meeting", link: "meeting", noun: "Meeting", color: "--p-neutral-49", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
 ];
-export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, color, events }) => {
+export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, color, detail, events }) => {
   const source = bookingLinks.find((entry) => entry.id === link);
-  return Object.freeze({ id, label: source.label, detail: source.detail, color, events: Object.freeze(events) });
+  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, color, events: Object.freeze(events) });
 }));
 
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job

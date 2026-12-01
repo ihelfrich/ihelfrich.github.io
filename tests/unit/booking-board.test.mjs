@@ -172,7 +172,7 @@ test("nearestOpen falls back to another length when the chosen one has no runs",
 
 import { Window } from "happy-dom";
 import {
-  boardReducer, initialBoardState, liveFeed, mountBoard, presetRange, visibleStarts,
+  boardReducer, initialBoardState, lengthAdjective, lengthShort, lengthWords, liveFeed, mountBoard, presetRange, visibleStarts, zoneName,
 } from "../../src/scripts/booking/board-view.mjs";
 
 const NOW = new Date(fixture.generated);
@@ -267,8 +267,8 @@ test("liveFeed drops starts at or before now", () => {
 
 const COPY = {
   types: {
-    "tutoring-session": { label: "Tutoring session", detail: "Tutoring.", color: "--p-blue-vivid", events: { 45: "booking-tutoring-session-45", 60: "booking-tutoring-session", 90: "booking-tutoring-session-90", 120: "booking-tutoring-session-120" } },
-    meeting: { label: "Anything else", detail: "Anything.", color: "--p-teal", events: { 15: "booking-meeting-15", 30: "booking-meeting", 60: "booking-meeting-60" } },
+    "tutoring-session": { label: "Tutoring session", noun: "Tutoring session", detail: "Tutoring.", color: "--p-blue-vivid", events: { 45: "booking-tutoring-session-45", 60: "booking-tutoring-session", 90: "booking-tutoring-session-90", 120: "booking-tutoring-session-120" } },
+    meeting: { label: "Anything else", noun: "Meeting", detail: "Anything.", color: "--p-teal", events: { 15: "booking-meeting-15", 30: "booking-meeting", 60: "booking-meeting-60" } },
   },
 };
 
@@ -300,7 +300,14 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.ok(binds >= 1);
   assert.equal(root.querySelectorAll(".board-chip input").length, 5);
   assert.equal(root.querySelector(".board-detail").textContent, "Tutoring.");
-  assert.deepEqual([...root.querySelectorAll(".board-segment span")].map((n) => n.textContent), ["45 min", "60 min", "90 min", "120 min"]);
+  assert.ok(root.querySelector('.board-entry.is-on[data-type="tutoring-session"] .board-detail'), "the chosen entry unfolds its detail");
+  assert.ok(root.querySelector('.board-entry.is-on[data-type="tutoring-session"] .board-lengths'), "and its lengths");
+  assert.equal(root.querySelector('.board-entry[data-type="tutoring-session"] .board-mins').textContent, "45–120 min");
+  assert.equal(root.querySelector('.board-entry[data-type="tutoring-intro"] .board-mins').textContent, "20 min");
+  assert.deepEqual([...root.querySelectorAll(".board-segment b")].map((n) => n.textContent), ["45 min", "1 hour", "90 min", "2 hours"]);
+  assert.match(root.querySelector('.board-segment input[value="120"]').parentElement.textContent, /none open/);
+  assert.equal(root.querySelector(".board-ribbon").getAttribute("aria-hidden"), "true", "the bookmark ribbon is decorative");
+  assert.match(root.querySelector(".board-meta").textContent, /^Times in Chicago time \(CST\)/);
   assert.equal(root.querySelector(".board-segment input:checked").value, "60", "the board opens on the established 60 minutes");
   change(window, root.querySelector('.board-segment input[value="45"]'));
   assert.equal(root.querySelectorAll(".board-day").length, 7, "the week keeps all seven days");
@@ -316,8 +323,8 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z", "arrow keys step the block through open half hours");
   const confirm = root.querySelector(".board-confirm");
   assert.equal(confirm.hidden, false);
-  assert.equal(confirm.querySelector(".board-confirm-summary").textContent,
-    "Tuesday, December 8, 9:00 to 9:45 AM, Tutoring session, 45 minutes, on Zoom");
+  assert.equal(confirm.querySelector(".board-confirm-when").textContent, "Tuesday, December 8, 9:00 to 9:45 AM");
+  assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Tutoring session, 45 minutes, on Zoom");
   const link = confirm.querySelector("a");
   assert.equal(link.getAttribute("href"), `${fixture.types[0].lengths[0].href}`);
   assert.equal(link.getAttribute("target"), "_blank");
@@ -330,12 +337,17 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   change(window, root.querySelector('.board-segment input[value="60"]'));
   assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
   assert.equal(confirm.querySelector("a").getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session");
-  assert.match(confirm.querySelector(".board-confirm-summary").textContent, /9:00 to 10:00 AM, Tutoring session, 60 minutes/);
+  assert.match(confirm.querySelector(".board-confirm-when").textContent, /9:00 to 10:00 AM$/);
+  assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Tutoring session, 1 hour, on Zoom");
 
   change(window, root.querySelector('.board-chip input[value="meeting"]'));
   assert.equal(board.state.selected, null, "a new type clears the chosen time");
   assert.equal(confirm.hidden, true, "and hides the confirm bar");
   assert.equal(root.querySelector(".board").style.getPropertyValue("--type-color"), "var(--p-teal)");
+  assert.ok(root.querySelector('.board-entry.is-on[data-type="meeting"] .board-lengths'), "the lengths move to the newly chosen entry");
+  assert.equal(root.querySelector('.board-entry[data-type="tutoring-session"] .board-lengths'), null);
+  root.querySelector('.board-time[data-start="2026-12-09T16:00:00.000Z"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Meeting, 30 minutes, on Zoom", "the confirm bar uses the type's proper name");
   window.close();
 });
 
@@ -345,8 +357,8 @@ test("a length with no open time shows a message and the nearest time at another
   change(window, root.querySelector('.board-segment input[value="120"]'));
   const empty = root.querySelector(".board-empty");
   assert.equal(empty.hidden, false);
-  assert.match(empty.textContent, /No 120-minute tutoring session is open/);
-  assert.match(empty.textContent, /nearest open time at 90 minutes is Tuesday, December 8, 10:00 AM/);
+  assert.match(empty.textContent, /There are no openings for a two-hour tutoring session in the next four weeks/);
+  assert.match(empty.textContent, /The nearest 90-minute opening is Tuesday, December 8 at 10:00 AM/);
   assert.equal(root.querySelector(".board-week").hidden, true);
   empty.querySelector(".board-nearest").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.equal(board.state.minutes, 90);
@@ -364,7 +376,7 @@ test("filters that hide everything offer the nearest time and a clear button", (
   assert.equal(sunday.getAttribute("aria-pressed"), "true");
   const empty = root.querySelector(".board-empty");
   assert.equal(empty.hidden, false);
-  assert.match(empty.textContent, /No open times match these filters/);
+  assert.match(empty.textContent, /Nothing open matches these filters/);
   assert.equal(root.querySelector(".board-filters .board-clear").hidden, false);
   empty.querySelector(".board-clear").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.deepEqual(board.state.filters, {});
@@ -378,7 +390,8 @@ test("week arrows page through the weeks with starts and stop at the ends", () =
   change(window, root.querySelector('.board-segment input[value="60"]'));
   const [prev, next] = root.querySelectorAll(".board-page");
   assert.equal(prev.disabled, true);
-  assert.equal(root.querySelector(".board-week-title").textContent, "Week of December 7 to 13");
+  assert.equal(root.querySelector(".board-week-title").textContent, "December 7 to 13");
+  assert.equal(root.querySelector(".board-week-sub").textContent, "Week 1 of 4 · 2026");
   next.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.equal(board.state.week, "2026-12-14");
   assert.equal(next.disabled, true);
@@ -435,4 +448,14 @@ test("returning to the tab refetches an old feed, redraws, and falls back to pla
   } finally {
     window.close();
   }
+});
+
+test("lengths and zones are named in friendly words", () => {
+  assert.deepEqual([15, 45, 60, 90, 120].map(lengthWords), ["15 minutes", "45 minutes", "1 hour", "90 minutes", "2 hours"]);
+  assert.deepEqual([20, 60, 90, 120].map(lengthShort), ["20 min", "1 hour", "90 min", "2 hours"]);
+  assert.deepEqual([30, 60, 120].map(lengthAdjective), ["30-minute", "one-hour", "two-hour"]);
+  assert.deepEqual(zoneName(CHI, NOW), { name: "Chicago time", abbreviation: "CST" });
+  assert.equal(zoneName("America/Argentina/Buenos_Aires", NOW).name, "Buenos Aires time");
+  assert.equal(zoneName("UTC", NOW).name, "UTC");
+  assert.equal(zoneName("Etc/GMT+5", NOW).name, "GMT-5");
 });
