@@ -549,24 +549,32 @@ test("placing a block checks it with Motion and says so once it is confirmed fre
   let release;
   const { fetchImpl, calls } = fakeFetch({ check: () => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ version: 2, check: true, ok: true, available: true, checkedAt: "x" }) }); }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     const confirm = root.querySelector(".board-confirm");
+    await settleTicks();
     assert.equal(calls.check.length, 1);
     assert.deepEqual([calls.check[0].searchParams.get("check"), calls.check[0].searchParams.get("start")], ["tutoring-session", "2026-12-08T15:00:00.000Z"]);
     const status = confirm.querySelector(".board-confirm-status");
     assert.equal(status.textContent, "Checking this time is still free…");
     assert.equal(status.hidden, false);
-    assert.equal(status.getAttribute("aria-live"), "polite");
+    const announcer = root.querySelector("[data-check-status]");
+    assert.equal(announcer.getAttribute("aria-live"), "polite");
+    assert.equal(announcer.closest(".board-confirm"), null, "the live region sits outside the rebuilt bar");
+    assert.equal(announcer.textContent, "Checking this time is still free…");
+    assert.equal(status.getAttribute("aria-live"), null);
     const link = confirm.querySelector("a.board-confirm-button");
     assert.equal(link.getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session", "the Book button stays usable while checking");
     assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
     release();
     await settleTicks();
     assert.equal(confirm.querySelector(".board-confirm-status").textContent, "Checked with my calendar just now.");
+    assert.equal(root.querySelector("[data-check-status]"), announcer, "the same node announces the result");
+    assert.equal(announcer.textContent, "Checked with my calendar just now.");
     assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
     // Another length is another Motion link, so it is checked again.
     change(window, root.querySelector('.board-segment input[value="45"]'));
+    await settleTicks();
     assert.equal(calls.check.length, 2);
     assert.equal(calls.check[1].searchParams.get("check"), "tutoring-session-45");
   } finally {
@@ -582,7 +590,7 @@ test("a time Motion has just taken clears the choice, says so, refetches the fee
     feed: () => ({ ...clone(), generated: NOW.toISOString() }),
   });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     change(window, root.querySelector('.board-segment input[value="45"]'));
     chooseOn(window, root, chosen);
     await settleTicks();
@@ -611,7 +619,7 @@ test("a check that times out leaves the bar as it was", async () => {
   let aborted = false;
   const { fetchImpl } = fakeFetch({ check: (url, signal) => new Promise(() => { signal?.addEventListener("abort", () => { aborted = true; }); }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await new Promise((r) => setTimeout(r, 60));
     assert.equal(aborted, true);
@@ -629,7 +637,7 @@ test("a malformed check answer leaves the bar as it was and fetches nothing else
   const { window, root, fallback } = page();
   const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, ok: true, available: "taken" }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await settleTicks();
     assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
@@ -638,6 +646,84 @@ test("a malformed check answer leaves the bar as it was and fetches nothing else
     assert.equal(confirm.dataset.state, undefined);
     assert.equal(confirm.querySelector(".board-confirm-status").hidden, true);
     assert.ok(confirm.querySelector("a.board-confirm-button"));
+  } finally {
+    window.close();
+  }
+});
+
+test("stepping through times sends one check after the selection settles", async () => {
+  const { window, root, fallback } = page();
+  const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, check: true, ok: true, available: true }) });
+  try {
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 40 });
+    chooseOn(window, root, "2026-12-08T15:00:00.000Z");
+    chooseOn(window, root, "2026-12-08T15:30:00.000Z");
+    chooseOn(window, root, "2026-12-08T16:00:00.000Z");
+    assert.equal(root.querySelector(".board-confirm-status").textContent, "Checking this time is still free…");
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(calls.check.length, 0, "nothing is sent while the visitor is still moving");
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(calls.check.length, 1);
+    assert.equal(calls.check[0].searchParams.get("start"), "2026-12-08T16:00:00.000Z");
+  } finally {
+    window.close();
+  }
+});
+
+test("a page sends at most three checks a minute and skips the rest quietly", async () => {
+  const { window, root, fallback } = page();
+  let clock = NOW.getTime();
+  const { fetchImpl, calls } = fakeFetch({ check: () => answer({ version: 2, check: true, ok: true, available: true }) });
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => new Date(clock), checkDelayMs: 0 });
+    for (const start of ["2026-12-08T15:00:00.000Z", "2026-12-08T15:30:00.000Z", "2026-12-08T16:00:00.000Z", "2026-12-08T16:30:00.000Z"]) {
+      chooseOn(window, root, start);
+      await settleTicks();
+    }
+    assert.equal(calls.check.length, 3);
+    assert.equal(board.state.selected, "2026-12-08T16:30:00.000Z");
+    const confirm = root.querySelector(".board-confirm");
+    assert.equal(confirm.querySelector(".board-confirm-status").hidden, true, "a skipped check makes no claim");
+    assert.ok(confirm.querySelector("a.board-confirm-button"));
+    clock += 61e3;
+    chooseOn(window, root, "2026-12-08T17:00:00.000Z");
+    await settleTicks();
+    assert.equal(calls.check.length, 4, "a minute later checks resume");
+  } finally {
+    window.close();
+  }
+});
+
+test("an older feed refetch never overwrites a newer one", async () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  Object.defineProperty(doc, "visibilityState", { get: () => "visible", configurable: true });
+  const later = new Date(NOW.getTime() + 35 * 6e4);
+  // The first feed request (after "taken") is slow and carries no 45-minute runs; the second
+  // (on returning to the tab) is fast and carries the fixture's runs.
+  const older = clone();
+  older.types[0].lengths[0].runs = [];
+  let feedCalls = 0;
+  const fetchImpl = (href) => {
+    const url = new URL(href);
+    if (url.searchParams.has("check")) return answer({ version: 2, check: true, ok: true, available: false });
+    feedCalls += 1;
+    const body = feedCalls === 1 ? { ...older, generated: NOW.toISOString() } : { ...clone(), generated: later.toISOString() };
+    const delay = feedCalls === 1 ? 80 : 0;
+    return new Promise((resolve) => setTimeout(() => resolve({ ok: true, json: async () => body }), delay));
+  };
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => later, checkDelayMs: 0 });
+    chooseOn(window, root, "2026-12-08T15:00:00.000Z");
+    await settleTicks(); // the check says taken and the slow refetch starts
+    doc.dispatchEvent(new window.Event("visibilitychange")); // the fast refetch starts and lands
+    await settleTicks();
+    assert.equal(feedCalls, 2);
+    const newer = board.state.feed;
+    assert.ok(openStarts(newer, "tutoring-session", 45).length > 0);
+    await new Promise((r) => setTimeout(r, 120)); // the slow, older response arrives
+    assert.equal(board.state.feed, newer, "the older response is dropped");
+    assert.ok(openStarts(board.state.feed, "tutoring-session", 45).length > 0);
   } finally {
     window.close();
   }

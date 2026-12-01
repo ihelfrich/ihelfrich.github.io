@@ -324,12 +324,13 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 2500, fetch
  */
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(),
+  checkDelayMs = 400, checksPerMinute = 3,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
     controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
-      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, fetchImpl, clock,
+      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute,
     });
   } catch {
     root.replaceChildren();
@@ -355,10 +356,12 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
     if (!needsRefresh(mountedAt, generated, now)) return;
     busy = true;
     try {
+      const seq = controller.ticket();
       const fresh = await loadBoardFeed(feedUrl, { timeoutMs, ...(fetchImpl ? { fetchImpl } : {}) });
       const at = clock();
       if (fresh && isFreshFeed(fresh, at)) {
-        controller.dispatch({ type: "feed", feed: fresh, now: at });
+        // A refetch started later may already have drawn a newer feed; this one then stands down.
+        if (controller.dispatch({ type: "feed", feed: fresh, now: at, seq }) === false) return;
         mountedAt = at;
         generated = fresh.generated;
         root.hidden = false;
@@ -374,7 +377,9 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 }
 
 
-function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date() }) {
+function renderBoard(root, initial, {
+  copy, generated, days, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
+}) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
   const id = `board-${(boardCount += 1)}`;
@@ -509,7 +514,10 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
   const intro = copy.intro ? element(doc, "p", { class: "board-intro" }, copy.intro) : null;
   if (intro) board.append(intro);
   spread.append(index, sheet);
-  board.append(spread, confirm, live);
+  // Announces the live check. It sits outside the confirm bar, which is rebuilt on every draw,
+  // so screen readers keep one stable live region.
+  const statusLive = element(doc, "p", { class: "sr-only", "aria-live": "polite", "data-check-status": true });
+  board.append(spread, confirm, live, statusLive);
   root.append(board);
 
   /* Drawing */
@@ -523,7 +531,13 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
   let checkKey = null;
   let checkState = null;
   let takenNotice = null;
-  const status = element(doc, "p", { class: "board-confirm-status", "aria-live": "polite", hidden: true });
+  const status = element(doc, "p", { class: "board-confirm-status", hidden: true });
+  let checkTimer = null;
+  const checkTimes = []; // clock times of checks sent, for the per-page limit
+  // Feed refetches are numbered when they start; a response older than the last one drawn is dropped.
+  let feedTicket = 0;
+  let feedDrawn = 0;
+  const ticket = () => (feedTicket += 1);
   let cursor = null; // ms of the start the keyboard block sits on
   let weekStarts = [];
   const tracks = new Map(); // day key -> {track, ghost, chosen}
@@ -531,10 +545,15 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
   const dispatch = (action) => {
     // Any step the visitor takes retires the "just taken" notice.
     if (action?.type !== "feed" && action?.type !== "taken") takenNotice = null;
+    if (action?.type === "feed" && action.seq !== undefined) {
+      if (action.seq <= feedDrawn) return false;
+      feedDrawn = action.seq;
+    }
     const nextState = boardReducer(state, action);
-    if (nextState === state) return;
+    if (nextState === state) return true;
     state = nextState;
     draw();
+    return true;
   };
 
   const drawControls = () => {
@@ -828,20 +847,46 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
     status.textContent = words;
     status.hidden = !words;
     status.dataset.state = checkState ?? "";
+    if (statusLive.textContent !== words) statusLive.textContent = words;
   };
 
   // After Motion refuses a time, the feed is fetched again so the rest of the week is current too.
   const refetch = async () => {
+    const seq = ticket();
     const fresh = await loadBoardFeed(feedUrl, { timeoutMs, fetchImpl });
     const at = clock();
-    if (fresh && isFreshFeed(fresh, at)) dispatch({ type: "feed", feed: fresh, now: at });
+    if (fresh && isFreshFeed(fresh, at)) dispatch({ type: "feed", feed: fresh, now: at, seq });
+  };
+
+  // At most `checksPerMinute` checks leave this page in any minute; beyond that the bar just
+  // shows the time, as it would if the check failed.
+  const checkRoom = () => {
+    const now = clock().getTime();
+    while (checkTimes.length && now - checkTimes[0] >= 6e4) checkTimes.shift();
+    return checkTimes.length < checksPerMinute;
+  };
+
+  // Waits `checkDelayMs` after a selection settles, so stepping through times sends one check.
+  const scheduleCheck = (key, slug, start, minutes) => {
+    clearTimeout(checkTimer);
+    checkKey = key;
+    checkState = checkRoom() ? "checking" : null;
+    if (!checkState) return;
+    checkTimer = setTimeout(() => {
+      if (checkKey !== key) return;
+      if (!checkRoom()) {
+        checkState = null;
+        paintStatus();
+        return;
+      }
+      checkTimes.push(clock().getTime());
+      runCheck(key, slug, start, minutes);
+    }, checkDelayMs);
   };
 
   // Asks Motion whether the chosen start is still free. Only a clear "no" changes anything; a
   // failure or timeout leaves the bar as it is, and Motion stays the final word at booking.
   const runCheck = (key, slug, start, minutes) => {
-    checkKey = key;
-    checkState = "checking";
     checkStart(feedUrl, slug, start, { timeoutMs, fetchImpl }).then((available) => {
       if (checkKey !== key) return;
       if (available === false) {
@@ -886,8 +931,10 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
     confirm.replaceChildren();
     delete confirm.dataset.state;
     if (!state.selected) {
+      clearTimeout(checkTimer);
       checkKey = null;
       checkState = null;
+      paintStatus();
       shownSelection = null;
       if (takenNotice) drawTaken();
       else confirm.hidden = true;
@@ -901,7 +948,7 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
     const info = typeCopy(state.typeId);
     const length = lengthOf();
     const checkFor = `${slugOf(length)}|${state.selected}`;
-    if (feedUrl && checkFor !== checkKey) runCheck(checkFor, slugOf(length), state.selected, state.minutes);
+    if (feedUrl && checkFor !== checkKey) scheduleCheck(checkFor, slugOf(length), state.selected, state.minutes);
     paintStatus();
     const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
     const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
@@ -1007,6 +1054,7 @@ function renderBoard(root, initial, { copy, generated, days, feedUrl, timeoutMs 
   draw();
   return {
     dispatch,
+    ticket,
     get state() { return state; },
   };
 }
