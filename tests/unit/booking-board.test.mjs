@@ -619,7 +619,7 @@ test("a check that times out leaves the bar as it was", async () => {
   let aborted = false;
   const { fetchImpl } = fakeFetch({ check: (url, signal) => new Promise(() => { signal?.addEventListener("abort", () => { aborted = true; }); }) });
   try {
-    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20, checkDelayMs: 0 });
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, timeoutMs: 20, checkTimeoutMs: 20, checkDelayMs: 0 });
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     await new Promise((r) => setTimeout(r, 60));
     assert.equal(aborted, true);

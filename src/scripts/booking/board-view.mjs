@@ -286,7 +286,7 @@ export async function loadBoardFeed(url, { timeoutMs = 2500, fetchImpl = globalT
  * Resolves true or false from a well-formed answer, and null on a failure, a timeout or anything
  * malformed, in which case the caller changes nothing.
  */
-export async function checkStart(feedUrl, slug, start, { timeoutMs = 2500, fetchImpl = globalThis.fetch } = {}) {
+export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetchImpl = globalThis.fetch } = {}) {
   if (!feedUrl || typeof fetchImpl !== "function" || !/^[a-z0-9-]+$/.test(slug ?? "")) return null;
   let url;
   try {
@@ -324,13 +324,13 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 2500, fetch
  */
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(),
-  checkDelayMs = 400, checksPerMinute = 3,
+  checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
     controller = renderBoard(root, initialBoardState({ feed, timeZone, now }), {
-      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute,
+      copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute,
     });
   } catch {
     root.replaceChildren();
@@ -378,7 +378,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 
 
 function renderBoard(root, initial, {
-  copy, generated, days, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
+  copy, generated, days, feedUrl, timeoutMs = 2500, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
 }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
@@ -887,7 +887,7 @@ function renderBoard(root, initial, {
   // Asks Motion whether the chosen start is still free. Only a clear "no" changes anything; a
   // failure or timeout leaves the bar as it is, and Motion stays the final word at booking.
   const runCheck = (key, slug, start, minutes) => {
-    checkStart(feedUrl, slug, start, { timeoutMs, fetchImpl }).then((available) => {
+    checkStart(feedUrl, slug, start, { timeoutMs: checkTimeoutMs, fetchImpl }).then((available) => {
       if (checkKey !== key) return;
       if (available === false) {
         checkState = null;
