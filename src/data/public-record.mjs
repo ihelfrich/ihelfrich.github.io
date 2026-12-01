@@ -100,31 +100,31 @@ export const publicLinks = Object.freeze({
 /** Public Motion booking pages, listed on /book. Plain links only; no scheduling script loads on this site. */
 export const bookingLinks = Object.freeze([
   { id: "tutoring-intro", label: "Tutoring intro call", minutes: 20, href: "https://app.usemotion.com/meet/ianhelfrich/tutoring-intro", detail: "A first conversation about the subject, your goals, and how sessions would work." },
-  { id: "tutoring-session", label: "Tutoring session", minutes: 60, href: "https://app.usemotion.com/meet/ianhelfrich/tutoring-session", detail: "One hour of tutoring or research-design coaching. If we have not worked together yet, start with the intro call." },
+  { id: "tutoring-session", label: "Tutoring session", minutes: 60, href: "https://app.usemotion.com/meet/ianhelfrich/tutoring-session", detail: "One hour of tutoring or research-design coaching. If we haven’t worked together yet, start with the intro call." },
   { id: "consulting", label: "Consulting intro call", minutes: 30, href: "https://app.usemotion.com/meet/ianhelfrich/consulting-intro", detail: "For an analysis, study design, or data project. The booking form asks for the question and the deadline." },
   { id: "job-market", label: "Job-market meeting", minutes: 30, href: "https://app.usemotion.com/meet/ianhelfrich/job-market", detail: "For search committees, hiring managers, and colleagues who want to talk about a role or a paper." },
-  { id: "meeting", label: "Anything else", minutes: 30, href: "https://app.usemotion.com/meet/ianhelfrich/meeting", detail: "A general meeting for whatever the other four do not cover." },
+  { id: "meeting", label: "Anything else", minutes: 30, href: "https://app.usemotion.com/meet/ianhelfrich/meeting", detail: "For anything the other four don’t cover." },
 ].map((link) => Object.freeze(link)));
 
 /**
  * Meeting types on the /book board, keyed by the availability feed's type ids. Labels and
  * descriptions come from bookingLinks so both lists say the same thing, unless `detail` is given
  * here (the board offers lengths the single links do not). `noun` is the type's proper name in
- * sentences and in the confirm bar ("Meeting, 30 minutes"). `color` names a token in
- * src/styles/tokens.css; `events` gives each length's click-event id (for bookingEvent), keeping
+ * sentences and in the confirm bar ("Meeting, 30 minutes"). `events` gives each length's
+ * click-event id (for bookingEvent), keeping
  * the existing ids for the lengths that existed before the board.
  */
-const WYZANT_HINT = "Already working together through Wyzant? Please keep booking our lessons there.";
+const WYZANT_HINT = "If we already work together through Wyzant, please keep booking our lessons there.";
 const bookingTypeSpec = [
-  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", color: "--p-violet-33", hint: WYZANT_HINT, detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we have not worked together yet, the intro call is a good first step.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
-  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", color: "--p-oxide", hint: WYZANT_HINT, events: { 20: "tutoring-intro" } },
-  { id: "consulting-intro", link: "consulting", noun: "Consulting intro call", color: "--p-violet-42", events: { 30: "consulting", 60: "consulting-intro-60" } },
-  { id: "job-market", link: "job-market", noun: "Job-market meeting", color: "--p-teal", events: { 30: "job-market", 60: "job-market-60" } },
-  { id: "meeting", link: "meeting", noun: "Meeting", color: "--p-neutral-49", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
+  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", hint: WYZANT_HINT, detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we haven’t worked together yet, start with the intro call.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
+  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", hint: WYZANT_HINT, events: { 20: "tutoring-intro" } },
+  { id: "consulting-intro", link: "consulting", noun: "Consulting intro call", events: { 30: "consulting", 60: "consulting-intro-60" } },
+  { id: "job-market", link: "job-market", noun: "Job-market meeting", events: { 30: "job-market", 60: "job-market-60" } },
+  { id: "meeting", link: "meeting", noun: "Meeting", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
 ];
-export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, color, detail, hint, events }) => {
+export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, detail, hint, events }) => {
   const source = bookingLinks.find((entry) => entry.id === link);
-  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", color, events: Object.freeze(events) });
+  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", events: Object.freeze(events) });
 }));
 
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job

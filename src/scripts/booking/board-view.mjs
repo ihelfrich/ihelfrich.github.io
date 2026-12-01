@@ -586,8 +586,8 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
 /**
  * Draws the board into `root` and hides `fallback`. `copy.intro` is an optional opening sentence;
  * `copy.types` maps a feed type id to
- * {label, noun (the proper name used in sentences, defaulting to label), detail, color (a token
- * name such as "--p-blue-vivid"), events: {minutes: event name}}.
+ * {label, noun (the proper name used in sentences, defaulting to label), detail, hint, events:
+ * {minutes: event name}}.
  * Returns a controller ({dispatch, state}) when drawn, or false when the feed is invalid or stale,
  * leaving the page untouched.
  */
@@ -657,16 +657,12 @@ function renderBoard(root, initial, {
     const fromFeed = findType(state.feed, typeId);
     const extra = copy.types?.[typeId] ?? {};
     const label = extra.label ?? fromFeed?.label ?? typeId;
-    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", hint: extra.hint ?? "", color: extra.color, events: extra.events ?? {} };
+    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", hint: extra.hint ?? "", events: extra.events ?? {} };
   };
   const lengthOf = () => findType(state.feed, state.typeId).lengths.find((length) => length.minutes === state.minutes);
   const feedDays = Number.isInteger(days) && days > 0 ? days : 28;
 
-  const sectionLabel = (numeral, text, attributes = {}, tag = "p") => {
-    const node = element(doc, tag, { class: "board-label", ...attributes });
-    node.append(element(doc, "span", { class: "board-roman" }, numeral), ` ${text}`);
-    return node;
-  };
+  const sectionLabel = (text, attributes = {}, tag = "p") => element(doc, tag, { class: "board-label", ...attributes }, text);
   const chevron = (path) => {
     const svg = doc.createElementNS(SVG_NS, "svg");
     for (const [name, value] of Object.entries({ viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.4", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(name, value);
@@ -680,23 +676,21 @@ function renderBoard(root, initial, {
   const board = element(doc, "div", { class: "board" });
   const spread = element(doc, "div", { class: "board-spread" });
 
-  // i. The index of meeting types; the chosen entry unfolds its detail and lengths.
+  // The index of meeting types; the chosen entry unfolds its detail and lengths.
   const index = element(doc, "section", { class: "board-index", "aria-labelledby": `${id}-index` });
-  index.append(sectionLabel("i.", "What we’ll talk about", { id: `${id}-index` }, "h2"));
+  index.append(sectionLabel("What we’ll talk about", { id: `${id}-index` }, "h2"));
   const types = element(doc, "fieldset", { class: "board-types" });
   types.append(element(doc, "legend", { class: "sr-only" }, "What would you like to meet about?"));
   const chips = element(doc, "ol", { class: "board-chips" });
   const entries = new Map();
-  state.feed.types.forEach((type, position) => {
+  state.feed.types.forEach((type) => {
     const info = typeCopy(type.id);
-    const entry = element(doc, "li", { class: "board-entry", "data-type": type.id, style: info.color ? `--chip-color: var(${info.color})` : undefined });
+    const entry = element(doc, "li", { class: "board-entry", "data-type": type.id });
     const chip = element(doc, "label", { class: "board-chip" });
     const mins = element(doc, "span", { class: "board-mins" });
     chip.append(
       element(doc, "input", { type: "radio", name: `${id}-type`, value: type.id }),
-      element(doc, "span", { class: "board-no", "aria-hidden": "true" }, String(position + 1).padStart(2, "0")),
       element(doc, "span", { class: "board-entry-title" }, info.label),
-      element(doc, "span", { class: "board-leader", "aria-hidden": "true" }),
       mins,
     );
     entry.append(chip);
@@ -711,9 +705,9 @@ function renderBoard(root, initial, {
   const entryHint = element(doc, "p", { class: "board-entry-hint" });
   more.append(detail, entryHint, lengths);
 
-  // ii. The sheet: filters, week head, the week itself.
+  // The sheet: filters, week head, the week itself.
   const sheet = element(doc, "section", { class: "board-sheet", "aria-labelledby": `${id}-sheet` });
-  sheet.append(element(doc, "span", { class: "board-ribbon", "aria-hidden": "true" }), sectionLabel("ii.", "Choose a time", { id: `${id}-sheet` }));
+  sheet.append(sectionLabel("Choose a time", { id: `${id}-sheet` }));
 
   const filters = element(doc, "div", { class: "board-filters", id: `${id}-filters` });
   // On phones the filters fold behind one button that counts the active ones.
@@ -861,7 +855,6 @@ function renderBoard(root, initial, {
 
   const drawControls = () => {
     const info = typeCopy(state.typeId);
-    board.style.setProperty("--type-color", info.color ? `var(${info.color})` : "var(--accent)");
     // Only the type radios: the length radios sit inside the chosen entry, under the same list.
     for (const input of chips.querySelectorAll(`input[name="${id}-type"]`)) input.checked = input.value === state.typeId;
     for (const [typeId, { entry, mins }] of entries) {
@@ -979,7 +972,7 @@ function renderBoard(root, initial, {
     prev.disabled = weeks.length === 0 || monday <= weeks[0];
     next.disabled = weeks.length === 0 || monday >= weeks.at(-1);
     const [first, last] = formatWeek(monday).split(" to ");
-    weekTitle.replaceChildren(`${first} `, element(doc, "em", {}, "to"), ` ${last}`);
+    weekTitle.textContent = `${first} to ${last}`;
     const todayKey = localParts(state.now, state.timeZone).key;
     const firstWeek = weekOf(todayKey);
     const totalWeeks = (weekOf(addDays(todayKey, feedDays - 1)) - firstWeek) / 7 + 1;
@@ -1084,9 +1077,9 @@ function renderBoard(root, initial, {
       : narrowed ? `Nothing this week (${formatWeek(thisWeek)}) matches your filters. This is the first week that does.`
         : `Nothing is open this week (${formatWeek(thisWeek)}). This is the first week with openings.`;
     weekNote.hidden = !skipped;
-    week.append(element(doc, "p", { class: "board-hint" }, `Move along a shaded stretch to try a ${lengthAdjective(state.minutes)} block, then click to place it.`));
+    week.append(element(doc, "p", { class: "board-hint" }, `Point at a shaded stretch to see where a ${lengthAdjective(state.minutes)} meeting would fit, then click to choose that time.`));
     if (weekStarts.length === 0) week.append(element(doc, "p", { class: "board-week-empty" }, "Nothing is open this week. Try the next one."));
-    countLine.textContent = bands.size ? `${bands.size} day${bands.size === 1 ? "" : "s"} with room this week` : "";
+    countLine.textContent = bands.size ? `${bands.size} day${bands.size === 1 ? "" : "s"} open this week` : "";
   };
 
   const showBlock = (block, date) => {
@@ -1184,8 +1177,8 @@ function renderBoard(root, initial, {
   };
 
   const paintStatus = () => {
-    const words = checkState === "checking" ? "Checking this time is still free…"
-      : checkState === "free" ? "Checked with my calendar just now." : "";
+    const words = checkState === "checking" ? "Checking that this time is still open…"
+      : checkState === "free" ? "Still open" : "";
     status.textContent = words;
     status.hidden = !words;
     status.dataset.state = checkState ?? "";
@@ -1269,8 +1262,7 @@ function renderBoard(root, initial, {
 
   const openPanel = ({ href, date, opener }) => {
     closePanel({ restoreFocus: false });
-    // The panel hangs off <body>, outside the planner wrapper, so it names the planner surface itself.
-    const shell = element(doc, "div", { class: "board-dialog-shell", "data-surface": "planner" });
+    const shell = element(doc, "div", { class: "board-dialog-shell" });
     const box = element(doc, "div", { class: "board-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-dialog-title`, "aria-describedby": `${id}-dialog-time` });
     const first = element(doc, "span", { class: "board-dialog-guard", tabindex: "0" });
     const last = element(doc, "span", { class: "board-dialog-guard", tabindex: "0" });
@@ -1380,7 +1372,7 @@ function renderBoard(root, initial, {
     confirm.hidden = false;
   };
 
-  // A short settle on a newly placed block, so the choice lands. Reduced motion turns it off in CSS.
+  // A brief fade on a newly placed block, so the choice registers. Reduced motion turns it off in CSS.
   const stamp = () => {
     const marks = [...week.querySelectorAll(".board-chosen:not([hidden])"), ...list.querySelectorAll('.board-time[aria-pressed="true"]')];
     for (const node of marks) {
@@ -1440,7 +1432,7 @@ function renderBoard(root, initial, {
       openPanel({ href, date, opener: action });
     });
     const note = element(doc, "p", { class: "board-confirm-note" },
-      "Next: tap the same time on my booking page and add your name and email. It takes about a minute, and the confirmation email follows with the Zoom link.");
+      "Next, pick the same time on my booking page and add your name and email. The confirmation email has the Zoom link.");
     const change = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Choose another time");
     change.addEventListener("click", () => {
       const was = state.selected;
@@ -1455,7 +1447,7 @@ function renderBoard(root, initial, {
     const text = element(doc, "div", { class: "board-confirm-text" });
     // Phones show one short line in place of the long one and the meeting line.
     const short = element(doc, "p", { class: "board-confirm-short" }, `${shortWhen(date, state.timeZone)} · ${lengthShort(state.minutes)}`);
-    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your entry"), when, short, ...(zones ? [zones] : []), what, status);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your time"), when, short, ...(zones ? [zones] : []), what, status);
     const actions = element(doc, "div", { class: "board-confirm-actions" });
     actions.append(action, change);
     confirm.append(text, actions, note);

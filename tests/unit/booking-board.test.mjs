@@ -267,8 +267,8 @@ test("liveFeed drops starts at or before now", () => {
 
 const COPY = {
   types: {
-    "tutoring-session": { label: "Tutoring session", noun: "Tutoring session", detail: "Tutoring.", color: "--p-blue-vivid", events: { 45: "booking-tutoring-session-45", 60: "booking-tutoring-session", 90: "booking-tutoring-session-90", 120: "booking-tutoring-session-120" } },
-    meeting: { label: "Anything else", noun: "Meeting", detail: "Anything.", color: "--p-teal", events: { 15: "booking-meeting-15", 30: "booking-meeting", 60: "booking-meeting-60" } },
+    "tutoring-session": { label: "Tutoring session", noun: "Tutoring session", detail: "Tutoring.", events: { 45: "booking-tutoring-session-45", 60: "booking-tutoring-session", 90: "booking-tutoring-session-90", 120: "booking-tutoring-session-120" } },
+    meeting: { label: "Anything else", noun: "Meeting", detail: "Anything.", events: { 15: "booking-meeting-15", 30: "booking-meeting", 60: "booking-meeting-60" } },
   },
 };
 
@@ -307,7 +307,8 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(root.querySelector('.board-entry[data-type="tutoring-intro"] .board-mins').textContent, "20 min");
   assert.deepEqual([...root.querySelectorAll(".board-segment b")].map((n) => n.textContent), ["45 min", "1 hour", "90 min", "2 hours"]);
   assert.match(root.querySelector('.board-segment input[value="120"]').parentElement.textContent, /none open/);
-  assert.equal(root.querySelector(".board-ribbon").getAttribute("aria-hidden"), "true", "the bookmark ribbon is decorative");
+  assert.deepEqual([...root.querySelectorAll(".board-label")].map((n) => n.textContent), ["What we’ll talk about", "Choose a time"], "plain section labels, no numerals");
+  assert.equal(root.querySelector(".board-ribbon, .board-roman, .board-leader, .board-no"), null, "no decorative marks");
   assert.equal(root.querySelector('.board-day[data-day="2026-12-07"]'), null, "today has nothing open, so it folds away");
   assert.equal(root.querySelector(".board-fold").textContent, "Mon, Thu–Sun: nothing open");
   assert.match(root.querySelector(".board-list-day .board-list-date").textContent, /^Tuesday, December 8/);
@@ -347,11 +348,13 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.equal(confirm.querySelector("a").getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-08-2026");
   assert.match(confirm.querySelector(".board-confirm-when").textContent, /9:00 to 10:00 AM$/);
   assert.equal(confirm.querySelector(".board-confirm-what").textContent, "Tutoring session, 1 hour, on Zoom");
+  assert.equal(confirm.querySelector(".board-confirm-kicker").textContent, "Your time");
 
   change(window, root.querySelector('.board-chip input[value="meeting"]'));
   assert.equal(board.state.selected, null, "a new type clears the chosen time");
   assert.equal(confirm.hidden, true, "and hides the confirm bar");
-  assert.equal(root.querySelector(".board").style.getPropertyValue("--type-color"), "var(--p-teal)");
+  assert.ok(root.querySelector('.board-entry.is-on[data-type="meeting"]'), "the newly chosen entry is marked");
+  assert.equal(root.querySelector(".board").style.getPropertyValue("--type-color"), "", "meeting types carry no color of their own");
   assert.ok(root.querySelector('.board-entry.is-on[data-type="meeting"] .board-lengths'), "the lengths move to the newly chosen entry");
   assert.equal(root.querySelector('.board-entry[data-type="tutoring-session"] .board-lengths'), null);
   root.querySelector('.board-time[data-start="2026-12-09T16:00:00.000Z"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -562,21 +565,21 @@ test("placing a block checks it with Motion and says so once it is confirmed fre
     assert.equal(calls.check.length, 1);
     assert.deepEqual([calls.check[0].searchParams.get("check"), calls.check[0].searchParams.get("start")], ["tutoring-session", "2026-12-08T15:00:00.000Z"]);
     const status = confirm.querySelector(".board-confirm-status");
-    assert.equal(status.textContent, "Checking this time is still free…");
+    assert.equal(status.textContent, "Checking that this time is still open…");
     assert.equal(status.hidden, false);
     const announcer = root.querySelector("[data-check-status]");
     assert.equal(announcer.getAttribute("aria-live"), "polite");
     assert.equal(announcer.closest(".board-confirm"), null, "the live region sits outside the rebuilt bar");
-    assert.equal(announcer.textContent, "Checking this time is still free…");
+    assert.equal(announcer.textContent, "Checking that this time is still open…");
     assert.equal(status.getAttribute("aria-live"), null);
     const link = confirm.querySelector("a.board-confirm-button");
     assert.equal(link.getAttribute("href"), "https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-08-2026", "the Book button stays usable while checking");
     assert.equal(link.getAttribute("data-goatcounter-click"), "booking-tutoring-session");
     release();
     await settleTicks();
-    assert.equal(confirm.querySelector(".board-confirm-status").textContent, "Checked with my calendar just now.");
+    assert.equal(confirm.querySelector(".board-confirm-status").textContent, "Still open");
     assert.equal(root.querySelector("[data-check-status]"), announcer, "the same node announces the result");
-    assert.equal(announcer.textContent, "Checked with my calendar just now.");
+    assert.equal(announcer.textContent, "Still open");
     assert.equal(board.state.selected, "2026-12-08T15:00:00.000Z");
     // Another length is another Motion link, so it is checked again.
     change(window, root.querySelector('.board-segment input[value="45"]'));
@@ -668,7 +671,7 @@ test("stepping through times sends one check after the selection settles", async
     chooseOn(window, root, "2026-12-08T15:00:00.000Z");
     chooseOn(window, root, "2026-12-08T15:30:00.000Z");
     chooseOn(window, root, "2026-12-08T16:00:00.000Z");
-    assert.equal(root.querySelector(".board-confirm-status").textContent, "Checking this time is still free…");
+    assert.equal(root.querySelector(".board-confirm-status").textContent, "Checking that this time is still open…");
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(calls.check.length, 0, "nothing is sent while the visitor is still moving");
     await new Promise((r) => setTimeout(r, 60));
