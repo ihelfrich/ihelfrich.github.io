@@ -58,6 +58,31 @@ const boardCopy = {
           data-copy={JSON.stringify(boardCopy)}
           hidden
         ></div>
+        <script is:inline>
+          // With scripts on, the board's outline replaces the links at once while the feed loads.
+          // If the board script never starts, the links come back after eight seconds.
+          (() => {
+            const board = document.querySelector("[data-booking-board]");
+            const links = document.querySelector("[data-booking-links]");
+            if (!board || !links || !board.dataset.feedUrl) return;
+            const skeleton = document.createElement("div");
+            skeleton.className = "board-skeleton";
+            skeleton.setAttribute("aria-hidden", "true");
+            for (let row = 0; row < 6; row += 1) skeleton.append(Object.assign(document.createElement("span"), { className: "board-skeleton-row" }));
+            board.replaceChildren(skeleton);
+            board.setAttribute("aria-busy", "true");
+            board.setAttribute("data-loading", "");
+            board.hidden = false;
+            links.hidden = true;
+            setTimeout(() => {
+              if (!board.hasAttribute("data-loading")) return;
+              board.removeAttribute("data-loading");
+              board.removeAttribute("aria-busy");
+              board.hidden = true;
+              links.hidden = false;
+            }, 8000);
+          })();
+        </script>
       </div>
 
       <aside role="note" class="booking-note">
@@ -69,8 +94,16 @@ const boardCopy = {
 </Base>
 
 <script>
-  import { loadBoardFeed, mountBoard, zoneName } from "../scripts/booking/board-view.mjs";
+  import { bootBoard, mountBoard, watchEngagement, zoneName } from "../scripts/booking/board-view.mjs";
   import { visitorTimeZone } from "../scripts/booking/board.mjs";
+
+  const session = () => {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  };
 
   async function start() {
     const root = document.querySelector<HTMLElement>("[data-booking-board]");
@@ -78,6 +111,8 @@ const boardCopy = {
     const zoneLine = document.querySelector<HTMLElement>("[data-zone-line]");
     if (zoneLine) zoneLine.textContent = `Times shown in ${zoneName(visitorTimeZone()).name}`;
     if (!root) return;
+    // Only a click or keyboard focus on the plain links counts as choosing them; hover does not.
+    const engaged = watchEngagement(fallback);
     let copy = {};
     try {
       copy = JSON.parse(root.dataset.copy ?? "{}");
@@ -85,27 +120,18 @@ const boardCopy = {
       copy = {};
     }
 
-    // Once the visitor starts using the link list, a late board must not replace it.
-    let engaged = false;
-    const engage = () => { engaged = true; };
-    for (const name of ["pointerover", "focusin", "touchstart"]) fallback?.addEventListener(name, engage, { once: true, passive: true });
-
-    let feed = null;
-    let feedUrl;
-    let now = new Date();
     if (import.meta.env.DEV && new URLSearchParams(location.search).has("fixture")) {
-      feed = (await import("../data/booking-fixture-v2.json")).default;
+      const feed = (await import("../data/booking-fixture-v2.json")).default;
+      root.removeAttribute("data-loading");
+      root.removeAttribute("aria-busy");
       // The fixture is a fixed snapshot; draw it as of its own generation time.
-      now = new Date(feed.generated);
-    } else if (root.dataset.feedUrl) {
-      const url = new URL(root.dataset.feedUrl);
-      url.searchParams.set("v", "2");
-      feedUrl = url.href;
-      feed = await loadBoardFeed(feedUrl, { timeoutMs: 2500 });
-      now = new Date();
+      mountBoard({ root, fallback, feed, now: new Date(feed.generated), copy });
+      return;
     }
-    if (!feed || engaged) return;
-    mountBoard({ root, fallback, feed, now, copy, feedUrl });
+    if (!root.dataset.feedUrl) return;
+    const url = new URL(root.dataset.feedUrl);
+    url.searchParams.set("v", "2");
+    await bootBoard({ root, fallback, feedUrl: url.href, copy, storage: session(), engaged });
   }
 
   start().catch(() => {});
@@ -154,6 +180,12 @@ const boardCopy = {
   /* Plain links, shown until the board loads and whenever it cannot */
   .booking-main { min-width: 0; }
   .booking-links[hidden], .booking-board[hidden] { display: none; }
+
+  /* Outline of the board while the feed loads */
+  .booking-board :global(.board-skeleton) { display: grid; gap: 0.9rem; min-height: 24rem; padding: clamp(1rem, 2.6vw, 2rem); border: 1px solid var(--board-rule-mid); border-radius: 14px; background: var(--surface-raised); }
+  .booking-board :global(.board-skeleton-row) { display: block; height: 2.4rem; border-radius: 8px; background: var(--surface-sunken); animation: board-breathe 1.6s ease-in-out infinite alternate; }
+  .booking-board :global(.board-skeleton-row:first-child) { width: 45%; height: 1.4rem; }
+  .booking-board :global(.board-skeleton-row:nth-child(3n)) { width: 72%; }
   .booking-links-intro { max-width: 62ch; margin: 0 0 var(--space-4); color: var(--board-ink-2); font: 400 1.05rem/1.5 var(--font-text); }
   .booking-ledger { margin: 0; padding: 0; list-style: none; }
   .booking-ledger li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 5rem 9rem; column-gap: var(--space-4); align-items: baseline; padding-block: var(--space-4); border-top: 1px solid var(--rule); scroll-margin-top: 6rem; }
@@ -328,6 +360,7 @@ const boardCopy = {
   .booking-board :global(.board-confirm-clear) { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink-muted); font: 400 0.8rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .booking-board :global(.board-confirm-note) { grid-column: 1 / -1; margin: 0; padding-top: 0.55rem; border-top: 1px dashed var(--board-rule-mid); color: var(--ink-muted); font: italic 400 0.93rem/1.4 var(--font-text); }
 
+  @keyframes board-breathe { from { opacity: 1; } to { opacity: 0.55; } }
   @keyframes board-unfold { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes board-ink { from { clip-path: inset(0 100% 0 0 round 7px); } to { clip-path: inset(0 0 0 0 round 7px); } }
   @keyframes board-rise-in { from { opacity: 0; transform: translateY(3px); } }

@@ -747,3 +747,113 @@ test("placing a block keeps the How long choice checked", () => {
     window.close();
   }
 });
+
+/* The board wins the race */
+
+import { bootBoard, FEED_TIMEOUT_MS, loadBoardFeed, readCachedFeed, watchEngagement, writeCachedFeed } from "../../src/scripts/booking/board-view.mjs";
+
+function memoryStorage(seed = {}) {
+  const map = new Map(Object.entries(seed));
+  return { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), map };
+}
+const feedReply = (body, delay = 0) => () => new Promise((resolve) => setTimeout(() => resolve(body ? { ok: true, json: async () => body } : { ok: false }), delay));
+
+test("only a click or keyboard focus on the plain links counts as using them", () => {
+  const { window, fallback } = page();
+  try {
+    const link = window.document.createElement("a");
+    link.href = "https://app.usemotion.com/meet/ianhelfrich/meeting";
+    fallback.append(link);
+    const engaged = watchEngagement(fallback);
+    link.dispatchEvent(new window.PointerEvent("pointerover", { bubbles: true }));
+    link.dispatchEvent(new window.PointerEvent("pointermove", { bubbles: true }));
+    assert.equal(engaged(), false, "hover is not engagement");
+    window.document.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+    link.dispatchEvent(new window.FocusEvent("focusin", { bubbles: true }));
+    assert.equal(engaged(), false, "focus from a pointer press alone is not engagement");
+    window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    link.dispatchEvent(new window.FocusEvent("focusin", { bubbles: true }));
+    assert.equal(engaged(), true, "keyboard focus is");
+    const other = page();
+    const clicked = watchEngagement(other.fallback);
+    other.fallback.dispatchEvent(new other.window.MouseEvent("click", { bubbles: true }));
+    assert.equal(clicked(), true, "a click is");
+    other.window.close();
+  } finally {
+    window.close();
+  }
+});
+
+test("the feed may take six seconds, and a slower one gives up", async () => {
+  assert.equal(FEED_TIMEOUT_MS, 6000);
+  let aborted = false;
+  const slow = (url, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => { aborted = true; reject(new Error("aborted")); }));
+  assert.equal(await loadBoardFeed(FEED_URL, { timeoutMs: 20, fetchImpl: slow }), null);
+  assert.equal(aborted, true);
+});
+
+test("a skeleton shows while the feed loads, then the board replaces it and the feed is cached", async () => {
+  const { window, root, fallback } = page();
+  const storage = memoryStorage();
+  try {
+    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl: feedReply({ ...clone() }, 30), clock: () => NOW, timeZone: CHI, copy: COPY });
+    assert.ok(root.querySelector(".board-skeleton"), "the outline shows at once");
+    assert.equal(root.hidden, false);
+    assert.equal(fallback.hidden, true, "the links stay out of the way while loading");
+    assert.equal(root.getAttribute("aria-busy"), "true");
+    const board = await booting;
+    assert.ok(board);
+    assert.equal(root.querySelector(".board-skeleton"), null);
+    assert.ok(root.querySelector(".board-band"));
+    assert.equal(root.hasAttribute("aria-busy"), false);
+    assert.ok(readCachedFeed(storage, NOW), "the good feed is kept for this tab");
+  } finally {
+    window.close();
+  }
+});
+
+test("the plain links return only on an error, an invalid or stale feed, or after the visitor used them", async () => {
+  for (const [name, fetchImpl] of [
+    ["error", feedReply(null)],
+    ["invalid", feedReply({ ...clone(), version: 1 })],
+    ["stale", feedReply({ ...clone(), generated: "2026-12-06T00:00:00Z" })],
+    ["thrown", () => Promise.reject(new Error("offline"))],
+  ]) {
+    const { window, root, fallback } = page();
+    const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl, clock: () => NOW, timeZone: CHI, copy: COPY });
+    assert.equal(board, null, name);
+    assert.equal(fallback.hidden, false, name);
+    assert.equal(root.hidden, true, name);
+    window.close();
+  }
+  const { window, root, fallback } = page();
+  const board = await bootBoard({ root, fallback, feedUrl: FEED_URL, storage: memoryStorage(), fetchImpl: feedReply(clone()), clock: () => NOW, timeZone: CHI, copy: COPY, engaged: () => true });
+  assert.equal(board, null, "a visitor already using the links keeps them");
+  assert.equal(fallback.hidden, false);
+  window.close();
+});
+
+test("a cached fresh feed draws at once and is refreshed in the background", async () => {
+  const { window, root, fallback } = page();
+  const storage = memoryStorage();
+  writeCachedFeed(storage, clone());
+  const later = new Date(NOW.getTime() + 5 * 6e4);
+  let release;
+  const fetchImpl = () => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ ...clone(), generated: later.toISOString() }) }); });
+  try {
+    const booting = bootBoard({ root, fallback, feedUrl: FEED_URL, storage, fetchImpl, clock: () => later, timeZone: CHI, copy: COPY });
+    assert.ok(root.querySelector(".board-band"), "the cached feed is drawn before the network answers");
+    assert.equal(fallback.hidden, true);
+    release();
+    const board = await booting;
+    assert.equal(board.generated, later.toISOString(), "the refreshed feed replaced it");
+    assert.equal(JSON.parse(storage.getItem("book-feed-v2")).generated, later.toISOString());
+  } finally {
+    window.close();
+  }
+  const stale = memoryStorage();
+  writeCachedFeed(stale, clone());
+  assert.equal(readCachedFeed(stale, new Date(NOW.getTime() + 7 * 36e5)), null, "a stale cached feed is ignored");
+  assert.equal(readCachedFeed({ getItem: () => { throw new Error("blocked"); } }, NOW), null, "blocked storage is ignored");
+  assert.equal(readCachedFeed(memoryStorage({ "book-feed-v2": "{not json" }), NOW), null);
+});

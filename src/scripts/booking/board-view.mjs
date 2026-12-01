@@ -264,8 +264,114 @@ function element(doc, tag, attributes = {}, text) {
   return node;
 }
 
+/** How long the first feed request may take. Apps Script often needs 2 to 4 seconds to wake. */
+export const FEED_TIMEOUT_MS = 6000;
+const FEED_CACHE_KEY = "book-feed-v2";
+
+/** The last good feed kept in `storage` (sessionStorage), or null when missing, invalid or stale. */
+export function readCachedFeed(storage, now = new Date()) {
+  try {
+    const raw = storage?.getItem(FEED_CACHE_KEY);
+    if (!raw) return null;
+    const feed = JSON.parse(raw);
+    return isValidBoardFeed(feed) && isFreshFeed(feed, now) ? feed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps a good feed for the next page view in this tab. Storage that refuses is ignored. */
+export function writeCachedFeed(storage, feed) {
+  try {
+    if (isValidBoardFeed(feed)) storage?.setItem(FEED_CACHE_KEY, JSON.stringify(feed));
+  } catch {
+    // Private windows and full storage only lose the head start.
+  }
+}
+
+/**
+ * Watches the plain links for real use: a click, or focus that arrives from the keyboard. A
+ * pointer passing over them does not count, so a resting mouse cannot keep the board away.
+ * Returns a function that reports whether the visitor has engaged.
+ */
+export function watchEngagement(fallback) {
+  if (!fallback) return () => false;
+  const doc = fallback.ownerDocument;
+  let engaged = false;
+  let keyboard = false;
+  doc.addEventListener("keydown", () => { keyboard = true; }, true);
+  doc.addEventListener("pointerdown", () => { keyboard = false; }, true);
+  fallback.addEventListener("click", () => { engaged = true; }, true);
+  fallback.addEventListener("focusin", () => { if (keyboard) engaged = true; });
+  return () => engaged;
+}
+
+/** Shows a quiet outline of the board in `root` while the feed loads, and hides the links. */
+export function showSkeleton(root, fallback) {
+  const doc = root.ownerDocument;
+  if (!root.querySelector(".board-skeleton")) {
+    const skeleton = element(doc, "div", { class: "board-skeleton", "aria-hidden": "true" });
+    for (let row = 0; row < 6; row += 1) skeleton.append(element(doc, "span", { class: "board-skeleton-row" }));
+    root.replaceChildren(skeleton, element(doc, "p", { class: "sr-only" }, "Loading open times…"));
+  }
+  root.setAttribute("aria-busy", "true");
+  root.hidden = false;
+  if (fallback) fallback.hidden = true;
+}
+
+function showLinks(root, fallback) {
+  root.removeAttribute("aria-busy");
+  root.hidden = true;
+  if (fallback) fallback.hidden = false;
+}
+
+/**
+ * Starts the board. A fresh feed cached earlier in this tab draws at once and is refreshed in the
+ * background; otherwise a skeleton shows while the feed loads for up to `timeoutMs`. The plain
+ * links return only when the feed fails, is invalid or stale, or the visitor has already used them.
+ * Other options pass through to mountBoard. Resolves to the board controller, or null.
+ */
+export async function bootBoard({
+  root, fallback, feedUrl, storage, fetchImpl, clock = () => new Date(), timeoutMs = FEED_TIMEOUT_MS, engaged = () => false, ...options
+}) {
+  if (!root) return null;
+  root.removeAttribute("data-loading");
+  const load = () => loadBoardFeed(feedUrl, { timeoutMs, ...(fetchImpl ? { fetchImpl } : {}) });
+  const cached = readCachedFeed(storage, clock());
+  if (cached && !engaged()) {
+    const controller = mountBoard({ ...options, root, fallback, feed: cached, now: clock(), feedUrl, fetchImpl, clock });
+    if (controller) {
+      root.removeAttribute("aria-busy");
+      const seq = controller.ticket();
+      const fresh = await load();
+      const at = clock();
+      if (fresh && isFreshFeed(fresh, at)) {
+        writeCachedFeed(storage, fresh);
+        controller.dispatch({ type: "feed", feed: fresh, now: at, seq });
+      }
+      return controller;
+    }
+  }
+  if (engaged()) {
+    showLinks(root, fallback);
+    return null;
+  }
+  showSkeleton(root, fallback);
+  const feed = await load();
+  const at = clock();
+  if (!feed || !isFreshFeed(feed, at) || engaged()) {
+    showLinks(root, fallback);
+    return null;
+  }
+  writeCachedFeed(storage, feed);
+  const controller = mountBoard({ ...options, root, fallback, feed, now: at, feedUrl, fetchImpl, clock });
+  if (!controller) showLinks(root, fallback);
+  else root.removeAttribute("aria-busy");
+  return controller || null;
+}
+
 /** Fetches and validates the version 2 feed; resolves to null on any failure, including the timeout. */
-export async function loadBoardFeed(url, { timeoutMs = 2500, fetchImpl = globalThis.fetch } = {}) {
+export async function loadBoardFeed(url, { timeoutMs = FEED_TIMEOUT_MS, fetchImpl = globalThis.fetch } = {}) {
   if (!url || typeof fetchImpl !== "function") return null;
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timer = setTimeout(() => controller?.abort(), timeoutMs);
@@ -323,7 +429,7 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
  * leaving the page untouched.
  */
 export function mountBoard({
-  root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = 2500, fetchImpl, clock = () => new Date(),
+  root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = FEED_TIMEOUT_MS, fetchImpl, clock = () => new Date(),
   checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
@@ -340,20 +446,20 @@ export function mountBoard({
   root.hidden = false;
   if (fallback) fallback.hidden = true;
   bindClickEvents(root.ownerDocument);
-  if (feedUrl) watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock, mountedAt: now, generated: feed.generated });
+  if (feedUrl) watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock });
   return controller;
 }
 
 // When the tab becomes visible again, refetches the feed if the Chicago date has changed since
 // the board was drawn or the feed is over 30 minutes old. A failed refresh keeps the board
 // unless its feed has gone stale, in which case the plain links return.
-function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock, mountedAt, generated }) {
+function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchImpl, clock }) {
   const doc = root.ownerDocument;
   let busy = false;
   doc.addEventListener("visibilitychange", async () => {
     if (doc.visibilityState !== "visible" || busy) return;
     const now = clock();
-    if (!needsRefresh(mountedAt, generated, now)) return;
+    if (!needsRefresh(controller.drawnAt, controller.generated, now)) return;
     busy = true;
     try {
       const seq = controller.ticket();
@@ -362,11 +468,9 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
       if (fresh && isFreshFeed(fresh, at)) {
         // A refetch started later may already have drawn a newer feed; this one then stands down.
         if (controller.dispatch({ type: "feed", feed: fresh, now: at, seq }) === false) return;
-        mountedAt = at;
-        generated = fresh.generated;
         root.hidden = false;
         if (fallback) fallback.hidden = true;
-      } else if (!isFreshFeed({ generated }, at)) {
+      } else if (!isFreshFeed({ generated: controller.generated }, at)) {
         root.hidden = true;
         if (fallback) fallback.hidden = false;
       }
@@ -378,7 +482,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 
 
 function renderBoard(root, initial, {
-  copy, generated, days, feedUrl, timeoutMs = 2500, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
+  copy, generated, days, feedUrl, timeoutMs = FEED_TIMEOUT_MS, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
 }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
@@ -538,6 +642,9 @@ function renderBoard(root, initial, {
   let feedTicket = 0;
   let feedDrawn = 0;
   const ticket = () => (feedTicket += 1);
+  // The feed now drawn: when it was generated and when it was drawn, for the freshness watch.
+  let feedGenerated = generated instanceof Date ? generated.toISOString() : String(generated);
+  let drawnAt = initial.now;
   let cursor = null; // ms of the start the keyboard block sits on
   let weekStarts = [];
   const tracks = new Map(); // day key -> {track, ghost, chosen}
@@ -550,6 +657,10 @@ function renderBoard(root, initial, {
       feedDrawn = action.seq;
     }
     const nextState = boardReducer(state, action);
+    if (action?.type === "feed" && nextState !== state) {
+      feedGenerated = action.feed.generated;
+      drawnAt = nextState.now;
+    }
     if (nextState === state) return true;
     state = nextState;
     draw();
@@ -1057,5 +1168,7 @@ function renderBoard(root, initial, {
     dispatch,
     ticket,
     get state() { return state; },
+    get generated() { return feedGenerated; },
+    get drawnAt() { return drawnAt; },
   };
 }
