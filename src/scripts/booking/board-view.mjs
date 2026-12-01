@@ -559,7 +559,8 @@ function renderBoard(root, initial, {
   const drawControls = () => {
     const info = typeCopy(state.typeId);
     board.style.setProperty("--type-color", info.color ? `var(${info.color})` : "var(--accent)");
-    for (const input of chips.querySelectorAll("input")) input.checked = input.value === state.typeId;
+    // Only the type radios: the length radios sit inside the chosen entry, under the same list.
+    for (const input of chips.querySelectorAll(`input[name="${id}-type"]`)) input.checked = input.value === state.typeId;
     for (const [typeId, { entry, mins }] of entries) {
       entry.classList.toggle("is-on", typeId === state.typeId);
       const offered = (findType(state.feed, typeId)?.lengths ?? []).map((length) => length.minutes);

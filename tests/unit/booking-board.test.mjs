@@ -728,3 +728,22 @@ test("an older feed refetch never overwrites a newer one", async () => {
     window.close();
   }
 });
+
+/* How long stays put */
+
+test("placing a block keeps the How long choice checked", () => {
+  const { window, root, fallback } = page();
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+    const checked = () => [...root.querySelectorAll(".board-segment input")].map((input) => (input.checked ? "1" : "0")).join("");
+    assert.equal(checked(), "0100");
+    root.querySelector('.board-day[data-day="2026-12-08"] .board-band').dispatchEvent(new window.MouseEvent("click", { detail: 1, bubbles: true }));
+    assert.ok(board.state.selected, "the band click placed a block");
+    assert.equal(checked(), "0100", "the length radios survive the redraw");
+    change(window, root.querySelector('.board-segment input[value="90"]'));
+    root.querySelector('.board-day[data-day="2026-12-08"] .board-band').dispatchEvent(new window.MouseEvent("click", { detail: 1, bubbles: true }));
+    assert.equal(checked(), "0010");
+  } finally {
+    window.close();
+  }
+});
