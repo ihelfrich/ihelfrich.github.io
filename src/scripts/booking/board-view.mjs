@@ -242,7 +242,7 @@ export function zoneName(timeZone, date = new Date()) {
 
 const PARTS = [["morning", "Morning", "before noon"], ["afternoon", "Afternoon", "noon to 5 PM"], ["evening", "Evening", "after 5 PM"]];
 const WEEKDAYS = [[1, "Mo", "Monday"], [2, "Tu", "Tuesday"], [3, "We", "Wednesday"], [4, "Th", "Thursday"], [5, "Fr", "Friday"], [6, "Sa", "Saturday"], [0, "Su", "Sunday"]];
-const PRESETS = [["this-week", "This week"], ["next-week", "Next week"], ["two-weeks", "Next two weeks"], ["all", "All four weeks"], ["custom", "Custom range"]];
+const PRESETS = [["this-week", "This week"], ["next-week", "Next week"], ["two-weeks", "Next two weeks"], ["all", "All weeks"], ["custom", "Custom range"]];
 
 let boardCount = 0;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -540,7 +540,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
     const hasAny = openStarts(state.feed, state.typeId, state.minutes).length > 0;
     const message = hasAny
       ? "Nothing open matches these filters."
-      : `There are no openings for a ${lengthAdjective(state.minutes)} ${info.noun.toLowerCase()} in the next four weeks.`;
+      : `There are no openings for a ${lengthAdjective(state.minutes)} ${info.noun.toLowerCase()} in the weeks ahead.`;
     empty.append(element(doc, "p", {}, message));
     const near = nearestOpen(state.feed, state.typeId, state.minutes, state.filters, state.timeZone);
     if (near && near.start.getTime() > state.now.getTime()) {
@@ -624,7 +624,7 @@ function renderBoard(root, initial, { copy, generated, days }) {
       });
       const name = element(doc, "span", { class: "board-day-label" });
       const weekday = element(doc, "span", { class: "board-weekday" }, label.split(", ")[0].slice(0, 3));
-      if (isToday) weekday.append(element(doc, "span", { class: "board-today" }, "Today"));
+      if (isToday) weekday.append(" ", element(doc, "span", { class: "board-today" }, "Today"));
       name.append(weekday, element(doc, "span", { class: "board-daynum" }, String(Number(key.slice(8)))));
       const track = element(doc, "div", { class: "board-track" });
       const ghost = element(doc, "div", { class: "board-block board-ghost", hidden: true, "aria-hidden": "true" });
@@ -851,7 +851,11 @@ function renderBoard(root, initial, { copy, generated, days }) {
 
   /* Control events */
 
-  chips.addEventListener("change", (event) => dispatch({ type: "type", typeId: event.target?.value }));
+  chips.addEventListener("change", (event) => {
+    // Length radios sit inside the chosen entry, so their change events bubble through here too.
+    if (event.target?.name !== `${id}-type`) return;
+    dispatch({ type: "type", typeId: event.target.value });
+  });
   lengths.addEventListener("change", (event) => dispatch({ type: "length", minutes: Number(event.target?.value) }));
   presets.addEventListener("change", (event) => {
     const preset = event.target?.value;

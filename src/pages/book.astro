@@ -124,14 +124,14 @@ const boardCopy = {
     --board-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     position: relative;
     color: var(--ink);
-    background: var(--surface);
-    box-shadow: 0 0 0 100vmax var(--surface);
-    clip-path: inset(0 -100vmax);
+    /* Paper to the window edges: a border-image outset is ink overflow, so it neither scrolls the page
+       sideways nor clips anything (the fixed confirm bar lives inside this wrapper). */
+    border-image: linear-gradient(var(--surface) 0 0) fill 0 / / 0 100vmax;
     font: 400 1rem/1.55 var(--font-display);
   }
   .book-hero { max-width: 78rem; margin-inline: auto; padding-top: clamp(1.75rem, 4.5vw, 3.25rem); padding-bottom: var(--space-7); }
   .book-page :global(.sr-only) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .book-page :global(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+  .book-page :global(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   /* Welcome */
   .book-welcome { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 2.75rem); align-items: center; padding-bottom: clamp(1.75rem, 4vw, 2.75rem); }
@@ -278,7 +278,8 @@ const boardCopy = {
     background-color: color-mix(in srgb, var(--type-color) 11%, var(--surface-raised));
     background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--type-color) 9%, transparent) 6px 7px);
     cursor: pointer;
-    animation: board-ink 0.5s var(--board-ease) both;
+    /* backwards, so the reveal clip applies only during the delay and the run: a clip-path left on the band would cut off its focus ring. */
+    animation: board-ink 0.5s var(--board-ease) backwards;
     animation-delay: var(--delay, 0ms);
     transition: background-color 0.15s;
   }

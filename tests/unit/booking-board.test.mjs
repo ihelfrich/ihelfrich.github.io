@@ -307,6 +307,9 @@ test("the board draws bands with spoken labels and the confirm bar opens the mat
   assert.deepEqual([...root.querySelectorAll(".board-segment b")].map((n) => n.textContent), ["45 min", "1 hour", "90 min", "2 hours"]);
   assert.match(root.querySelector('.board-segment input[value="120"]').parentElement.textContent, /none open/);
   assert.equal(root.querySelector(".board-ribbon").getAttribute("aria-hidden"), "true", "the bookmark ribbon is decorative");
+  assert.match(root.querySelector('.board-day[data-day="2026-12-07"] .board-weekday').textContent, /^Mon Today$/, "Today is set apart from the weekday");
+  assert.match(root.querySelector('.board-list-day .board-list-date').textContent, /^Monday, December 7 Today$/);
+  assert.ok([...root.querySelectorAll('input[name$="-dates"]')].some((input) => input.parentElement.textContent === "All weeks"));
   assert.match(root.querySelector(".board-meta").textContent, /^Times in Chicago time \(CST\)/);
   assert.equal(root.querySelector(".board-segment input:checked").value, "60", "the board opens on the established 60 minutes");
   change(window, root.querySelector('.board-segment input[value="45"]'));
@@ -357,7 +360,7 @@ test("a length with no open time shows a message and the nearest time at another
   change(window, root.querySelector('.board-segment input[value="120"]'));
   const empty = root.querySelector(".board-empty");
   assert.equal(empty.hidden, false);
-  assert.match(empty.textContent, /There are no openings for a two-hour tutoring session in the next four weeks/);
+  assert.match(empty.textContent, /There are no openings for a two-hour tutoring session in the weeks ahead/);
   assert.match(empty.textContent, /The nearest 90-minute opening is Tuesday, December 8 at 10:00 AM/);
   assert.equal(root.querySelector(".board-week").hidden, true);
   empty.querySelector(".board-nearest").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -458,4 +461,24 @@ test("lengths and zones are named in friendly words", () => {
   assert.equal(zoneName("America/Argentina/Buenos_Aires", NOW).name, "Buenos Aires time");
   assert.equal(zoneName("UTC", NOW).name, "UTC");
   assert.equal(zoneName("Etc/GMT+5", NOW).name, "GMT-5");
+});
+
+test("a length change never dispatches a type action", () => {
+  const { window, root, fallback } = page();
+  const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, now: NOW, copy: COPY });
+  change(window, root.querySelector('.board-chip input[value="meeting"]'));
+  change(window, root.querySelector('.board-segment input[value="60"]'));
+  assert.equal(board.state.typeId, "meeting");
+  assert.equal(board.state.minutes, 60);
+  window.close();
+});
+
+test("the band reveal leaves no clip-path behind, so the focus ring shows", () => {
+  const source = readFileSync(new URL("../../src/pages/book.astro", import.meta.url), "utf8");
+  const band = source.match(/:global\(\.board-band\) \{([^}]*)\}/)[1];
+  const animation = band.match(/animation:\s*([^;]+);/)[1];
+  assert.match(animation, /\bboard-ink\b/);
+  assert.doesNotMatch(animation, /\b(both|forwards)\b/, "a kept end state would leave clip-path on the band");
+  assert.match(source, /@keyframes board-ink \{[^}]*clip-path/);
+  assert.doesNotMatch(source.match(/\.book-page \{([^}]*)\}/)[1], /clip-path/, "no clip-path on an ancestor of the fixed confirm bar");
 });
