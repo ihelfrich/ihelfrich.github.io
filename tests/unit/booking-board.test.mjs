@@ -36,8 +36,9 @@ test("rejects version 1 and malformed runs", () => {
   assert.equal(isValidBoardFeed(junk), false);
 });
 
-test("rejects a feed whose step is not 30 and runs longer than its days", () => {
-  assert.equal(isValidBoardFeed({ ...fixture, step: 15 }), false);
+test("rejects a feed whose step is not 15 or 30 and runs longer than its days", () => {
+  assert.equal(isValidBoardFeed({ ...fixture, step: 15 }), true, "30-minute runs also lie on the 15-minute grid");
+  assert.equal(isValidBoardFeed({ ...fixture, step: 20 }), false);
   assert.equal(isValidBoardFeed({ ...fixture, step: undefined }), false);
   assert.equal(isValidBoardFeed({ ...fixture, days: undefined }), false);
   const long = clone();
@@ -1319,4 +1320,47 @@ test("the inline skeleton script in book.astro gives screen readers the loading 
   } finally {
     window.close();
   }
+});
+
+test("a 15-minute feed keeps quarter-hour starts that a 30-minute feed rejects", () => {
+  const quarter = clone();
+  quarter.step = 15;
+  quarter.types[0].lengths[0].runs = [["2026-12-09T14:15:00Z", "2026-12-09T16:00:00Z"]];
+  assert.equal(isValidBoardFeed(quarter), true);
+  quarter.step = 30;
+  assert.equal(isValidBoardFeed(quarter), false);
+  quarter.step = 15;
+  quarter.types[0].lengths[0].runs = [["2026-12-09T14:10:00Z", "2026-12-09T16:00:00Z"]];
+  assert.equal(isValidBoardFeed(quarter), false, "a :10 start is off every grid");
+});
+
+test("Tue Dec 15: a 15-minute feed shows the whole free stretch Motion offers, 1:15 to 2:45 PM Eastern", () => {
+  // Motion offered 60-minute starts at 12:15, 12:30 and 12:45 PM Central; the next commitment is 2 PM
+  // Central with a 15-minute buffer. A 30-minute feed shows only 12:30, so the band read 1:30-2:30 ET.
+  const feed = clone();
+  const length = feed.types[0].lengths.find((entry) => entry.minutes === 60);
+  feed.step = 15;
+  length.runs = [["2026-12-15T18:15:00Z", "2026-12-15T18:45:00Z"]];
+  const starts = openStarts(feed, "tutoring-session", 60);
+  assert.deepEqual(iso(starts), ["2026-12-15T18:15:00.000Z", "2026-12-15T18:30:00.000Z", "2026-12-15T18:45:00.000Z"]);
+  const [band] = bandsByDay(starts, 60, "America/New_York", 15).get("2026-12-15");
+  assert.equal(band.start.toISOString(), "2026-12-15T18:15:00.000Z");
+  assert.equal(band.end.toISOString(), "2026-12-15T19:45:00.000Z");
+  assert.equal(band.starts.length, 3);
+  // The same starts grouped at the old 30-minute spacing would split into separate bands.
+  assert.equal(bandsByDay(starts, 60, "America/New_York", 30).get("2026-12-15").length, 3);
+});
+
+import { soonestStarts } from "../../src/scripts/booking/board-view.mjs";
+
+test("soonest openings sit at least 30 minutes apart, so a 15-minute feed does not fill the row with one stretch", () => {
+  const quarter = clone();
+  quarter.step = 15;
+  const length = quarter.types[0].lengths.find((entry) => entry.minutes === 60);
+  length.runs = [["2026-12-08T15:00:00Z", "2026-12-08T16:00:00Z"], ["2026-12-09T15:15:00Z", "2026-12-09T15:15:00Z"]];
+  const state = { ...initialBoardState({ feed: quarter, timeZone: CHI, now: NOW }), minutes: 60 };
+  assert.deepEqual(iso(soonestStarts(state)), [
+    "2026-12-08T15:00:00.000Z", "2026-12-08T15:30:00.000Z", "2026-12-08T16:00:00.000Z", "2026-12-09T15:15:00.000Z",
+  ]);
+  assert.equal(soonestStarts(start()).length, 5, "a 30-minute feed is unchanged");
 });

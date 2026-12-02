@@ -5,11 +5,10 @@
 
 import {
   applyFilters, bandsByDay, dropTaken, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
-  slugOf, snapStart, STEP_MINUTES, visitorTimeZone, weekOf, weeksOf,
+  slugOf, snapStart, stepMsOf, visitorTimeZone, weekOf, weeksOf,
 } from "./board.mjs";
 import { bindClickEvents, formatDay, formatDayShort, formatTime, formatUpdated } from "./timetable.mjs";
 
-const STEP_MS = STEP_MINUTES * 6e4;
 const DAY_MS = 864e5;
 const dayKeyOfNumber = (dayNumber) => new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
 const addDays = (key, days) => dayKeyOfNumber(Date.parse(`${key}T00:00:00Z`) / DAY_MS + days);
@@ -18,11 +17,12 @@ const addDays = (key, days) => dayKeyOfNumber(Date.parse(`${key}T00:00:00Z`) / D
 
 /**
  * A copy of the feed without starts at or before `now`: runs that ended are dropped and a run
- * that has begun starts at its first half hour after `now`. The board and its suggestions read
+ * that has begun starts at its first start on the feed's grid after `now`. The board and its suggestions read
  * only this copy, so nothing in the past can be offered.
  */
 export function liveFeed(feed, now = new Date()) {
   const cutoff = now.getTime();
+  const STEP_MS = stepMsOf(feed);
   return {
     ...feed,
     types: feed.types.map((type) => ({
@@ -247,9 +247,18 @@ export function activeFilterCount(filters = {}) {
   return dates + (filters.parts?.length ?? 0) + (filters.weekdays?.length ?? 0);
 }
 
-/** The first `count` visible starts across every week: the soonest openings. */
+/**
+ * The first `count` visible starts across every week, at least 30 minutes apart: the soonest
+ * openings. The spacing keeps a 15-minute feed from filling the row with one stretch.
+ */
 export function soonestStarts(state, count = 5) {
-  return visibleStarts(state).slice(0, count);
+  const picked = [];
+  for (const date of visibleStarts(state)) {
+    if (picked.length === count) break;
+    if (picked.length && date - picked.at(-1) < 30 * 6e4) continue;
+    picked.push(date);
+  }
+  return picked;
 }
 
 /** Hour span for a week: whole hours covering every visible meeting, at least six hours wide. */
@@ -777,7 +786,7 @@ function renderBoard(root, initial, {
   const countLine = element(doc, "span", { class: "board-count" });
   const metaZone = element(doc, "span", {});
   meta.append(metaZone, countLine);
-  const hint = element(doc, "p", { class: "sr-only", id: `${id}-hint` }, "Left and right arrow keys move through the open half hours. Enter chooses the time.");
+  const hint = element(doc, "p", { class: "sr-only", id: `${id}-hint` }, "Left and right arrow keys move through the open start times. Enter chooses the time.");
   const week = element(doc, "div", { class: "board-week" });
   const list = element(doc, "ol", { class: "board-list" });
   const empty = element(doc, "div", { class: "board-empty", hidden: true });
@@ -965,7 +974,7 @@ function renderBoard(root, initial, {
     const monday = state.week;
     const mondayNumber = weekOf(monday);
     weekStarts = starts.filter((date) => weekOf(localParts(date, state.timeZone).key) === mondayNumber);
-    const bands = bandsByDay(weekStarts, state.minutes, state.timeZone);
+    const bands = bandsByDay(weekStarts, state.minutes, state.timeZone, stepMsOf(state.feed) / 6e4);
     const span = hourSpan(weekStarts, state.minutes, state.timeZone);
     const hours = (span.to - span.from) / 60;
     const weeks = weeksOf(starts, state.timeZone);
