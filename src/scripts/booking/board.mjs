@@ -7,26 +7,32 @@ import { MOTION_PREFIX, isFreshFeed, localParts, visitorTimeZone, weekOf } from 
 export { isFreshFeed, localParts, visitorTimeZone, weekOf };
 
 export const BOARD_FEED_VERSION = 2;
-export const STEP_MINUTES = 30;
-const STEP_MS = STEP_MINUTES * 6e4;
+// Motion offers starts every 15 minutes. Feeds built before December 2, 2026 list only :00 and :30
+// starts (step 30); both are accepted, and every grid calculation follows the feed's own step.
+export const FEED_STEPS = [15, 30];
+export const STEP_MINUTES = 15;
+const DEFAULT_STEP = 30;
+/** The spacing between a feed's starts, in milliseconds. */
+export const stepMsOf = (feed) => (FEED_STEPS.includes(feed?.step) ? feed.step : DEFAULT_STEP) * 6e4;
 const RUN_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 864e5;
 const REFRESH_AFTER_MS = 30 * 6e4;
 
 const parseStart = (value) => (typeof value === "string" && RUN_PATTERN.test(value) ? Date.parse(value) : NaN);
-const onGrid = (ms) => Number.isFinite(ms) && ms % STEP_MS === 0;
+const onGrid = (ms, stepMs) => Number.isFinite(ms) && ms % stepMs === 0;
 const dayKeyOfNumber = (dayNumber) => new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
 const weekdayOfKey = (key) => {
   const [year, month, day] = key.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
 };
 
-/** True for a successful version 2 feed with well-formed lengths and runs on the 30-minute UTC grid. */
+/** True for a successful version 2 feed with well-formed lengths and runs on its own 15- or 30-minute UTC grid. */
 export function isValidBoardFeed(feed) {
   if (!feed || typeof feed !== "object") return false;
   if (feed.version !== BOARD_FEED_VERSION || feed.ok !== true) return false;
-  if (feed.step !== STEP_MINUTES) return false;
+  if (!FEED_STEPS.includes(feed.step)) return false;
+  const stepMs = feed.step * 6e4;
   if (!Number.isFinite(feed.days) || feed.days <= 0) return false;
   if (typeof feed.generated !== "string" || Number.isNaN(Date.parse(feed.generated))) return false;
   if (!Array.isArray(feed.types) || feed.types.length === 0) return false;
@@ -44,7 +50,7 @@ export function isValidBoardFeed(feed) {
       && length.runs.every((run) => {
         if (!Array.isArray(run) || run.length !== 2) return false;
         const [first, last] = run.map(parseStart);
-        return onGrid(first) && onGrid(last) && last >= first && last - first <= feed.days * DAY_MS;
+        return onGrid(first, stepMs) && onGrid(last, stepMs) && last >= first && last - first <= feed.days * DAY_MS;
       })));
 }
 
@@ -72,6 +78,7 @@ export const slugOf = (length) => length.href.slice(MOTION_PREFIX.length);
  */
 export function dropTaken(feed, taken = []) {
   if (!taken.length) return feed;
+  const STEP_MS = stepMsOf(feed);
   return {
     ...feed,
     types: feed.types.map((type) => ({
@@ -101,7 +108,7 @@ export function dropTaken(feed, taken = []) {
 }
 
 /** Every start from first through last, `stepMinutes` apart, as ascending unique Dates. */
-export function expandRuns(runs, stepMinutes = STEP_MINUTES) {
+export function expandRuns(runs, stepMinutes = DEFAULT_STEP) {
   const step = stepMinutes * 6e4;
   const seen = new Set();
   for (const [first, last] of runs ?? []) {
@@ -118,7 +125,7 @@ const findLength = (feed, typeId, minutes) =>
 
 /** Open starts for one meeting type and length; empty when the length is unknown or has no runs. */
 export function openStarts(feed, typeId, minutes) {
-  return expandRuns(findLength(feed, typeId, minutes)?.runs ?? []);
+  return expandRuns(findLength(feed, typeId, minutes)?.runs ?? [], stepMsOf(feed) / 6e4);
 }
 
 const partOfHour = (hour) => (hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");
@@ -145,10 +152,11 @@ export function applyFilters(starts, { from, to, parts, weekdays } = {}, timeZon
 }
 
 /**
- * Groups starts by the visitor's local day, then merges starts exactly 30 minutes apart into
- * bands. A band ends when the meeting from its last start ends.
+ * Groups starts by the visitor's local day, then merges starts exactly `stepMinutes` apart (the
+ * feed's step) into bands. A band ends when the meeting from its last start ends.
  */
-export function bandsByDay(starts, minutes, timeZone) {
+export function bandsByDay(starts, minutes, timeZone, stepMinutes = DEFAULT_STEP) {
+  const STEP_MS = stepMinutes * 6e4;
   const days = new Map();
   for (const date of [...starts].sort((a, b) => a - b)) {
     const { key } = localParts(date, timeZone);
