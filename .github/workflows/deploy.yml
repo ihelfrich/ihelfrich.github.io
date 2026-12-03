@@ -91,6 +91,12 @@ jobs:
         env:
           PUBLIC_ECON_API_URL: ${{ vars.PUBLIC_ECON_API_URL }}
           PUBLIC_CESIUM_ION_TOKEN: ${{ secrets.CESIUM_ION_TOKEN }}
+      - name: Build visual map from the release sitemap
+        run: npm run field-data
+      - name: Exercise rendered booking entry points
+        run: node --test tests/browser/booking-entry.browser.mjs
+      - name: Report built asset sizes
+        run: du -sk dist dist/st-louis dist/_astro >> "$GITHUB_STEP_SUMMARY"
       - name: Verify homepage interactions and portrait
         run: node --test tests/unit/homepage-data.test.mjs tests/unit/homepage-ui.test.mjs tests/unit/homepage-continuum.test.mjs
       - name: Verify econometrics edition

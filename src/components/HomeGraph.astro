@@ -1,16 +1,12 @@
 ---
 import { readFileSync } from "node:fs";
 import "../styles/home-graph.css";
-import { KIND_NAMES, TOPIC_NAMES, TOPIC_ORDER, TOPIC_SHORT } from "../data/field-topics.mjs";
-import { HOME_SECTIONS, homeLabel } from "../data/home-graph.mjs";
+import { KIND_NAMES, TOPIC_ORDER, TOPIC_SHORT } from "../data/field-topics.mjs";
+import { HOME_SECTIONS } from "../data/home-graph.mjs";
 import { glyphPathData } from "../lib/gravity-field.mjs";
 
-// The page list is the fallback for anything that cannot use the canvas. It is built from the same
-// field.json the map fetches (public/field.json is what the deployed site serves).
+import { homePageList } from "../lib/home-page-list.mjs";
 const field = JSON.parse(readFileSync("public/field.json", "utf8"));
-const groups = TOPIC_ORDER
-  .map((t) => [t, field.nodes.filter((d) => (d.topics[0] || "profile") === t).sort((a, b) => homeLabel(a).localeCompare(homeLabel(b), "en", { numeric: true }))])
-  .filter(([, list]) => list.length);
 const kinds = ["paper", "data", "tool", "course", "page"];
 ---
 <section class="hg" data-surface="map" id="graph" aria-labelledby="hg-title" data-home-graph>
@@ -43,17 +39,8 @@ const kinds = ["paper", "data", "tool", "course", "page"];
     </div>
   </div>
   <div class="hg-card" data-hg-card hidden></div>
-  <details class="hg-all" data-field-skip>
-    <summary>All {field.nodes.length} pages, by topic</summary>
-    <div class="hg-all-groups">
-      {groups.map(([t, list]) => (
-        <section aria-labelledby={`hg-all-${t}`}>
-          <h3 id={`hg-all-${t}`}>{TOPIC_NAMES[t]}</h3>
-          <ul>{list.map((d) => <li><a href={d.id}>{homeLabel(d)}</a></li>)}</ul>
-        </section>
-      ))}
-    </div>
-  </details>
+  <details class="hg-all" data-field-skip data-home-page-list set:html={homePageList(field.nodes)}></details>
+
   <p class="hg-sr" aria-live="polite" data-hg-live></p>
 </section>
 <script>

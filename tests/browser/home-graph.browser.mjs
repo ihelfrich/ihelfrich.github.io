@@ -4,26 +4,10 @@
 // Set HG_CHROME to a Chrome executable to use another browser binary; without one the checks are skipped.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { DIST, serve } from "../helpers/serve-dist.mjs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { homeLabel } from "../../src/data/home-graph.mjs";
-
-const DIST = path.resolve("dist");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain" };
-
-async function serve() {
-  const server = createServer(async (req, res) => {
-    let file = path.join(DIST, decodeURIComponent(new URL(req.url, "http://x").pathname));
-    if (!file.startsWith(DIST)) { res.writeHead(403).end(); return; }
-    try {
-      if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
-      res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }).end(await readFile(file));
-    } catch { res.writeHead(404).end(); }
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  return { server, base: `http://127.0.0.1:${server.address().port}` };
-}
 
 // Counts animation frames requested by the home-graph module, records (and cancels) navigations, and
 // keeps the text drawn in the latest frame of the map's scene canvas.
@@ -54,6 +38,7 @@ async function open({ phone = false, reduced = false, width = 1440, height = 900
     viewport: phone ? { width: 390, height: 844 } : { width, height }, deviceScaleFactor: 2,
     isMobile: phone, hasTouch: phone, reducedMotion: reduced ? "reduce" : "no-preference",
   });
+  await ctx.route(/^https?:/, route => new URL(route.request().url()).origin === site.base ? route.continue() : route.abort());
   await ctx.addInitScript(INSTRUMENT);
   const page = await ctx.newPage();
   await page.goto(site.base + "/", { waitUntil: "load" });

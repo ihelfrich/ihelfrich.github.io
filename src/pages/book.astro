@@ -118,7 +118,7 @@ const boardCopy = {
     showZone(timeZone);
     if (!root) return;
     // ?for=tutoring|intro|consulting|job-market|other and &minutes= preselect the meeting.
-    const { typeId, minutes } = deepLink(location.search);
+    const { typeId, minutes } = deepLink(location.search, location.hash);
     // Only a click or keyboard focus on the plain links counts as choosing them; hover does not.
     const engaged = watchEngagement(fallback);
     let copy = {};

@@ -93,14 +93,18 @@ export const DEEP_LINK_TYPES = Object.freeze({
  * The meeting a link asks for: ?for=tutoring|intro|consulting|job-market|other, with an optional
  * &minutes=. Returns {typeId, minutes}, each undefined when absent or unknown.
  */
-export function deepLink(search = "") {
+export function deepLink(search = "", hash = "") {
   let params;
   try {
     params = new URLSearchParams(search);
   } catch {
     return {};
   }
-  const name = (params.get("for") ?? "").trim().toLowerCase();
+  // Older shared URLs used the fallback list's fragment IDs.
+  const fragment = hash.replace(/^#/, "");
+  const legacyName = Object.entries(DEEP_LINK_TYPES).find(([alias, id]) =>
+    fragment === alias || fragment === id)?.[0];
+  const name = (params.get("for") ?? legacyName ?? "").trim().toLowerCase();
   const typeId = Object.hasOwn(DEEP_LINK_TYPES, name) ? DEEP_LINK_TYPES[name] : undefined;
   // A length means nothing without a known meeting, so &minutes= is read only with a valid ?for=.
   const raw = typeId ? params.get("minutes") : null;

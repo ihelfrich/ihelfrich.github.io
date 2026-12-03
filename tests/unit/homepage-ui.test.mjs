@@ -226,7 +226,7 @@ test('home gives a tutoring visitor a route in the hero and links teaching tools
  const w=new Window({url:'https://example.test/'});w.document.write(await readFile('dist/index.html','utf8'));const d=w.document;
  const line=d.querySelector('.st-hero-copy .st-teaching-line');assert.ok(line,'the hero carries a teaching line');
  assert.match(line.textContent,/tutor/);
- assert.deepEqual([...line.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/teaching/','/book/#tutoring-intro']);
+ assert.deepEqual([...line.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/teaching/','/book/?for=intro']);
  assert.equal(line.closest('.st-hero-actions'),null,'the line sits outside the three hero actions');
  assert.equal(d.querySelector('a[href^="/learn/policy-statistics"]'),null,'the policy statistics lab is direct-link only');
  for(const href of ['/teaching/distributions/','/time-series/','/econometrics/lab/'])assert.ok(d.querySelector(`a[href="${href}"]`),href);
