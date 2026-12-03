@@ -46,6 +46,8 @@ export function isValidBoardFeed(feed) {
       && Number.isFinite(length.minutes) && length.minutes > 0
       && typeof length.href === "string" && length.href.startsWith(MOTION_PREFIX)
       && /^[a-z0-9-]+$/.test(length.href.slice(MOTION_PREFIX.length))
+      && (length.extraStarts === undefined || (Array.isArray(length.extraStarts)
+        && length.extraStarts.every((value) => onGrid(parseStart(value), 60000))))
       && Array.isArray(length.runs)
       && length.runs.every((run) => {
         if (!Array.isArray(run) || run.length !== 2) return false;
@@ -101,7 +103,9 @@ export function dropTaken(feed, taken = []) {
           if (pieces.length === 1 && pieces[0][0] === from && pieces[0][1] === to) return [[first, last]];
           return pieces.map(([a, b]) => [new Date(a).toISOString(), new Date(b).toISOString()]);
         });
-        return { ...length, runs };
+        const result = { ...length, runs };
+        if (length.extraStarts) result.extraStarts = length.extraStarts.filter(start => !gone.has(Date.parse(start)));
+        return result;
       }),
     })),
   };
@@ -125,7 +129,10 @@ const findLength = (feed, typeId, minutes) =>
 
 /** Open starts for one meeting type and length; empty when the length is unknown or has no runs. */
 export function openStarts(feed, typeId, minutes) {
-  return expandRuns(findLength(feed, typeId, minutes)?.runs ?? [], stepMsOf(feed) / 6e4);
+  const length = findLength(feed, typeId, minutes);
+  if (!length) return [];
+  const singles = (length.extraStarts ?? []).map(start => [start, start]);
+  return expandRuns([...length.runs, ...singles], stepMsOf(feed) / 6e4);
 }
 
 const partOfHour = (hour) => (hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");

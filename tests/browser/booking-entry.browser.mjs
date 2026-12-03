@@ -8,6 +8,9 @@ const fixture = JSON.parse(await readFile(new URL("../../src/data/booking-fixtur
 fixture.step = 15;
 const consult = fixture.types.find(type => type.id === "consulting-intro");
 consult.lengths.find(length => length.minutes === 30).runs = [["2026-12-09T16:15:00Z", "2026-12-09T16:15:00Z"]];
+const introLength = fixture.types.find(type => type.id === "tutoring-intro").lengths[0];
+introLength.runs = [];
+introLength.extraStarts = ["2026-12-09T16:20:00Z"];
 let browser, site;
 before(async () => {
   browser = await chromium.launch(process.env.HG_CHROME ? { executablePath: process.env.HG_CHROME } : { channel: "chrome" });
@@ -36,6 +39,14 @@ for (const [source, intent, type, minutes] of [
     await page.locator('a[href="/book/?for=' + intent + '"]').first().click();
     await page.locator('.board-types input[value="' + type + '"]:checked').waitFor({ state: "attached" });
     assert.equal(await page.locator(".board-segment input:checked").inputValue(), String(minutes));
+    if (intent === "intro") {
+      const checked = page.waitForRequest(request => new URL(request.url()).searchParams.get("check") === "tutoring-intro");
+      await page.locator('.board-soon[data-start="2026-12-09T16:20:00.000Z"]').press("Enter");
+      assert.equal(Date.parse(new URL((await checked).url()).searchParams.get("start")), Date.parse(introLength.extraStarts[0]));
+      const link = page.locator(".board-confirm-button");
+      await link.waitFor();
+      assert.equal(new URL(await link.getAttribute("href")).pathname, "/meet/ianhelfrich/tutoring-intro");
+    }
     if (intent === "consulting") {
       await page.locator(".board-zone-change").click();
       await page.locator(".board-zone-chooser select").selectOption("America/New_York");
