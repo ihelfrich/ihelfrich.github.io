@@ -8,6 +8,7 @@ import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { load as parseYaml } from "js-yaml";
 import { ROUTES, isProvisional, labelFor, topicsFor, typeFor } from "../src/data/field-topics.mjs";
+import { homePageList } from "../src/lib/home-page-list.mjs";
 import { computeLayouts } from "../src/lib/gravity-layout.mjs";
 import { book as viewFromSomewhere, chapterRoute as viewFromSomewhereRoute } from "../src/data/view-from-somewhere.mjs";
 
@@ -155,6 +156,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const json = JSON.stringify(data);
   await mkdir(dist, { recursive: true });
   await writeFile(path.join(dist, "field.json"), json);
+  const indexFile = path.join(dist, "index.html");
+  const html = await readFile(indexFile, "utf8");
+  const list = /(<details\b[^>]*\bdata-home-page-list\b[^>]*>)[\s\S]*?<\/details>/;
+  if (!list.test(html)) throw new Error("Missing home page list in built homepage");
+  await writeFile(indexFile, html.replace(list, (_, opening) => opening + homePageList(data.nodes) + "</details>"));
   if (process.argv.includes("--public")) await writeFile(path.resolve("public/field.json"), json);
   console.log(`field.json: ${data.nodes.length} pages, ${data.links.length} links, ${data.isolated.length} unlinked (${(json.length / 1024).toFixed(0)} KB)`);
   if (data.isolated.length) console.log(`Unlinked from other pages: ${data.isolated.join(", ")}`);

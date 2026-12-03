@@ -71,7 +71,7 @@ const session = bookingLinks.find(({ id }) => id === "tutoring-session");
       </nav>
       <div class="teaching-entry-tutoring">
         <p>I also tutor econometrics, statistics, Stata, Python, and SQL, and coach research design.</p>
-        <div class="teaching-entry-actions"><a href="/book/#tutoring-intro">Book a {introCall?.minutes}-minute intro call <span aria-hidden="true">→</span></a><a href="/contact/">Send a question first</a></div>
+        <div class="teaching-entry-actions"><a href="/book/?for=intro">Book a {introCall?.minutes}-minute intro call <span aria-hidden="true">→</span></a><a href="/contact/">Send a question first</a></div>
         <p class="teaching-standing"><span>Wyzant rating {tutoringRecord.wyzant.rating} of&nbsp;5&nbsp;·</span> <span>{tutoringRecord.wyzant.hoursProse} platform-recorded hours</span> <span>as of {tutoringRecord.wyzant.asOf}&nbsp;·</span> <a href={publicLinks.wyzant} target="_blank" rel="noopener">Wyzant profile <span aria-hidden="true">↗</span></a></p>
       </div>
       <nav class="teaching-entry-materials" aria-label="Teaching tools"><span>Teaching tools</span><a href="/learn/stata/">STATAverse</a><a href="/economics-practice/">Economics practice</a><a href="/teaching/distributions/">Distribution Lab</a><a href="/macroeconomics/">Macroeconomics suite</a><a href="/calculus/">Calculus in motion</a><a href="#teaching-relay">Try a live explanation <span aria-hidden="true">↓</span></a></nav>
@@ -173,7 +173,7 @@ const session = bookingLinks.find(({ id }) => id === "tutoring-session");
       </article>
     </div>
     <p class="practice-range">Subjects include economics, statistics, econometrics, research design, Python, SQL, Stata, data analysis, finance, marketing analytics, strategy, policy, GIS, and quantitative test preparation.</p>
-    <p class="practice-format">Sessions booked through this site run {session?.minutes} minutes over Zoom. If we have not worked together, the first booking is a {introCall?.minutes}-minute intro call about the subject, your goals, and how sessions would work. Wyzant students schedule their lessons on Wyzant. <a href="/book/#tutoring-intro">Book a {introCall?.minutes}-minute intro call →</a></p>
+    <p class="practice-format">Sessions booked through this site run {session?.minutes} minutes over Zoom. If we have not worked together, the first booking is a {introCall?.minutes}-minute intro call about the subject, your goals, and how sessions would work. Wyzant students schedule their lessons on Wyzant. <a href="/book/?for=intro">Book a {introCall?.minutes}-minute intro call →</a></p>
     <details class="content-disclosure"><summary><span>Subject families<small>What each area of tutoring covers</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary><div class="disclosure-body">
     <div class="subject-families" aria-label="Teaching subject families">
       {subjectFamilies.map(([title, detail]) => (
@@ -284,7 +284,7 @@ const session = bookingLinks.find(({ id }) => id === "tutoring-session");
       <p>I am available for institutional teaching, curriculum and learning-system work, advanced tutoring, and quantitative research-design coaching. For tutoring or coaching, it helps if a first message names the subject, level, timeline, and kind of help you need.</p>
       <a class="fieldbook-action" href="/contact/">Ask about teaching or coaching</a>
       <a class="text-route" href="/cv/#teaching">View the full teaching record →</a>
-      <a class="text-route" href="/book/#tutoring-intro">Book a {introCall?.minutes}-minute intro call →</a>
+      <a class="text-route" href="/book/?for=intro">Book a {introCall?.minutes}-minute intro call →</a>
     </div>
   </section>
 </Base>

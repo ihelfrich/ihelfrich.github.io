@@ -1168,6 +1168,10 @@ test("?for= and &minutes= preselect the meeting and its length", () => {
   assert.deepEqual(deepLink("?for=intro"), { typeId: "tutoring-intro", minutes: undefined });
   assert.deepEqual(deepLink("?for=consulting&minutes=60"), { typeId: "consulting-intro", minutes: 60 });
   assert.deepEqual(deepLink("?for=job-market"), { typeId: "job-market", minutes: undefined });
+  assert.equal(deepLink("", "#consulting").typeId, "consulting-intro");
+  assert.equal(deepLink("", "#job-market").typeId, "job-market");
+  assert.equal(deepLink("", "#tutoring-intro").typeId, "tutoring-intro");
+  assert.equal(deepLink("?for=consulting", "#tutoring-intro").typeId, "consulting-intro");
   assert.deepEqual(deepLink("?for=Other"), { typeId: "meeting", minutes: undefined });
   assert.deepEqual(deepLink("?for=nonsense&minutes=abc"), { typeId: undefined, minutes: undefined });
   assert.deepEqual(deepLink(""), { typeId: undefined, minutes: undefined });

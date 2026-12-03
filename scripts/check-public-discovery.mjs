@@ -30,6 +30,9 @@ const researchIndex = await readFile(path.join(root, "research", "index.html"), 
 // Navigation, sitemap, and redirects must agree: every nav route is listed, nothing
 // listed asks crawlers to leave, and every retired route still lands somewhere listed.
 const sitemapRoutes = [...sitemap.matchAll(/<loc>https:\/\/ihelfrich\.github\.io(\/[^<]*)<\/loc>/g)].map(([, route]) => route);
+const field = JSON.parse(await readFile(path.join(root, "field.json"), "utf8"));
+assert.deepEqual(field.nodes.map(node => node.id).sort(), sitemapRoutes.filter(route => route !== "/field/").sort(),
+  "Rebuild dist/field.json from the release sitemap before publishing");
 assert.equal(new Set(sitemapRoutes).size, sitemapRoutes.length, "/sitemap.xml must not repeat a route");
 for (const route of navRoutes()) assert.ok(sitemapRoutes.includes(route), `/sitemap.xml must publish navigation route ${route}`);
 for (const route of sitemapRoutes) {
