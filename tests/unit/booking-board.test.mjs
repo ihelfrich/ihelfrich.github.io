@@ -1368,3 +1368,18 @@ test("soonest openings sit at least 30 minutes apart, so a 15-minute feed does n
   ]);
   assert.equal(soonestStarts(start()).length, 5, "a 30-minute feed is unchanged");
 });
+
+test("exact intro starts merge with runs and expire or disappear individually", () => {
+  const feed = clone();
+  feed.step = 15;
+  const length = feed.types.find(type => type.id === "tutoring-intro").lengths[0];
+  length.runs = [["2026-12-09T16:00:00Z", "2026-12-09T16:00:00Z"]];
+  length.extraStarts = ["2026-12-09T16:20:00Z", "2026-12-09T16:40:00Z"];
+  const starts = model => openStarts(model, "tutoring-intro", 20).map(start => start.getUTCMinutes());
+  assert.ok(isValidBoardFeed(feed));
+  assert.deepEqual(starts(feed), [0, 20, 40]);
+  assert.deepEqual(starts(liveFeed(feed, new Date(length.extraStarts[0]))), [40]);
+  assert.deepEqual(starts(dropTaken(feed, [{ slug: "tutoring-intro", start: length.extraStarts[1] }])), [0, 20]);
+  length.extraStarts = ["2026-12-09T16:20:30Z"];
+  assert.equal(isValidBoardFeed(feed), false);
+});

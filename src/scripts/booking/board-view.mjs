@@ -29,6 +29,7 @@ export function liveFeed(feed, now = new Date()) {
       ...type,
       lengths: type.lengths.map((length) => ({
         ...length,
+        ...(length.extraStarts && { extraStarts: length.extraStarts.filter(start => Date.parse(start) > cutoff) }),
         runs: length.runs.flatMap(([first, last]) => {
           if (Date.parse(last) <= cutoff) return [];
           if (Date.parse(first) > cutoff) return [[first, last]];
