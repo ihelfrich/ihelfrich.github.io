@@ -1459,3 +1459,217 @@ test("the plain links reach every length the board offers, so a failed feed neve
     for (const length of type.lengths) assert.ok(type.events[length.minutes], `${type.id} ${length.minutes} has a click event`);
   }
 });
+
+/* Standing weekly times, Wyzant requests, and choosing straight into Motion */
+
+import { weeklyTimes } from "../../src/scripts/booking/board.mjs";
+import { clockRange, readWyzant, requestMessage, saveWyzant, standingMailto } from "../../src/scripts/booking/board-view.mjs";
+
+// Wednesdays 9:00 to 11:00 AM Chicago for four weeks running, plus a Monday that never repeats.
+const weeklyFeed = () => {
+  const feed = clone();
+  feed.types[0].lengths[1].runs = ["09", "16", "23", "30"].map((day) => [`2026-12-${day}T15:00:00Z`, `2026-12-${day}T16:00:00Z`]);
+  feed.types[0].lengths[1].runs.push(["2026-12-14T15:00:00Z", "2026-12-14T16:00:00Z"]);
+  return feed;
+};
+
+test("weeklyTimes keeps a weekday and time open three or more weeks in a row, judged in the visitor's zone", () => {
+  const starts = openStarts(weeklyFeed(), "tutoring-session", 60);
+  const times = weeklyTimes(starts, CHI);
+  assert.deepEqual(times.map((slot) => [slot.weekday, slot.hour, slot.minute]), [[3, 9, 0], [3, 9, 30], [3, 10, 0]]);
+  assert.equal(times[0].first.toISOString(), "2026-12-09T15:00:00.000Z");
+  assert.deepEqual(iso(times[0].starts), ["2026-12-09T15:00:00.000Z", "2026-12-16T15:00:00.000Z", "2026-12-23T15:00:00.000Z", "2026-12-30T15:00:00.000Z"]);
+  assert.equal(weeklyTimes(starts, CHI, 5).length, 0, "five weeks are not open");
+  assert.equal(weeklyTimes(starts.filter((date) => !date.toISOString().startsWith("2026-12-30")), CHI)[0].starts.length, 3, "three weeks are enough");
+  const gap = starts.filter((date) => !date.toISOString().startsWith("2026-12-23"));
+  assert.equal(weeklyTimes(gap, CHI).length, 0, "a missing week breaks the run");
+  // In Tokyo the same starts fall on Thursday at midnight and later.
+  assert.deepEqual(weeklyTimes(starts, TOKYO).map((slot) => [slot.weekday, slot.hour]), [[4, 0], [4, 0], [4, 1]]);
+});
+
+test("weeklyTimes starts from the earliest run of four, orders Monday first and survives a clock change", () => {
+  const at = (text) => new Date(text);
+  const starts = [
+    at("2026-12-07T23:00:00Z"), at("2026-12-14T23:00:00Z"), at("2026-12-21T23:00:00Z"), at("2026-12-28T23:00:00Z"), // Mondays 5 PM
+    at("2026-12-06T15:00:00Z"), at("2026-12-13T15:00:00Z"), at("2026-12-20T15:00:00Z"), at("2026-12-27T15:00:00Z"), at("2027-01-03T15:00:00Z"), // Sundays 9 AM
+  ];
+  const times = weeklyTimes(starts, CHI);
+  assert.deepEqual(times.map((slot) => slot.weekday), [1, 0], "Monday before Sunday");
+  assert.equal(times[1].first.toISOString(), "2026-12-06T15:00:00.000Z", "the earliest run");
+  assert.equal(times[1].starts.length, 5, "followed for as long as it lasts");
+  // March 14, 2027 moves Chicago to daylight time: 9 AM local is 15:00Z before and 14:00Z after.
+  const spring = [at("2027-03-03T15:00:00Z"), at("2027-03-10T15:00:00Z"), at("2027-03-17T14:00:00Z"), at("2027-03-24T14:00:00Z")];
+  assert.deepEqual(weeklyTimes(spring, CHI).map((slot) => [slot.weekday, slot.hour]), [[3, 9]], "the same clock time across the change");
+});
+
+test("Wyzant messages and the standing-time email name the time in the visitor's zone", () => {
+  const date = new Date("2026-12-09T18:40:00Z");
+  assert.equal(clockRange(date, 60, CHI), "12:40 to 1:40 PM");
+  assert.equal(requestMessage(date, 60, CHI), "Could we meet Wednesday, December 9, 12:40 to 1:40 PM Chicago time?");
+  assert.equal(requestMessage(date, 90, CHI, { weekly: true }), "Could we meet every Wednesday, 12:40 to 2:10 PM Chicago time, starting December 9?");
+  assert.equal(requestMessage(new Date("2026-12-09T16:30:00Z"), 60, CHI), "Could we meet Wednesday, December 9, 10:30 to 11:30 AM Chicago time?");
+  const mail = standingMailto("ian@example.com", date, 60, CHI);
+  assert.match(mail, /^mailto:ian@example\.com\?subject=A%20standing%20weekly%20time&body=/);
+  const body = decodeURIComponent(mail.split("body=")[1]);
+  assert.match(body, /first lesson on Wednesday, December 9 at 12:40 PM\. Could we keep Wednesdays, 12:40 to 1:40 PM Chicago time, as a standing weekly time\?/);
+  assert.equal(standingMailto("", date, 60, CHI), "");
+  assert.equal(standingMailto("not an address?cc=x@y", date, 60, CHI), "", "only a plain address");
+});
+
+test("?via=wyzant marks a Wyzant link and defaults to a tutoring session", () => {
+  assert.deepEqual(deepLink("?via=wyzant"), { typeId: "tutoring-session", minutes: undefined, wyzant: true });
+  assert.deepEqual(deepLink("?for=tutoring&minutes=90&via=Wyzant"), { typeId: "tutoring-session", minutes: 90, wyzant: true });
+  assert.deepEqual(deepLink("?for=intro&via=wyzant"), { typeId: "tutoring-intro", minutes: undefined, wyzant: true });
+  assert.deepEqual(deepLink("?via=other"), { typeId: undefined, minutes: undefined });
+});
+
+test("the Wyzant choice is remembered, and storage that refuses is harmless", () => {
+  const storage = new Map();
+  const store = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+  assert.equal(readWyzant(store), null);
+  saveWyzant(store, true);
+  assert.equal(readWyzant(store), true);
+  saveWyzant(store, false);
+  assert.equal(readWyzant(store), false);
+  const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } };
+  assert.equal(readWyzant(broken), null);
+  saveWyzant(broken, true);
+});
+
+const WYZANT_COPY = {
+  wyzantHref: "https://www.wyzant.com/Tutors/GA/Smyrna/10212943/",
+  email: "ian@example.com",
+  types: {
+    ...COPY.types,
+    "tutoring-session": { ...COPY.types["tutoring-session"], wyzant: true, weekly: true },
+  },
+};
+
+test("a Wyzant student gets a message to copy and a link to Wyzant in place of Motion", async () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  const storage = new Map();
+  const zoneStorage = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+  const copied = [];
+  Object.defineProperty(window.navigator, "clipboard", { value: { writeText: async (text) => { copied.push(text); } }, configurable: true });
+  const frames = [];
+  try {
+    mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: WYZANT_COPY, zoneStorage, openOnChoose: true, loadFrame: (frame, url) => frames.push(url) });
+    const box = root.querySelector(".board-wyzant");
+    assert.equal(box.hidden, false, "tutoring sessions offer the Wyzant switch");
+    assert.equal(box.querySelector("label").textContent, "We already work together on Wyzant");
+    assert.equal(root.querySelector(".board-entry-hint").hidden, true, "the switch replaces the plain hint");
+    const input = box.querySelector("input");
+    input.checked = true;
+    input.dispatchEvent(new window.Event("change", { bubbles: true }));
+    assert.equal(storage.get("book-wyzant"), "1", "the choice is remembered");
+
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "a Wyzant request never opens Motion");
+    assert.deepEqual(frames, []);
+    const confirm = root.querySelector(".board-confirm");
+    assert.equal(confirm.querySelector(".board-wyzant-message").textContent, "Could we meet Wednesday, December 9, 9:00 to 10:00 AM Chicago time?");
+    assert.equal(confirm.querySelector('a[href*="usemotion"]'), null, "no Motion link in the bar");
+    const open = confirm.querySelector(".board-confirm-link");
+    assert.equal(open.textContent, "Open Wyzant");
+    assert.equal(open.getAttribute("href"), WYZANT_COPY.wyzantHref);
+    assert.equal(open.getAttribute("target"), "_blank");
+    assert.match(confirm.querySelector(".board-confirm-note").textContent, /message to me on Wyzant/);
+    const button = confirm.querySelector(".board-confirm-button");
+    assert.equal(button.textContent, "Copy message");
+    button.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(copied, ["Could we meet Wednesday, December 9, 9:00 to 10:00 AM Chicago time?"]);
+    assert.equal(button.textContent, "Copied");
+
+    change(window, root.querySelector('.board-chip input[value="meeting"]'));
+    assert.equal(root.querySelector(".board-wyzant").hidden, true, "other meetings have no Wyzant switch");
+  } finally {
+    window.close();
+  }
+});
+
+test("a ?via=wyzant link starts the switch on; otherwise the remembered choice holds", () => {
+  for (const [options, stored, expected] of [[{ wyzant: true }, null, true], [{}, "1", true], [{}, null, false]]) {
+    const { window, root, fallback } = page();
+    const storage = new Map(stored ? [["book-wyzant", stored]] : []);
+    const zoneStorage = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+    try {
+      mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: WYZANT_COPY, zoneStorage, ...options });
+      assert.equal(root.querySelector(".board-wyzant input").checked, expected);
+    } finally {
+      window.close();
+    }
+  }
+});
+
+test("Same time every week lists standing times; choosing one shows the first lesson and the email to keep it", () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  const frames = [];
+  try {
+    const board = mountBoard({ root, fallback, feed: weeklyFeed(), timeZone: CHI, deviceZone: CHI, now: NOW, copy: WYZANT_COPY, openOnChoose: true, loadFrame: (frame, url) => frames.push(url) });
+    const modes = root.querySelector(".board-modes");
+    assert.equal(modes.hidden, false);
+    assert.equal(root.querySelector(".board-weekly").hidden, true, "single lessons first");
+    change(window, modes.querySelector('input[value="weekly"]'));
+    const weekly = root.querySelector(".board-weekly");
+    assert.equal(weekly.hidden, false);
+    assert.equal(root.querySelector(".board-week").hidden, true, "the week gives way to the standing times");
+    assert.equal(root.querySelector(".board-soonest").hidden, true);
+    assert.deepEqual([...weekly.querySelectorAll(".board-weekly-day h3")].map((node) => node.textContent), ["Wednesdays"], "the Monday never repeats");
+    const times = [...weekly.querySelectorAll(".board-weekly-time")];
+    assert.deepEqual(times.map((node) => node.firstChild.textContent), ["9:00 AM", "9:30 AM", "10:00 AM"]);
+    assert.equal(times[0].getAttribute("aria-label"), "Wednesdays at 9:00 AM, starting Wednesday, December 9, open 4 weeks in a row");
+
+    times[0].dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.equal(board.state.selected, "2026-12-09T15:00:00.000Z", "the first lesson is chosen");
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "a standing time stays in the bar");
+    const confirm = root.querySelector(".board-confirm");
+    assert.equal(confirm.querySelector(".board-confirm-kicker").textContent, "Every week");
+    assert.equal(confirm.querySelector(".board-confirm-when").textContent, "Wednesdays, 9:00 to 10:00 AM");
+    assert.equal(confirm.querySelector(".board-confirm-first").textContent, "Starting Wednesday, December 9. Open four weeks in a row so far.");
+    const book = confirm.querySelector(".board-confirm-button");
+    assert.equal(book.textContent.trim(), "Book the first lesson");
+    const ask = confirm.querySelector(".board-confirm-link");
+    assert.equal(ask.textContent, "Ask to keep it weekly");
+    assert.match(ask.getAttribute("href"), /^mailto:ian@example\.com\?/);
+
+    book.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.deepEqual(frames, ["https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-09-2026"]);
+    const dialog = doc.querySelector('[role="dialog"]');
+    window.dispatchEvent(new window.MessageEvent("message", { origin: MOTION_ORIGIN, data: { type: "MOTION_BOOKING_CREATED" }, source: dialog.querySelector("iframe").contentWindow }));
+    assert.equal(confirm.dataset.state, "booked");
+    assert.equal(confirm.querySelector('a[href^="mailto:"]').textContent, "Ask to keep it weekly", "the thanks keeps the weekly ask");
+
+    change(window, modes.querySelector('input[value="once"]'));
+    assert.equal(root.querySelector(".board-weekly").hidden, true);
+    assert.equal(root.querySelector(".board-week").hidden, false);
+  } finally {
+    window.close();
+  }
+});
+
+test("with openOnChoose a single time goes straight to Motion, and a time Motion has taken closes the panel", async () => {
+  const { window, root, fallback } = page();
+  const doc = window.document;
+  const frames = [];
+  const { fetchImpl } = fakeFetch({
+    check: () => answer({ version: 2, check: true, ok: true, available: false, checkedAt: "x" }),
+    feed: () => ({ ...clone(), generated: NOW.toISOString() }),
+  });
+  try {
+    const board = mountBoard({ root, fallback, feed: fixture, timeZone: CHI, deviceZone: CHI, now: NOW, copy: COPY, openOnChoose: true, feedUrl: FEED_URL, fetchImpl, clock: () => NOW, checkDelayMs: 0, loadFrame: (frame, url) => frames.push(url) });
+    chooseOn(window, root, "2026-12-09T15:00:00.000Z");
+    assert.deepEqual(frames, ["https://app.usemotion.com/meet/ianhelfrich/tutoring-session?date=12-09-2026"], "one click opens Motion on that day");
+    assert.ok(doc.querySelector('[role="dialog"]'));
+    assert.equal(doc.querySelector(".board-dialog-time").textContent, "Your time: Wed, Dec 9, 9:00 AM. Tap it below, then add your name and email.");
+    assert.equal(root.querySelector(".board-confirm-button").textContent.trim(), "Continue to confirm", "the bar is still there underneath");
+    await settleTicks();
+    assert.equal(doc.querySelector('[role="dialog"]'), null, "Motion says the time is gone, so the panel closes");
+    assert.equal(root.querySelector(".board-confirm").dataset.state, "taken");
+    assert.equal(board.state.selected, null);
+  } finally {
+    window.close();
+  }
+});

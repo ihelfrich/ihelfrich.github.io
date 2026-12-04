@@ -16,8 +16,10 @@ const lengthName = (minutes) => (minutes === 60 ? "1 hour" : minutes === 120 ? "
 // Board copy per feed type: label, proper name and description from bookingTypes, and the
 // click-event name for each length.
 const boardCopy = {
-  types: Object.fromEntries(bookingTypes.map(({ id, label, noun, detail, hint, events }) => [id, {
-    label, noun, detail, hint, events: Object.fromEntries(Object.entries(events).map(([minutes, event]) => [minutes, bookingEvent(event)])),
+  wyzantHref: publicLinks.wyzant,
+  email: publicLinks.emailAddress,
+  types: Object.fromEntries(bookingTypes.map(({ id, label, noun, detail, hint, events, wyzant, weekly }) => [id, {
+    label, noun, detail, hint, wyzant, weekly, events: Object.fromEntries(Object.entries(events).map(([minutes, event]) => [minutes, bookingEvent(event)])),
   }])),
 };
 ---
@@ -106,7 +108,7 @@ const boardCopy = {
       <p class="booking-other">If none of these times work for you, <a href={publicLinks.email} data-goatcounter-click="email">email me</a> and we’ll find another.</p>
       <aside role="note" class="booking-note">
         <p class="board-label">A note for Wyzant students</p>
-        <p>If we already work together through Wyzant, please keep booking our lessons there so everything stays in one place.</p>
+        <p>If we already work together through Wyzant, please keep booking our lessons there so everything stays in one place. On the board above, choose a tutoring session and tick “We already work together on Wyzant.” Any open time you pick becomes a short message to send me on Wyzant.</p>
       </aside>
     </section>
   </div>
@@ -135,7 +137,8 @@ const boardCopy = {
     showZone(timeZone);
     if (!root) return;
     // ?for=tutoring|intro|consulting|job-market|other and &minutes= preselect the meeting.
-    const { typeId, minutes } = deepLink(location.search, location.hash);
+    // ?via=wyzant marks a link sent to a Wyzant student.
+    const { typeId, minutes, wyzant } = deepLink(location.search, location.hash);
     // Only a click or keyboard focus on the plain links counts as choosing them; hover does not.
     const engaged = watchEngagement(fallback);
     let copy = {};
@@ -150,7 +153,7 @@ const boardCopy = {
       root.removeAttribute("data-loading");
       root.removeAttribute("aria-busy");
       // The fixture is a fixed snapshot; draw it as of its own generation time.
-      mountBoard({ root, fallback, feed, now: new Date(feed.generated), copy, timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes });
+      mountBoard({ root, fallback, feed, now: new Date(feed.generated), copy, timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes, wyzant, openOnChoose: true });
       return;
     }
     if (!root.dataset.feedUrl) return;
@@ -158,7 +161,7 @@ const boardCopy = {
     url.searchParams.set("v", "2");
     await bootBoard({
       root, fallback, feedUrl: url.href, copy, storage: store("sessionStorage"), engaged,
-      timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes,
+      timeZone, deviceZone, zoneStorage: store("localStorage"), onZone: showZone, typeId, minutes, wyzant, openOnChoose: true,
     });
   }
 
@@ -258,6 +261,12 @@ const boardCopy = {
   .booking-board :global(.board-entry-more) { padding: 0 0.5rem 1rem 0.85rem; animation: board-unfold 0.2s var(--board-ease); }
   .booking-board :global(.board-detail) { margin: 0 0 0.9rem; color: var(--board-ink-2); font: 400 0.98rem/1.45 var(--font-text); }
   .booking-board :global(.board-entry-hint) { margin: -0.4rem 0 0.9rem; color: var(--ink-muted); font: italic 400 0.92rem/1.4 var(--font-text); }
+  /* The Wyzant switch on the tutoring entries */
+  .booking-board :global(.board-wyzant) { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.55rem; margin: -0.3rem 0 0.95rem; }
+  .booking-board :global(.board-wyzant[hidden]) { display: none; }
+  .booking-board :global(.board-wyzant input) { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  .booking-board :global(.board-wyzant label) { color: var(--ink); font: 400 0.92rem/1.3 var(--font-display); cursor: pointer; }
+  .booking-board :global(.board-wyzant-note) { grid-column: 2; margin: 0.2rem 0 0; color: var(--ink-muted); font: italic 400 0.88rem/1.4 var(--font-text); }
   .booking-board :global(.board-legend) { margin: 0 0 0.45rem; padding: 0; color: var(--ink-muted); font: 400 0.85rem/1.2 var(--font-data); }
   .booking-board :global(.board-segments) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .booking-board :global(.board-segment) { position: relative; display: grid; gap: 0.2rem; min-width: 4.6rem; padding: 0.45rem 0.65rem 0.4rem; border: 1px solid var(--board-rule-mid); border-radius: 4px; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
@@ -398,6 +407,18 @@ const boardCopy = {
   .booking-board :global(.board-confirm-clear) { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink-muted); font: 400 0.8rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .booking-board :global(.board-confirm-short) { display: none; }
   .booking-board :global(.board-chosen.is-stamped), .booking-board :global(.board-time.is-stamped) { animation: board-stamp 0.25s ease-out; }
+  .booking-board :global(.board-confirm-first) { margin: 0.25rem 0 0; color: var(--ink); font: 400 0.88rem/1.35 var(--font-display); }
+  .booking-board :global(.board-wyzant-message) { margin: 0.55rem 0 0; padding: 0.5rem 0.7rem; border-left: 2px solid var(--ink); background: var(--board-open); color: var(--ink); font: 400 0.95rem/1.4 var(--font-text); user-select: all; }
+  .booking-board :global(.board-confirm-link) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.7rem 1rem; border: 1px solid var(--ink); border-radius: 4px; color: var(--ink); font: 400 0.9rem/1 var(--font-display); text-decoration: none; white-space: nowrap; }
+  .booking-board :global(.board-confirm-link:hover) { background: var(--board-open); }
+  /* One lesson or the same time every week, and the standing times */
+  .booking-board :global(.board-modes) { margin: 0 0 0.9rem; padding: 0; border: 0; }
+  .booking-board :global(.board-modes[hidden]), .booking-board :global(.board-weekly[hidden]) { display: none; }
+  .booking-board :global(.board-weekly-lead) { margin: 0 0 1rem; color: var(--board-ink-2); font: 400 0.95rem/1.45 var(--font-text); }
+  .booking-board :global(.board-weekly-days) { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+  .booking-board :global(.board-weekly-time) { display: grid; justify-items: center; gap: 0.25rem; }
+  .booking-board :global(.board-weekly-time small) { color: var(--ink-muted); font: 400 0.75rem/1 var(--font-data); }
+  .booking-board :global(.board-weekly-time[aria-pressed="true"] small) { color: color-mix(in srgb, var(--surface) 75%, transparent); }
   .booking-board :global(.board-confirm-zones) { margin: 0.25rem 0 0; color: var(--ink); font: 400 0.82rem/1.3 var(--font-data); }
   .booking-board :global(.board-confirm-note) { grid-column: 1 / -1; margin: 0; padding-top: 0.55rem; border-top: 1px solid var(--rule); color: var(--ink-muted); font: 400 0.93rem/1.4 var(--font-text); }
 

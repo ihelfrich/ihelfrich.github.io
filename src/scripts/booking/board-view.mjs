@@ -5,7 +5,7 @@
 
 import {
   applyFilters, bandsByDay, dropTaken, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
-  nearestStart, pointerTarget, slugOf, stepMsOf, visitorTimeZone, weekOf, weeksOf,
+  nearestStart, pointerTarget, slugOf, stepMsOf, visitorTimeZone, weekOf, weeklyTimes, weeksOf,
 } from "./board.mjs";
 import { bindClickEvents, formatDay, formatDayShort, formatTime, formatUpdated } from "./timetable.mjs";
 
@@ -92,7 +92,9 @@ export const DEEP_LINK_TYPES = Object.freeze({
 
 /**
  * The meeting a link asks for: ?for=tutoring|intro|consulting|job-market|other, with an optional
- * &minutes=. Returns {typeId, minutes}, each undefined when absent or unknown.
+ * &minutes=. Returns {typeId, minutes}, each undefined when absent or unknown. A link Ian sends a
+ * Wyzant student carries ?via=wyzant: the result then also has wyzant: true, and the meeting
+ * defaults to a tutoring session.
  */
 export function deepLink(search = "", hash = "") {
   let params;
@@ -110,6 +112,9 @@ export function deepLink(search = "", hash = "") {
   // A length means nothing without a known meeting, so &minutes= is read only with a valid ?for=.
   const raw = typeId ? params.get("minutes") : null;
   const minutes = raw && /^\d{1,3}$/.test(raw.trim()) ? Number(raw.trim()) : undefined;
+  if ((params.get("via") ?? "").trim().toLowerCase() === "wyzant") {
+    return { typeId: typeId ?? DEEP_LINK_TYPES.tutoring, minutes, wyzant: true };
+  }
   return { typeId, minutes };
 }
 
@@ -419,6 +424,76 @@ export function shortWhen(date, timeZone) {
   return `${formatDayShort(localParts(date, timeZone).key)}, ${formatTime(date, timeZone)}`;
 }
 
+/* Wyzant requests and standing weekly times */
+
+/** "12:40 to 1:40 PM": a meeting's clock times, without its day. */
+export function clockRange(date, minutes, timeZone) {
+  return timeRange(date, minutes, timeZone).slice(formatDay(localParts(date, timeZone).key).length + 2);
+}
+
+/** ["Wednesday", "December 9"]: the weekday and date of a start in the visitor's zone. */
+const dayParts = (date, timeZone) => {
+  const [weekday, ...rest] = formatDay(localParts(date, timeZone).key).split(", ");
+  return [weekday, rest.join(", ")];
+};
+
+/**
+ * The message a Wyzant student sends to ask for a time: "Could we meet Wednesday, December 9,
+ * 12:40 to 1:40 PM Chicago time?", or for a standing time "Could we meet every Wednesday, 12:40 to
+ * 1:40 PM Chicago time, starting December 9?".
+ */
+export function requestMessage(date, minutes, timeZone, { weekly = false } = {}) {
+  const zone = zoneName(timeZone, date).name;
+  if (!weekly) return `Could we meet ${timeRange(date, minutes, timeZone)} ${zone}?`;
+  const [weekday, day] = dayParts(date, timeZone);
+  return `Could we meet every ${weekday}, ${clockRange(date, minutes, timeZone)} ${zone}, starting ${day}?`;
+}
+
+/** A mailto link asking Ian to keep a weekly time, starting from the lesson at `date`; "" without an address. */
+export function standingMailto(email, date, minutes, timeZone) {
+  if (typeof email !== "string" || !/^[^\s@?&]+@[^\s@?&]+$/.test(email)) return "";
+  const [weekday, day] = dayParts(date, timeZone);
+  const zone = zoneName(timeZone, date).name;
+  const body = [
+    "Hi Dr. Helfrich,",
+    "",
+    `I'm booking a first lesson on ${weekday}, ${day} at ${formatTime(date, timeZone)}. Could we keep ${weekday}s, ${clockRange(date, minutes, timeZone)} ${zone}, as a standing weekly time?`,
+    "",
+    "Thank you,",
+    "",
+  ].join("\n");
+  return `mailto:${email}?subject=${encodeURIComponent("A standing weekly time")}&body=${encodeURIComponent(body)}`;
+}
+
+const WYZANT_KEY = "book-wyzant";
+
+/** Whether this visitor said earlier that they work with Ian through Wyzant; null when unknown. */
+export function readWyzant(storage) {
+  try {
+    const value = storage?.getItem(WYZANT_KEY);
+    return value === "1" ? true : value === "0" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remembers the Wyzant choice. Storage that refuses is ignored. */
+export function saveWyzant(storage, on) {
+  try {
+    storage?.setItem(WYZANT_KEY, on ? "1" : "0");
+  } catch {
+    // The choice still holds for this visit.
+  }
+}
+
+/**
+ * How many weeks in a row a standing time must be open. The feed looks four weeks ahead and the
+ * current week is usually full, so asking for four would rarely find anything.
+ */
+export const WEEKLY_WEEKS = 3;
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
+const countWords = (count) => COUNT_WORDS[count] ?? String(count);
+
 /* DOM layer */
 
 const PARTS = [["morning", "Morning", "before noon"], ["afternoon", "Afternoon", "noon to 5 PM"], ["evening", "Evening", "after 5 PM"]];
@@ -601,20 +676,25 @@ export async function checkStart(feedUrl, slug, start, { timeoutMs = 5000, fetch
  * Draws the board into `root` and hides `fallback`. `copy.intro` is an optional opening sentence;
  * `copy.types` maps a feed type id to
  * {label, noun (the proper name used in sentences, defaulting to label), detail, hint, events:
- * {minutes: event name}}.
+ * {minutes: event name}, wyzant: true where Wyzant students may ask for a time instead of booking,
+ * weekly: true where a standing weekly time can be found}. `copy.wyzantHref` is Ian's Wyzant page
+ * and `copy.email` his address. `wyzant` starts the Wyzant choice on (a ?via=wyzant link); without
+ * it the visitor's remembered choice holds. With `openOnChoose`, choosing a single time opens
+ * Motion's panel at once.
  * Returns a controller ({dispatch, state}) when drawn, or false when the feed is invalid or stale,
  * leaving the page untouched.
  */
 export function mountBoard({
   root, fallback, feed, timeZone = visitorTimeZone(), now = new Date(), copy = {}, feedUrl, timeoutMs = FEED_TIMEOUT_MS, fetchImpl, clock = () => new Date(),
   checkTimeoutMs = 5000, checkDelayMs = 400, checksPerMinute = 3, deviceZone = visitorTimeZone(), loadFrame,
-  zoneStorage, onZone, typeId, minutes,
+  zoneStorage, onZone, typeId, minutes, wyzant, openOnChoose = false,
 }) {
   if (!root || !isValidBoardFeed(feed) || !isFreshFeed(feed, now)) return false;
   let controller;
   try {
     controller = renderBoard(root, initialBoardState({ feed, timeZone, now, typeId, minutes }), {
       copy, generated: new Date(feed.generated), days: feed.days, feedUrl, timeoutMs, checkTimeoutMs, fetchImpl, clock, checkDelayMs, checksPerMinute, deviceZone, loadFrame, zoneStorage, onZone,
+      wyzant, openOnChoose,
     });
   } catch {
     root.replaceChildren();
@@ -662,6 +742,7 @@ function watchFreshness({ root, fallback, controller, feedUrl, timeoutMs, fetchI
 function renderBoard(root, initial, {
   copy, generated, days, feedUrl, timeoutMs = FEED_TIMEOUT_MS, checkTimeoutMs = 5000, fetchImpl, clock = () => new Date(), checkDelayMs = 400, checksPerMinute = 3,
   deviceZone = visitorTimeZone(), loadFrame = (frame, url) => { frame.src = url; }, zoneStorage, onZone,
+  wyzant, openOnChoose = false,
 }) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
@@ -671,8 +752,18 @@ function renderBoard(root, initial, {
     const fromFeed = findType(state.feed, typeId);
     const extra = copy.types?.[typeId] ?? {};
     const label = extra.label ?? fromFeed?.label ?? typeId;
-    return { label, noun: extra.noun ?? label, detail: extra.detail ?? "", hint: extra.hint ?? "", events: extra.events ?? {} };
+    return {
+      label, noun: extra.noun ?? label, detail: extra.detail ?? "", hint: extra.hint ?? "", events: extra.events ?? {},
+      wyzant: extra.wyzant === true && typeof copy.wyzantHref === "string", weekly: extra.weekly === true,
+    };
   };
+  // Wyzant students ask for a time on Wyzant instead of booking here; the choice is remembered.
+  let wyzantOn = typeof wyzant === "boolean" ? wyzant : readWyzant(zoneStorage) ?? false;
+  if (wyzant === true) saveWyzant(zoneStorage, true);
+  const wyzantActive = () => wyzantOn && typeCopy(state.typeId).wyzant;
+  // "Same time every week" lists standing times in place of the week.
+  let weeklyOn = false;
+  const weeklyActive = () => weeklyOn && typeCopy(state.typeId).weekly;
   const lengthOf = () => findType(state.feed, state.typeId).lengths.find((length) => length.minutes === state.minutes);
   const feedDays = Number.isInteger(days) && days > 0 ? days : 28;
 
@@ -717,7 +808,12 @@ function renderBoard(root, initial, {
   const detail = element(doc, "p", { class: "board-detail" });
   const lengths = element(doc, "fieldset", { class: "board-lengths" });
   const entryHint = element(doc, "p", { class: "board-entry-hint" });
-  more.append(detail, entryHint, lengths);
+  const wyzantBox = element(doc, "div", { class: "board-wyzant" });
+  const wyzantInput = element(doc, "input", { type: "checkbox", id: `${id}-wyzant`, "aria-describedby": `${id}-wyzant-note` });
+  const wyzantLabel = element(doc, "label", { for: `${id}-wyzant` }, "We already work together on Wyzant");
+  const wyzantNote = element(doc, "p", { class: "board-wyzant-note", id: `${id}-wyzant-note` });
+  wyzantBox.append(wyzantInput, wyzantLabel, wyzantNote);
+  more.append(detail, entryHint, wyzantBox, lengths);
 
   // The sheet: filters, week head, the week itself.
   const sheet = element(doc, "section", { class: "board-sheet", "aria-labelledby": `${id}-sheet` });
@@ -801,7 +897,18 @@ function renderBoard(root, initial, {
   const soonest = element(doc, "div", { class: "board-soonest", role: "group", "aria-labelledby": `${id}-soonest` });
   const soonestRow = element(doc, "div", { class: "board-soonest-row" });
   soonest.append(element(doc, "p", { class: "board-legend", id: `${id}-soonest` }, "Soonest openings"), soonestRow);
-  sheet.append(soonest, filterToggle, filters, head, weekNote, rule, hint, empty, week, list, meta);
+  // One lesson, or a standing time every week (tutoring sessions).
+  const modes = element(doc, "fieldset", { class: "board-modes" });
+  modes.append(element(doc, "legend", { class: "sr-only" }, "How often"));
+  const modeRow = element(doc, "div", { class: "board-toggles" });
+  for (const [value, label] of [["once", "One lesson"], ["weekly", "Same time every week"]]) {
+    const option = element(doc, "label", { class: "board-toggle" });
+    option.append(element(doc, "input", { type: "radio", name: `${id}-mode`, value }), element(doc, "span", {}, label));
+    modeRow.append(option);
+  }
+  modes.append(modeRow);
+  const weekly = element(doc, "div", { class: "board-weekly", hidden: true });
+  sheet.append(modes, soonest, filterToggle, filters, head, weekNote, rule, hint, empty, week, weekly, list, meta);
 
   // Confirm bar.
   const confirm = element(doc, "div", { class: "board-confirm", hidden: true, role: "region", "aria-label": "Chosen time" });
@@ -880,8 +987,15 @@ function renderBoard(root, initial, {
     if (host && more.parentNode !== host) host.append(more);
     detail.textContent = info.detail;
     detail.hidden = !info.detail;
-    entryHint.textContent = info.hint;
-    entryHint.hidden = !info.hint;
+    entryHint.textContent = info.wyzant ? "" : info.hint;
+    entryHint.hidden = info.wyzant || !info.hint;
+    wyzantBox.hidden = !info.wyzant;
+    wyzantInput.checked = wyzantOn;
+    wyzantNote.textContent = wyzantOn
+      ? "Choose a time and you’ll get a short message to send me on Wyzant. We book our lessons there."
+      : "Tick this to choose an open time here and send it to me on Wyzant, where we book.";
+    modes.hidden = !info.weekly;
+    for (const input of modeRow.querySelectorAll("input")) input.checked = input.value === (weeklyActive() ? "weekly" : "once");
 
     const type = findType(state.feed, state.typeId);
     const signature = `${type.id}|${state.minutes}|${state.timeZone}|${state.now.getTime()}`;
@@ -1072,7 +1186,7 @@ function renderBoard(root, initial, {
           type: "button", class: "board-time", "data-start": date.toISOString(), "aria-pressed": "false",
           "aria-label": startLabel(date, state.minutes, state.timeZone),
         }, formatTime(date, state.timeZone));
-        button.addEventListener("click", () => dispatch({ type: "select", start: date.toISOString() }));
+        button.addEventListener("click", () => choose(date, button));
         times.append(button);
       }
       item.append(times);
@@ -1146,7 +1260,7 @@ function renderBoard(root, initial, {
       const date = event.detail === 0 && cursor !== null && band.starts.some((d) => d.getTime() === cursor)
         ? new Date(cursor) : startAt(event.clientX);
       ghost.hidden = true;
-      dispatch({ type: "select", start: date.toISOString() });
+      choose(date, button);
     });
     button.addEventListener("keydown", (event) => {
       const moves = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity };
@@ -1243,6 +1357,7 @@ function renderBoard(root, initial, {
     checkStart(feedUrl, slug, start, { timeoutMs: checkTimeoutMs, fetchImpl }).then((available) => {
       if (checkKey !== key) return;
       if (available === false) {
+        if (panel) closePanel({ restoreFocus: false });
         checkState = null;
         takenNotice = { when: timeRange(new Date(start), minutes, state.timeZone), start };
         dispatch({ type: "taken", slug, start });
@@ -1278,7 +1393,7 @@ function renderBoard(root, initial, {
     }
   }
 
-  const openPanel = ({ href, date, opener }) => {
+  const openPanel = ({ href, date, opener, ask = "" }) => {
     closePanel({ restoreFocus: false });
     const shell = element(doc, "div", { class: "board-dialog-shell" });
     const box = element(doc, "div", { class: "board-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-dialog-title`, "aria-describedby": `${id}-dialog-time` });
@@ -1310,7 +1425,7 @@ function renderBoard(root, initial, {
     const overflow = doc.documentElement.style.overflow;
     doc.documentElement.style.overflow = "hidden";
     doc.body.append(shell);
-    panel = { shell, frame, opener, inerted, overflow };
+    panel = { shell, frame, opener, inerted, overflow, ask };
     doc.addEventListener("keydown", onPanelKey, true);
     loadFrame(frame, href);
     close.focus();
@@ -1322,11 +1437,12 @@ function renderBoard(root, initial, {
     if (!panel || !isBookingMessage(event)) return;
     // Only the panel's own frame may speak; a message from any other window is ignored.
     if ((event.source ?? null) !== (panel.frame.contentWindow ?? null)) return;
+    const ask = panel.ask ?? "";
     closePanel({ restoreFocus: false });
     // Motion does not say which time was booked (the visitor may have tapped another), so the
     // card names none and the feed is fetched again to show what is still open.
     dispatch({ type: "select", start: null });
-    booked = true;
+    booked = { ask };
     drawSelection();
     live.textContent = "You’re booked. The confirmation email has the time and the Zoom link.";
     confirm.querySelector(".board-booked-title")?.focus();
@@ -1346,6 +1462,10 @@ function renderBoard(root, initial, {
       drawSelection();
     });
     const actions = element(doc, "div", { class: "board-confirm-actions" });
+    if (booked?.ask) {
+      text.append(element(doc, "p", { class: "board-confirm-what" }, "To keep the same time every week, send me a quick email."));
+      actions.append(element(doc, "a", { class: "board-confirm-button", href: booked.ask, "data-goatcounter-click": "booking-standing-time" }, "Ask to keep it weekly"));
+    }
     actions.append(done);
     confirm.append(text, actions);
     confirm.dataset.state = "booked";
@@ -1376,7 +1496,7 @@ function renderBoard(root, initial, {
       what.textContent = "Someone just took that one. Here’s the next closest:";
       const offer = element(doc, "button", { type: "button", class: "board-confirm-button board-confirm-offer" }, shortWhen(near, state.timeZone));
       offer.setAttribute("aria-label", `Choose ${startLabel(near, state.minutes, state.timeZone)}`);
-      offer.addEventListener("click", () => pick(near));
+      offer.addEventListener("click", () => pick(near, offer));
       actions.append(offer);
     }
     const close = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Close");
@@ -1430,44 +1550,73 @@ function renderBoard(root, initial, {
     const checkFor = `${slugOf(length)}|${state.selected}`;
     if (feedUrl && checkFor !== checkKey) scheduleCheck(checkFor, slugOf(length), state.selected, state.minutes);
     paintStatus();
-    const when = element(doc, "p", { class: "board-confirm-when" }, timeRange(date, state.minutes, state.timeZone));
+    const standing = weeklyActive();
+    const asking = wyzantActive();
+    const [weekday, day] = dayParts(date, state.timeZone);
+    const when = element(doc, "p", { class: "board-confirm-when" },
+      standing ? `${weekday}s, ${clockRange(date, state.minutes, state.timeZone)}` : timeRange(date, state.minutes, state.timeZone));
     const what = element(doc, "p", { class: "board-confirm-what" }, `${info.noun}, ${lengthWords(state.minutes)}, on Zoom`);
     const both = dualTime(date, state.timeZone);
     const zones = both ? element(doc, "p", { class: "board-confirm-zones" }, both) : null;
+    const runWeeks = weeklyRuns.get(state.selected) ?? WEEKLY_WEEKS;
+    const first = standing ? element(doc, "p", { class: "board-confirm-first" }, `Starting ${weekday}, ${day}. Open ${countWords(runWeeks)} weeks in a row so far.`) : null;
     const href = motionHref(length.href, date, deviceZone);
     const eventName = info.events[state.minutes];
-    const action = element(doc, "a", {
-      class: "board-confirm-button", href, target: "_blank", rel: "noopener", "aria-haspopup": "dialog",
-      "data-goatcounter-click": eventName,
-    }, "Continue to confirm ");
-    const arrow = chevron("m6 3 5 5-5 5");
-    arrow.setAttribute("stroke-width", "1.6");
-    action.append(arrow);
-    // A plain click opens Motion in the panel; a modified or middle click keeps the new tab.
-    action.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openPanel({ href, date, opener: action });
-    });
-    const note = element(doc, "p", { class: "board-confirm-note" },
-      "Next, pick the same time on my booking page and add your name and email. The confirmation email has the Zoom link.");
+    const ask = standing ? standingMailto(copy.email, date, state.minutes, state.timeZone) : "";
+    const actions = element(doc, "div", { class: "board-confirm-actions" });
+    let note;
+    let message = null;
+    if (asking) {
+      // Wyzant students ask for the time in a Wyzant message; Ian books the lesson there.
+      const words = requestMessage(date, state.minutes, state.timeZone, { weekly: standing });
+      message = element(doc, "p", { class: "board-wyzant-message" }, words);
+      const copyButton = element(doc, "button", { type: "button", class: "board-confirm-button", "data-goatcounter-click": "booking-wyzant-copy" }, "Copy message");
+      copyButton.addEventListener("click", () => copyMessage(words, message, copyButton));
+      const open = element(doc, "a", {
+        class: "board-confirm-link", href: copy.wyzantHref, target: "_blank", rel: "noopener", "data-goatcounter-click": "booking-wyzant",
+      }, "Open Wyzant");
+      actions.append(copyButton, open);
+      note = element(doc, "p", { class: "board-confirm-note" },
+        `Paste it into a message to me on Wyzant, and I’ll set up the ${standing ? "lessons" : "lesson"} there. This page doesn’t book Wyzant lessons.`);
+    } else {
+      const action = element(doc, "a", {
+        class: "board-confirm-button", href, target: "_blank", rel: "noopener", "aria-haspopup": "dialog",
+        "data-goatcounter-click": eventName,
+      }, standing ? "Book the first lesson " : "Continue to confirm ");
+      const arrow = chevron("m6 3 5 5-5 5");
+      arrow.setAttribute("stroke-width", "1.6");
+      action.append(arrow);
+      // A plain click opens Motion in the panel; a modified or middle click keeps the new tab.
+      action.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openPanel({ href, date, opener: action, ask });
+      });
+      actions.append(action);
+      if (ask) actions.append(element(doc, "a", { class: "board-confirm-link", href: ask, "data-goatcounter-click": "booking-standing-time" }, "Ask to keep it weekly"));
+      note = element(doc, "p", { class: "board-confirm-note" }, standing
+        ? "Book the first lesson on my booking page, then send the email so I hold this time each week."
+        : "Next, pick the same time on my booking page and add your name and email. The confirmation email has the Zoom link.");
+    }
     const change = element(doc, "button", { type: "button", class: "board-confirm-clear" }, "Choose another time");
     change.addEventListener("click", () => {
       const was = state.selected;
       dispatch({ type: "select", start: null });
-      // Return focus to where the time was chosen: its band on the week, or its button in the phone list.
+      // Return focus to where the time was chosen: its band on the week, its button in the phone
+      // list, or its standing time.
       const phone = view?.matchMedia?.("(max-width: 40rem)")?.matches;
-      const back = phone
-        ? list.querySelector(`.board-time[data-start="${was}"]`)
-        : [...week.querySelectorAll(".board-band")].find((band) => was >= band.dataset.start && was <= band.dataset.last);
+      const back = standing ? weekly.querySelector(`.board-weekly-time[data-start="${was}"]`)
+        : phone ? list.querySelector(`.board-time[data-start="${was}"]`)
+          : [...week.querySelectorAll(".board-band")].find((band) => was >= band.dataset.start && was <= band.dataset.last);
       back?.focus();
     });
     const text = element(doc, "div", { class: "board-confirm-text" });
     // Phones show one short line in place of the long one and the meeting line.
-    const short = element(doc, "p", { class: "board-confirm-short" }, `${shortWhen(date, state.timeZone)} · ${lengthShort(state.minutes)}`);
-    text.append(element(doc, "p", { class: "board-confirm-kicker" }, "Your time"), when, short, ...(zones ? [zones] : []), what, status);
-    const actions = element(doc, "div", { class: "board-confirm-actions" });
-    actions.append(action, change);
+    const short = element(doc, "p", { class: "board-confirm-short" },
+      standing ? `${weekday}s, ${formatTime(date, state.timeZone)} · ${lengthShort(state.minutes)}` : `${shortWhen(date, state.timeZone)} · ${lengthShort(state.minutes)}`);
+    text.append(element(doc, "p", { class: "board-confirm-kicker" }, standing ? "Every week" : "Your time"), when, short,
+      ...(first ? [first] : []), ...(zones ? [zones] : []), what, ...(message ? [message] : []), status);
+    actions.append(change);
     confirm.append(text, actions, note);
     confirm.hidden = false;
     live.textContent = `Chosen: ${when.textContent}, ${what.textContent}`;
@@ -1479,8 +1628,89 @@ function renderBoard(root, initial, {
     }
   };
 
-  const pick = (date) => {
-    dispatch({ type: "select", start: date.toISOString() });
+  // Choosing a single time. With openOnChoose, a plain choice goes straight to Motion's panel on
+  // that day; Wyzant requests and standing times stay in the bar, where there is more to read.
+  const choose = (date, opener) => {
+    const iso = date.toISOString();
+    dispatch({ type: "select", start: iso });
+    if (!openOnChoose || wyzantActive() || weeklyActive() || state.selected !== iso) return;
+    const eventName = typeCopy(state.typeId).events[state.minutes];
+    try {
+      if (eventName) view?.goatcounter?.count?.({ path: eventName, title: eventName, event: true });
+    } catch {
+      // Analytics never blocks booking.
+    }
+    openPanel({ href: motionHref(lengthOf().href, date, deviceZone), date, opener });
+  };
+
+  const pick = (date, opener) => choose(date, opener);
+
+  // Copies the Wyzant message. Where the clipboard refuses, the message is selected for copying by hand.
+  const copyMessage = async (words, node, button) => {
+    let copied = false;
+    try {
+      await view?.navigator?.clipboard?.writeText(words);
+      copied = Boolean(view?.navigator?.clipboard);
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const range = doc.createRange();
+        range.selectNodeContents(node);
+        const selection = view.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } catch {
+        // The message stays on screen to copy by hand.
+      }
+    }
+    if (!button.isConnected) return;
+    button.textContent = copied ? "Copied" : "Copy the selected text";
+    live.textContent = copied ? "Message copied. Paste it into a message to me on Wyzant." : "The message is selected. Copy it, then paste it into a message to me on Wyzant.";
+  };
+
+  // Standing times: a weekday and time open in each of the next WEEKLY_WEEKS weeks, after the
+  // time-of-day and weekday filters. Choosing one chooses its first lesson.
+  const weeklyRuns = new Map(); // first lesson ISO -> weeks in a row open
+  const drawWeekly = () => {
+    weekly.replaceChildren();
+    const { parts, weekdays } = state.filters;
+    const pool = applyFilters(openStarts(state.feed, state.typeId, state.minutes), { parts, weekdays }, state.timeZone);
+    const times = weeklyTimes(pool, state.timeZone, WEEKLY_WEEKS);
+    weeklyRuns.clear();
+    for (const slot of times) weeklyRuns.set(slot.first.toISOString(), slot.starts.length);
+    const narrowed = (parts?.length ?? 0) + (weekdays?.length ?? 0) > 0;
+    weekly.append(element(doc, "p", { class: "board-weekly-lead" }, times.length
+      ? `Times open for a ${lengthAdjective(state.minutes)} session in at least ${countWords(WEEKLY_WEEKS)} weeks in a row, as far ahead as I can see. Choose one to see the first lesson.`
+      : `No ${lengthAdjective(state.minutes)} time is open ${countWords(WEEKLY_WEEKS)} weeks in a row${narrowed ? " with these filters" : ""}. Try another length, or book single lessons.`));
+    const days = element(doc, "ol", { class: "board-weekly-days" });
+    const byDay = new Map();
+    for (const slot of times) {
+      if (!byDay.has(slot.weekday)) byDay.set(slot.weekday, []);
+      byDay.get(slot.weekday).push(slot);
+    }
+    for (const slots of byDay.values()) {
+      const [weekday] = dayParts(slots[0].first, state.timeZone);
+      const item = element(doc, "li", { class: "board-weekly-day" });
+      item.append(element(doc, "h3", { class: "board-list-date" }, `${weekday}s`));
+      const row = element(doc, "div", { class: "board-list-times" });
+      for (const slot of slots) {
+        const iso = slot.first.toISOString();
+        const [, firstDay] = dayParts(slot.first, state.timeZone);
+        const button = element(doc, "button", {
+          type: "button", class: "board-time board-weekly-time", "data-start": iso, "aria-pressed": String(iso === state.selected),
+          "aria-label": `${weekday}s at ${formatTime(slot.first, state.timeZone)}, starting ${weekday}, ${firstDay}`,
+        }, formatTime(slot.first, state.timeZone));
+        button.append(element(doc, "small", {}, `from ${formatDayShort(localParts(slot.first, state.timeZone).key).split(", ").at(-1)}`));
+        button.setAttribute("aria-label", `${button.getAttribute("aria-label")}, open ${slot.starts.length} weeks in a row`);
+        button.addEventListener("click", () => dispatch({ type: "jump", minutes: state.minutes, start: iso }));
+        row.append(button);
+      }
+      item.append(row);
+      days.append(item);
+    }
+    if (times.length) weekly.append(days);
   };
 
   const drawLeads = (starts) => {
@@ -1503,13 +1733,13 @@ function renderBoard(root, initial, {
       const day = element(doc, "span", { class: "board-soon-day" }, formatDayShort(localParts(date, state.timeZone).key));
       day.append(element(doc, "span", { class: "board-soon-sep" }, ", "));
       button.append(day, element(doc, "span", { class: "board-soon-time" }, formatTime(date, state.timeZone)));
-      button.addEventListener("click", () => pick(date));
+      button.addEventListener("click", () => pick(date, button));
       return button;
     }));
   };
 
   nextOpen.addEventListener("click", () => {
-    if (nextOpen.dataset.start) pick(new Date(nextOpen.dataset.start));
+    if (nextOpen.dataset.start) pick(new Date(nextOpen.dataset.start), nextOpen);
   });
 
   function draw() {
@@ -1534,6 +1764,14 @@ function renderBoard(root, initial, {
       }
     }
     if (!showBoard) drawnWeek = "";
+    const standing = weeklyActive();
+    weekly.hidden = !standing;
+    // Standing times look across every week, so the date filter steps aside.
+    dates.hidden = standing;
+    if (standing) {
+      for (const node of [nextOpen, soonest, empty, head, weekNote, rule, meta, week, list]) node.hidden = true;
+      drawWeekly();
+    }
     drawSelection();
   }
 
@@ -1568,6 +1806,18 @@ function renderBoard(root, initial, {
     dispatch({ type: "filter", filters: { [key]: nextValues } });
   });
   clear.addEventListener("click", () => dispatch({ type: "clearFilters" }));
+  wyzantInput.addEventListener("change", () => {
+    wyzantOn = wyzantInput.checked;
+    saveWyzant(zoneStorage, wyzantOn);
+    live.textContent = wyzantOn ? "Times you choose will become a message to send on Wyzant." : "Times you choose will book here.";
+    draw();
+  });
+  modes.addEventListener("change", (event) => {
+    weeklyOn = event.target?.value === "weekly";
+    // A time chosen in one view means something else in the other, so it is let go.
+    if (state.selected) dispatch({ type: "select", start: null });
+    else draw();
+  });
   const showChooser = (open) => {
     zoneChooser.hidden = !open;
     zoneChange.setAttribute("aria-expanded", String(open));
