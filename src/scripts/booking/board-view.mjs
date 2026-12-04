@@ -1107,7 +1107,9 @@ function renderBoard(root, initial, {
 
   function bindBand(button, band, { track, ghost, span, from, end }) {
     // The pointer marks the middle of the meeting; the block snaps to the start nearest on the
-    // track, which is drawn in clock minutes (so a fall-back hour does not hide later starts).
+    // track, which is drawn in clock minutes. In a fall-back hour the clock repeats, so two starts
+    // share one place on the track and the pointer reaches the first; the keyboard and the phone
+    // list still reach both.
     const lastAt = minutesOfDay(band.starts.at(-1), state.timeZone);
     const clock = (date) => minutesOfDay(date, state.timeZone);
     const startAt = (clientX) => {
