@@ -112,12 +112,13 @@ export const bookingLinks = Object.freeze([
  * here (the board offers lengths the single links do not). `noun` is the type's proper name in
  * sentences and in the confirm bar ("Meeting, 30 minutes"). `events` gives each length's
  * click-event id (for bookingEvent), keeping
- * the existing ids for the lengths that existed before the board.
+ * the existing ids for the lengths that existed before the board. `wyzant` lets a Wyzant student
+ * turn a chosen time into a message for Wyzant; `weekly` offers standing weekly times.
  */
 const WYZANT_HINT = "If we already work together through Wyzant, please keep booking our lessons there.";
 const bookingTypeSpec = [
-  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", hint: WYZANT_HINT, detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we haven’t worked together yet, start with the intro call.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
-  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", hint: WYZANT_HINT, events: { 20: "tutoring-intro" } },
+  { id: "tutoring-session", link: "tutoring-session", noun: "Tutoring session", hint: WYZANT_HINT, wyzant: true, weekly: true, detail: "Tutoring or research-design coaching, from 45 minutes to two hours. If we haven’t worked together yet, start with the intro call.", events: { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" } },
+  { id: "tutoring-intro", link: "tutoring-intro", noun: "Tutoring intro call", hint: WYZANT_HINT, wyzant: true, events: { 20: "tutoring-intro" } },
   { id: "consulting-intro", link: "consulting", noun: "Consulting intro call", events: { 30: "consulting", 60: "consulting-intro-60" } },
   { id: "job-market", link: "job-market", noun: "Job-market meeting", events: { 30: "job-market", 60: "job-market-60" } },
   { id: "meeting", link: "meeting", noun: "Meeting", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
@@ -131,10 +132,10 @@ const bookingSlugs = {
   "job-market": { 30: "job-market", 60: "job-market-60" },
   meeting: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" },
 };
-export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, detail, hint, events }) => {
+export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, detail, hint, events, wyzant = false, weekly = false }) => {
   const source = bookingLinks.find((entry) => entry.id === link);
   const lengths = Object.entries(bookingSlugs[id]).map(([minutes, slug]) => Object.freeze({ minutes: Number(minutes), href: MOTION_MEET + slug }));
-  return Object.freeze({ id, link, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", events: Object.freeze(events), lengths: Object.freeze(lengths) });
+  return Object.freeze({ id, link, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", wyzant, weekly, events: Object.freeze(events), lengths: Object.freeze(lengths) });
 }));
 
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job

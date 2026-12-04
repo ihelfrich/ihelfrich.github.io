@@ -229,6 +229,38 @@ export function weeksOf(starts, timeZone) {
 }
 
 /**
+ * Standing weekly times: a local weekday and clock time (in the visitor's zone) open in at least
+ * `weeks` weeks in a row. Each is {weekday (0 = Sunday), hour, minute, first, starts}, where
+ * `starts` is the earliest such run, followed for as many weeks as it lasts. Ordered Monday first,
+ * then by time.
+ */
+export function weeklyTimes(starts, timeZone, weeks = 3) {
+  const slots = new Map();
+  for (const date of [...starts].sort((a, b) => a - b)) {
+    const { key, hour, minute } = localParts(date, timeZone);
+    const slot = `${weekdayOfKey(key)}|${hour}|${minute}`;
+    if (!slots.has(slot)) slots.set(slot, new Map());
+    // In a fall-back hour one clock time can repeat on a day; the first start keeps it.
+    if (!slots.get(slot).has(key)) slots.get(slot).set(key, date);
+  }
+  const result = [];
+  for (const [slot, days] of slots) {
+    const [weekday, hour, minute] = slot.split("|").map(Number);
+    for (const key of days.keys()) {
+      const first = Date.parse(`${key}T00:00:00Z`) / DAY_MS;
+      const run = Array.from({ length: weeks }, (_, week) => days.get(dayKeyOfNumber(first + 7 * week)));
+      if (run.every(Boolean)) {
+        while (days.has(dayKeyOfNumber(first + 7 * run.length))) run.push(days.get(dayKeyOfNumber(first + 7 * run.length)));
+        result.push({ weekday, hour, minute, first: run[0], starts: run });
+        break;
+      }
+    }
+  }
+  const order = (weekday) => (weekday + 6) % 7;
+  return result.sort((a, b) => order(a.weekday) - order(b.weekday) || a.hour * 60 + a.minute - (b.hour * 60 + b.minute));
+}
+
+/**
  * Earliest open time to suggest when the view is empty. Tries the chosen length first, then the
  * type's other lengths nearest in duration. Within a length it prefers a start the filters hide,
  * so the suggestion shows what the filters are excluding; otherwise the earliest start.
