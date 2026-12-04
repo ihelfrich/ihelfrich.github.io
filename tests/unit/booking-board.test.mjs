@@ -1447,3 +1447,15 @@ test("exact intro starts merge with runs and expire or disappear individually", 
   length.extraStarts = ["2026-12-09T16:20:30Z"];
   assert.equal(isValidBoardFeed(feed), false);
 });
+
+import { bookingLinks, bookingTypes } from "../../src/data/public-record.mjs";
+
+test("the plain links reach every length the board offers, so a failed feed never hides a length", () => {
+  const offered = fixture.types.flatMap((type) => type.lengths.map((length) => `${type.id}:${length.minutes}:${length.href}`)).sort();
+  const listed = bookingTypes.flatMap((type) => type.lengths.map((length) => `${type.id}:${length.minutes}:${length.href}`)).sort();
+  assert.deepEqual(listed, offered);
+  for (const type of bookingTypes) {
+    assert.ok(bookingLinks.some((link) => link.id === type.link && type.lengths.some((length) => length.href === link.href)), type.id);
+    for (const length of type.lengths) assert.ok(type.events[length.minutes], `${type.id} ${length.minutes} has a click event`);
+  }
+});
