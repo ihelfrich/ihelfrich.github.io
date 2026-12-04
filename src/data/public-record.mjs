@@ -122,9 +122,19 @@ const bookingTypeSpec = [
   { id: "job-market", link: "job-market", noun: "Job-market meeting", events: { 30: "job-market", 60: "job-market-60" } },
   { id: "meeting", link: "meeting", noun: "Meeting", events: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" } },
 ];
+// Motion link slug for each length; the same slugs the availability feed lists.
+const MOTION_MEET = "https://app.usemotion.com/meet/ianhelfrich/";
+const bookingSlugs = {
+  "tutoring-session": { 45: "tutoring-session-45", 60: "tutoring-session", 90: "tutoring-session-90", 120: "tutoring-session-120" },
+  "tutoring-intro": { 20: "tutoring-intro" },
+  "consulting-intro": { 30: "consulting-intro", 60: "consulting-intro-60" },
+  "job-market": { 30: "job-market", 60: "job-market-60" },
+  meeting: { 15: "meeting-15", 30: "meeting", 60: "meeting-60" },
+};
 export const bookingTypes = Object.freeze(bookingTypeSpec.map(({ id, link, noun, detail, hint, events }) => {
   const source = bookingLinks.find((entry) => entry.id === link);
-  return Object.freeze({ id, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", events: Object.freeze(events) });
+  const lengths = Object.entries(bookingSlugs[id]).map(([minutes, slug]) => Object.freeze({ minutes: Number(minutes), href: MOTION_MEET + slug }));
+  return Object.freeze({ id, link, label: source.label, noun, detail: detail ?? source.detail, hint: hint ?? "", events: Object.freeze(events), lengths: Object.freeze(lengths) });
 }));
 
 // Letter writers, as listed in Helfrich_References.pdf (the references document sent with job

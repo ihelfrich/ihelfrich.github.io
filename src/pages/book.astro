@@ -4,6 +4,15 @@ import Portrait from "../components/Portrait.astro";
 import { availabilityFeedUrl, bookingLinks, bookingTypes, identityRecord, publicLinks } from "../data/public-record.mjs";
 import { bookingEvent } from "../data/analytics.mjs";
 
+// The plain links show when the board cannot load. Each Motion link offers one length, so a
+// type's other lengths get their own links there too.
+const otherLengths = (linkId) => {
+  const type = bookingTypes.find((entry) => entry.link === linkId);
+  const main = bookingLinks.find((entry) => entry.id === linkId);
+  return (type?.lengths ?? []).filter((length) => length.href !== main?.href);
+};
+const lengthName = (minutes) => (minutes === 60 ? "1 hour" : minutes === 120 ? "2 hours" : `${minutes} min`);
+
 // Board copy per feed type: label, proper name and description from bookingTypes, and the
 // click-event name for each length.
 const boardCopy = {
@@ -43,6 +52,14 @@ const boardCopy = {
                 <div>
                   <h2>{link.label}</h2>
                   <p>{link.detail}</p>
+                  {otherLengths(link.id).length > 0 && (
+                    <p class="booking-lengths">
+                      Other lengths:{" "}
+                      {otherLengths(link.id).map((length, index) => (
+                        <>{index > 0 && " · "}<a href={length.href} target="_blank" rel="noopener" data-goatcounter-click={bookingEvent(bookingTypes.find((entry) => entry.link === link.id).events[length.minutes])}>{lengthName(length.minutes)}</a></>
+                      ))}
+                    </p>
+                  )}
                 </div>
                 <span class="booking-minutes">{link.minutes} min</span>
                 <a class="booking-route" href={link.href} target="_blank" rel="noopener" data-goatcounter-click={bookingEvent(link.id)}>Choose a time</a>
@@ -207,6 +224,8 @@ const boardCopy = {
   .booking-ledger li:last-child { border-bottom: 1px solid var(--rule); }
   .booking-ledger h2 { margin: 0; color: var(--ink); font: 400 clamp(1.2rem, 2vw, 1.4rem)/1.2 var(--font-text); letter-spacing: 0; }
   .booking-ledger p { max-width: 62ch; margin: 0.35rem 0 0; color: var(--board-ink-2); font: 400 1rem/1.45 var(--font-text); }
+  .booking-ledger p.booking-lengths { margin-top: 0.5rem; color: var(--ink-muted); font: 400 0.9rem/1.5 var(--font-data); }
+  .booking-lengths a { color: var(--board-link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .booking-minutes { color: var(--ink-muted); font: 400 0.9rem/1.4 var(--font-data); }
   .booking-route { justify-self: end; color: var(--board-link); font: 400 0.9rem/1.4 var(--font-data); text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
 
