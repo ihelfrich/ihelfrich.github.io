@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, needsRefresh, nearestStart, openStarts, snapStart, weeksOf,
+  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, needsRefresh, nearestStart, openStarts, pointerTarget, snapStart, weeksOf,
 } from "../../src/scripts/booking/board.mjs";
 import { localParts } from "../../src/scripts/booking/timetable.mjs";
 
@@ -1393,6 +1393,30 @@ test("nearestStart snaps to the start closest in time, even when a band's starts
   assert.equal(at("2026-12-11T16:40:00Z"), "2026-12-11T16:45:00.000Z");
   assert.equal(at("2026-12-11T23:00:00Z"), "2026-12-11T16:45:00.000Z");
   assert.equal(nearestStart(band, NaN).toISOString(), "2026-12-11T14:00:00.000Z");
+});
+
+test("nearestStart measures by a key when given one, so a fall-back hour snaps by clock position", () => {
+  // Berlin, Oct 25 2026: clocks fall back at 01:00 UTC. Five 30-minute starts cover two hours but
+  // only one hour of clock time; the track is drawn in clock minutes, so snapping must be too.
+  const BERLIN = "Europe/Berlin";
+  const starts = ["00:00", "00:30", "01:00", "01:30", "02:00"].map((t) => new Date(`2026-10-25T${t}:00Z`));
+  const [band] = bandsByDay(starts, 30, BERLIN, 15).get("2026-10-25");
+  const clock = (date) => localParts(date, BERLIN).hour * 60 + localParts(date, BERLIN).minute;
+  assert.deepEqual(starts.map(clock), [120, 150, 120, 150, 180]);
+  assert.equal(nearestStart(band, 180, clock).toISOString(), "2026-10-25T02:00:00.000Z");
+});
+
+test("pointerTarget centers the meeting on the pointer, and eases only when midnight cuts the band short", () => {
+  // An uncut band: from 8:00 (480) with the last start at 10:00 (600), 60 minutes, ends 11:00 (660).
+  assert.equal(pointerTarget(540, { from: 480, lastAt: 600, end: 660, minutes: 60 }), 510);
+  assert.equal(pointerTarget(480, { from: 480, lastAt: 600, end: 660, minutes: 60 }), 480);
+  // A band cut at midnight: starts 22:30 to 23:45 for 60 minutes. The far right edge reaches 23:45.
+  const cut = { from: 1350, lastAt: 1425, end: 1440, minutes: 60 };
+  assert.equal(pointerTarget(1440, cut), 1425);
+  assert.equal(pointerTarget(1350, cut), 1350);
+  assert.ok(pointerTarget(1430, cut) > 1410);
+  // A single start that midnight cuts still answers with that start.
+  assert.equal(pointerTarget(1430, { from: 1425, lastAt: 1425, end: 1440, minutes: 60 }), 1425);
 });
 
 import { soonestStarts } from "../../src/scripts/booking/board-view.mjs";

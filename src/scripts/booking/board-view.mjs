@@ -5,7 +5,7 @@
 
 import {
   applyFilters, bandsByDay, dropTaken, establishedLength, isFreshFeed, isValidBoardFeed, localParts, nearestOpen, needsRefresh, openStarts,
-  nearestStart, slugOf, stepMsOf, visitorTimeZone, weekOf, weeksOf,
+  nearestStart, pointerTarget, slugOf, stepMsOf, visitorTimeZone, weekOf, weeksOf,
 } from "./board.mjs";
 import { bindClickEvents, formatDay, formatDayShort, formatTime, formatUpdated } from "./timetable.mjs";
 
@@ -1106,12 +1106,15 @@ function renderBoard(root, initial, {
   };
 
   function bindBand(button, band, { track, ghost, span, from, end }) {
-    // The pointer marks the middle of the meeting; the block snaps to the start closest in time.
+    // The pointer marks the middle of the meeting; the block snaps to the start nearest on the
+    // track, which is drawn in clock minutes (so a fall-back hour does not hide later starts).
+    const lastAt = minutesOfDay(band.starts.at(-1), state.timeZone);
+    const clock = (date) => minutesOfDay(date, state.timeZone);
     const startAt = (clientX) => {
       const rect = track.getBoundingClientRect();
       if (!rect.width) return band.starts[0];
       const pointer = span.from + ((clientX - rect.left) / rect.width) * (span.to - span.from);
-      return nearestStart(band, band.start.getTime() + (pointer - state.minutes / 2 - from) * 6e4);
+      return nearestStart(band, pointerTarget(pointer, { from, lastAt, end, minutes: state.minutes }), clock);
     };
     const hover = (date) => {
       for (const other of tracks.values()) other.ghost.hidden = true;

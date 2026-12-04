@@ -188,12 +188,31 @@ export function bandsByDay(starts, minutes, timeZone, stepMinutes = DEFAULT_STEP
   return result;
 }
 
-/** The start in a band closest in time to `ms`; the first start when `ms` is not a number. */
-export function nearestStart(band, ms) {
-  if (!Number.isFinite(ms)) return band.starts[0];
+/**
+ * The start in a band closest to `target`, measured by `key` (by default the instant in ms; the
+ * board passes clock minutes, the scale its track is drawn in). The first start when `target` is not
+ * a number.
+ */
+export function nearestStart(band, target, key = (date) => date.getTime()) {
+  if (!Number.isFinite(target)) return band.starts[0];
   let best = band.starts[0];
-  for (const date of band.starts) if (Math.abs(date - ms) < Math.abs(best - ms)) best = date;
+  for (const date of band.starts) if (Math.abs(key(date) - target) < Math.abs(key(best) - target)) best = date;
   return best;
+}
+
+/**
+ * The clock minute of the start a pointer at clock minute `pointer` asks for, on a band drawn from
+ * `from` to `end` whose last start is `lastAt`. The pointer marks the middle of the meeting. When
+ * midnight cuts the last meeting short (`end - lastAt < minutes`), the mapping eases so the far
+ * edge still reaches the last start. The answer lies between `from` and `lastAt`.
+ */
+export function pointerTarget(pointer, { from, lastAt, end, minutes }) {
+  if (!(lastAt > from)) return from;
+  const low = from + minutes / 2;
+  const high = end - Math.min(minutes, end - lastAt) / 2;
+  const target = high > low ? from + ((pointer - low) / (high - low)) * (lastAt - from)
+    : from + ((pointer - from) / Math.max(1, end - from)) * (lastAt - from);
+  return Math.min(lastAt, Math.max(from, target));
 }
 
 /** The start in a band nearest to `fraction` (0 to 1) of the way along its list of starts. */
