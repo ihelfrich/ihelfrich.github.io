@@ -159,11 +159,14 @@ export function applyFilters(starts, { from, to, parts, weekdays } = {}, timeZon
 }
 
 /**
- * Groups starts by the visitor's local day, then merges starts exactly `stepMinutes` apart (the
- * feed's step) into bands. A band ends when the meeting from its last start ends.
+ * Groups starts by the visitor's local day, then merges into one band every start whose meeting
+ * would touch or overlap the band so far: starts no further apart than the meeting's length (and
+ * never less than the feed's step). Motion offers quarter-hour starts beside busy blocks and
+ * half-hour starts across open mornings, so spacing within a band can vary; bands on one day never
+ * overlap. A band ends when the meeting from its last start ends.
  */
 export function bandsByDay(starts, minutes, timeZone, stepMinutes = DEFAULT_STEP) {
-  const STEP_MS = stepMinutes * 6e4;
+  const JOIN_MS = Math.max(stepMinutes, minutes) * 6e4;
   const days = new Map();
   for (const date of [...starts].sort((a, b) => a - b)) {
     const { key } = localParts(date, timeZone);
@@ -175,7 +178,7 @@ export function bandsByDay(starts, minutes, timeZone, stepMinutes = DEFAULT_STEP
     const bands = [];
     for (const date of list) {
       const band = bands.at(-1);
-      if (band && date - band.starts.at(-1) === STEP_MS) band.starts.push(date);
+      if (band && date - band.starts.at(-1) <= JOIN_MS) band.starts.push(date);
       else bands.push({ starts: [date] });
     }
     result.set(key, bands.map(({ starts: run }) => ({
@@ -185,7 +188,15 @@ export function bandsByDay(starts, minutes, timeZone, stepMinutes = DEFAULT_STEP
   return result;
 }
 
-/** The start in a band nearest to `fraction` (0 to 1) of the way along it. */
+/** The start in a band closest in time to `ms`; the first start when `ms` is not a number. */
+export function nearestStart(band, ms) {
+  if (!Number.isFinite(ms)) return band.starts[0];
+  let best = band.starts[0];
+  for (const date of band.starts) if (Math.abs(date - ms) < Math.abs(best - ms)) best = date;
+  return best;
+}
+
+/** The start in a band nearest to `fraction` (0 to 1) of the way along its list of starts. */
 export function snapStart(band, fraction) {
   const last = band.starts.length - 1;
   const position = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
