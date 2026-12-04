@@ -68,5 +68,9 @@ test("a failed feed leaves the direct Motion links usable", async t => {
   await page.goto(site.base + "/book/");
   const links = page.locator("[data-booking-links] a[href^='https://app.usemotion.com/meet/']");
   await links.first().waitFor();
-  assert.equal(await links.count(), 5);
+  // Each Motion link offers one length, so every length the board offers needs its own link here.
+  const offered = fixture.types.flatMap(type => type.lengths.map(length => length.href)).sort();
+  const listed = [...new Set(await links.evaluateAll(nodes => nodes.map(node => node.href)))].sort();
+  assert.deepEqual(listed, offered);
+  for (const index of [...Array(await links.count()).keys()]) assert.ok(await links.nth(index).isVisible());
 });
