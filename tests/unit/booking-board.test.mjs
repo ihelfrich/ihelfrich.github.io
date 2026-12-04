@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, needsRefresh, openStarts, snapStart, weeksOf,
+  applyFilters, bandsByDay, expandRuns, isValidBoardFeed, nearestOpen, needsRefresh, nearestStart, openStarts, pointerTarget, snapStart, weeksOf,
 } from "../../src/scripts/booking/board.mjs";
 import { localParts } from "../../src/scripts/booking/timetable.mjs";
 
@@ -1351,8 +1351,72 @@ test("Tue Dec 15: a 15-minute feed shows the whole free stretch Motion offers, 1
   assert.equal(band.start.toISOString(), "2026-12-15T18:15:00.000Z");
   assert.equal(band.end.toISOString(), "2026-12-15T19:45:00.000Z");
   assert.equal(band.starts.length, 3);
-  // The same starts grouped at the old 30-minute spacing would split into separate bands.
-  assert.equal(bandsByDay(starts, 60, "America/New_York", 30).get("2026-12-15").length, 3);
+  // Starts whose meetings overlap share one stretch whatever the feed's step.
+  assert.equal(bandsByDay(starts, 60, "America/New_York", 30).get("2026-12-15").length, 1);
+});
+
+test("Fri Dec 11: half-hour starts in a 15-minute feed draw one stretch, not a stack of overlapping boxes", () => {
+  // Motion offered 60-minute starts at 8:00, 8:30, ... 10:30 and 10:45 AM Central, then 6:30 and 7 PM.
+  // Bands that joined only starts exactly 15 minutes apart drew nine overlapping boxes.
+  const starts = [
+    ...expandRuns([["2026-12-11T14:00:00Z", "2026-12-11T16:30:00Z"]], 30),
+    new Date("2026-12-11T16:45:00Z"),
+    ...expandRuns([["2026-12-12T00:30:00Z", "2026-12-12T01:00:00Z"]], 30),
+  ];
+  const bands = bandsByDay(starts, 60, CHI, 15).get("2026-12-11");
+  assert.equal(bands.length, 2);
+  assert.equal(bands[0].start.toISOString(), "2026-12-11T14:00:00.000Z");
+  assert.equal(bands[0].end.toISOString(), "2026-12-11T17:45:00.000Z");
+  assert.equal(bands[0].starts.length, 7);
+  assert.equal(bands[1].starts.length, 2);
+  for (const day of bandsByDay(starts, 60, CHI, 15).values()) {
+    for (let i = 1; i < day.length; i += 1) assert.ok(day[i].start >= day[i - 1].end, "bands on one day never overlap");
+  }
+});
+
+test("bands keep a real gap: starts further apart than the meeting stay separate", () => {
+  const starts = [new Date("2026-12-08T15:00:00Z"), new Date("2026-12-08T15:30:00Z")];
+  assert.equal(bandsByDay(starts, 15, CHI, 15).get("2026-12-08").length, 2);
+  assert.equal(bandsByDay(starts, 30, CHI, 15).get("2026-12-08").length, 1);
+});
+
+test("nearestStart snaps to the start closest in time, even when a band's starts are unevenly spaced", () => {
+  const [band] = bandsByDay([
+    new Date("2026-12-11T14:00:00Z"), new Date("2026-12-11T14:30:00Z"), new Date("2026-12-11T16:30:00Z"), new Date("2026-12-11T16:45:00Z"),
+  ], 120, CHI, 15).get("2026-12-11");
+  assert.equal(band.starts.length, 4);
+  const at = (text) => nearestStart(band, Date.parse(text)).toISOString();
+  assert.equal(at("2026-12-11T13:00:00Z"), "2026-12-11T14:00:00.000Z");
+  assert.equal(at("2026-12-11T14:20:00Z"), "2026-12-11T14:30:00.000Z");
+  assert.equal(at("2026-12-11T15:20:00Z"), "2026-12-11T14:30:00.000Z");
+  assert.equal(at("2026-12-11T16:00:00Z"), "2026-12-11T16:30:00.000Z");
+  assert.equal(at("2026-12-11T16:40:00Z"), "2026-12-11T16:45:00.000Z");
+  assert.equal(at("2026-12-11T23:00:00Z"), "2026-12-11T16:45:00.000Z");
+  assert.equal(nearestStart(band, NaN).toISOString(), "2026-12-11T14:00:00.000Z");
+});
+
+test("nearestStart measures by a key when given one, so a fall-back hour snaps by clock position", () => {
+  // Berlin, Oct 25 2026: clocks fall back at 01:00 UTC. Five 30-minute starts cover two hours but
+  // only one hour of clock time; the track is drawn in clock minutes, so snapping must be too.
+  const BERLIN = "Europe/Berlin";
+  const starts = ["00:00", "00:30", "01:00", "01:30", "02:00"].map((t) => new Date(`2026-10-25T${t}:00Z`));
+  const [band] = bandsByDay(starts, 30, BERLIN, 15).get("2026-10-25");
+  const clock = (date) => localParts(date, BERLIN).hour * 60 + localParts(date, BERLIN).minute;
+  assert.deepEqual(starts.map(clock), [120, 150, 120, 150, 180]);
+  assert.equal(nearestStart(band, 180, clock).toISOString(), "2026-10-25T02:00:00.000Z");
+});
+
+test("pointerTarget centers the meeting on the pointer, and eases only when midnight cuts the band short", () => {
+  // An uncut band: from 8:00 (480) with the last start at 10:00 (600), 60 minutes, ends 11:00 (660).
+  assert.equal(pointerTarget(540, { from: 480, lastAt: 600, end: 660, minutes: 60 }), 510);
+  assert.equal(pointerTarget(480, { from: 480, lastAt: 600, end: 660, minutes: 60 }), 480);
+  // A band cut at midnight: starts 22:30 to 23:45 for 60 minutes. The far right edge reaches 23:45.
+  const cut = { from: 1350, lastAt: 1425, end: 1440, minutes: 60 };
+  assert.equal(pointerTarget(1440, cut), 1425);
+  assert.equal(pointerTarget(1350, cut), 1350);
+  assert.ok(pointerTarget(1430, cut) > 1410);
+  // A single start that midnight cuts still answers with that start.
+  assert.equal(pointerTarget(1430, { from: 1425, lastAt: 1425, end: 1440, minutes: 60 }), 1425);
 });
 
 import { soonestStarts } from "../../src/scripts/booking/board-view.mjs";
