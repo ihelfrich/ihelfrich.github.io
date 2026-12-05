@@ -487,10 +487,11 @@ export function saveWyzant(storage, on) {
 }
 
 /**
- * How many weeks in a row a standing time must be open. The feed looks four weeks ahead and the
- * current week is usually full, so asking for four would rarely find anything.
+ * How many weeks in a row a standing time must be open. Tutoring-session links look six weeks
+ * ahead (Motion's "2 months" range, shown for 42 days since December 4, 2026), so a first lesson
+ * anywhere in the next three weeks can still show four weeks in a row.
  */
-export const WEEKLY_WEEKS = 3;
+export const WEEKLY_WEEKS = 4;
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
 const countWords = (count) => COUNT_WORDS[count] ?? String(count);
 
