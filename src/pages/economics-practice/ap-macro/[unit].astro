@@ -1,5 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import ReliefDepot from '../../../components/practice/ReliefDepot.astro';
+import NightShift from '../../../components/practice/NightShift.astro';
 import PayrollVintage from '../../../components/practice/PayrollVintage.astro';
 import PracticeTheme from '../../../components/practice/PracticeTheme.astro';
 import { courses, families } from '../../../lib/econ-practice/index.mjs';
@@ -12,4 +14,4 @@ const topics = families.filter(f=>f.course==='ap-macro' && Number(f.topic.split(
 <Base title={title + ' · AP Macroeconomics'} description={`Practice ${title} in AP Macroeconomics Unit ${number}.`}>
 <div class="econ-practice practice-edition"><nav aria-label="Breadcrumb"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a> / Unit {number}</nav>
 <h1>{title}</h1><a class="panel-link" href={`/economics-practice/?course=ap-macro&unit=${number}#setup`}>Practice Unit {number}</a>
-<PracticeTheme /><h2>Questions in this unit</h2><ul>{topics.map(f=><li>{f.title}</li>)}</ul>{number===2 && <PayrollVintage />}</div></Base>
+<PracticeTheme /><h2>Questions in this unit</h2><ul>{topics.map(f=><li>{f.title}</li>)}</ul>{number===1 && <ReliefDepot />}{number===2 && <PayrollVintage />}{number===3 && <NightShift />}</div></Base>

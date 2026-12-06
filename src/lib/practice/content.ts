@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { activitySchema, checkRubric } from './structured.ts';
 import { contentRevision } from './revision.ts';
 
 const text = z.string().min(1).refine(value => value.trim().length > 0);
@@ -14,8 +15,15 @@ const part = z.object({
 export const legacyItemSchema = z.discriminatedUnion('format', [
   base.extend({ format: z.literal('choice'), options: z.array(text).min(2), answerIndex: z.number().int().nonnegative() }),
   base.extend({ format: z.literal('numeric'), answer: z.number(), tolerance: z.number().nonnegative() }),
+  base.extend({ format: z.literal('structured'), activity: activitySchema, key: z.record(text,z.object({
+    answer: z.union([text,z.number(),z.array(text),z.record(text,z.number())]), explanation: text,
+    points: z.number().int().positive().optional(), tolerance: z.number().nonnegative().optional(),
+  })) }),
   base.extend({ format: z.literal('multipart'), parts: z.array(part).min(1) }),
 ]).superRefine((item, ctx) => {
+  if (item.format === 'structured') {
+    try { checkRubric(item); } catch (error) { ctx.addIssue({code:'custom',message:String(error)}); }
+  }
   if (item.format === 'choice' && (item.answerIndex >= item.options.length || new Set(item.options).size !== item.options.length))
     ctx.addIssue({ code: 'custom', message: 'Invalid choice options or key' });
 });

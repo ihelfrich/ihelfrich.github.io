@@ -28,7 +28,7 @@ function recordWithIndex(state,item,{response,at=Date.now(),mode='practice',hint
  const dimension=posteriorKey(sessionId,item.course,item.unit);
  // Server replay validates durable presentation provenance before supplying this
  // override. Local callers retain conservative answer-order exposure inference.
- const psychometricEligible=measurementEligible&&item.format!=='multipart'&&mode==='assessment'&&(firstExposure||persistedPresentationEligible===true)&&hints===0;
+ const psychometricEligible=measurementEligible&&item.format!=='multipart'&&item.format!=='structured'&&mode==='assessment'&&(firstExposure||persistedPresentationEligible===true)&&hints===0;
  if(psychometricEligible)requireCompatibleModel(state,sessionId,item.course,item.unit,p.modelVersion);
  t.credit=(t.credit??t.correct)+grade.score;t.attempts++;t.correct+=Number(correct);t.streak=correct&&hints===0?t.streak+1:0;t.last=at;
  t.due=at+(correct&&hints===0?[1,3,7,14,30][Math.min(4,t.streak-1)]:0.04)*86400000;

@@ -19,9 +19,9 @@
 - [x] Local-first response queue with receipts.
 
 **Phase 3: Graph engine and new item types**
-- [ ] `@practice/graphs` with PPC, AD-AS, Phillips, money market, loanable funds, FX; accessibility + structural graders.
-- [ ] Direction-of-change grid, numeric entry, multi-select, ordering, table-completion, scenario clusters, error-spotting renderers.
-- [ ] Graph lab page.
+- [x] `@practice/graphs` with PPC, AD-AS, Phillips, money market, loanable funds, FX; accessibility + structural graders.
+- [x] Direction-of-change grid, numeric entry, multi-select, ordering, table-completion, scenario clusters, error-spotting renderers.
+- [x] Graph lab page.
 
 **Phase 4: Content sprint (largest phase; split into sub-commits per unit)**
 - [ ] Rebalance AP Macro per 5.1/5.6; author or generate items per 5.5 with full feedback assets.

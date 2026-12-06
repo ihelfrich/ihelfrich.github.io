@@ -40,7 +40,7 @@ export function renderSessionReport(container,report){
   if(r.selectedRationale)detail.append(node('p',r.selectedRationale));
   if(r.workedSolution?.length){const steps=node('ol','');for(const step of r.workedSolution)steps.append(node('li',step));detail.append(steps);}
   if(r.confidence)detail.append(node('p','Confidence before submitting: '+r.confidence+'.'));
-  if(r.parts)for(const part of r.parts){const prompt=r.item.parts?.find(p=>p.id===part.id)?.prompt??part.id;detail.append(node('p',`${prompt}: ${part.earned}/${part.possible} points. Answer: ${part.answer}. ${part.explanation}`));}
+  if(r.parts)for(const part of r.parts){const prompt=r.item.parts?.find(p=>p.id===part.id)?.prompt??r.item.activity?.fields.find(f=>f.id===part.id)?.label??part.id;detail.append(node('p',`${prompt}: ${part.earned}/${part.possible} points. Answer: ${part.answer}. ${part.explanation}`));}
   list.append(detail);
  });status.textContent=visible?`${visible} answer${visible===1?'':'s'} shown. Open an answer to review the explanation.`:'No answers in this view.';}
  select.addEventListener('change',render);render();

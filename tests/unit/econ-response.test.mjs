@@ -358,3 +358,36 @@ test('focused practice serves the requested skill; assessment cannot be narrowed
   assert.equal((await t.call('/sessions',{...selection,skill:'ap-macro:invented',mode:'practice'},p.token)).status,400);
  }finally{t.env.DB.close();}
 });
+
+test('assessment persists a graph and a direction response, withholding the rubric until completion',async t=>{
+ const service=setup();
+ t.after(()=>service.env.DB.close());
+ const {p,s,next}=await enrolled(service,'assessment');
+ const path='/sessions/'+s.sessionId;
+ const item={
+  ...bank.get(next.item.id),format:'structured',prompt:'A fuel shortage raises production costs. Shift the affected schedule and predict output.',
+  activity:{kind:'scenario-cluster',fields:[
+   {id:'diagram',kind:'graph',model:'adas',label:'Shift the affected schedule'},
+   {id:'output',kind:'select',label:'Real GDP',options:[{id:'rises',label:'Rises'},{id:'falls',label:'Falls'}]},
+  ]},
+  key:{
+   diagram:{answer:{ad:0,sras:-1,lras:0},explanation:'Higher costs reduce output at each price.'},
+   output:{answer:'falls',explanation:'The new intersection lies left of the old one.'},
+  }
+ };
+ await service.env.DB.prepare('UPDATE presentations SET item_snapshot_json=? WHERE id=?').bind(JSON.stringify(item),next.presentationId).run();
+ const shown=await service.call(path+'/next',{},p.token);
+ assert.equal(shown.item.key,undefined);assert.equal(shown.item.explanation,undefined);
+ const invalid={...answer(next),response:{diagram:{ad:0,sras:-2},output:'rises'}};
+ assert.equal((await service.call(path+'/answers',invalid,p.token)).status,400);
+ const payload={...invalid,response:{diagram:{ad:0,sras:-2,lras:0},output:'rises'}};
+ const receipt=await service.call(path+'/answers',payload,p.token);
+ assert.equal(receipt.persisted,true);assert.equal(receipt.parts,undefined);
+ const row=await service.env.DB.prepare('SELECT raw_answer_json,score,calibration_eligible FROM responses').first();
+ assert.deepEqual(JSON.parse(row.raw_answer_json),payload.response);
+ assert.equal(row.score,.5);assert.equal(row.calibration_eligible,0);
+ assert.equal((await service.call(path+'/report',null,p.token)).rows[0].parts,undefined);
+ await service.call(path+'/complete',{},p.token);
+ const result=(await service.call(path+'/report',null,p.token)).rows[0];
+ assert.equal(result.parts[0].correct,true);assert.equal(result.parts[1].answer,'Falls');
+});

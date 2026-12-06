@@ -91,3 +91,22 @@ for (const mode of ['practice', 'assessment']) {
     assert.equal(await page.evaluate(() => localStorage.getItem('econ-profile-v1')), profile);
   });
 }
+
+test('graph lab supports keyboard shifts, numeric labels, data tables and resets',async t=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ t.after(()=>page.close());
+ await page.goto(site.base+'/economics-practice/graphs/?model=money');
+ const supply=page.getByRole('slider',{name:/Money supply/});
+ await supply.focus();await supply.press('ArrowRight');
+ await page.getByRole('status').filter({hasText:'Money supply shifts right by 1 axis unit'}).waitFor();
+ await page.locator('summary').filter({hasText:'Graph data and equations'}).click();
+ assert.match(await page.getByRole('table').innerText(),/Equilibrium\s+Intersection\s+7\s+5.1/);
+ await page.getByLabel('Money balances (billions)',{exact:true}).fill('7');
+ await page.getByLabel('Nominal interest rate (%)',{exact:true}).fill('5.1');
+ await page.getByRole('button',{name:'Place point'}).click();
+ assert.match(await page.getByRole('table').innerText(),/E\s+Your point\s+7\s+5.1/);
+ await page.getByRole('button',{name:'Reset curves'}).click();
+ assert.doesNotMatch(await page.getByRole('table').innerText(),/Your point/);
+ assert.equal(await supply.inputValue(),'0');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+});

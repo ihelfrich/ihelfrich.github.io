@@ -28,3 +28,25 @@ test('large monetary ticks receive space between the vertical title and plot',()
  assert(left>=99);
  assert(svg.includes('126500'));
 });
+
+test('AD expansion raises real output and prices; a negative SRAS shock raises prices as output falls', async()=>{
+ const {models,equilibrium,gradeShifts}=await import('../../packages/practice-graphs/models.ts');
+ const model=models.adas;
+ for(let i=-3;i<3;i++)for(let s=-3;s<=3;s++){
+  const a=equilibrium(model,{ad:i,sras:s}),b=equilibrium(model,{ad:i+1,sras:s});
+  assert.ok(b.x>a.x&&b.y>a.y);
+ }
+ const initial=equilibrium(model,{}),shock=equilibrium(model,{sras:-1});
+ assert.ok(shock.x<initial.x&&shock.y>initial.y);
+ assert.equal(gradeShifts(model,{sras:-2},{sras:-1}).correct,true);
+ assert.equal(gradeShifts(model,{sras:-2,ad:1},{sras:-1}).correct,false);
+ assert.equal(equilibrium(models.money,{ms:1}).x,7);
+ assert.ok(equilibrium(models.money,{ms:1}).y<equilibrium(models.money,{}).y);
+});
+
+test('graph data table exposes both endpoints as text and escapes every label',()=>{
+ const out=renderGraph({kind:'lines',xMax:10,yMax:10,xLabel:'x',yLabel:'y',lines:[{label:'A&B',intercept:10,slope:-1}]});
+ assert.match(out,/<caption>Endpoints/);
+ assert.match(out,/<th scope="row">A&amp;B<\/th><td>0<\/td><td>10<\/td>/);
+ assert.match(out,/<th scope="row">A&amp;B<\/th><td>10<\/td><td>0<\/td>/);
+});

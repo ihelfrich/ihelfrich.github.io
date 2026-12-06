@@ -1,0 +1,19 @@
+---
+const workers = [
+  { name: 'Spider-Man', crates: 12, radios: 6 },
+  { name: 'The Flash', crates: 36, radios: 9 }
+];
+const price = 3;
+const [radioWorker, courier] = workers;
+const radioCost = radioWorker.crates / radioWorker.radios;
+const courierCost = courier.crates / courier.radios;
+---
+<article class="data-edition"><h2>The relief depot</h2>
+<p>Nite Owl II has a truck to load and a row of broken radios. The Flash can beat Spider-Man at either job. Should he take the soldering iron?</p>
+<table><caption>Hypothetical output for one uninterrupted hour on a single task. Each worker trades time between tasks at a constant rate.</caption>
+<thead><tr><th scope="col">Worker</th><th scope="col">Crates delivered</th><th scope="col">Radios repaired</th></tr></thead>
+<tbody>{workers.map(w=><tr><th scope="row">{w.name}</th><td>{w.crates}</td><td>{w.radios}</td></tr>)}</tbody></table>
+<details><summary>Assign the next radio repair</summary>
+<p>One repair takes Spider-Man time he could use to move {radioCost} crates. The same repair costs the Flash {courierCost} crates. Putting Spider-Man on the repair and the Flash on deliveries frees enough time to move {courierCost-radioCost} more crates for the same number of repairs.</p>
+<p>Suppose their depots trade at {price} crates per repair. Spider-Man receives {price-radioCost} more crate than he gives up. The Flash saves {courierCost-price} crate by trading for the repair.</p>
+</details><a class="panel-link" href="/economics-practice/graphs/?model=ppc">Explore a production possibilities frontier</a></article>
