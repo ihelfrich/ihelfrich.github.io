@@ -31,7 +31,7 @@ export const legacyItemSchema = z.discriminatedUnion('format', [
 export const teachingSchema = z.object({
   primarySkill: text, secondarySkills: z.array(text), cedTopic: text,
   misconceptions: z.array(text), hintLadder: z.tuple([text, text, text]),
-  distractorRationales: z.array(z.object({ option: text, misconception: text, explanation: text })),
+  distractorRationales: z.array(z.object({ field:text.optional(), option: text, misconception: text, explanation: text })),
   expectedSeconds: z.number().int().positive(), difficultyPrior: z.number().min(1).max(5),
   workedSolution: z.array(text), author: text, reviewedOn: z.iso.date(),
   sources: z.array(z.object({ title: text, url: z.url(), vintage: text })),
@@ -49,9 +49,10 @@ export const editionSchema = z.object({
 export type Edition = z.infer<typeof editionSchema>;
 
 export async function migrateLegacyItem(original: z.infer<typeof legacyItemSchema>): Promise<Edition> {
-  // Validate without normalizing the original snapshot or its stored answer.
+  // Keep the source snapshot intact even when the current release supplies teaching assets.
   legacyItemSchema.parse(original);
-  return { schemaVersion: 1, itemId: original.id, bankVersion: original.version, status: 'legacy',
+  return { schemaVersion: 1, itemId: original.id, bankVersion: original.version, status: original.teaching?'reviewed':'legacy',
+    ...(original.teaching?{teaching:teachingSchema.parse(original.teaching)}:{}),
     revision: await contentRevision(original), original };
 }
 

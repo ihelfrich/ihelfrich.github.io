@@ -1,0 +1,18 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PracticeTheme from '../../../../components/practice/PracticeTheme.astro';
+import {macroSkills} from '../../../../lib/practice/macro-skills.ts';
+import {lessonNotes} from '../../../../../content/practice/ap-macro/lesson-notes.mjs';
+import {workedExamples} from '../../../../../content/practice/ap-macro/lesson-examples.mjs';
+import '../../../../styles/econ-practice.css';
+import '../../../../styles/econ-edition.css';
+export function getStaticPaths(){return macroSkills.map(skill=>({params:{skill:skill.id},props:{skill}}));}
+const {skill}=Astro.props;
+const [idea,trace,condition]=lessonNotes[skill.id], [prompt,solution]=workedExamples[skill.id];
+---
+<Base title={skill.label+' · AP Macro'} description={idea}>
+<main class="econ-practice practice-edition"><nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a> / <a href={'/economics-practice/ap-macro/unit-'+skill.ced.split('.')[0]+'/'}>Unit {skill.ced.split('.')[0]}</a></nav>
+<h1>{skill.label}</h1><PracticeTheme/><p>{idea}</p>
+<figure class="lesson-trace"><figcaption>Follow the reasoning</figcaption><ol>{trace.split('→').map(s=><li>{s.trim()}</li>)}</ol></figure>
+<h2>Worked example</h2><p>{prompt}</p><p>{solution}</p><p>{condition}</p>
+<a class="panel-link" href={'/economics-practice/?course=ap-macro&skill='+encodeURIComponent('ap-macro:'+skill.id)+'#setup'}>Practice this skill</a></main></Base>

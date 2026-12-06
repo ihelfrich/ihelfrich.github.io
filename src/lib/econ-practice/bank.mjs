@@ -1,5 +1,6 @@
+import {addLegacyTeaching} from '../../../content/practice/ap-macro/legacy-teaching.mjs';
 import {microTopics} from './curriculum.mjs';
-export const BANK_VERSION='2026.12.05.u1.1';
+export const BANK_VERSION='2026.12.05.macro.3';
 export const families=[];
 const num=x=>Number(x.toFixed(3));
 const fmt=x=>Number.isInteger(x)?String(x):String(num(x));
@@ -89,7 +90,7 @@ family('lump-sum-tax','6.4','Fixed taxes and marginal decisions',2,n=>choice(`An
 family('regulation','6.4','Marginal-cost pricing',3,n=>numeric(`A regulated natural monopoly must charge MC = $${4+n}. At that price it sells ${100+5*n} units and has ATC = $${7+n}. What total subsidy would cover its economic loss?`,3*(100+5*n),'The per-unit shortfall ATC − P is 3. Multiply by output to find the break-even subsidy.'));
 family('income-share','6.5','Income distribution',1,n=>numeric(`The poorest fifth of households receives $${20+2*n} million out of total income $${400+40*n} million. What percentage of total income does this group receive?`,5,'Divide group income by total income and multiply by 100: 5%. A population share and an income share need not coincide.'));
 family('lorenz','6.5','Interpreting the Lorenz curve',2,n=>choice(`Economy A’s bottom 40% receives ${10+n/5}% of income. After a reform it receives ${14+n/5}%, and the entire new Lorenz curve lies weakly above the old curve. What follows?`,'The new distribution Lorenz-dominates the old one',['The Gini coefficient necessarily rises','Every person’s absolute income necessarily rises','Mean income must be unchanged'],'A Lorenz curve closer to the equality line indicates less inequality in income shares. It does not determine mean income or every individual’s absolute income.'));
-export function buildBank(){
+export function buildBank({originalMacro=false}={}){
  const bank=[];
  for(const f of families)for(let n=0;n<f.count;n++){
   const q=f.make(n);const id=`${f.course}:${f.id}:${String(n+1).padStart(2,'0')}`;
@@ -99,7 +100,11 @@ export function buildBank(){
    for(let j=opts.length-1;j>0;j--){seed=(Math.imul(1664525,seed)+1013904223)>>>0;const k=Math.floor(seed/4294967296*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]];}
    item.options=opts;item.answerIndex=item.options.indexOf(q.correct);delete item.correct;delete item.wrong;
   }else if(q.format==='numeric'){item.tolerance=0.005;item.answerDisplay=fmt(q.answer);}
-  bank.push(item);
+  if(originalMacro&&item.course==='ap-macro'){
+   if(item.teaching)continue;
+   bank.push({...item,version:'2026.10.13.35'});
+  }else if(item.course==='ap-macro'){const edited=item.teaching?item:addLegacyTeaching(item);bank.push({...edited,review:'reviewed-for-release'});}
+  else bank.push(item);
  }
  return bank;
 }

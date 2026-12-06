@@ -113,7 +113,7 @@ const macroFamily={
  'macro-stabilizers':'Trace how the existing tax rule changes disposable income as earnings fall. Compare the income decline with what would happen if tax payments did not respond.'
 };
 export function hintFor(item){
- if(item.teaching?.hintLadder?.length)return {hint:item.teaching.hintLadder[0],hintVersion:'practice-ladder-v1',hintScope:item.course+':family:'+item.family};
+ if(item.teaching?.hintLadder?.length&&!item.contextId?.startsWith('legacy-'))return {hint:item.teaching.hintLadder[0],hintVersion:'practice-ladder-v1',hintScope:item.course+':family:'+item.family};
  const extension=fieldVariantHintFor(item);
  if(extension)return {hint:extension,hintVersion:HINT_VERSION,hintScope:`${item.course}:family:${item.family}:variant:${item.variant}`};
  if(item.course==='ap-micro'&&microFamily[item.family])return {hint:microFamily[item.family],hintVersion:HINT_VERSION,hintScope:`ap-micro:family:${item.family}`};

@@ -34,7 +34,12 @@ if(root){
   }
  }
  function displayReceipt(r){$('confidence').disabled=true;$('answer-options').disabled=true;$('retry-save').hidden=true;$('receipt').textContent=r.receiptId?'Submission saved separately because an answer was already recorded or its attempt number was out of sequence. The scored answer has not changed.':r.countsTowardResult===false?'Answer saved to your history, but received after the deadline or session completion. It does not count toward this assessment.':'Answer saved to your response history.';$('submit-answer').disabled=true;$('next').hidden=false;$('hint').hidden=true;
-  if('correct' in r)renderPracticeFeedback($('feedback'),r);
+  if('correct' in r){
+   renderPracticeFeedback($('feedback'),r);
+   if(current?.item?.course==='ap-macro'&&current.item.primarySkill){
+    const lesson=node('a','Review the idea');lesson.href='/economics-practice/ap-macro/lessons/'+encodeURIComponent(current.item.primarySkill)+'/';lesson.target='_blank';lesson.rel='noopener';$('feedback').append(lesson);
+   }
+  }
   else $('feedback').replaceChildren(node('p',r.receiptId?'This submission is available in your downloaded history and is excluded from scores and ability estimates.':'Answer recorded. Explanations will appear when you finish the diagnostic.'));
  }
  async function next(){

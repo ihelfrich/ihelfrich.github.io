@@ -28,7 +28,10 @@ export function responseFeedback(item,response){
  if(item.format==='structured'){
   const parts=result.parts.map((part,index)=>{
    const field=item.activity.fields[index],criterion=item.key[field.id];
-   return {...part,label:field.label,answer:formatField(field,criterion.answer),explanation:criterion.explanation};
+   const selected=Array.isArray(response[field.id])?response[field.id]:[response[field.id]];
+   const wrongLabels=field.options?.filter(o=>selected.includes(o.id)).map(o=>o.label)??[];
+   const reasons=item.teaching?.distractorRationales?.filter(r=>r.field===field.id&&wrongLabels.includes(r.option))??[];
+   return {...part,label:field.label,answer:formatField(field,criterion.answer),explanation:reasons.length?reasons.map(r=>r.explanation).join(' '):criterion.explanation};
   });
   return {...result,parts,answer:parts.map(part=>part.answer).join('; '),explanation:item.explanation};
  }

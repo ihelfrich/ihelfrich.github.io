@@ -1,0 +1,157 @@
+{
+  "trade": {
+    "A exports cloth; B exports wheat": "The proposed pattern reverses the opportunity-cost ranking.",
+    "A must export both goods": "Specializing in both goods would ignore the other producer’s lower relative cost in one good.",
+    "Absolute output is required to answer": "Opportunity costs already give the comparison needed for trade."
+  },
+  "cycle": {
+    "Potential output must fall immediately": "Current underutilization can coexist with an unchanged productive capacity.",
+    "A positive output gap": "A positive gap requires actual output to exceed potential.",
+    "No cyclical unemployment is possible": "Weak demand can create cyclical unemployment when output is below potential."
+  },
+  "supply-shock": {
+    "Lower price level and lower real output": "That combination fits a contraction of aggregate demand. A rise in costs puts upward pressure on prices.",
+    "Lower price level and higher real output": "Those signs fit a favorable supply shock, such as lower energy costs.",
+    "Higher price level and higher real output": "Higher output and higher prices are characteristic of a positive demand shock."
+  },
+  "demand-policy": {
+    "Long-run aggregate supply shifts right by definition": "Productive capacity requires a change in resources or technology. The immediate measure changes spending.",
+    "Short-run aggregate supply shifts left by definition": "The case introduces no increase in unit production costs.",
+    "Aggregate demand shifts left": "Higher government purchases increase planned expenditure at a given price level."
+  },
+  "money-functions": {
+    "Open-market operation": "An open-market operation is a central-bank transaction in securities.",
+    "Store of value only": "Saving purchasing power over time differs from quoting and comparing prices today.",
+    "Required reserve": "Required reserves describe a banking rule, unrelated to a price quotation."
+  },
+  "ample-reserves": {
+    "Require every bank to multiply deposits by a fixed reserve ratio": "An administered-rate decision changes financial incentives. It does not impose a fixed deposit expansion.",
+    "Eliminate all bank lending": "Higher administered returns can affect the terms of credit while lending continues.",
+    "Mechanically increase government spending": "The legislature controls government spending. A rate decision does not authorize purchases."
+  },
+  "loanable-funds": {
+    "Lower real interest rates and higher private investment": "At the original real rate, extra government borrowing raises total demand for funds.",
+    "Higher private investment by an accounting necessity": "Private investment depends on its financing cost. A closed-economy accounting identity does not force it to rise.",
+    "No possible change in real interest rates": "With a rising supply and downward-sloping private demand, a borrowing-demand shift changes the clearing rate."
+  },
+  "phillips": {
+    "It shifts downward": "That shift would associate each unemployment rate with lower expected inflation.",
+    "There is only movement along the old curve": "A movement along one curve takes its expected inflation level as given.",
+    "The long-run trade-off becomes permanently downward sloping": "The natural rate still anchors the long-run unemployment coordinate."
+  },
+  "longrun-money": {
+    "The nominal price level falls by half": "With velocity and real output fixed, higher money balances require a higher price level.",
+    "Real output doubles; prices are unchanged": "The assumption holds productive capacity fixed. A nominal expansion does not double it.",
+    "Real wages necessarily double": "Real wages depend on what nominal wages buy. Doubling nominal magnitudes alone creates no necessary real gain."
+  },
+  "appreciation": {
+    "The dollar has depreciated against the yen": "Count how many yen one dollar purchases after the change. Its purchasing power in yen has risen.",
+    "Both currencies have appreciated against each other": "Bilateral exchange rates are reciprocals. One currency’s appreciation is the other’s depreciation.",
+    "The yen has appreciated against the dollar": "A yen buys fewer dollars when a dollar buys more yen."
+  },
+  "capital-flows": {
+    "A mechanical doubling of net exports": "Net exports concern goods and services. A portfolio reallocation has no fixed doubling implication.",
+    "No possible exchange-rate effect": "Under the stated floating rate and other conditions, buying domestic assets creates demand for domestic currency.",
+    "Financial outflows and domestic currency depreciation": "With risk and expectations fixed, a higher domestic return attracts asset purchases rather than a flight from them."
+  },
+  "macro-ppf-idle": {
+    "Opportunity cost becomes zero for every future decision.": "Idle resources can permit a particular output gain without a sacrifice. They do not remove every future trade-off.",
+    "Scarcity disappears.": "The feasible output set still has a boundary.",
+    "The PPF necessarily shifts outward.": "A frontier shift requires a change in attainable production. Re-employing idle resources changes the realized bundle."
+  },
+  "macro-trade-price": {
+    "Both countries necessarily gain strictly on every unit.": "A producer trading at its own opportunity cost receives exactly what internal production would yield.",
+    "Both countries have the same comparative advantage.": "Equal trade terms do not make the two producers’ internal opportunity costs identical.",
+    "Neither country can gain at any other trade price.": "A price strictly between the opportunity costs can leave both sides better off."
+  },
+  "macro-used-goods": {
+    "The original manufacturing cost again": "The original car production was counted when it occurred.",
+    "Neither the fee nor the car price": "The broker provides a new service during the current period.",
+    "Both the entire car price and the fee": "The resale changes ownership of an existing car. Only the service is current production."
+  },
+  "macro-transfers": {
+    "It is counted as private investment.": "The transfer does not itself create capital goods or inventories.",
+    "It is deducted from exports.": "A domestic transfer does not alter exports as an accounting entry.",
+    "It is automatically added to government purchases.": "A government purchase pays for a current good or service; this payment redistributes income."
+  },
+  "macro-inventory": {
+    "Excluded from GDP until a household buys it": "Production enters GDP when the good is made. Inventory investment accounts for the unsold unit.",
+    "As government consumption": "The government did not purchase the goods for use.",
+    "As an import": "Unsold domestic output need not cross a border to count as investment."
+  },
+  "macro-import-cpi": {
+    "Only the GDP deflator": "The GDP deflator covers domestically produced final output. This consumer good was imported.",
+    "Both must rise by the same percentage": "The price indexes have different coverage and weights.",
+    "Neither can include a price change": "A fixed consumer basket can include imported household goods."
+  },
+  "macro-discouraged": {
+    "It stays constant by definition.": "Both the numerator and denominator of the unemployment rate change when a searcher leaves.",
+    "It rises because employment is unchanged.": "Removing an unemployed searcher reduces the numerator as well as the labor force, lowering the rate when some people are employed.",
+    "Employment rises automatically.": "Leaving active search does not add a person to employment."
+  },
+  "macro-natural-rate": {
+    "Only cyclical unemployment": "Cyclical unemployment measures departures associated with aggregate demand.",
+    "No unemployment of any kind": "Search frictions and skill mismatch can persist at potential output.",
+    "Only unemployment caused by a recessionary gap": "A recessionary gap contributes a cyclical component beyond normal search and mismatch."
+  },
+  "macro-unexpected-inflation": {
+    "Both receive a larger real repayment.": "The same nominal payment buys fewer goods when realized inflation exceeds expectations.",
+    "Neither is affected because the nominal payment is fixed.": "A fixed nominal contract leaves real purchasing power exposed to unexpected prices.",
+    "The lender benefits at the borrower’s expense.": "The lender receives less purchasing power than expected while the borrower gives up less."
+  },
+  "macro-stabilizers": {
+    "It is necessarily a new discretionary spending program.": "The existing eligibility or payment formula acts without a new vote.",
+    "It guarantees the recession immediately ends.": "A partial cushion need not offset the full private spending shock.",
+    "It makes disposable income fall more than pretax income.": "Transfers or falling tax payments cushion the decline in disposable income."
+  },
+  "macro-longrun-adjustment": {
+    "AD necessarily shifts left.": "The adjustment described works through nominal wages and unit costs, not a necessary change in spending.",
+    "SRAS shifts left as production becomes cheaper.": "Lower production costs increase supply at a given price level.",
+    "LRAS must shift left to actual output.": "An output gap can close without changing the productive resources that determine potential."
+  },
+  "macro-wealth-money": {
+    "All wealth must be currency.": "Currency is one form of wealth. Assets that cannot settle transactions directly can also be valuable.",
+    "It has no economic value.": "A valuable asset can be illiquid or require sale before payment.",
+    "Only government-owned assets can be money.": "General acceptance in transactions determines the relevant function, independent of this asset’s ownership."
+  },
+  "macro-bond-direction": {
+    "Its promised payments automatically increase.": "An existing fixed-payment contract keeps its promised cash flows when market yields change.",
+    "Its price rises.": "With a fixed payoff, a higher market return requires a lower purchase price.",
+    "Its maturity becomes shorter by definition.": "A change in market yields leaves the contractual maturity date unchanged."
+  },
+  "macro-bank-capital": {
+    "Reserves and capital are always the same accounting item.": "Reserves appear on the asset side. Equity is the residual after liabilities.",
+    "Customer deposits are the bank’s equity capital.": "A customer deposit is an amount the bank owes, so it is a liability.",
+    "Capital is the maximum amount of currency a bank may hold.": "Equity absorbs losses. It is not a ceiling on the currency the bank may hold."
+  },
+  "macro-money-demand": {
+    "Money demand shifts left.": "At the same nominal rate, greater transaction needs raise desired balances.",
+    "The equilibrium interest rate must fall.": "With the supply held fixed, competition for balances pushes the equilibrium rate upward.",
+    "Money supply shifts right automatically.": "A change in desired holdings is not itself a central-bank supply decision."
+  },
+  "macro-longrun-phillips": {
+    "Inflation can never change.": "Inflation can vary at the same long-run natural unemployment rate.",
+    "Monetary expansion permanently removes structural unemployment.": "Monetary expansion does not permanently repair structural mismatches between jobs and workers.",
+    "The natural unemployment rate is always zero.": "Search and mismatch can produce a positive natural rate even when demand is adequate."
+  },
+  "macro-capital-deepening": {
+    "Each additional unit of capital adds more output than the previous unit.": "Diminishing marginal product means the additional output from successive capital units gets smaller.",
+    "Scarcity is eliminated.": "Additional capital enlarges productive possibilities without eliminating trade-offs.",
+    "Output per worker must fall immediately.": "A positive marginal product means more capital raises output per worker even as its incremental contribution diminishes."
+  },
+  "macro-real-exchange": {
+    "Domestic goods become cheaper relative to foreign goods.": "With the nominal quote fixed, a relative rise in domestic prices makes domestic output more expensive.",
+    "The real exchange rate is unchanged.": "A fixed nominal rate does not hold relative domestic and foreign goods prices fixed.",
+    "The nominal exchange rate must depreciate by the same percentage.": "The question fixes the nominal quote. The adjustment occurs in relative goods prices."
+  },
+  "macro-ca-saving": {
+    "The current account must be in surplus.": "Investment in excess of national saving corresponds to net borrowing from abroad.",
+    "Net exports must equal gross exports.": "Imports reduce net exports; gross exports alone do not measure the balance.",
+    "National saving must be negative.": "Saving can be positive and still fall short of domestic investment."
+  },
+  "macro-capital-risk": {
+    "Yes; any higher quoted rate guarantees inflows.": "The quoted return omits the possibility of loss and the exchange rate at repayment.",
+    "No; higher rates always cause outflows.": "A high quoted rate has no universal implication for the direction of flows.",
+    "Yes; default risk never affects international investment.": "Default risk alters the expected payoff and can offset the higher quoted rate."
+  }
+}

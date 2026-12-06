@@ -1,7 +1,7 @@
 import { buildBank, families, BANK_VERSION } from '../../src/lib/econ-practice/index.mjs';
 import { recomputeLegacyMacro } from '../../src/lib/practice/legacy-numeric.ts';
 
-const bank = buildBank().filter(item => item.course === 'ap-macro' && !item.teaching);
+const bank = buildBank({originalMacro:true}).filter(item => item.course === 'ap-macro' && !item.teaching);
 const examples: Record<string, string[]> = {};
 const issues: Record<string, number> = {};
 let recomputed = 0;
@@ -49,4 +49,4 @@ for (const family of families.filter(f => f.course === 'ap-macro' && f.count > 1
     }
   }
 }
-console.log(JSON.stringify({ stress, bankVersion: BANK_VERSION, scope: 'Existing AP Macro, report only', items: bank.length, numericKeysVerified: recomputed, issues, examples }, null, 2));
+console.log(JSON.stringify({ stress, bankVersion: bank[0].version, scope: 'Existing AP Macro, report only', items: bank.length, numericKeysVerified: recomputed, issues, examples }, null, 2));

@@ -24,11 +24,11 @@
 - [x] Graph lab page.
 
 **Phase 4: Content sprint (largest phase; split into sub-commits per unit)**
-- [ ] Rebalance AP Macro per 5.1/5.6; author or generate items per 5.5 with full feedback assets.
-- [ ] Order of work: Unit 3 → 5 → 4 → 2 (consolidate) → 6 → 1.
-- [ ] Micro-lessons for every skill (60–120 s each).
-- [ ] 40+ FRQs with rubrics; 5 full exams.
-- [ ] Run validator in enforcing mode; zero blocking errors.
+- [x] Rebalance AP Macro per 5.1/5.6; author or generate items per 5.5 with full feedback assets.
+- [x] Order of work: Unit 3 → 5 → 4 → 2 (consolidate) → 6 → 1.
+- [x] Micro-lessons for every skill (60–120 s each).
+- [x] 40+ FRQs with rubrics; 5 full exams.
+- [x] Run validator in enforcing mode; zero blocking errors.
 
 **Phase 5: Modes and polish**
 - [ ] Exam simulator, speed drills, diagnostic upgrade with skill report and study plan.

@@ -1,4 +1,5 @@
 // These functions run in the private bank compiler and response service.
+import {fieldFeedback} from './field-feedback.mjs';
 import {family} from '../../../src/lib/econ-practice/bank.mjs';
 import {macroSkillById} from '../../../src/lib/practice/macro-skills.ts';
 
@@ -20,7 +21,7 @@ export function register({id,skill,title,count,make,difficulty=3}){
   const {steps,hints,sources=[],rationales=[],...item}=make(n);
   const teaching={primarySkill:skill,secondarySkills:[],cedTopic:target.ced,misconceptions:[target.misconception],
    expectedSeconds:Math.max(40,(item.activity?.fields.length??1)*35),difficultyPrior:difficulty,hintLadder:hints,
-   workedSolution:steps,distractorRationales:rationales,author:'Economics Practice',reviewedOn:'2026-12-05',sources};
+   workedSolution:steps,distractorRationales:item.activity?item.activity.fields.flatMap(f=>fieldFeedback(f,item.key[f.id],target)):rationales,author:'Economics Practice',reviewedOn:'2026-12-05',sources};
   const result={...item,primarySkill:skill,cedTopic:target.ced,teaching,review:'draft-awaiting-content-audit'};
   return result;
  }
