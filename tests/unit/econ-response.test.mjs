@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
+import {classifyItem} from '../../src/lib/practice/mastery.ts';
 import worker from '../../services/econ-response/worker.mjs';
 import {CONSENT_VERSION} from '../../services/econ-response/common.mjs';
 import {createLocalDB} from '../../services/econ-response/local-db.mjs';
@@ -354,7 +355,7 @@ test('focused practice serves the requested skill; assessment cannot be narrowed
   assert.equal((await t.call('/sessions',{...selection,mode:'assessment'},p.token)).status,400);
   const s=await t.call('/sessions',{...selection,mode:'practice'},p.token);
   const first=await t.call('/sessions/'+s.sessionId+'/next',{},p.token);
-  assert.equal(first.item.family,'debt');
+  assert.equal(classifyItem(first.item).skill,selection.skill);
   assert.equal((await t.call('/sessions',{...selection,skill:'ap-macro:invented',mode:'practice'},p.token)).status,400);
  }finally{t.env.DB.close();}
 });
