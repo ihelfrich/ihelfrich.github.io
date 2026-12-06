@@ -5,7 +5,8 @@ import {buildBank,BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {macroSkills,macroSkillById} from '../../src/lib/practice/macro-skills.ts';
 import {recomputeLegacyMacro} from '../../src/lib/practice/legacy-numeric.ts';
 import {teachingSchema} from '../../src/lib/practice/content.ts';
-import {formatField,checkRubric} from '../../src/lib/practice/structured.ts';
+import {ownerReview} from './review-sample.ts';
+import {checkRubric} from '../../src/lib/practice/structured.ts';
 import {canonicalJSON} from '../../src/lib/econ-practice/canonical-json.mjs';
 import {freeResponse} from '../../content/practice/ap-macro/free-response/index.mjs';
 import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
@@ -50,10 +51,7 @@ const metrics={version:BANK_VERSION,allItems:bank.length,newVariants:newCount,le
 const lock={...metrics,bankHash:sha(canonicalJSON(bank)),writingHash:sha(canonicalJSON(freeResponse)),examHash:sha(canonicalJSON(examForms())),lessonHash:sha(canonicalJSON([lessonNotes,workedExamples]))};
 const file='content/practice/ap-macro/reviewed-release.json';
 if(process.argv.includes('--lock-reviewed'))writeFileSync(file,JSON.stringify(lock,null,2)+'\n');else assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),lock,'Release content changed since review.');
-if(process.argv.includes('--sample')){
- const keyed=q=>q.format==='numeric'?q.answerDisplay:q.format==='choice'?q.options[q.answerIndex]:q.activity.fields.map(f=>f.label+' — '+formatField(f,q.key[f.id].answer)).join(' / ');
- const sample=[...bank].sort((a,b)=>sha('December 2026 sample|'+a.id).localeCompare(sha('December 2026 sample|'+b.id))).slice(0,100);
- const rows=sample.map((q,i)=>'## '+(i+1)+'. '+q.title+'\n\n'+q.id+' · CED '+q.cedTopic+' · '+(q.activity?.kind??q.format)+'\n\n'+q.prompt+'\n\n**Key.** '+keyed(q)+'\n\n**Reasoning.** '+q.explanation+'\n');
- writeFileSync('docs/REVIEW-SAMPLE.md','# AP Macro release-candidate spot check\n\nThis reproducible sample orders item IDs by a salted SHA-256 hash and takes the first 100. It covers '+new Set(sample.map(q=>q.family)).size+' families. The checks exercise the keys and field coverage. A classroom reviewer can use the printed prompts and solutions to judge clarity, convention and instructional fit.\n\nThe release distinguishes exact and approximate Fisher rates, limited and ample reserves, the sign convention for financial inflows, and which side of a funds market includes government borrowing. These are working editorial choices. Dr. Helfrich has not signed off on the sample.\n\n'+rows.join('\n'));
-}
+const reviewPath='docs/REVIEW-SAMPLE.md',sampleText=ownerReview(bank,BANK_VERSION);
+if(process.argv.includes('--sample'))writeFileSync(reviewPath,sampleText);
+else assert.equal(readFileSync(reviewPath,'utf8'),sampleText,'Regenerate the owner sample with --sample after reviewing the content.');
 console.log(JSON.stringify(metrics));

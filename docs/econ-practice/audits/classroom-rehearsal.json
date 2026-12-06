@@ -6,7 +6,7 @@
   "totalAnswers": 72,
   "identicalReceiptReplays": 72,
   "requests": 313,
-  "elapsedMs": 2060,
+  "elapsedMs": 2206,
   "stages": {
     "health": {
       "requests": 1,
@@ -16,44 +16,44 @@
     },
     "enroll": {
       "requests": 24,
-      "p50ms": 28,
-      "p95ms": 29,
-      "maxMs": 29
+      "p50ms": 64,
+      "p95ms": 65,
+      "maxMs": 66
     },
     "start": {
       "requests": 24,
-      "p50ms": 55,
-      "p95ms": 60,
-      "maxMs": 61
+      "p50ms": 38,
+      "p95ms": 42,
+      "maxMs": 42
     },
     "next": {
       "requests": 72,
-      "p50ms": 523,
-      "p95ms": 550,
-      "maxMs": 551
+      "p50ms": 562,
+      "p95ms": 587,
+      "maxMs": 588
     },
     "answer": {
       "requests": 72,
-      "p50ms": 56,
-      "p95ms": 91,
-      "maxMs": 571
+      "p50ms": 66,
+      "p95ms": 96,
+      "maxMs": 619
     },
     "retry": {
       "requests": 72,
-      "p50ms": 39,
-      "p95ms": 52,
-      "maxMs": 53
+      "p50ms": 42,
+      "p95ms": 43,
+      "maxMs": 44
     },
     "finish": {
       "requests": 24,
-      "p50ms": 26,
-      "p95ms": 27,
-      "maxMs": 27
+      "p50ms": 27,
+      "p95ms": 28,
+      "maxMs": 28
     },
     "report": {
       "requests": 24,
       "p50ms": 43,
-      "p95ms": 44,
+      "p95ms": 43,
       "maxMs": 44
     }
   },

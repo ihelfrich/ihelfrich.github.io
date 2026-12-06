@@ -1,3 +1,4 @@
+import {selectedDistractors} from '../../src/lib/econ-practice/scoring.mjs';
 import {all,query,requireValue,uuid,hash,iso,HttpError} from './common.mjs';
 import {retiredItems} from './item-quality.mjs';
 import {BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
@@ -50,10 +51,7 @@ async function dashboard(db,group){
    person.answered++;person.activeMs+=r.active_ms;person.assisted+=Number(r.hints_used>0);
    if(r.confidence){const c=person.confidence[r.confidence]??={count:0,correct:0};c.count++;c.correct+=r.correct;}
    if(!r.correct){
-    const raw=JSON.parse(r.raw_answer_json),rationales=item.teaching?.distractorRationales??[];
-    const selected=item.format==='choice'?rationales.filter(x=>x.option===item.options[raw]):
-      item.format==='structured'?rationales.filter(x=>{const f=item.activity.fields.find(f=>f.id===x.field),values=[raw[x.field]].flat();
-       return f?.options?.some(o=>values.includes(o.id)&&o.label===x.option);}):[];
+    const selected=selectedDistractors(item,JSON.parse(r.raw_answer_json));
     const tags=[...new Set(selected.map(x=>x.misconception).filter(Boolean))];
     for(const tag of tags)misconceptions[tag]=(misconceptions[tag]??0)+1;
     person.mistakes.unshift({itemId:item.id,skill,title:item.title,prompt:item.prompt,explanation:item.explanation,tags});

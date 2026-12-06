@@ -85,6 +85,7 @@ for (const mode of ['practice', 'assessment']) {
     await page.locator('.session-answer summary').first().click();
     assert.match(await page.locator('.session-answer').innerText(), /Answer:/);
     await page.goto(site.base+'/economics-practice/mistakes/');
+    await page.getByRole('heading',{name:/What your choice suggests|Common pitfalls for this question/}).waitFor();
     await page.getByLabel('Note to self').fill('Recheck the direction of the change.');
     await page.getByRole('button',{name:'Save note',exact:true}).click();
     await page.getByText('Note saved.',{exact:true}).waitFor();

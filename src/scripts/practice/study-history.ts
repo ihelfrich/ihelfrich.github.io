@@ -8,6 +8,8 @@ interface HistoryRow {
   eventId:string; presentationId:string; course:string; mode:string; attemptNumber:number;
   item:{id:string; course:string; family:string; topic:string; prompt:string; format:string; options?:string[]};
   countsTowardResult:boolean; correct?:boolean; score?:number; hintsUsed:number; receipt:string;
+  selectedMisconceptions?:string[];commonPitfalls?:string[];
+  parts?:{id:string;label?:string;correct:boolean;answer:string;explanation:string}[];
   confidence?:Confidence; response:unknown; explanation?:string; selectedRationale?:string; answer?:string; note?:string;
 }
 const el = <T extends keyof HTMLElementTagNameMap>(type:T, value='') => {
@@ -89,7 +91,19 @@ async function start(root:HTMLElement) {
         const article=el('article');article.className='data-edition';
         article.append(el('h2',row.item.prompt),el('p','Your answer: '+formatResponse(row.item,row.response)),
           el('p','Answer: '+row.answer),el('p',row.explanation??'A worked explanation is missing.'));
+        const selected=row.selectedMisconceptions??[],topics=selected.length?selected:row.commonPitfalls??[];
+        if(topics.length){
+          article.append(el('h3',selected.length?'What your choice suggests':'Common pitfalls for this question'));
+          const list=el('ul');
+          const skill=classifyItem(row.item).skill;
+          const macro=skill.startsWith('ap-macro:')?macroSkillById.get(skill.slice(9)):undefined;
+          for(const tag of topics)list.append(el('li',tag===macro?.misconception?macro.misconceptionLabel:tag.replaceAll('-',' ')));
+          article.append(list);
+        }
         if(row.selectedRationale)article.append(el('p',row.selectedRationale));
+        for(const part of row.parts??[]){
+          if(!part.correct)article.append(el('p',(part.label??part.id)+' — '+part.explanation));
+        }
         const label=el('label','Note to self'),input=el('textarea');input.maxLength=500;input.value=row.note??'';label.append(input);
         const save=el('button','Save note'),receipt=el('p');receipt.setAttribute('role','status');
         save.addEventListener('click',async()=>{const note=input.value;save.disabled=true;

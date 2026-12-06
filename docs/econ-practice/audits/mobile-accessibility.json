@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-06T06:44:15.673Z",
+  "runAt": "2026-12-06T06:54:38.612Z",
   "accessibility": [
     {
       "page": "_styleguide/",
@@ -355,8 +355,8 @@
       "seo": 100
     },
     "metrics": {
-      "first-contentful-paint": 906.2894000000001,
-      "largest-contentful-paint": 2481.2894,
+      "first-contentful-paint": 905.2328,
+      "largest-contentful-paint": 2480.2327999999998,
       "total-blocking-time": 0,
       "cumulative-layout-shift": 0
     },
@@ -373,8 +373,8 @@
     ]
   },
   "firstQuestion": {
-    "fromNavigationMs": 1852,
-    "fromConsentedStartMs": 414,
+    "fromNavigationMs": 1868,
+    "fromConsentedStartMs": 409,
     "cpuSlowdown": 4,
     "latencyMs": 100,
     "downloadKbps": 1600,

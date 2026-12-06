@@ -131,6 +131,28 @@
         "audits/ap-editorial-checks.json"
       ],
       "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.illustrated-source-cases",
+      "project": "economics-practice-redesign-audit",
+      "path": "research/illustrated-source-cases.md",
+      "kind": "result",
+      "title": "Primary-source checks for three illustrated AP Macroeconomics calculations",
+      "summary": "Verifies an overnight interest spread, a counterfactual budget deficit, and a euro invoice against dated central-bank and Treasury observations.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Federal Reserve",
+        "U.S. Treasury",
+        "Danmarks Nationalbank",
+        "ECB"
+      ],
+      "limits": [
+        "Historical observations and teaching calculations. Fictional invoice, with no retail exchange terms."
+      ],
+      "evidence": [
+        "research/illustrated-source-cases.md"
+      ],
+      "depends_on": []
     }
   ]
 }

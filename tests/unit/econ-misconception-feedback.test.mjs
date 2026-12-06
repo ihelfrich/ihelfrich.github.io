@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildBank} from '../../src/lib/econ-practice/index.mjs';
+import {responseFeedback,publicQuestion} from '../../src/lib/econ-practice/scoring.mjs';
+const bank=buildBank().filter(q=>q.course==='ap-macro');
+test('released feedback distinguishes the chosen distractor from a general skill pitfall',()=>{
+ const item=bank.find(q=>q.format==='choice');
+ const miss=item.teaching.distractorRationales[0];
+ const wrong=responseFeedback(item,item.options.indexOf(miss.option));
+ assert.deepEqual(wrong.selectedMisconceptions,[miss.misconception]);
+ assert.equal(wrong.selectedRationale,miss.explanation);
+ assert.equal(wrong.commonPitfalls,undefined);
+ const correct=responseFeedback(item,item.answerIndex);
+ assert.deepEqual(correct.commonPitfalls,item.teaching.misconceptions);
+ assert.equal(correct.selectedMisconceptions,undefined);
+ const numeric=bank.find(q=>q.format==='numeric');
+ assert.equal(responseFeedback(numeric,numeric.answer+1).selectedMisconceptions,undefined);
+ const visible=publicQuestion(item);
+ for(const key of ['teaching','selectedMisconceptions','commonPitfalls','distractorRationales'])assert.equal(visible[key],undefined);
+});
+test('structured feedback attributes the selected alternative only to its own field',()=>{
+ const item=bank.find(q=>q.id==='ap-macro:u5-policy-objectives:08');
+ const response=Object.fromEntries(Object.entries(item.key).map(([id,criterion])=>[id,criterion.answer]));
+ const field=item.activity.fields.find(f=>f.id==='interaction');
+ const wrong=field.options.find(o=>o.id!==response.interaction);
+ response.interaction=wrong.id;
+ const rationale=item.teaching.distractorRationales.find(r=>r.field===field.id&&r.option===wrong.label);
+ const graded=responseFeedback(item,response);
+ assert.deepEqual(graded.selectedMisconceptions,[rationale.misconception]);
+ assert.equal(graded.parts.find(p=>p.id===field.id).explanation,rationale.explanation);
+ assert.equal(graded.parts.find(p=>p.id!=='interaction').correct,true);
+});

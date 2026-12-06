@@ -23,22 +23,32 @@ export function publicQuestion(item){
  if(parts)visible.parts=parts.map(({id,prompt,points})=>({id,prompt,points}));
  return visible;
 }
+export function selectedDistractors(item,response){
+ const rationales=item.teaching?.distractorRationales??[];
+ if(item.format==='choice')return rationales.filter(r=>r.option===item.options[response]);
+ if(item.format!=='structured'||!response||typeof response!=='object')return [];
+ return rationales.filter(r=>{
+  const field=item.activity.fields.find(f=>f.id===r.field);
+  const selected=response[r.field],ids=Array.isArray(selected)?selected:[selected];
+  return field?.options?.some(o=>ids.includes(o.id)&&o.label===r.option);
+ });
+}
 export function responseFeedback(item,response){
  const result=gradeResponse(item,response);
+ const selected=result.correct?[]:selectedDistractors(item,response);
+ const tags=[...new Set(selected.map(r=>r.misconception).filter(Boolean))];
+ const review=tags.length?{selectedMisconceptions:tags}:item.teaching?.misconceptions?.length?{commonPitfalls:item.teaching.misconceptions}:{};
  if(item.format==='structured'){
   const parts=result.parts.map((part,index)=>{
    const field=item.activity.fields[index],criterion=item.key[field.id];
-   const selected=Array.isArray(response[field.id])?response[field.id]:[response[field.id]];
-   const wrongLabels=field.options?.filter(o=>selected.includes(o.id)).map(o=>o.label)??[];
-   const reasons=item.teaching?.distractorRationales?.filter(r=>r.field===field.id&&wrongLabels.includes(r.option))??[];
+   const reasons=selected.filter(r=>r.field===field.id);
    return {...part,label:field.label,answer:formatField(field,criterion.answer),explanation:reasons.length?reasons.map(r=>r.explanation).join(' '):criterion.explanation};
   });
-  return {...result,parts,answer:parts.map(part=>part.answer).join('; '),explanation:item.explanation};
+  return {...result,...review,parts,answer:parts.map(part=>part.answer).join('; '),explanation:item.explanation};
  }
- if(item.format==='multipart')return {...result,answer:item.parts.map(p=>`${p.id}: ${p.answerDisplay??p.answer}`).join('; '),explanation:item.explanation,parts:result.parts.map((p,i)=>({...p,answer:item.parts[i].answerDisplay??String(item.parts[i].answer),explanation:item.parts[i].explanation}))};
- const teaching=item.teaching,selected=item.format==='choice'?item.options[response]:undefined;
- const rationale=teaching?.distractorRationales?.find(entry=>entry.option===selected);
- return {...result,...(teaching?.workedSolution?.length?{workedSolution:teaching.workedSolution}:{}),...(rationale?{selectedRationale:rationale.explanation}:{}),answer:item.format==='choice'?item.options[item.answerIndex]:item.answerDisplay,explanation:item.explanation};
+ if(item.format==='multipart')return {...result,...review,answer:item.parts.map(p=>`${p.id}: ${p.answerDisplay??p.answer}`).join('; '),explanation:item.explanation,parts:result.parts.map((p,i)=>({...p,answer:item.parts[i].answerDisplay??String(item.parts[i].answer),explanation:item.parts[i].explanation}))};
+ const teaching=item.teaching,rationale=selected[0];
+ return {...result,...review,...(teaching?.workedSolution?.length?{workedSolution:teaching.workedSolution}:{}),...(rationale?{selectedRationale:rationale.explanation}:{}),answer:item.format==='choice'?item.options[item.answerIndex]:item.answerDisplay,explanation:item.explanation};
 }
 export function validResponseShape(item,response){
  if(item.format==='structured')return validStructured(item,response);
