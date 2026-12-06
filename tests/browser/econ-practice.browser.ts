@@ -24,18 +24,20 @@ for (const mode of ['practice', 'assessment']) {
     }
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     t.after(() => page.close());
+    let interruptFirstSave=mode==='practice';
     await page.route('**/*', async route => {
       const req = route.request();
       const url = new URL(req.url());
       if (url.origin !== site.base) return route.abort();
       if (url.pathname.startsWith('/local-api/')) {
+        if(interruptFirstSave && url.pathname.endsWith('/answers')){interruptFirstSave=false;return route.abort('internetdisconnected');}
         const body = req.postData();
         const response = await worker.fetch(new Request('http://localhost' + url.pathname.slice(10) + url.search, {
           method: req.method(), headers: await req.allHeaders(), ...(body ? { body } : {}),
         }), { DB: db, ALLOWED_ORIGINS: site.base });
         return route.fulfill({ status: response.status, contentType: 'application/json', body: await response.text() });
       }
-      if (url.pathname === '/economics-practice/') {
+      if (['/economics-practice/','/economics-practice/mistakes/','/economics-practice/progress/'].includes(url.pathname)) {
         const response = await route.fetch();
         // Bind the real compiled UI to an isolated Worker with the real migrations.
         const html = (await response.text()).replace(/data-api(?:="[^"]*")?/, 'data-api="/local-api"');
@@ -58,18 +60,33 @@ for (const mode of ['practice', 'assessment']) {
     const options = page.locator('#answer-options input');
     if (await options.first().getAttribute('type') === 'radio') await options.first().check();
     else await options.first().fill('0');
-    await page.getByLabel('Sure', { exact:true }).check();
+    await page.getByLabel('Unsure', { exact:true }).check();
     assert.equal(await page.locator('#hint').isVisible(), mode === 'practice');
     await page.locator('#submit-answer').click();
+    if(mode==='practice'){
+      await page.locator('#retry-save').waitFor({state:'visible'});
+      assert.equal((await db.prepare('SELECT count(*) AS n FROM responses').first())?.n,0);
+      await page.locator('#retry-save').click();
+    }
     await page.getByText('Answer saved to your response history.', { exact: true }).waitFor();
     assert.equal((await db.prepare('SELECT count(*) AS n FROM responses').first())?.n, 1);
-    assert.equal((await db.prepare('SELECT confidence FROM responses').first())?.confidence, 'sure');
+    assert.equal((await db.prepare('SELECT confidence FROM responses').first())?.confidence, 'unsure');
     assert.equal(await page.locator('#feedback h3').count(), mode === 'practice' ? 1 : 0);
     if (mode === 'assessment') assert.match(await page.locator('#feedback').innerText(), /when you finish/);
     await page.locator('#finish').click();
     await page.locator('#report-heading').waitFor({ state: 'visible' });
     await page.locator('.session-answer summary').first().click();
     assert.match(await page.locator('.session-answer').innerText(), /Answer:/);
+    await page.goto(site.base+'/economics-practice/mistakes/');
+    await page.getByLabel('Note to self').fill('Recheck the direction of the change.');
+    await page.getByRole('button',{name:'Save note',exact:true}).click();
+    await page.getByText('Note saved.',{exact:true}).waitFor();
+    await page.reload();
+    await page.getByLabel('Note to self').waitFor();
+    assert.equal(await page.getByLabel('Note to self').inputValue(),'Recheck the direction of the change.');
+    await page.goto(site.base+'/economics-practice/progress/');
+    await page.getByRole('table').waitFor();
+    assert.equal(await page.getByRole('row').count(),51);
     await page.reload();
     assert.equal(await page.evaluate(() => localStorage.getItem('econ-profile-v1')), profile);
   });

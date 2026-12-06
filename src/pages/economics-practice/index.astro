@@ -12,6 +12,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
 <div class="econ-practice practice-edition" id="econ-app" data-api={api}>
  <PracticeCover title="Economics practice" description="Follow output, prices and employment through an economy. Choose a course to work through questions and review your reasoning." />
  <nav class="practice-course-nav" aria-label="Courses"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a><a href="?course=ap-micro#setup">AP Microeconomics</a><a href="/economics-practice/curriculum/">Course directory</a></nav>
+ <nav class="practice-course-nav" aria-label="Your learning"><a href="/economics-practice/review/">Spaced review</a><a href="/economics-practice/mistakes/">Error notebook</a><a href="/economics-practice/progress/">Skill progress</a></nav>
  <PracticeTheme />
  <p id="connection-status" role="status">Connecting to the response service…</p>
  <noscript>This practice platform needs JavaScript to display questions and save answers.</noscript>
@@ -22,7 +23,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
   </div></fieldset>
   <div class="setup-grid">
    <label>All courses<select id="course">{Object.entries(courses).map(([id,c])=><option value={id} selected={id==='ap-macro'}>{c.name}{counts[id]<=60?' (Starter)':''}</option>)}</select></label>
-   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="assessment">Diagnostic assessment</option></select></label>
+   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="mixed">Interleaved practice</option><option value="assessment">Diagnostic assessment</option></select></label>
    <label>Coverage<select id="unit"><option value="0">All units</option></select></label>
   </div>
   <p id="course-count"></p>

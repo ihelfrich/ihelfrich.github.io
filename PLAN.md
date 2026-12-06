@@ -13,10 +13,10 @@
 - [x] Session shell v1 with confidence slider, hint ladder, structured feedback panel (using existing explanations where present, with an "explanation missing" flag).
 
 **Phase 2: Learning engine**
-- [ ] Skill graph + misconception taxonomy for AP Macro (full CED coverage map).
-- [ ] Mastery model + scheduler + interleaving; tests with simulated students.
-- [ ] Spaced-review queue, Error Notebook, progress/mastery map, readiness band (honest).
-- [ ] Local-first response queue with receipts.
+- [x] Skill graph + misconception taxonomy for AP Macro (full CED coverage map).
+- [x] Mastery model + scheduler + interleaving; tests with simulated students.
+- [x] Spaced-review queue, Error Notebook, progress/mastery map, readiness band (honest).
+- [x] Local-first response queue with receipts.
 
 **Phase 3: Graph engine and new item types**
 - [ ] `@practice/graphs` with PPC, AD-AS, Phillips, money market, loanable funds, FX; accessibility + structural graders.

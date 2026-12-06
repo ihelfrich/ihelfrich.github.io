@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/lib/practice/**/*.ts", "scripts/econ-practice/**/*.ts", "tests/browser/econ-practice.browser.ts"]
+  "include": ["src/lib/practice/**/*.ts", "scripts/econ-practice/**/*.ts", "src/scripts/practice/**/*.ts", "tests/browser/econ-practice.browser.ts"]
 }

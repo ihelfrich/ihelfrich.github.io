@@ -1,3 +1,4 @@
+import {classifyItem,mixedPracticePool} from '../../src/lib/practice/mastery.ts';
 import {hintsForPresentation} from '../../src/lib/practice/hint-ladder.ts';
 import {contentRevision} from '../../src/lib/practice/revision.ts';
 import {stoppingPolicy,sessionStoppingPolicy,sessionStoppingDecision} from './stopping.mjs';
@@ -120,11 +121,21 @@ async function route(request,env){
  const p=await participant(request,env);
  if(path==='/profile'&&method==='GET')return {participantId:p.id,identityKind:p.identity_kind,email:p.verified_email,isInstructor:isInstructor(p,env)};
  if(path==='/profile/unscored-submissions'&&method==='GET')return unscoredPage(env,url,p.id);
+ if(path==='/profile/learning-note'&&method==='POST'){
+  const b=await body(request);
+  requireValue(typeof b.eventId==='string'&&typeof b.note==='string'&&b.note.length<=500,'Provide a note of at most 500 characters.');
+  const saved=await query(env.DB,`INSERT INTO learning_notes(event_id,note,updated_at)
+   SELECT r.event_id,?,? FROM responses r JOIN sessions s ON s.id=r.session_id
+   WHERE r.event_id=? AND r.participant_id=? AND (s.mode='practice' OR s.completed_at IS NOT NULL)
+   ON CONFLICT(event_id) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at`,b.note,iso(),b.eventId,p.id).run();
+  requireValue(saved.meta.changes===1,'Response unavailable.',404);
+  return {saved:true,eventId:b.eventId};
+ }
  if(path==='/profile/responses'&&method==='GET'){
   const window=await responseWindow(env.DB,url.searchParams.get('after')??'',p.id);
-  const raw=await all(env.DB,`SELECT r.*,pr.item_snapshot_json,s.course,s.mode,s.completed_at FROM responses r JOIN presentations pr ON pr.id=r.presentation_id JOIN sessions s ON s.id=r.session_id WHERE r.participant_id=? AND r.ledger_sequence>? AND r.ledger_sequence<=? ORDER BY r.ledger_sequence LIMIT 501`,p.id,window.after,window.until);
+  const raw=await all(env.DB,`SELECT r.*,pr.item_snapshot_json,s.course,s.mode,s.completed_at,n.note FROM responses r LEFT JOIN learning_notes n ON n.event_id=r.event_id JOIN presentations pr ON pr.id=r.presentation_id JOIN sessions s ON s.id=r.session_id WHERE r.participant_id=? AND r.ledger_sequence>? AND r.ledger_sequence<=? ORDER BY r.ledger_sequence LIMIT 501`,p.id,window.after,window.until);
   const page=raw.slice(0,500);
-  return {participantId:p.id,rows:page.map(r=>({eventId:r.event_id,sessionId:r.session_id,presentationId:r.presentation_id,course:r.course,mode:r.mode,item:publicItem(JSON.parse(r.item_snapshot_json)),response:JSON.parse(r.raw_answer_json),confidence:r.confidence??null,attemptNumber:r.attempt_number,submittedAt:r.client_submitted_at,receipt:r.server_received_at,elapsedMs:r.elapsed_ms,activeMs:r.active_ms,hintsUsed:r.hints_used,validity:r.validity,countsTowardResult:!['late-receipt','after-completion'].includes(r.validity),...(r.mode==='practice'||r.completed_at?feedback(JSON.parse(r.item_snapshot_json),JSON.parse(r.raw_answer_json)): {})})),hasMore:raw.length>500,snapshotThrough:window.until,nextCursor:page.length?window.next(page.at(-1).ledger_sequence):null};
+  return {participantId:p.id,rows:page.map(r=>({eventId:r.event_id,sessionId:r.session_id,presentationId:r.presentation_id,course:r.course,mode:r.mode,item:publicItem(JSON.parse(r.item_snapshot_json)),response:JSON.parse(r.raw_answer_json),confidence:r.confidence??null,note:r.note??'',attemptNumber:r.attempt_number,submittedAt:r.client_submitted_at,receipt:r.server_received_at,elapsedMs:r.elapsed_ms,activeMs:r.active_ms,hintsUsed:r.hints_used,validity:r.validity,countsTowardResult:!['late-receipt','after-completion'].includes(r.validity),...(r.mode==='practice'||r.completed_at?feedback(JSON.parse(r.item_snapshot_json),JSON.parse(r.raw_answer_json)): {})})),hasMore:raw.length>500,snapshotThrough:window.until,nextCursor:page.length?window.next(page.at(-1).ledger_sequence):null};
  }
  if(path==='/auth/challenge'&&method==='POST')return createChallenge(env,p);
  if(path==='/auth/google'&&method==='POST')return finishSignIn(env,p,await body(request));
@@ -135,15 +146,18 @@ async function route(request,env){
   requireValue(!b.assigned||p.identity_kind==='account','Assigned assessments require a verified account.',403);
   requireValue(validCourseUnit(b.course,b.unit??0,{allowAll:true}),'Invalid unit.');
   requireValue(!b.topic||(typeof b.topic==='string'&&bank.some(q=>q.course===b.course&&q.topic===b.topic)),'Invalid topic.');
+  requireValue(b.order===undefined||(b.mode==='practice'&&['adaptive','interleaved'].includes(b.order)),'Invalid practice order.');
+  requireValue(b.skill===undefined||(b.mode==='practice'&&typeof b.skill==='string'&&b.skill.length<=180),'Invalid practice skill.');
   const recent=await query(env.DB,'SELECT COUNT(*) AS n FROM sessions WHERE participant_id=? AND started_at>?',p.id,new Date(Date.now()-86400000).toISOString()).first();requireValue(recent.n<100,'Daily session limit reached.',429);
   await ensureCurrentBank(env.DB);
   const id=uuid(),at=iso();
-  const eligible=bank.filter(q=>q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic));
+  const eligible=bank.filter(q=>q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
+  requireValue(eligible.length>0,'No questions are available for that selection.');
   const targetCount=Math.min(36,new Set(eligible.map(q=>q.family)).size);
   const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'?targetCount:100,units:eligible.map(q=>q.unit)});
   const plan=b.mode==='assessment'?await prepareSessionModels(env,{bankVersion:BANK_VERSION,course:b.course,unit:b.unit??0,topic:b.topic??'',targetCount},bank):null;
   const statements=[query(env.DB,'INSERT INTO sessions (id,participant_id,course,mode,bank_version,started_at,token_hash,expires_at,assigned,unit_filter,topic_filter,target_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,p.id,b.course,b.mode,BANK_VERSION,at,'participant-auth',new Date(Date.now()+30*86400000).toISOString(),0,b.unit??0,b.topic??'',targetCount)];
-  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=? WHERE id=?',JSON.stringify(policy),id));
+  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',id));
   if(plan)statements.push(sessionModelPinStatement(env,id,plan,at));
   try{await env.DB.batch(statements);}catch(error){if(String(error.message).includes('json_valid'))requireValue(false,'Calibration release changed while starting. Please retry.',409);throw error;}
   return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION};
@@ -209,12 +223,16 @@ async function route(request,env){
   if(current){const answered=await query(env.DB,'SELECT event_id FROM responses WHERE presentation_id=? LIMIT 1',current.id).first();if(!answered)return {presentationId:current.id,item:publicItem(JSON.parse(current.item_snapshot_json)),sequence:current.sequence};}
   // Continue with the immutable bank selected when the session was created.
   if(s.bank_version===BANK_VERSION)await ensureCurrentBank(env.DB);
-  const sessionBank=await archivedBank(env.DB,s.bank_version,s.course);
+  const originalBank=await archivedBank(env.DB,s.bank_version,s.course);
+  const sessionBank=s.practice_skill?originalBank.filter(item=>classifyItem(item).skill===s.practice_skill):originalBank;
   const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
   if(decision.stop)return stop(decision.reason);
   const calibrationsByUnit=s.mode==='assessment'?await sessionModels(env,s):undefined;
-  const exposed=s.mode==='assessment'?await all(env.DB,'SELECT DISTINCT pr.family_id FROM presentations pr JOIN sessions owner ON owner.id=pr.session_id WHERE owner.participant_id=? AND owner.course=?',p.id,s.course):[],selected=selectItem(sessionBank,state,{course:s.course,mode:s.mode,unit:s.unit_filter,topic:s.topic_filter,sessionId:sid,calibrationsByUnit,exposedFamilies:exposed.map(r=>r.family_id)});if(!selected)return stop('eligible-bank-exhausted');
+  const selectionBank=s.mode==='practice'&&s.practice_order==='interleaved'
+   ?mixedPracticePool(sessionBank.filter(q=>(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)),state.history.filter(h=>h.sessionId===sid))
+   :sessionBank;
+  const exposed=s.mode==='assessment'?await all(env.DB,'SELECT DISTINCT pr.family_id FROM presentations pr JOIN sessions owner ON owner.id=pr.session_id WHERE owner.participant_id=? AND owner.course=?',p.id,s.course):[],selected=selectItem(selectionBank,state,{course:s.course,mode:s.mode,unit:s.unit_filter,topic:s.topic_filter,sessionId:sid,calibrationsByUnit,exposedFamilies:exposed.map(r=>r.family_id)});if(!selected)return stop('eligible-bank-exhausted');
   const {selection,parameters}=selected,id=uuid(),sequence=(current?.sequence??0)+1;
   const item={...selected.item,revision:await contentRevision(selected.item,selected.item.teaching)};
   try{const inserted=await query(env.DB,`INSERT INTO presentations (id,session_id,item_id,item_version,family_id,topic,unit,presented_at,selection_probability,selection_pool_size,selection_engine_version,model_version,first_family_exposure,item_snapshot_json,sequence,measurement_parameters_json) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,CASE WHEN EXISTS (SELECT 1 FROM presentations old JOIN sessions owner ON owner.id=old.session_id WHERE owner.participant_id=? AND old.family_id=? AND owner.course=?) THEN 0 ELSE 1 END,?,?,? FROM sessions target WHERE target.id=? AND target.participant_id=? AND target.completed_at IS NULL AND target.terminal_reason IS NULL AND target.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')`,id,sid,item.id,item.version,item.family,item.topic,item.unit,iso(),selection.probability,selection.eligibleItems,selection.engineVersion,selection.modelVersion,p.id,item.family,s.course,JSON.stringify(item),sequence,JSON.stringify(parameters),sid,p.id).run();requireValue(inserted.meta.changes===1,'Session is no longer available for new questions.',409);}

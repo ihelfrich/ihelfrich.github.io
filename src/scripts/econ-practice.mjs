@@ -3,7 +3,7 @@ import {selectionFromSearch,signInReason} from './econ-setup-state.mjs';
 import {renderSessionReport} from './econ-session-report.mjs';
 import {createSessionActions,loadCurrentHint} from './econ-session-actions.mjs';
 import {renderAnswerInputs,readAnswerInputs} from './econ-answer-form.mjs';
-import {createOutbox} from './econ-outbox.mjs';
+import {createIndexedOutbox} from './practice/indexed-outbox.ts';
 import {setupIdentity} from './econ-identity.mjs';
 import {courses} from '../lib/econ-practice/curriculum.mjs';
 import {renderGraph} from '../lib/econ-practice/figures.mjs';
@@ -14,20 +14,22 @@ if(root){
  let profile=null,session=null,current=null,started=0,active=0,lastTick=0,report=null,available=false,busy=false,connection=API?'connecting':'disconnected';
  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
  const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
- profile=read(PROFILE_KEY,null);session=read(SESSION_KEY,null);const outbox=createOutbox(localStorage);
+ profile=read(PROFILE_KEY,null);session=read(SESSION_KEY,null);const outbox=createIndexedOutbox(localStorage,window.indexedDB);
  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
  async function request(path,data){const response=await fetch(`${API}${path}`,{method:data?'POST':'GET',headers:{...(data?{'Content-Type':'application/json'}:{}),...(profile?{Authorization:`Bearer ${profile.token}`}:{})},...(data?{body:JSON.stringify(data)}:{})});const result=await response.json();if(!response.ok){const error=new Error(result.error??'The request failed.');error.status=response.status;throw error;}return result;}
  function show(panel){for(const id of ['setup','question-panel','report'])$(id).hidden=id!==panel;}
  function coursesChanged(){const course=$('course').value;for(const button of root.querySelectorAll('[data-choose-course]'))button.setAttribute('aria-pressed',String(button.dataset.chooseCourse===course));$('unit').replaceChildren(new Option('All units','0'),...courses[course].units.map((u,i)=>new Option(`${i+1}. ${u}`,String(i+1))));$('course-count').textContent='Questions adapt within your chosen course and coverage.';}
- const selection=selectionFromSearch(location.search,courses,$('course').value);$('course').value=selection.course;coursesChanged();$('unit').value=String(selection.unit);$('course').addEventListener('change',coursesChanged);
+ let skillFilter=new URLSearchParams(location.search).get('skill');
+ const selection=selectionFromSearch(location.search,courses,$('course').value);$('course').value=selection.course;coursesChanged();$('unit').value=String(selection.unit);$('course').addEventListener('change',()=>{skillFilter=null;coursesChanged();});$('unit').addEventListener('change',()=>{skillFilter=null;});
+ if(skillFilter&&skillFilter.startsWith(selection.course+':'))$('course-count').textContent='Focused practice: '+skillFilter.slice(selection.course.length+1).replaceAll('-',' ')+'.';
  function ready(){ $('start').disabled=!available||!$('consent').checked||busy;const reason=signInReason({connection,configured:!!root.dataset.signin,consent:$('consent').checked,busy});$('prepare-signin').disabled=!!reason;$('signin-reason').textContent=reason; }
- for(const button of root.querySelectorAll('[data-choose-course]'))button.addEventListener('click',()=>{$('course').value=button.dataset.chooseCourse;coursesChanged();});
+ for(const button of root.querySelectorAll('[data-choose-course]'))button.addEventListener('click',()=>{$('course').value=button.dataset.chooseCourse;skillFilter=null;coursesChanged();});
  $('consent').addEventListener('change',ready);ready();
  async function flush(){
-  const queue=outbox.list();for(const event of queue){
+  const queue=await outbox.list();for(const event of queue){
    const receipt=await request(`/sessions/${event.sessionId}/answers`,event.payload);
    if(receipt.persisted!==true||receipt.eventId!==event.payload.eventId)throw new Error('No storage receipt was returned. Your answer remains queued.');
-   outbox.acknowledge(event,receipt);
+   await outbox.acknowledge(event,receipt);
    if(current?.presentationId===event.payload.presentationId)displayReceipt(receipt);
   }
  }
@@ -47,13 +49,13 @@ if(root){
  }
  async function finish(){await flush();await request(`/sessions/${session.sessionId}/complete`,{});report=await request(`/sessions/${session.sessionId}/report`);save(SESSION_KEY,null);renderSessionReport($('report-content'),report);show('report');$('report-heading').focus();}
  const identity=setupIdentity({request,flush,getProfile:()=>profile,setProfile:p=>{profile=p;save(PROFILE_KEY,p);},getSession:()=>session,setSession:s=>{session=s;save(SESSION_KEY,s);},beginSession:next,ready,show,save});
- $('start').addEventListener('click',async()=>{busy=true;ready();$('setup-error').textContent='';try{await identity.ensureProfile();await flush();session=await request('/sessions',{course:$('course').value,mode:$('mode').value,unit:Number($('unit').value)});save(SESSION_KEY,session);await next();}catch(e){$('setup-error').textContent=e.message;}finally{busy=false;ready();}});
+ $('start').addEventListener('click',async()=>{busy=true;ready();$('setup-error').textContent='';try{await identity.ensureProfile();await flush();session=await request('/sessions',{course:$('course').value,mode:$('mode').value==='mixed'?'practice':$('mode').value,...($('mode').value==='mixed'?{order:'interleaved'}:{}),unit:Number($('unit').value),...(skillFilter&&$('mode').value==='practice'?{skill:skillFilter}:{})});save(SESSION_KEY,session);await next();}catch(e){$('setup-error').textContent=e.message;}finally{busy=false;ready();}});
  $('answer-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('submit-answer').disabled=true;try{
   const value=readAnswerInputs($('answer-options'),current.item);
   const confidence=$('confidence').querySelector('input:checked')?.value;
   const elapsed=Math.round(performance.now()-started);const event={sessionId:session.sessionId,payload:{eventId:crypto.randomUUID(),presentationId:current.presentationId,attemptNumber:1,response:value,...(confidence?{confidence}:{}),elapsedMs:elapsed,activeMs:Math.min(elapsed,Math.round(active)),submittedAt:new Date().toISOString()}};
-  const queue=outbox.list();if(queue.some(q=>q.payload.presentationId===current.presentationId))throw new Error('This answer is already queued. Reconnect to save it.');outbox.enqueue(event);$('confidence').disabled=true;$('answer-options').disabled=true;$('receipt').textContent='Saving answer…';await flush();
- }catch(error){if(error.status===401&&profile?.identityKind==='account'){await identity.refresh();show('setup');}let queued=true;try{queued=outbox.list().some(e=>e.payload.presentationId===current?.presentationId);}catch{};$('retry-save').hidden=!queued;$('submit-answer').disabled=queued;$('answer-options').disabled=queued;$('receipt').textContent=queued?`${error.message} Your queued answer remains on this browser. Reconnect to retry.`:error.message;}finally{busy=false;}});
+  const queue=await outbox.list();if(queue.some(q=>q.payload.presentationId===current.presentationId))throw new Error('This answer is already queued. Reconnect to save it.');await outbox.enqueue(event);$('confidence').disabled=true;$('answer-options').disabled=true;$('receipt').textContent='Saving answer…';await flush();
+ }catch(error){if(error.status===401&&profile?.identityKind==='account'){await identity.refresh();show('setup');}let queued=true;try{queued=(await outbox.list()).some(e=>e.payload.presentationId===current?.presentationId);}catch{};$('retry-save').hidden=!queued;$('submit-answer').disabled=queued;$('answer-options').disabled=queued;$('receipt').textContent=queued?`${error.message} Your queued answer remains on this browser. Reconnect to retry.`:error.message;}finally{busy=false;}});
  const runSessionAction=createSessionActions({isBusy:()=>busy,setBusy:value=>{busy=value;for(const id of ['next','finish','retry-save'])$(id).disabled=value;ready();},onError:error=>{$('receipt').textContent=error.message;}});
  $('retry-save').addEventListener('click',()=>runSessionAction(flush));
  $('next').addEventListener('click',()=>runSessionAction(next));$('finish').addEventListener('click',()=>runSessionAction(finish));

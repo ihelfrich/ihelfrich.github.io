@@ -327,3 +327,34 @@ test('instructor hint export is private and freezes its ledger boundary across p
  const last=await t.call(`/admin/hints?after=${encodeURIComponent(first.nextCursor)}`,null,'test-only-admin');assert.equal(last.rows.length,1);assert.equal(last.hasMore,false);assert.equal(last.snapshotThrough,501);assert.equal((await t.env.DB.prepare("SELECT COUNT(*) n FROM audit_log WHERE action='hint-export'").first()).n,2);
  }finally{t.env.DB.close();}
 });
+
+test('learning notes require an owned answer and a finished diagnostic; history keeps the original item',async()=>{
+ const t=setup();
+ try{
+  const {p,s,next}=await enrolled(t,'assessment'),event=answer(next);
+  await t.call('/sessions/'+s.sessionId+'/answers',{...event,confidence:'sure'},p.token);
+  const data={eventId:event.eventId,note:'The denominator is the labor force.'};
+  assert.equal((await t.call('/profile/learning-note',data,p.token)).status,404);
+  assert.equal((await t.call('/profile/responses',null,p.token)).rows[0].correct,undefined);
+  await t.call('/sessions/'+s.sessionId+'/complete',{},p.token);
+  const other=await t.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+  assert.equal((await t.call('/profile/learning-note',data,other.token)).status,404);
+  assert.equal((await t.call('/profile/learning-note',data,p.token)).saved,true);
+  const {rows}=await t.call('/profile/responses',null,p.token);
+  assert.equal(rows[0].note,data.note);assert.equal(rows[0].confidence,'sure');
+  assert.equal(rows[0].item.id,next.item.id);assert.match(rows[0].item.revision,/^[a-f0-9]{64}$/);
+ }finally{t.env.DB.close();}
+});
+
+test('focused practice serves the requested skill; assessment cannot be narrowed through the practice filter',async()=>{
+ const t=setup();
+ try{
+  const p=await t.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+  const selection={course:'ap-macro',unit:0,skill:'ap-macro:debt-stock'};
+  assert.equal((await t.call('/sessions',{...selection,mode:'assessment'},p.token)).status,400);
+  const s=await t.call('/sessions',{...selection,mode:'practice'},p.token);
+  const first=await t.call('/sessions/'+s.sessionId+'/next',{},p.token);
+  assert.equal(first.item.family,'debt');
+  assert.equal((await t.call('/sessions',{...selection,skill:'ap-macro:invented',mode:'practice'},p.token)).status,400);
+ }finally{t.env.DB.close();}
+});
