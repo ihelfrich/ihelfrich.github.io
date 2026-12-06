@@ -42,6 +42,8 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '4.6':'Read the operating regime before choosing a policy instrument. Identify how the decision affects short-term market interest rates.',
+ '4.7':'In a loanable-funds market, planned saving and borrowing must agree at a common real interest rate. Trace the changed schedule first.',
  '5.7':'Identify the resource or productive method the policy changes. Separate a change in capacity from a temporary change in demand.',
  '5.6':'Compare changes in output with changes in inputs, keeping the same base year and units for both observations.',
  '3.5':'Find the intersection of the two short-run schedules first. Compare that output with the level of sustainable production marked by LRAS.',

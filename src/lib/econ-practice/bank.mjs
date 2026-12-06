@@ -1,17 +1,17 @@
 import {microTopics} from './curriculum.mjs';
-export const BANK_VERSION='2026.12.05.u5.1';
+export const BANK_VERSION='2026.12.05.u4.1';
 export const families=[];
 const num=x=>Number(x.toFixed(3));
 const fmt=x=>Number.isInteger(x)?String(x):String(num(x));
 // Each family has its own economic target. Variants are explicitly identified,
 // not represented as independently authored questions.
-function family(id,topic,title,level,make,course='ap-micro',count=24,{numericExtensions=false}={}){
+function family(id,topic,title,level,make,course='ap-micro',count=24,{numericExtensions=false,reviewedVariants=false}={}){
  // Numeric variants provide fresh arithmetic. Cosmetic changes to a conceptual stem do not.
  if(make(0).format==='choice'){
   if(numericExtensions){
    if(!Number.isInteger(count)||count<2)throw new Error('Numeric extensions require a variant count');
    for(let i=1;i<count;i++)if(make(i).format!=='numeric')throw new Error('Choice extensions must be numeric tasks');
-  }else count=1;
+  }else if(!reviewedVariants)count=1;
  }
  families.push({id,topic,title,level,make,course,count});
 }
