@@ -25,7 +25,10 @@ export function addMicroTeaching(item){
  }
  const workedSolution=item.format==='multipart'?item.parts.map(p=>p.explanation+' '+p.prompt+' = '+p.answer+'.'):
    item.format==='numeric'?[steps[1],item.explanation,'The requested value is '+item.answerDisplay+'.']:[item.explanation];
- return {...item,primarySkill:f,cedTopic:item.topic,review:'reviewed-for-release',teaching:{
+ const prompt=f==='positive-consumption'
+  ?'Each additional vaccination benefits other people as well as the person getting the shot. Assume no other distortions. The market and the social optimum both have positive, interior quantities. How does the market quantity compare with the efficient quantity?'
+  :item.prompt;
+ return {...item,prompt,primarySkill:f,cedTopic:item.topic,review:'reviewed-for-release',teaching:{
   primarySkill:f,secondarySkills:[],cedTopic:item.topic,misconceptions:[tag],expectedSeconds:item.format==='multipart'?140:item.format==='numeric'?65:50,
   difficultyPrior:item.difficulty,hintLadder:[hintFor(item).hint,...steps],workedSolution,distractorRationales,
   author:'Economics Practice',reviewedOn:'2026-12-06',sources:[]}};

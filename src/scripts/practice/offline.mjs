@@ -6,6 +6,17 @@ const hintsForPresentation=item=>item.teaching.hintLadder;
 import {savePack,listPacks,listAnswers,saveAnswer,saveReceipt,readHints,revealHint} from './offline-store.mjs';
 
 const $=id=>document.getElementById(id),api=$('download-app').dataset.api;
+const courseSelect=$('download-course');
+function updateUnits(){
+ const course=courseSelect.selectedOptions[0];
+ $('download-unit').replaceChildren(...JSON.parse(course.dataset.units).map((name,i)=>new Option((i+1)+'. '+name,String(i+1))));
+}
+const initial=new URLSearchParams(location.search);
+if([...courseSelect.options].some(o=>o.value===initial.get('course')))courseSelect.value=initial.get('course');
+updateUnits();
+if(/^[1-6]$/.test(initial.get('unit')??''))$('download-unit').value=initial.get('unit');
+courseSelect.addEventListener('change',updateUnits);
+function courseName(id){return [...courseSelect.options].find(o=>o.value===id)?.textContent??id;}
 const profile=()=>JSON.parse(localStorage.getItem('econ-profile-v1')||'null');
 const usable=p=>p?.token&&!p.needsReauthentication&&!p.linkPending&&!p.recoveryParticipantId&&!p.recoveryAnonymousToken;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
@@ -21,14 +32,17 @@ async function request(path,token,data){
 }
 const reportError=e=>notice(e.message||'Unable to save. Check available browser storage.');
 function on(id,type,fn){$(id).addEventListener(type,e=>{Promise.resolve(fn(e)).catch(reportError);});}
-function enableDownload(){$('download').disabled=downloading||!$('download-consent').checked||!navigator.onLine;}
+function enableDownload(){
+ $('download').disabled=downloading||!$('download-consent').checked||!navigator.onLine;
+ courseSelect.disabled=downloading;$('download-unit').disabled=downloading;
+}
 function verifyOwner(){const p=profile();if(!usable(p)||p.participantId!==pack?.owner)throw Error('Return to the profile that downloaded these questions.');return p;}
 async function refreshList(){
  const owner=profile(),box=$('download-list');box.replaceChildren();
  const all=await listPacks(),mine=usable(owner)?all.filter(p=>p.owner===owner.participantId):[];
  $('download-recover').hidden=!(usable(owner)&&owner.identityKind==='account'&&all.some(p=>p.owner!==owner.participantId));
  for(const saved of mine.sort((a,b)=>b.created.localeCompare(a.created))){
-  const rows=await listAnswers(saved.id),button=el('button','Unit '+saved.unit+' · '+rows.length+' of '+saved.cards.length+' answered');
+  const rows=await listAnswers(saved.id),button=el('button',courseName(saved.course)+' · Unit '+saved.unit+' · '+rows.length+' of '+saved.cards.length+' answered');
   button.type='button';button.addEventListener('click',async()=>{try{
    if(pack?.id!==saved.id||$('download-work').hidden){pack=saved;index=Math.max(0,saved.cards.findIndex(c=>!rows.some(r=>r.presentationId===c.presentationId)));}
    await draw();
@@ -90,9 +104,11 @@ on('download','click',async()=>{
   await shellReady();let p=profile();
   if(p&&!usable(p))throw Error('Restore your profile on the practice home first.');
   if(!p){const health=await request('/health');p=await request('/profiles',null,{accepted:true,consentVersion:health.consentVersion});localStorage.setItem('econ-profile-v1',JSON.stringify(p));}
-  const unit=Number($('download-unit').value),key='econ-offline-request:'+p.participantId+':'+unit;
+  const course=courseSelect.value,unit=Number($('download-unit').value);
+  // Preserve a Macro download ID created before the course picker was introduced.
+  const key='econ-offline-request:'+p.participantId+':'+(course==='ap-macro'?'':course+':')+unit;
   const id=localStorage.getItem(key)||crypto.randomUUID();localStorage.setItem(key,id);
-  const data=await request('/offline/packs',p.token,{id,course:'ap-macro',unit});
+  const data=await request('/offline/packs',p.token,{id,course,unit});
   if(profile()?.participantId!==p.participantId)throw Error('The profile changed during download. Open the original profile and retry.');
   pack={...data,created:new Date().toISOString(),owner:p.participantId};await savePack(pack);localStorage.removeItem(key);
   index=0;await refreshList();await draw();notice(pack.cards.length+' questions are ready offline.');
@@ -106,7 +122,7 @@ async function draw(){
  const [rows,hint]=await Promise.all([listAnswers(pack.id),readHints(card.presentationId)]);
  if(drawID!==renderID||pack?.owner!==profile()?.participantId)return;
  answer=rows.find(r=>r.presentationId===card.presentationId);hintLevel=hint?.level??0;openedAt=performance.now();activeMs=0;visibleSince=document.hidden?null:openedAt;
- $('download-work').hidden=false;$('download-meta').textContent='Unit '+q.unit+' · Question '+(index+1)+' of '+pack.cards.length;
+ $('download-work').hidden=false;$('download-meta').textContent=courseName(pack.course)+' · Unit '+q.unit+' · Question '+(index+1)+' of '+pack.cards.length;
  $('download-prompt').textContent=q.prompt;$('download-prompt').focus();$('download-figure').innerHTML=renderGraph(q.graph);
  $('download-hints').replaceChildren(...hintsForPresentation(q).slice(0,hintLevel).map(h=>el('li',h)));
  $('download-hint').hidden=!!answer||hintLevel>=hintsForPresentation(q).length;

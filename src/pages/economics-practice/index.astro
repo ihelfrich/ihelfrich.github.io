@@ -11,6 +11,19 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
 ---
 <Base title="Economics practice" description="Adaptive economics practice with original questions, worked explanations, and topic-level review.">
 <div class="econ-practice practice-edition" id="econ-app" data-api={api}>
+<script is:inline>
+  {
+    const app = document.getElementById('econ-app');
+    if (app.dataset.api) {
+      // Start public availability discovery while the question controls load.
+      app.healthReady = fetch(app.dataset.api + '/health', {credentials: 'omit'}).then(async response => {
+        if (!response.ok) throw new Error('Could not check the response service.');
+        return response.json();
+      });
+      app.healthReady.catch(() => {});
+    }
+  }
+</script>
  <PracticeCover title="Economics practice" description="Follow output, prices and employment through an economy. Choose a course to work through questions and review your reasoning."><a class="panel-link" href="#setup">Choose your practice</a></PracticeCover>
  <nav class="practice-course-nav" aria-label="Courses"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a><a href="/economics-practice/ap-micro/">AP Microeconomics</a><a href="/economics-practice/curriculum/">Course directory</a></nav>
  <nav class="practice-course-nav" aria-label="Your learning"><a href="/economics-practice/review/">Spaced review</a><a href="/economics-practice/graphs/">Graph lab</a><a href="/economics-practice/offline/">Offline practice</a><a href="/economics-practice/mistakes/">Error notebook</a><a href="/economics-practice/progress/">Skill progress</a></nav>

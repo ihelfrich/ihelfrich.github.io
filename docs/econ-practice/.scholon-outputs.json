@@ -111,6 +111,26 @@
         "audits/recovery-rehearsal.json"
       ],
       "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.ap-editorial-review",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/ap-editorial-checks.json",
+      "kind": "result",
+      "title": "AP economics editorial validation",
+      "summary": "Language, source attribution and known Macro misconception checks across the online and downloadable AP banks and original written tasks.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "content validation"
+      ],
+      "limits": [
+        "Rule-based checks. No owner-supplied text for source overlap comparison."
+      ],
+      "evidence": [
+        "audits/ap-editorial-checks.json"
+      ],
+      "depends_on": []
     }
   ]
 }

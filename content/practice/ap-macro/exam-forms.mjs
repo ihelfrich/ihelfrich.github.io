@@ -72,7 +72,7 @@ export function examForms(){
     if(!available)throw new Error('Insufficient distinct questions in unit '+(u+1)+' in '+id);
    }
   }
-  return {id,title:'Practice exam '+(index+1),version:'2026.12.forms2',mc:ordered(items,id+'-sequence'),frq:[long[index],short[index],short[index+16]]};
+  return {id,title:'Practice exam '+(index+1),version:'2026.12.forms3',mc:ordered(items,id+'-sequence'),frq:[long[index],short[index],short[index+16]]};
  });
  return cached;
 }

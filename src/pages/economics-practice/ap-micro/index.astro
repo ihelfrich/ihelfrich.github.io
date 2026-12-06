@@ -15,7 +15,7 @@ import '../../../styles/econ-edition.css';
 <a class="panel-link" href="/economics-practice/?course=ap-micro#setup">Practice across units</a> <a href="#micro-lab">Explore the print shop’s costs</a></div>
 <img src="/economics-practice/art/print-shop.webp" srcset="/economics-practice/art/print-shop-small.webp 600w, /economics-practice/art/print-shop.webp 1250w" sizes="(max-width: 740px) 96vw, 920px" width="1250" height="426" alt="An illustrator holds one comet print, feeds the printing press, and watches a colleague sell posters from a full stack." fetchpriority="high" />
 </header>
-<PracticeTheme/>
+<PracticeTheme/><nav class="practice-course-nav" aria-label="Study modes"><a href="/economics-practice/offline/?course=ap-micro">Download an offline practice set</a></nav>
 <ExamDate course="ap-micro"/><h2>Choose a unit</h2>
 <ol class="practice-unit-list">{courses['ap-micro'].units.map((name,i)=><li><small>Unit {i+1}</small><h3><a href={'/economics-practice/?course=ap-micro&unit='+(i+1)+'#setup'}>{name}</a></h3></li>)}</ol>
 <section aria-labelledby="micro-lab"><h2 id="micro-lab">Market graph lab</h2>

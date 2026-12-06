@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-06T06:34:49.198Z",
+  "runAt": "2026-12-06T06:44:15.673Z",
   "accessibility": [
     {
-      "page": "hub",
+      "page": "_styleguide/",
       "violations": []
     },
     {
@@ -10,15 +10,227 @@
       "violations": []
     },
     {
-      "page": "ap-micro/",
+      "page": "ap-macro/lessons/adas-equilibrium/",
       "violations": []
     },
     {
-      "page": "ap-micro/?model=welfare",
+      "page": "ap-macro/lessons/aggregate-demand/",
       "violations": []
     },
     {
-      "page": "curriculum/",
+      "page": "ap-macro/lessons/automatic-stabilizers/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/bank-balance-sheet/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/bond-yield/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/comparative-advantage/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/crowding-out/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/current-account/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/debt-stock/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/demand-shift/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/deposit-expansion/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/exchange-net-exports/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/exchange-quote/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/expenditure-gdp/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/fiscal-policy/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/fx-equilibrium/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/fx-policy/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/gdp-boundary/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/gdp-welfare/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/growth-policy/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/inflation-transfer/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/international-flows/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/loanable-funds/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/market-equilibrium/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/monetary-policy/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/money-functions/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/money-growth/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/money-market/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/natural-unemployment/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/opportunity-cost/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/output-gap/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/participation/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/phillips-adjustment/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/policy-mix/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/potential-output/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/ppc-utilization/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/price-coverage/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/price-index/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/productivity/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/real-gdp/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/real-interest/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/scarcity/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/shock-equilibrium/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/short-run-supply/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/spending-multiplier/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/supply-shift/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/tax-multiplier/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/trade-terms/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/unemployment-rate/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/lessons/wage-adjustment/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/1/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/2/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/3/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/4/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/5/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/6/",
       "violations": []
     },
     {
@@ -46,7 +258,15 @@
       "violations": []
     },
     {
-      "page": "graphs/",
+      "page": "ap-micro/",
+      "violations": []
+    },
+    {
+      "page": "classes/",
+      "violations": []
+    },
+    {
+      "page": "curriculum/",
       "violations": []
     },
     {
@@ -58,35 +278,11 @@
       "violations": []
     },
     {
-      "page": "progress/",
+      "page": "graphs/",
       "violations": []
     },
     {
-      "page": "mistakes/",
-      "violations": []
-    },
-    {
-      "page": "review/",
-      "violations": []
-    },
-    {
-      "page": "offline/",
-      "violations": []
-    },
-    {
-      "page": "classes/",
-      "violations": []
-    },
-    {
-      "page": "privacy/",
-      "violations": []
-    },
-    {
-      "page": "ap-macro/packets/3/",
-      "violations": []
-    },
-    {
-      "page": "teacher/items/",
+      "page": "hub",
       "violations": []
     },
     {
@@ -94,7 +290,35 @@
       "violations": []
     },
     {
-      "page": "worked lesson",
+      "page": "mistakes/",
+      "violations": []
+    },
+    {
+      "page": "offline/",
+      "violations": []
+    },
+    {
+      "page": "privacy/",
+      "violations": []
+    },
+    {
+      "page": "progress/",
+      "violations": []
+    },
+    {
+      "page": "review/",
+      "violations": []
+    },
+    {
+      "page": "teacher/items/",
+      "violations": []
+    },
+    {
+      "page": "ap-micro/?model=welfare",
+      "violations": []
+    },
+    {
+      "page": "offline/?course=ap-micro",
       "violations": []
     },
     {
@@ -131,8 +355,8 @@
       "seo": 100
     },
     "metrics": {
-      "first-contentful-paint": 906.0135,
-      "largest-contentful-paint": 2481.0135,
+      "first-contentful-paint": 906.2894000000001,
+      "largest-contentful-paint": 2481.2894,
       "total-blocking-time": 0,
       "cumulative-layout-shift": 0
     },
@@ -149,11 +373,12 @@
     ]
   },
   "firstQuestion": {
-    "fromNavigationMs": 1957,
-    "fromConsentedStartMs": 416,
+    "fromNavigationMs": 1852,
+    "fromConsentedStartMs": 414,
     "cpuSlowdown": 4,
     "latencyMs": 100,
     "downloadKbps": 1600,
     "uploadKbps": 750
-  }
+  },
+  "staticRoutes": 78
 }

@@ -1,26 +1,29 @@
 import {families,buildBank,BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {buildVariant} from '../../src/lib/econ-practice/bank.mjs';
 import {addLegacyTeaching} from '../../content/practice/ap-macro/legacy-teaching.mjs';
+import {addMicroTeaching} from '../../content/practice/ap-micro/teaching.mjs';
 import {contentRevision} from '../../src/lib/practice/revision.ts';
 import {itemParameters} from '../../src/lib/econ-practice/irt.mjs';
 import {stoppingPolicy} from './stopping.mjs';
 import {query,all,iso,uuid,requireValue} from './common.mjs';
 
 const edition=BANK_VERSION+'.offline.1';
-let compiled;
-export function offlineEdition(){
- if(compiled)return compiled;
+const compiled=new Map();
+export function offlineEdition(course='ap-macro'){
+ if(compiled.has(course))return compiled.get(course);
+ if(!['ap-macro','ap-micro'].includes(course))throw new RangeError('No downloadable bank for '+course);
  const seen=new Set(buildBank().map(q=>q.prompt.trim())),bank=[];
- for(const f of families.filter(f=>f.course==='ap-macro')){
+ for(const f of families.filter(f=>f.course===course)){
   if(!/^u[1-6]-/.test(f.id)&&f.make(0).format!=='numeric')continue;
   for(let n=f.count;n<f.count+12;n++){
    const item=buildVariant(f,n,'offline:'+f.course+':'+f.id+':'+(n+1));
    if(seen.has(item.prompt.trim()))continue;
    seen.add(item.prompt.trim());
-   bank.push({...(!item.teaching?addLegacyTeaching(item):item),version:edition});
+   const taught=course==='ap-micro'?addMicroTeaching(item):item.teaching?item:addLegacyTeaching(item);
+   bank.push({...taught,version:edition});
   }
  }
- compiled=bank;
+ compiled.set(course,bank);
  return bank;
 }
 export async function readPack(db,owner,id){
@@ -32,12 +35,12 @@ export async function readPack(db,owner,id){
 }
 export async function openOfflinePack(db,p,{id,course,unit}){
  requireValue(typeof id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id),'Invalid download ID.');
- requireValue(course==='ap-macro'&&Number.isInteger(unit)&&unit>=1&&unit<=6,'Choose an AP Macro unit.');
+ requireValue(['ap-macro','ap-micro'].includes(course)&&Number.isInteger(unit)&&unit>=1&&unit<=6,'Choose an AP Economics course and a unit from 1 to 6.');
  const check=pack=>{requireValue(pack.course===course&&pack.unit===unit,'Download ID already used for a different unit.',409);return pack;};
  const prior=await readPack(db,p.id,id);if(prior)return check(prior);
  const recent=await query(db,'SELECT COUNT(*) AS n FROM sessions WHERE participant_id=? AND started_at>?',p.id,new Date(Date.now()-86400000).toISOString()).first();
  requireValue(recent.n<100,'Daily session limit reached.',429);
- const candidates=offlineEdition().filter(q=>q.unit===unit);
+ const candidates=offlineEdition(course).filter(q=>q.unit===unit);
  requireValue(candidates.length,'This unit has no offline edition.',503);
 
  // First draw without replacement uniformly across the remaining families, then within a family.

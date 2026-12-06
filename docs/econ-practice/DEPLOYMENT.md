@@ -2,7 +2,7 @@
 
 ## December release candidate
 
-The illustrated edition lives on branch `codex/econ-practice-comics`. Build the site and Worker from the same approved commit. The intended bank identifier is `2026.12.06.economics.3`. The October procedure below records the original account configuration.
+The illustrated edition lives on branch `codex/econ-practice-comics`. Build the site and Worker from the same approved commit. The intended bank identifier is `2026.12.06.economics.4`. The October procedure below records the original account configuration.
 
 1. Run the review workflow on the proposed commit. Complete the owner economics review and the physical-phone accessibility walkthrough in [the release blockers](../BLOCKERS.md).
 2. Record the current GitHub Pages deployment, Cloudflare Worker version, D1 database identity and recovery bookmark. Export the production database to the operator’s protected backup location and confirm an isolated restore. Exclude raw learner records from Git and public artifacts.

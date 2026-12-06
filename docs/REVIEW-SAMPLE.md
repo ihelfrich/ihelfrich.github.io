@@ -848,7 +848,7 @@ In a limited-reserves model, nominal money demand is M = 150 − 8i, where i is 
 
 ap-macro:capital-flows:01 · CED 6.6 · choice
 
-Domestic real interest rates rise by 1 percentage points relative to foreign rates, with expected inflation in both countries, risk, and expected exchange-rate changes fixed. Under a floating exchange rate, what initial financial-flow and currency-market pressure is expected?
+The domestic real interest rate rises one percentage point relative to foreign rates. Risk, expected inflation and expected exchange rates stay fixed. The currency floats. Which way do financial capital and the exchange rate initially move?
 
 **Key.** Financial inflows and domestic currency appreciation
 

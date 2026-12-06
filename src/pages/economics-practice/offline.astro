@@ -7,8 +7,8 @@ import editionCss from '../../styles/econ-edition.css?raw';
 ---
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Offline AP Macroeconomics practice | Ian Helfrich</title>
-<meta name="description" content="Download AP Macroeconomics questions, work through them offline and sync your answers to your profile."/>
+<title>Offline AP Economics practice | Ian Helfrich</title>
+<meta name="description" content="Download AP Macro and AP Micro questions, work through them offline and sync your answers to your profile."/>
 <meta name="theme-color" content="#15283b"/><link rel="manifest" href="/economics-practice/manifest.webmanifest"/>
 <style is:inline set:html={practiceCss+editionCss}></style>
 <style is:inline>
@@ -20,10 +20,11 @@ section{margin:1.5rem 0}button{margin:.25rem .5rem .25rem 0}button:disabled{curs
 :focus-visible{outline:3px solid #a73512;outline-offset:3px}button[hidden],[hidden]{display:none!important}
 @media(prefers-color-scheme:dark){:root{background:#141c26;color:#f4f1e7}a{color:#a2d6ff}}
 </style></head><body><main class="econ-practice practice-edition" id="download-app" data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
-<nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a></nav><h1>Offline practice</h1>
+<nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a> · <a href="/economics-practice/ap-micro/">AP Microeconomics</a></nav><h1>Offline practice</h1>
 <p>Download a unit while connected. Your answers and hints stay on this device until they receive a storage receipt from your practice profile.</p>
 <section aria-labelledby="download-heading"><h2 id="download-heading">Download a question set</h2>
-<label>AP Macro unit<select id="download-unit">{courses['ap-macro'].units.map((name,i)=><option value={i+1}>{i+1}. {name}</option>)}</select></label>
+<label>Course<select id="download-course">{['ap-macro','ap-micro'].map(id=><option value={id} data-units={JSON.stringify(courses[id].units)}>{courses[id].name}</option>)}</select></label>
+<label>Unit<select id="download-unit">{courses['ap-macro'].units.map((name,i)=><option value={i+1}>{i+1}. {name}</option>)}</select></label>
 <label><input type="checkbox" id="download-consent"/> I agree to store my questions and submitted answers on this device and sync my answers to my practice profile.</label>
 <button id="download" disabled>Download questions</button><p id="download-status" role="status"></p></section>
 <section><h2>Your downloads</h2><div id="download-list"></div><button type="button" id="download-sync" hidden>Sync saved answers</button><button type="button" id="download-recover" hidden>Recover downloads from a linked profile</button></section>

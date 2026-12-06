@@ -29,7 +29,7 @@ The December 5 local checks exercise keyboard-only completion, an accessibility-
 | Owner or environment | Open work | Evidence already available |
 |---|---|---|
 | Dr. Helfrich | Review the [100-item spot check](REVIEW-SAMPLE.md) and record any changes to the [economic conventions](ap-conventions.md). | Reproducible sample covers 55 families. The local validator checks every item. |
-| Physical-device reviewer | Use VoiceOver or TalkBack to complete a session on a phone, change a curve and label an equilibrium, inspect its data table, and navigate the results. Record device, OS, reader, failures and retest. | Keyboard-only completion, browser accessibility-tree checks and the [axe audit](econ-practice/audits/mobile-accessibility.json) passed locally. |
+| Physical-device reviewer | Use VoiceOver or TalkBack to complete a session on a phone, change a curve and label an equilibrium, inspect its data table, and navigate the results. Record device, OS, reader, failures and retest in the [walkthrough](a11y.md). | Keyboard-only completion, browser accessibility-tree checks and the [axe audit](econ-practice/audits/mobile-accessibility.json) passed locally. |
 | Repository owner | Authorize the branch push and draft pull request so GitHub can run the checks on this revision. Authorize production deployment separately. | The branch includes both review and main workflows. |
 | Deployment operator and test-account holder | Back up production D1, verify a restore, then check authorized Google sign-in, optional anonymous history linking, and an existing receipt on the version-matched deployment. | The current public health endpoint reports the older edition. The local database rehearsal and synthetic account tests passed. |
 

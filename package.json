@@ -37,7 +37,7 @@
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
     "lint:practice": "eslint --config scripts/econ-practice/eslint.config.mjs content/practice scripts/econ-practice services/econ-response/*.mjs src/lib/econ-practice src/scripts/econ-*.mjs src/scripts/practice tests/unit/econ-*.mjs tests/browser/econ-*.mjs",
-    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/check-illustrated-bank.mjs && node scripts/econ-practice/release-review.mjs && node scripts/econ-practice/migrate-content.ts",
+    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/check-editorial.ts && node scripts/econ-practice/check-illustrated-bank.mjs && node scripts/econ-practice/release-review.mjs && node scripts/econ-practice/migrate-content.ts",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
     "check:stataverse:live": "node scripts/check-stataverse-live.mjs"

@@ -87,3 +87,19 @@ test('every numeric AP Micro family agrees with its economic identity for 1,000 
   assert.ok(Number.isFinite(expected)&&Math.abs(item.answer-expected)<=.000501,f.id+' setting '+n);
  }
 });
+
+test('all 600 Micro downloads have distinct stems, independently verified keys and complete feedback',async()=>{
+ const {offlineEdition}=await import('../../services/econ-response/offline.mjs');
+ const {teachingSchema}=await import('../../src/lib/practice/content.ts');
+ const published=buildBank(),known=new Set([...published,...offlineEdition()].map(q=>q.prompt.trim()));
+ const ids=new Set(published.map(q=>q.id)),oracle={...oracles,...upperOracles},counts=Array(6).fill(0);
+ const items=offlineEdition('ap-micro');assert.equal(items.length,600);
+ for(const item of items){
+  assert.equal(item.course,'ap-micro');assert.equal(item.format,'numeric');
+  assert.ok(!known.has(item.prompt.trim())&&!ids.has(item.id),item.id);
+  known.add(item.prompt.trim());ids.add(item.id);counts[item.unit-1]++;
+  teachingSchema.parse(item.teaching);
+  const expected=oracle[item.family](numbers(item));assert.ok(Math.abs(item.answer-expected)<=0.000501,item.id);
+ }
+ assert.deepEqual(counts,[84,204,132,36,60,84]);
+});

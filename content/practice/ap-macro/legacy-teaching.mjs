@@ -41,6 +41,10 @@ const formulas={
  growth:'100 × (ending output − starting output) / starting output, with hours fixed',exchange:'Foreign price × domestic currency per foreign unit',
  'current-account':'Net exports + net primary income + net current transfers',
 };
+const revisedStems={
+ 'capital-flows':'The domestic real interest rate rises one percentage point relative to foreign rates. Risk, expected inflation and expected exchange rates stay fixed. The currency floats. Which way do financial capital and the exchange rate initially move?',
+ 'macro-ca-saving':'Domestic investment exceeds national saving. Assume zero capital transfers and no statistical discrepancy. What does this imply about the current account?',
+};
 export function addLegacyTeaching(q){
  const id=legacyFamilySkill[q.family],skill=macroSkillById.get(id);
  if(!skill)throw new Error('Missing CED mapping for '+q.family);
@@ -53,5 +57,5 @@ export function addLegacyTeaching(q){
  const workedSolution=q.format==='numeric'?[formulas[q.family]+'.',q.explanation,'Using the stated values gives '+q.answerDisplay+' in the requested units.']:[q.explanation];
  const teaching={primarySkill:id,secondarySkills:[],cedTopic:skill.ced,misconceptions:[skill.misconception],hintLadder:hints,distractorRationales,
  expectedSeconds:q.format==='choice'?50:75,difficultyPrior:q.difficulty,workedSolution,author:'Economics Practice',reviewedOn:'2026-12-05',sources:[]};
- return {...q,topic:skill.ced,unit:Number(skill.ced.split('.')[0]),primarySkill:id,cedTopic:skill.ced,contextId:'legacy-'+q.family,teaching};
+ return {...q,prompt:revisedStems[q.family]??q.prompt,topic:skill.ced,unit:Number(skill.ced.split('.')[0]),primarySkill:id,cedTopic:skill.ced,contextId:'legacy-'+q.family,teaching};
 }

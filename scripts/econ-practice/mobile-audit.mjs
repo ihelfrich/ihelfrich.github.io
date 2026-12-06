@@ -1,4 +1,4 @@
-import {writeFileSync} from 'node:fs';
+import {readdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {chromium} from 'playwright-core';
 import lighthouse from 'lighthouse';
@@ -39,11 +39,15 @@ try{
    const result=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}}));
    report.accessibility.push({page:label,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))});
   }
-  for(const route of ['','ap-macro/','ap-micro/','ap-micro/?model=welfare','curriculum/','ap-macro/unit-1/','ap-macro/unit-2/','ap-macro/unit-3/','ap-macro/unit-4/','ap-macro/unit-5/','ap-macro/unit-6/','graphs/','exams/','free-response/','progress/','mistakes/','review/','offline/','classes/','privacy/','ap-macro/packets/3/','teacher/items/','instructor/']){
-   await page.goto(server.base+'/economics-practice/'+route);await audit(route||'hub');
+  const htmlFiles=readdirSync('dist/economics-practice',{recursive:true}).filter(file=>file.endsWith('.html')).sort();
+  if(!htmlFiles.includes('index.html'))throw Error('Missing practice build for accessibility audit.');
+  const routes=htmlFiles.map(file=>file.replace(/(^|\/)index\.html$/,'$1'));
+  report.staticRoutes=routes.length;
+  for(const route of [...routes,'ap-micro/?model=welfare','offline/?course=ap-micro']){
+   const response=await page.goto(server.base+'/economics-practice/'+route);
+   if(!response?.ok())throw Error('Missing practice page: '+route);
+   await audit(route||'hub');
   }
-  await page.goto(server.base+'/economics-practice/ap-macro/unit-3/');
-  const lesson=await page.locator('a[href*="/lessons/"]').first().getAttribute('href');await page.goto(new URL(lesson,server.base).href);await audit('worked lesson');
   await page.goto(server.base+'/economics-practice/?course=ap-macro&unit=3');await page.locator('#consent').check();await page.locator('#start').click();await page.locator('#question-heading').waitFor();await audit('active practice question');
   await page.getByText('Report a question issue',{exact:true}).click();
   await page.getByRole('button',{name:'Flag for review'}).click();await page.getByText('Flag saved for the editor.',{exact:true}).waitFor();
