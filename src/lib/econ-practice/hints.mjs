@@ -42,6 +42,8 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '2.6':'Use the GDP deflator as a ratio when converting current-dollar spending into the purchasing power of the base year.',
+ '2.7':'Compare actual and potential output at one date to measure a gap. Compare actual output at two dates to measure growth.',
  '4.6':'Read the operating regime before choosing a policy instrument. Identify how the decision affects short-term market interest rates.',
  '4.7':'In a loanable-funds market, planned saving and borrowing must agree at a common real interest rate. Trace the changed schedule first.',
  '5.7':'Identify the resource or productive method the policy changes. Separate a change in capacity from a temporary change in demand.',

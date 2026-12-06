@@ -9,3 +9,4 @@ export {courses,microTopics} from './curriculum.mjs';
 import '../../../content/practice/ap-macro/unit-3/index.mjs';
 import '../../../content/practice/ap-macro/unit-5/index.mjs';
 import '../../../content/practice/ap-macro/unit-4/index.mjs';
+import '../../../content/practice/ap-macro/unit-2/index.mjs';
