@@ -42,6 +42,8 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '5.7':'Identify the resource or productive method the policy changes. Separate a change in capacity from a temporary change in demand.',
+ '5.6':'Compare changes in output with changes in inputs, keeping the same base year and units for both observations.',
  '3.5':'Find the intersection of the two short-run schedules first. Compare that output with the level of sustainable production marked by LRAS.',
  '3.6':'Compare the old and new intersections of AD and SRAS. Track output and the price level separately when the shock changes production costs.',
  '3.7':'Start with the output gap, then follow the effect of slack or tight labor markets on nominal wages, unit costs and short-run supply.',
