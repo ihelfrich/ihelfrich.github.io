@@ -27,3 +27,9 @@ export function revealHint(presentationId,level){
   return req;
  });
 }
+export async function removePack(pack){
+ const db=await database,tx=db.transaction(['packs','answers','hints'],'readwrite');
+ const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
+ for(const c of pack.cards){tx.objectStore('answers').delete(c.presentationId);tx.objectStore('hints').delete(c.presentationId);}
+ tx.objectStore('packs').delete(pack.id);await done;
+}

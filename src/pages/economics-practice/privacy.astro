@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/EconomicsPractice.astro';
+import '../../styles/econ-practice.css';
+import '../../styles/econ-edition.css';
+---
+<Base title="Your economics practice data" description="Download your practice history and manage the answers stored with your profile." noindex excludeFromSearch>
+<article id="privacy-app" data-api={import.meta.env.PUBLIC_ECON_API_URL??''} class="econ-practice practice-edition">
+<h1>Your practice data</h1>
+<p>Practice stores your submitted answers, question versions, hints, response times, confidence ratings and notes. Written papers also store drafts you submit and rubric scores. Anonymous profiles use a random identifier. Signing in adds your verified email and an account identifier.</p>
+<p>Your browser keeps your credentials, pending answers, downloaded sets and written drafts. The response service stores synced work. Dr. Helfrich uses responses for teaching and question review. An instructor can review work assigned to a class you join.</p>
+<p id="privacy-status" role="status"></p><button id="privacy-download" disabled>Download my data</button>
+<details><summary>Delete my practice profile</summary>
+<p>Deletion removes this profile’s server-side answers, papers, notes, hints, assignment membership and sign-in credentials. This browser clears the corresponding downloads and pending answers. Other devices may still have local copies. Export your work first if you want to keep it.</p>
+<p>Already downloaded files, previous instructor exports and published aggregate statistics can persist. Managed database backups follow the hosting provider’s retention window.</p>
+<label>Type DELETE to remove this profile<input type="text" id="privacy-phrase" autocomplete="off" spellcheck="false"/></label>
+<button id="privacy-delete" disabled>Delete my profile and responses</button></details>
+<a href="/economics-practice/">Return to practice</a></article></Base>
+<script>import '../../scripts/practice/privacy.mjs';</script>

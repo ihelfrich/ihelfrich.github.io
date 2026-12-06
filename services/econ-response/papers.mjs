@@ -96,8 +96,8 @@ export async function papers(request,db,participant,path,body){
    AND NOT EXISTS(SELECT 1 FROM paper_receipts WHERE attempt_id=? AND event_id=?)
    AND COALESCE((SELECT revision FROM paper_answers WHERE attempt_id=? AND item_id=?),0)=?
    ON CONFLICT(attempt_id,item_id) DO UPDATE SET event_id=excluded.event_id,answer=excluded.answer,revision=excluded.revision,received_at=excluded.received_at`,b.item,b.eventId,payload,b.revision,at,id,participant.id,stage,at,id,b.eventId,id,b.item,b.revision-1),
-   query(db,`INSERT INTO paper_receipts(attempt_id,event_id,item_id,payload_hash,revision,received_at)
-   SELECT attempt_id,event_id,item_id,?,revision,received_at FROM paper_answers WHERE attempt_id=? AND item_id=? AND event_id=?
+   query(db,`INSERT INTO paper_receipts(attempt_id,event_id,item_id,payload_hash,revision,received_at,response_json)
+   SELECT attempt_id,event_id,item_id,?,revision,received_at,answer FROM paper_answers WHERE attempt_id=? AND item_id=? AND event_id=?
    ON CONFLICT(attempt_id,event_id) DO NOTHING`,digest,id,b.item,b.eventId)
   ]);
   const saved=await query(db,'SELECT payload_hash,received_at,revision FROM paper_receipts WHERE attempt_id=? AND event_id=?',id,b.eventId).first();

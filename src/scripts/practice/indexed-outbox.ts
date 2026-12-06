@@ -50,6 +50,10 @@ export function createIndexedOutbox(storage:Storage, factory:IDBFactory|undefine
       }
       return [...byId.values()].sort((a,b)=>a.payload.submittedAt.localeCompare(b.payload.submittedAt)||a.payload.eventId.localeCompare(b.payload.eventId));
     },
+    async discardSessions(ids:Set<string>){
+      for(const event of await this.list())if(ids.has(event.sessionId))await write(event,true);
+      legacy.discardSessions(ids);
+    },
     async acknowledge(event:Event,receipt:Receipt){
       if(receipt.persisted!==true||receipt.eventId!==event.payload.eventId)throw new Error('Missing storage receipt.');
       await write(event,true);

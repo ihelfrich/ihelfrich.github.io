@@ -37,7 +37,7 @@ try{
    const result=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}}));
    report.accessibility.push({page:label,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))});
   }
-  for(const route of ['','ap-macro/','ap-macro/unit-1/','ap-macro/unit-2/','ap-macro/unit-3/','ap-macro/unit-4/','ap-macro/unit-5/','ap-macro/unit-6/','graphs/','exams/','free-response/','progress/','mistakes/','review/','offline/','ap-macro/packets/3/','instructor/']){
+  for(const route of ['','ap-macro/','ap-macro/unit-1/','ap-macro/unit-2/','ap-macro/unit-3/','ap-macro/unit-4/','ap-macro/unit-5/','ap-macro/unit-6/','graphs/','exams/','free-response/','progress/','mistakes/','review/','offline/','privacy/','ap-macro/packets/3/','instructor/']){
    await page.goto(server.base+'/economics-practice/'+route);await audit(route||'hub');
   }
   await page.goto(server.base+'/economics-practice/ap-macro/unit-3/');

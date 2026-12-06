@@ -436,3 +436,28 @@ test('the timed drill preserves the question on screen and stops issuing prompts
  assert.equal((await service.call(route+'/answers',answer(q),p.token)).countsTowardResult,true);
  assert.equal((await service.call(route+'/next',{},p.token)).reason,'drill-time-limit');
 });
+
+test('profile deletion requires a current owner-bound confirmation and preserves other learners and model releases',async t=>{
+ const h=setup();t.after(()=>h.env.DB.close());
+ const a=await enrolled(h,'assessment'),b=await enrolled(h);
+ await h.call('/sessions/'+a.s.sessionId+'/answers',answer(a.next),a.p.token);
+ await h.call('/sessions/'+b.s.sessionId+'/answers',answer(b.next),b.p.token);
+ const sessions=await h.call('/profile/records/sessions?after=0',null,a.p.token);
+ assert.deepEqual(sessions.rows.map(s=>s.id),[a.s.sessionId]);
+ assert.equal((await h.call('/profile/records/sessions?after=invalid',null,a.p.token)).status,400);
+ const attempts=await h.call('/profile/records/presentations',null,a.p.token);
+ assert.equal(attempts.rows.length,1);assert.equal('item_snapshot_json' in attempts.rows[0],false);
+ const challenge=await h.call('/profile/deletion-challenge',{},a.p.token);
+ const payload={confirmation:challenge.confirmation,confirmText:'DELETE'};
+ assert.equal((await h.call('/profile/delete',payload,b.p.token)).status,409);
+ assert.equal((await h.call('/profile/delete',{...payload,confirmText:'no'},a.p.token)).status,400);
+ assert.equal((await h.call('/profile/responses',null,a.p.token)).rows.length,1);
+ await assert.rejects(h.env.DB.prepare('DELETE FROM session_model_pins WHERE session_id=?').bind(a.s.sessionId).run(),/retained/);
+ assert.equal((await h.call('/profile/delete',payload,a.p.token)).deleted,true);
+ assert.equal((await h.call('/profile',null,a.p.token)).status,401);
+ assert.equal((await h.call('/privacy/deletion-receipt',{confirmation:payload.confirmation})).deleted,true);
+ assert.equal((await h.call('/profile/responses',null,b.p.token)).rows.length,1);
+ const db=h.env.DB;assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE participant_id=?').bind(a.p.participantId).first()).n,0);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM privacy_confirmations').first()).n,0);
+ assert.ok((await db.prepare('SELECT COUNT(*) AS n FROM bank_versions').first()).n>0);
+});

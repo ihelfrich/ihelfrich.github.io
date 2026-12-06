@@ -1,3 +1,4 @@
+import {profileRecords,deletionChallenge,deletionReceipt,deleteOwnProfile} from './profile-privacy.mjs';
 import {openOfflinePack,readPack} from './offline.mjs';
 import {paperCatalog,papers} from './papers.mjs';
 import {classifyItem,mixedPracticePool} from '../../src/lib/practice/mastery.ts';
@@ -43,6 +44,7 @@ async function unscoredPage(env,url,participantId){
 }
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
+ if(path==='/privacy/deletion-receipt'&&method==='POST')return deletionReceipt(env.DB,await body(request));
  if(path==='/papers/catalog'&&method==='GET')return paperCatalog();
  if(path==='/health'&&method==='GET')return {ok:true,bankVersion:BANK_VERSION,consentVersion:CONSENT_VERSION,tracking:'server-receipts',signInConfigured:!!env.GOOGLE_CLIENT_ID};
  if(path==='/profiles'&&method==='POST'){
@@ -123,6 +125,9 @@ async function route(request,env){
   throw new HttpError(404,'Unknown instructor route.');
  }
  const p=await participant(request,env);
+ if(path==='/profile/deletion-challenge'&&method==='POST')return deletionChallenge(env.DB,p.id);
+ if(path==='/profile/delete'&&method==='POST')return deleteOwnProfile(env.DB,p.id,await body(request));
+ if(path.startsWith('/profile/records/')&&method==='GET')return profileRecords(env.DB,p.id,path.slice('/profile/records/'.length),url.searchParams.get('after')??'');
  if(path==='/offline/packs'&&method==='POST')return openOfflinePack(env.DB,p,await body(request));
  const packMatch=path.match(/^\/offline\/packs\/([a-f0-9-]{36})$/);
  if(packMatch&&method==='GET'){

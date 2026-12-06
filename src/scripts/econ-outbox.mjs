@@ -24,5 +24,11 @@ export function createOutbox(storage){
   if(raw!==null&&raw!==JSON.stringify(event))throw new Error('Pending answer changed. It has been preserved.');
   storage.removeItem(key);
  }
- return {enqueue,list,acknowledge};
+ function discardSessions(ids){
+  for(const event of list()){
+   const key=PREFIX+event.payload.eventId;
+   if(ids.has(event.sessionId)&&storage.getItem(key)===JSON.stringify(event))storage.removeItem(key);
+  }
+ }
+ return {discardSessions,enqueue,list,acknowledge};
 }
