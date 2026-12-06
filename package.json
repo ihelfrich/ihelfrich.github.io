@@ -36,6 +36,7 @@
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
+    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
     "check:stataverse:live": "node scripts/check-stataverse-live.mjs"
@@ -62,6 +63,7 @@
     "pagefind": "^1.5.2",
     "pdfjs-dist": "^6.2.108",
     "playwright-core": "1.64.0",
+    "typescript": "5.9.3",
     "wrangler": "4.149.0"
   },
   "overrides": {
