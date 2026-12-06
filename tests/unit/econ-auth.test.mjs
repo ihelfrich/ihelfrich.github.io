@@ -1,3 +1,4 @@
+import {fixtureAnswer} from '../helpers/econ-answer-key.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -55,7 +56,7 @@ test('an assigned assessment starts and finishes on its archived bank after the 
  async function call(action,data={}){const result=await worker.fetch(new Request(`https://api.test/sessions/${session.sessionId}/${action}`,{method:'POST',headers:{Authorization:`Bearer ${signed.token}`,'Content-Type':'application/json'},body:JSON.stringify(data)}),f.env);assert.equal(result.status,200);return result.json();}
  for(let i=0;i<6;i++){
   const next=await call('next');assert.equal(next.sequence,i+1);assert.ok(next.item.prompt.startsWith('Archived fixture:'));assert.equal(next.item.version,version);
-  const item=items.find(q=>q.id===next.item.id),response=item.format==='multipart'?Object.fromEntries(item.parts.map(p=>[p.id,p.answer])):item.format==='choice'?item.answerIndex:item.answer;
+  const item=items.find(q=>q.id===next.item.id),response=fixtureAnswer(item);
   const receipt=await call('answers',{eventId:crypto.randomUUID(),presentationId:next.presentationId,attemptNumber:1,response,elapsedMs:5000,activeMs:4500,submittedAt:new Date().toISOString()});assert.equal(receipt.persisted,true);assert.equal(receipt.correct,undefined);
  }
  const done=await call('next');assert.equal(done.done,true);assert.equal(done.reason,'session-length');await call('complete');

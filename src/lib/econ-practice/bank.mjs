@@ -1,6 +1,7 @@
+import {addMicroTeaching} from '../../../content/practice/ap-micro/teaching.mjs';
 import {addLegacyTeaching} from '../../../content/practice/ap-macro/legacy-teaching.mjs';
 import {microTopics} from './curriculum.mjs';
-export const BANK_VERSION='2026.12.05.macro.3';
+export const BANK_VERSION='2026.12.06.economics.1';
 export const families=[];
 const num=x=>Number(x.toFixed(3));
 const fmt=x=>Number.isInteger(x)?String(x):String(num(x));
@@ -104,10 +105,12 @@ export function buildBank({originalMacro=false}={}){
  const bank=[];
  for(const f of families)for(let n=0;n<f.count;n++){
   const item=buildVariant(f,n);
+  if(originalMacro&&item.course==='ap-micro'&&item.activity?.kind==='point-placement')continue;
   if(originalMacro&&item.course==='ap-macro'){
    if(item.teaching)continue;
    bank.push({...item,version:'2026.10.13.35'});
   }else if(item.course==='ap-macro'){const edited=item.teaching?item:addLegacyTeaching(item);bank.push({...edited,review:'reviewed-for-release'});}
+  else if(item.course==='ap-micro'&&!originalMacro)bank.push(addMicroTeaching(item));
   else bank.push(item);
  }
  return bank;

@@ -1,0 +1,15 @@
+{
+  "title": "Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania",
+  "authors": "David Card and Alan B. Krueger",
+  "year": 1994,
+  "url": "https://eml.berkeley.edu/~card/papers/njmin-aer.pdf#page=9",
+  "location": "American Economic Review 84(4), p. 780, Table 3, rows 1–3, columns i–iii",
+  "measure": "Full-time-equivalent employment per surveyed store, using all available observations in each wave",
+  "observations": [
+    {"state":"New Jersey","treated":true,"before":20.44,"after":21.03},
+    {"state":"Pennsylvania","treated":false,"before":23.33,"after":21.17}
+  ],
+  "publishedDifferenceInDifferences": 2.76,
+  "publishedStandardError": 1.36,
+  "notes": "A part-time employee counts as half a full-time employee in this measure. The authors calculated contrasts before rounding the displayed means."
+}

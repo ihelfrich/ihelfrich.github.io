@@ -95,7 +95,7 @@ jobs:
       - name: Build visual map from the release sitemap
         run: npm run field-data
       - name: Exercise learner consent, storage and diagnostic feedback
-        run: node --test tests/browser/econ-practice.browser.ts tests/browser/econ-offline.browser.mjs tests/browser/econ-keyboard.browser.mjs tests/browser/econ-privacy.browser.mjs tests/browser/econ-classes.browser.mjs tests/browser/econ-items.browser.mjs
+        run: node --test tests/browser/econ-practice.browser.ts tests/browser/econ-offline.browser.mjs tests/browser/econ-keyboard.browser.mjs tests/browser/econ-privacy.browser.mjs tests/browser/econ-classes.browser.mjs tests/browser/econ-items.browser.mjs tests/browser/econ-micro.browser.mjs
       - name: Gate mobile performance and practice accessibility
         run: node scripts/econ-practice/mobile-audit.mjs /tmp/economics-mobile.json
       - name: Exercise rendered booking entry points

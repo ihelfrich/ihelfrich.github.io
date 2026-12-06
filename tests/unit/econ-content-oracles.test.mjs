@@ -77,3 +77,13 @@ test('unit 3–6 numeric keys agree with student-visible data and independent ec
   for(const q of items){const expected=oracle(numbers(q));assert.ok(Number.isFinite(expected)&&Math.abs(q.answer-expected)<=0.000501,`${q.id}: ${q.answer} versus ${expected}`);}
  }
 });
+test('every numeric AP Micro family agrees with its economic identity for 1,000 generator settings',async()=>{
+ const {families}=await import('../../src/lib/econ-practice/index.mjs');
+ const all={...oracles,...upperOracles};
+ const numeric=families.filter(f=>f.course==='ap-micro'&&f.make(0).format==='numeric');
+ assert.equal(numeric.length,Object.keys(all).length);
+ for(const f of numeric)for(let n=0;n<1000;n++){
+  const item=f.make(n),expected=all[f.id](numbers(item));
+  assert.ok(Number.isFinite(expected)&&Math.abs(item.answer-expected)<=.000501,f.id+' setting '+n);
+ }
+});

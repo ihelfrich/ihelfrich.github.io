@@ -8,7 +8,7 @@ import { hintsForPresentation } from '../../src/lib/practice/hint-ladder.ts';
 const bank = buildBank();
 test('legacy editions preserve IDs and scoring bytes, and revisions follow changes to a question', async () => {
   for (const format of ['choice', 'numeric', 'multipart']) {
-    const item = bank.find(q => q.format === format);
+    const item = buildBank({originalMacro:true}).find(q => q.format === format && !q.teaching);
     const edition = await migrateLegacyItem(item);
     assert.deepEqual((await loadEdition(edition)).original, item);
     const edited = { ...item, prompt: item.prompt + ' (revised)' };

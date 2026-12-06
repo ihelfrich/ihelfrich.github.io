@@ -16,7 +16,7 @@ export const legacyItemSchema = z.discriminatedUnion('format', [
   base.extend({ format: z.literal('choice'), options: z.array(text).min(2), answerIndex: z.number().int().nonnegative() }),
   base.extend({ format: z.literal('numeric'), answer: z.number(), tolerance: z.number().nonnegative() }),
   base.extend({ format: z.literal('structured'), activity: activitySchema, key: z.record(text,z.object({
-    answer: z.union([text,z.number(),z.array(text),z.record(text,z.number())]), explanation: text,
+    answer: z.union([text,z.number(),z.array(text),z.record(text,z.number()),z.object({x:z.number(),y:z.number(),label:text})]), explanation: text,
     points: z.number().int().positive().optional(), tolerance: z.number().nonnegative().optional(),
   })) }),
   base.extend({ format: z.literal('multipart'), parts: z.array(part).min(1) }),

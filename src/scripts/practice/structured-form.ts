@@ -1,3 +1,4 @@
+import {mountMicroGraph} from '../../../packages/practice-graphs/micro-widget.ts';
 import { mountGraph } from '../../../packages/practice-graphs/widget.ts';
 import {models} from '../../../packages/practice-graphs/models.ts';
 import {validStructured,formatField,type Activity,type Answer} from '../../lib/practice/structured-core.ts';
@@ -28,7 +29,10 @@ export function renderStructured(root:HTMLElement,item:{activity:Activity}){
       select.required=true;label.append(select);group.append(label);return select;
     };
     let read:()=>Answer;
-    if(field.kind==='graph'){
+    if(field.kind==='plot-point'){
+      const container=doc.createElement('div');container.className='micro-plot';group.append(container);
+      const widget=mountMicroGraph(container,field.model,field.setting,false)!;read=widget.read;
+    }else if(field.kind==='graph'){
       const container=doc.createElement('div');group.append(container);
       const initial=Object.fromEntries(models[field.model].curves.map(c=>[c.id,0]));
       const widget=mountGraph(container,field.model,initial);read=widget.read;

@@ -1,11 +1,18 @@
 import {models,gradeShifts,describe,type Shifts} from '../../../packages/practice-graphs/models.ts';
+import {microModels,type PlottedPoint} from '../../../packages/practice-graphs/micro-models.ts';
 import type {Field,Activity} from './structured.ts';
 export type {Field,Activity} from './structured.ts';
-export type Answer=string|number|string[]|Shifts;
+export type Answer=string|number|string[]|Shifts|PlottedPoint;
 export interface Criterion {answer:Answer;explanation:string;tolerance?:number;points?:number}
 export interface StructuredItem { activity:Activity; key:Record<string,Criterion>; explanation:string }
 export function isRecord(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==='object'&&!Array.isArray(value);}
 export function fits(field:Field,value:unknown):boolean{
+  if(field.kind==='plot-point'){
+    const m=microModels[field.model];
+    return isRecord(value)&&Object.keys(value).length===3&&typeof value.x==='number'&&typeof value.y==='number'&&
+      Number.isFinite(value.x)&&Number.isFinite(value.y)&&value.x>=0&&value.x<=m.xMax&&value.y>=0&&value.y<=m.yMax&&
+      typeof value.label==='string'&&value.label.trim().length>0&&value.label.length<=12;
+  }
   if(field.kind==='number')return ['number','string'].includes(typeof value)&&String(value).trim().length>0&&String(value).length<=100&&Number.isFinite(Number(value));
   if(field.kind==='graph')return isRecord(value)&&Object.keys(value).length===models[field.model].curves.length&&
     models[field.model].curves.every(c=>Object.hasOwn(value,c.id)&&Number.isInteger(value[c.id])&&Math.abs(Number(value[c.id]))<=3);
@@ -20,6 +27,7 @@ export function validStructured(item:{activity:Activity},response:unknown):respo
 }
 export function formatField(field:Field,value:unknown):string{
   if(!fits(field,value))return 'Unanswered';
+  if(field.kind==='plot-point'){const p=value as PlottedPoint;return p.label+' ('+p.x+', '+p.y+')';}
   if(field.kind==='number')return String(value)+' '+field.unit;
   if(field.kind==='graph')return describe(models[field.model],value as Shifts);
   const labels=new Map(field.options.map(o=>[o.id,o.label]));
@@ -27,6 +35,11 @@ export function formatField(field:Field,value:unknown):string{
   return labels.get(String(value))??String(value);
 }
 function fraction(field:Field,value:Answer,key:Criterion) {
+  if(field.kind==='plot-point'){
+    const p=value as PlottedPoint,k=key.answer as PlottedPoint,tolerance=key.tolerance??0;
+    return (Number(Math.abs(p.x-k.x)<=tolerance)+Number(Math.abs(p.y-k.y)<=tolerance)+
+      Number(p.label.trim().toUpperCase()===k.label.trim().toUpperCase()))/3;
+  }
   if(field.kind==='number')return Number(Math.abs(Number(value)-Number(key.answer))<=(key.tolerance??0));
   if(field.kind==='graph')return Number(gradeShifts(models[field.model],value as Shifts,key.answer as Shifts).correct);
   if(field.kind==='select')return Number(value===key.answer);

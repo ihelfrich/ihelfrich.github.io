@@ -1,11 +1,11 @@
 {
-  "bankVersion": "2026.12.05.macro.3",
-  "bankSHA256": "54a32399ff86bcd2fb7ceb273cc39e7c6f570468145cd52db5edd2456dba5586",
+  "bankVersion": "2026.12.06.economics.1",
+  "bankSHA256": "cd6354472e6ea3d49114d90253f58c0b5955c6fb0dc34da7b67d4ac77a60e1cb",
   "scope": "Structural checks and review inventory only; not a claim of substantive review, empirical calibration, or complete AP skill coverage.",
   "counts": {
     "ap-micro": {
-      "items": 1316,
-      "families": 144
+      "items": 1344,
+      "families": 148
     },
     "intro-econometrics": {
       "items": 30,
@@ -39835,6 +39835,114 @@
       "last": {
         "id": "ap-macro:u1-price-adjustment:12",
         "prompt": "Demand for a local service is Qd = 111 − 4P; supply is Qs = -24 + 5P. Quantities are appointments per day, prices are dollars, and the posted price is 17. No price control prevents adjustment."
+      }
+    },
+    {
+      "course": "ap-micro",
+      "family": "plot-costs",
+      "topic": "3.2",
+      "count": 7,
+      "format": "structured",
+      "distinctAnswers": 7,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-micro:plot-costs:01",
+        "prompt": "The shop pays $49/3 in fixed overhead each day. Variable cost for q runs is 12q − 2q² + q³/6 dollars. Average costs are defined only at positive output. Mark B where the shop just breaks even at its lowest sustainable average total cost.",
+        "answer": {
+          "position": {
+            "x": 7,
+            "y": 8.5,
+            "label": "B"
+          }
+        },
+        "explanation": "On the rising portion of MC, marginal cost crosses average total cost at its minimum. The lower MC–AVC intersection gives the shutdown threshold. B belongs at (7, 8.5)."
+      },
+      "last": {
+        "id": "ap-micro:plot-costs:07",
+        "prompt": "The shop pays $1183/3 in fixed overhead each day. Variable cost for q runs is 12q − 2q² + q³/6 dollars. Average costs are defined only at positive output. Mark B where the shop just breaks even at its lowest sustainable average total cost."
+      }
+    },
+    {
+      "course": "ap-micro",
+      "family": "plot-welfare",
+      "topic": "2.8",
+      "count": 7,
+      "format": "structured",
+      "distinctAnswers": 7,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-micro:plot-welfare:01",
+        "prompt": "The city collects $0 per ticket from the seller. Every ticket is identical and every mutually acceptable trade takes place. Demand gives the buyer’s price and supply gives the seller’s net receipt. Mark B at the number of tickets sold and the gross price a buyer pays.",
+        "answer": {
+          "position": {
+            "x": 20,
+            "y": 24,
+            "label": "B"
+          }
+        },
+        "explanation": "Demand intersects tax-inclusive supply at the quantity traded. At that same quantity the original supply curve gives the seller’s net price. B belongs at (20, 24)."
+      },
+      "last": {
+        "id": "ap-micro:plot-welfare:07",
+        "prompt": "The city collects $12 per ticket from the seller. Every ticket is identical and every mutually acceptable trade takes place. Demand gives the buyer’s price and supply gives the seller’s net receipt. Mark B at the number of tickets sold and the gross price a buyer pays."
+      }
+    },
+    {
+      "course": "ap-micro",
+      "family": "plot-externality",
+      "topic": "6.2",
+      "count": 7,
+      "format": "structured",
+      "distinctAnswers": 7,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-micro:plot-externality:01",
+        "prompt": "Each batch imposes $2 of damage on downstream residents. Producers and buyers are price takers. There are no other spillovers, and damage per batch is constant. Mark S at the efficient output and the marginal benefit of the last batch at that output.",
+        "answer": {
+          "position": {
+            "x": 23,
+            "y": 29,
+            "label": "S"
+          }
+        },
+        "explanation": "A batch creates gains up to the point where marginal benefit equals the full marginal social cost. The private cost curve omits the damage to residents. S belongs at (23, 29)."
+      },
+      "last": {
+        "id": "ap-micro:plot-externality:07",
+        "prompt": "Each batch imposes $14 of damage on downstream residents. Producers and buyers are price takers. There are no other spillovers, and damage per batch is constant. Mark S at the efficient output and the marginal benefit of the last batch at that output."
+      }
+    },
+    {
+      "course": "ap-micro",
+      "family": "plot-monopoly",
+      "topic": "4.2",
+      "count": 7,
+      "format": "structured",
+      "distinctAnswers": 7,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-micro:plot-monopoly:01",
+        "prompt": "A single publisher must charge all readers the same price. Demand is linear and the marginal cost of printing another book is $4. Fixed costs are sunk and the publisher operates. Mark M at the publisher’s profit-maximizing quantity and the price readers pay.",
+        "answer": {
+          "position": {
+            "x": 14,
+            "y": 32,
+            "label": "M"
+          }
+        },
+        "explanation": "Marginal revenue equals marginal cost at the best interior quantity. Readers pay the price on demand at that quantity. Marginal revenue includes the loss on existing sales from cutting their price. M belongs at (14, 32)."
+      },
+      "last": {
+        "id": "ap-micro:plot-monopoly:07",
+        "prompt": "A single publisher must charge all readers the same price. Demand is linear and the marginal cost of printing another book is $16. Fixed costs are sunk and the publisher operates. Mark M at the publisher’s profit-maximizing quantity and the price readers pay."
       }
     }
   ]

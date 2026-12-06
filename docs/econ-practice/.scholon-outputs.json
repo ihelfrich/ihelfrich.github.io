@@ -49,6 +49,28 @@
         "OFFLINE-AND-ACCESSIBILITY.md"
       ],
       "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.micro-2026-12-06",
+      "project": "economics-practice-redesign-audit",
+      "path": "AP-MICRO-AUDIT.md",
+      "kind": "result",
+      "title": "AP Micro question family and graph audit",
+      "summary": "Coverage of the inherited 1,316 items, their teaching feedback and the 28 new graded graph tasks.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "AP Microeconomics",
+        "graphs",
+        "teaching"
+      ],
+      "limits": [
+        "Local release candidate. No empirical mastery validation or production release claim."
+      ],
+      "evidence": [
+        "AP-MICRO-AUDIT.md",
+        "audits/bank-structure.json"
+      ],
+      "depends_on": []
     }
   ]
 }

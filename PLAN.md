@@ -39,8 +39,8 @@
 - [x] Class/assignment/dashboard; item analytics report; data export/delete controls. See the class, item analysis and privacy documentation; tests use isolated learner records.
 
 **Phase 7: Propagate**
-- [ ] Apply the same engine, feedback standards, and graph module to AP Micro (already deep, 1,316 items): audit, add hints/rationales, add graph items (cost curves, welfare, externalities, market structures).
-- [ ] For the 30- and 60-question tracks: label as "Starter," and either deepen the highest-value ones (Intermediate Micro/Macro, Intro Econometrics) or collapse the rest behind a "More courses (starter)" section so the platform's quality reputation is not diluted by thin tracks.
+- [x] Apply the same engine, feedback standards, and graph module to AP Micro (already deep, 1,316 items): audit, add hints/rationales, add graph items (cost curves, welfare, externalities, market structures).
+- [x] For the 30- and 60-question tracks: label as "Starter," and either deepen the highest-value ones (Intermediate Micro/Macro, Intro Econometrics) or collapse the rest behind a "More courses (starter)" section so the platform's quality reputation is not diluted by thin tracks.
 
 **Phase 8: Hardening and report**
 - [ ] Full regression, Lighthouse, a11y, load test the response service, backup/migration rehearsal.

@@ -64,3 +64,10 @@
  .practice-edition .graph-widget svg text,.practice-edition #graph-workbench svg text{font-size:17px}
  .practice-edition #graph-workbench svg .graph-label{font-size:17px;paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 }
+
+.practice-edition .micro-plot svg{width:100%;height:auto;color:var(--ink);max-width:700px}
+.practice-edition .micro-plot svg text{fill:currentColor;font-size:15px}
+.practice-edition .micro-plot .axis,.practice-edition .micro-plot .curve{stroke:currentColor;fill:none;stroke-width:2}
+.practice-edition .micro-plot .curve{stroke-width:3}
+.practice-edition .micro-plot details{overflow-x:auto}
+.practice-edition .micro-plot input{max-width:16rem}

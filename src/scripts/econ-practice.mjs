@@ -20,7 +20,11 @@ if(root){
  function show(panel){for(const id of ['setup','question-panel','report'])$(id).hidden=id!==panel;}
  function coursesChanged(){const course=$('course').value;for(const button of root.querySelectorAll('[data-choose-course]'))button.setAttribute('aria-pressed',String(button.dataset.chooseCourse===course));$('unit').replaceChildren(new Option('All units','0'),...courses[course].units.map((u,i)=>new Option(`${i+1}. ${u}`,String(i+1))));$('course-count').textContent='Questions adapt within your chosen course and coverage.';}
  let skillFilter=new URLSearchParams(location.search).get('skill');
- const selection=selectionFromSearch(location.search,courses,$('course').value);$('course').value=selection.course;coursesChanged();$('unit').value=String(selection.unit);$('course').addEventListener('change',()=>{skillFilter=null;coursesChanged();});$('unit').addEventListener('change',()=>{skillFilter=null;});
+ const selection=selectionFromSearch(location.search,courses,$('course').value);
+ if(!Array.from($('course').options).some(o=>o.value===selection.course)){
+  $('course').add(new Option(courses[selection.course].name+' (Starter)',selection.course));
+ }
+ $('course').value=selection.course;coursesChanged();$('unit').value=String(selection.unit);$('course').addEventListener('change',()=>{skillFilter=null;coursesChanged();});$('unit').addEventListener('change',()=>{skillFilter=null;});
  if(skillFilter&&skillFilter.startsWith(selection.course+':'))$('course-count').textContent='Focused practice: '+skillFilter.slice(selection.course.length+1).replaceAll('-',' ')+'.';
  function ready(){ $('start').disabled=!available||!$('consent').checked||busy;const reason=signInReason({connection,configured:!!root.dataset.signin,consent:$('consent').checked,busy});$('prepare-signin').disabled=!!reason;$('signin-reason').textContent=reason; }
  for(const button of root.querySelectorAll('[data-choose-course]'))button.addEventListener('click',()=>{$('course').value=button.dataset.chooseCourse;skillFilter=null;coursesChanged();});

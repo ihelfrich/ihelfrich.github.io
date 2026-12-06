@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {serveEconomics} from '../helpers/serve-econ-practice.mjs';
+
+test('a Micro learner explores welfare, places a monopoly point, and can open a starter unit by URL',async t=>{
+ const server=await serveEconomics();t.after(()=>server.close());
+ const browser=await chromium.launch(process.env.HG_CHROME?{executablePath:process.env.HG_CHROME}:{channel:'chrome'});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:800}});
+ await page.goto(server.base+'/economics-practice/ap-micro/?model=welfare');
+ await page.getByRole('table',{name:'Market outcomes'}).waitFor();
+ await page.getByLabel('Your estimate in jobs per store').fill('2.75');
+ await page.getByRole('button',{name:'Check my calculation'}).click();await page.getByText('Yes. This is the difference between the two changes.').waitFor();
+ const range=page.locator('#micro-setting');await range.focus();await page.keyboard.press('ArrowRight');
+ assert.match(await page.locator('#micro-summary').innerText(),/17, 27/);
+ await page.getByText('Schedule data and equations',{exact:true}).click();
+ assert.ok(await page.getByRole('table',{name:'Values at whole units of output'}).isVisible());
+ await page.goto(server.base+'/economics-practice/?course=ap-micro&unit=4&skill=ap-micro:plot-monopoly');
+ await page.locator('#consent').check();await page.locator('#start').click();
+ await page.getByLabel('Point label',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('table',{name:'Market outcomes'}).count(),0);
+ const text=await page.locator('#question-heading').innerText(),mc=Number(text.match(/another book is \$(\d+)/)[1]);
+ const q=(60-mc)/4;
+ await page.getByRole('spinbutton',{name:'Books per hour'}).fill(String(q));
+ await page.getByRole('spinbutton',{name:'Dollars per book'}).fill(String(60-2*q));
+ await page.getByLabel('Point label',{exact:true}).fill('M');await page.locator('#submit-answer').click();
+ await page.waitForFunction(()=>document.getElementById('feedback').textContent.includes('Marginal revenue'));
+ assert.equal((await server.db.prepare('SELECT correct FROM responses').first()).correct,1);
+ await page.goto(server.base+'/economics-practice/?course=intro-econometrics&unit=2');
+ assert.equal(await page.locator('#course').inputValue(),'intro-econometrics');assert.equal(await page.locator('#unit').inputValue(),'2');
+ await page.goto(server.base+'/economics-practice/curriculum/');
+ await page.locator('#course-filter').fill('introductory econometrics');
+ const directory=page.locator('#more-starter');
+ const entry=directory.locator('[data-course-name]').filter({has:page.locator('summary')}).first();
+ const name=await entry.getAttribute('data-course-name');await page.locator('#course-filter').fill(name);
+ assert.equal(await directory.evaluate(e=>e.open),true);assert.ok(await entry.isVisible());
+});
