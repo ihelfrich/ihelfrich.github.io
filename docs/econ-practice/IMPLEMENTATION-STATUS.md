@@ -1,5 +1,8 @@
 # Adaptive economics platform: working status
 
+The December redesign, its test results and outstanding release decisions are in the [release report](../FINAL-REPORT-practice.md). The working status below records the October implementation.
+
+
 Working root: /Users/ian/Developer/agent-playground/economics-practice
 Branch: codex/adaptive-economics
 Base site: ihelfrich/ihelfrich.github.io

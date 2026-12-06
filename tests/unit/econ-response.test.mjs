@@ -1,6 +1,8 @@
+import {fixtureAnswer} from '../helpers/econ-answer-key.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
+import {classifyItem} from '../../src/lib/practice/mastery.ts';
 import worker from '../../services/econ-response/worker.mjs';
 import {CONSENT_VERSION} from '../../services/econ-response/common.mjs';
 import {createLocalDB} from '../../services/econ-response/local-db.mjs';
@@ -8,7 +10,7 @@ import {buildBank} from '../../src/lib/econ-practice/index.mjs';
 const bank=new Map(buildBank().map(q=>[q.id,q]));
 function setup(){const DB=createLocalDB();for(const file of readdirSync(new URL('../../services/econ-response/migrations/',import.meta.url)).filter(n=>n.endsWith('.sql')).sort())DB.exec(readFileSync(new URL(`../../services/econ-response/migrations/${file}`,import.meta.url),'utf8'));const env={DB,ADMIN_TOKEN:'test-only-admin',ALLOW_BOOTSTRAP_ADMIN:'true',ALLOWED_ORIGINS:'https://ihelfrich.github.io'};return {env,call:async(path,data,token,method=data?'POST':'GET')=>{const res=await worker.fetch(new Request(`https://api.example${path}`,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(data?{body:JSON.stringify(data)}:{})}),env);return {status:res.status,...await res.json()};}};}
 async function enrolled(t,mode='practice'){const p=await t.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});assert.equal(p.status,200);const s=await t.call('/sessions',{course:'ap-micro',mode},p.token);assert.equal(s.status,200);const next=await t.call(`/sessions/${s.sessionId}/next`,{},p.token);assert.equal(next.status,200);return {p,s,next};}
-function answer(next){const q=bank.get(next.item.id);return {eventId:crypto.randomUUID(),presentationId:next.presentationId,attemptNumber:1,response:q.format==='multipart'?Object.fromEntries(q.parts.map(p=>[p.id,p.answer])):q.format==='choice'?q.answerIndex:q.answer,elapsedMs:5000,activeMs:4500,submittedAt:new Date().toISOString()};}
+function answer(next){const q=bank.get(next.item.id);return {eventId:crypto.randomUUID(),presentationId:next.presentationId,attemptNumber:1,response:fixtureAnswer(q),elapsedMs:5000,activeMs:4500,submittedAt:new Date().toISOString()};}
 test('answer receipt proves durable storage and duplicate retry does not create another row',async()=>{const t=setup(),{p,s,next}=await enrolled(t);assert.equal(next.item.answer,undefined);assert.equal(next.item.answerIndex,undefined);const a=answer(next);const r=await t.call(`/sessions/${s.sessionId}/answers`,a,p.token);assert.equal(r.status,200,JSON.stringify(r));assert.equal(r.persisted,true);assert.equal(r.correct,true);const retry=await t.call(`/sessions/${s.sessionId}/answers`,a,p.token);assert.equal(retry.receipt,r.receipt);const count=await t.env.DB.prepare('SELECT COUNT(*) AS n FROM responses').first();assert.equal(count.n,1);const conflict=await t.call(`/sessions/${s.sessionId}/answers`,{...a,activeMs:4000},p.token);assert.equal(conflict.status,200);assert.equal(conflict.persisted,true);assert.equal(conflict.countsTowardResult,false);assert.ok(conflict.receiptId);t.env.DB.close();});
 test('profiles cannot read or write another participant session',async()=>{const t=setup(),a=await enrolled(t),b=await enrolled(t);const result=await t.call(`/sessions/${a.s.sessionId}/answers`,answer(a.next),b.p.token);assert.equal(result.status,404);assert.equal((await t.call(`/sessions/${a.s.sessionId}/report`,null,b.p.token)).status,404);t.env.DB.close();});
 test('assessment withholds feedback, disallows retries and requires sign-in for assigned mode',async()=>{const t=setup(),{p,s,next}=await enrolled(t,'assessment');const a=answer(next),r=await t.call(`/sessions/${s.sessionId}/answers`,a,p.token);assert.equal(r.status,200);assert.equal(r.correct,undefined);assert.equal((await t.call(`/sessions/${s.sessionId}/hint`,{presentationId:next.presentationId},p.token)).status,403);assert.equal((await t.call('/sessions',{course:'ap-micro',mode:'assessment',assigned:true},p.token)).status,403);assert.equal((await t.call(`/sessions/${s.sessionId}/answers`,{...a,eventId:crypto.randomUUID(),attemptNumber:2},p.token)).countsTowardResult,false);await t.call(`/sessions/${s.sessionId}/complete`,{},p.token);const report=await t.call(`/sessions/${s.sessionId}/report`,null,p.token);assert.equal(report.rows[0].correct,true);t.env.DB.close();});
@@ -45,6 +47,7 @@ test('participant history export isolates owners and withholds unfinished assess
  await t.call(`/sessions/${a.s.sessionId}/answers`,answer(a.next),a.p.token);
  await t.call(`/sessions/${b.s.sessionId}/answers`,answer(b.next),b.p.token);
  const first=await t.call('/profile/responses',null,a.p.token);assert.equal(first.status,200);assert.equal(first.rows.length,1);assert.equal(first.rows[0].sessionId,a.s.sessionId);assert.equal(first.rows[0].correct,undefined);assert.equal(first.rows[0].item.answer,undefined);assert.equal(first.rows[0].item.answerIndex,undefined);assert.equal(first.rows[0].item.explanation,undefined);
+ assert.equal(first.rows[0].selectedMisconceptions,undefined);assert.equal(first.rows[0].commonPitfalls,undefined);
  assert.equal((await t.call(`/profile/responses?after=${first.nextCursor}`,null,a.p.token)).rows.length,0);
  await t.call(`/sessions/${a.s.sessionId}/complete`,{},a.p.token);
  const completed=await t.call('/profile/responses',null,a.p.token);assert.equal(completed.rows[0].correct,true);assert.ok(completed.rows[0].explanation);
@@ -325,5 +328,176 @@ test('instructor hint export is private and freezes its ledger boundary across p
  const first=await t.call('/admin/hints',null,'test-only-admin');assert.equal(first.rows.length,500);assert.equal(first.hasMore,true);assert.equal(first.snapshotThrough,501);assert.equal(first.rows[0].participant_id,p.participantId);
  await t.call(`/sessions/${s.sessionId}/hint`,{presentationId:next.presentationId},p.token);
  const last=await t.call(`/admin/hints?after=${encodeURIComponent(first.nextCursor)}`,null,'test-only-admin');assert.equal(last.rows.length,1);assert.equal(last.hasMore,false);assert.equal(last.snapshotThrough,501);assert.equal((await t.env.DB.prepare("SELECT COUNT(*) n FROM audit_log WHERE action='hint-export'").first()).n,2);
+ }finally{t.env.DB.close();}
+});
+
+test('learning notes require an owned answer and a finished diagnostic; history keeps the original item',async()=>{
+ const t=setup();
+ try{
+  const {p,s,next}=await enrolled(t,'assessment'),event=answer(next);
+  await t.call('/sessions/'+s.sessionId+'/answers',{...event,confidence:'sure'},p.token);
+  const data={eventId:event.eventId,note:'The denominator is the labor force.'};
+  assert.equal((await t.call('/profile/learning-note',data,p.token)).status,404);
+  assert.equal((await t.call('/profile/responses',null,p.token)).rows[0].correct,undefined);
+  await t.call('/sessions/'+s.sessionId+'/complete',{},p.token);
+  const other=await t.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+  assert.equal((await t.call('/profile/learning-note',data,other.token)).status,404);
+  assert.equal((await t.call('/profile/learning-note',data,p.token)).saved,true);
+  const {rows}=await t.call('/profile/responses',null,p.token);
+  assert.equal(rows[0].note,data.note);assert.equal(rows[0].confidence,'sure');
+  assert.equal(rows[0].item.id,next.item.id);assert.match(rows[0].item.revision,/^[a-f0-9]{64}$/);
+ }finally{t.env.DB.close();}
+});
+
+test('focused practice serves the requested skill; assessment cannot be narrowed through the practice filter',async()=>{
+ const t=setup();
+ try{
+  const p=await t.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+  const selection={course:'ap-macro',unit:0,skill:'ap-macro:debt-stock'};
+  assert.equal((await t.call('/sessions',{...selection,mode:'assessment'},p.token)).status,400);
+  const s=await t.call('/sessions',{...selection,mode:'practice'},p.token);
+  const first=await t.call('/sessions/'+s.sessionId+'/next',{},p.token);
+  assert.equal(classifyItem(first.item).skill,selection.skill);
+  assert.equal((await t.call('/sessions',{...selection,skill:'ap-macro:invented',mode:'practice'},p.token)).status,400);
+ }finally{t.env.DB.close();}
+});
+
+test('assessment persists a graph and a direction response, withholding the rubric until completion',async t=>{
+ const service=setup();
+ t.after(()=>service.env.DB.close());
+ const {p,s,next}=await enrolled(service,'assessment');
+ const path='/sessions/'+s.sessionId;
+ const item={
+  ...bank.get(next.item.id),format:'structured',prompt:'A fuel shortage raises production costs. Shift the affected schedule and predict output.',
+  activity:{kind:'scenario-cluster',fields:[
+   {id:'diagram',kind:'graph',model:'adas',label:'Shift the affected schedule'},
+   {id:'output',kind:'select',label:'Real GDP',options:[{id:'rises',label:'Rises'},{id:'falls',label:'Falls'}]},
+  ]},
+  key:{
+   diagram:{answer:{ad:0,sras:-1,lras:0},explanation:'Higher costs reduce output at each price.'},
+   output:{answer:'falls',explanation:'The new intersection lies left of the old one.'},
+  }
+ };
+ await service.env.DB.prepare('UPDATE presentations SET item_snapshot_json=? WHERE id=?').bind(JSON.stringify(item),next.presentationId).run();
+ const shown=await service.call(path+'/next',{},p.token);
+ assert.equal(shown.item.key,undefined);assert.equal(shown.item.explanation,undefined);
+ const invalid={...answer(next),response:{diagram:{ad:0,sras:-2},output:'rises'}};
+ assert.equal((await service.call(path+'/answers',invalid,p.token)).status,400);
+ const payload={...invalid,response:{diagram:{ad:0,sras:-2,lras:0},output:'rises'}};
+ const receipt=await service.call(path+'/answers',payload,p.token);
+ assert.equal(receipt.persisted,true);assert.equal(receipt.parts,undefined);
+ const row=await service.env.DB.prepare('SELECT raw_answer_json,score,calibration_eligible FROM responses').first();
+ assert.deepEqual(JSON.parse(row.raw_answer_json),payload.response);
+ assert.equal(row.score,.5);assert.equal(row.calibration_eligible,0);
+ assert.equal((await service.call(path+'/report',null,p.token)).rows[0].parts,undefined);
+ await service.call(path+'/complete',{},p.token);
+ const result=(await service.call(path+'/report',null,p.token)).rows[0];
+ assert.equal(result.parts[0].correct,true);assert.equal(result.parts[1].answer,'Falls');
+});
+
+test('large unit archives split by UTF-8 bytes and missing overflow pages fail closed',async t=>{
+ const {registerBank,archivedBank}=await import('../../services/econ-response/bank-archive.mjs');
+ const {env}=setup();t.after(()=>env.DB.close());
+ const version='page-test',course='ap-macro',unit=3;
+ const items=Array.from({length:5},(_,i)=>({version,course,unit,id:'item-'+i,prompt:'é'.repeat(70000)}));
+ await registerBank(env.DB,version,items);
+ const overflow=await env.DB.prepare('SELECT COUNT(*) AS n FROM bank_chunk_pages WHERE version=?').bind(version).first();
+ assert.equal(overflow.n,1);
+ assert.deepEqual(await archivedBank(env.DB,version,course),items);
+ await registerBank(env.DB,version,items.toReversed());
+ await env.DB.prepare('DELETE FROM bank_chunk_pages WHERE version=?').bind(version).run();
+ await assert.rejects(archivedBank(env.DB,version,course),/incomplete/);
+});
+
+test('a five-question drill can request a distinct twin in the same session', async t => {
+ const service=setup();
+ t.after(()=>service.env.DB.close());
+ const p=await service.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'five',skill:'ap-micro:opportunity-cost'},p.token);
+ const route='/sessions/'+s.sessionId;
+ let q=await service.call(route+'/next',{},p.token);
+ const first=q.item;
+ for(let sequence=1;sequence<=5;sequence++){
+  assert.equal(q.sequence,sequence);
+  assert.equal((await service.call(route+'/answers',answer(q),p.token)).status,200);
+  q=await service.call(route+'/next',sequence===1?{twinOf:q.presentationId}:{},p.token);
+  if(sequence===1){assert.equal(q.item.family,first.family);assert.notEqual(q.item.id,first.id);}
+ }
+ assert.equal(q.reason,'session-length');
+ assert.equal((await service.call('/sessions',{course:'ap-micro',mode:'assessment',drill:'five'},p.token)).status,400);
+});
+
+test('the timed drill preserves the question on screen and stops issuing prompts at 90 seconds',async t=>{
+ const service=setup();t.after(()=>service.env.DB.close());
+ const p=await service.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'ninety-seconds'},p.token);
+ assert.equal(Date.parse(s.drillDeadline)-Date.parse(s.startedAt),90000);
+ const route='/sessions/'+s.sessionId,q=await service.call(route+'/next',{},p.token);
+ await service.env.DB.prepare('UPDATE sessions SET drill_deadline=? WHERE id=?').bind('2001-01-01T00:00:00Z',s.sessionId).run();
+ assert.equal((await service.call(route+'/next',{},p.token)).presentationId,q.presentationId);
+ assert.equal((await service.call(route+'/answers',answer(q),p.token)).countsTowardResult,true);
+ assert.equal((await service.call(route+'/next',{},p.token)).reason,'drill-time-limit');
+});
+
+test('profile deletion requires a current owner-bound confirmation and preserves other learners and model releases',async t=>{
+ const h=setup();t.after(()=>h.env.DB.close());
+ const a=await enrolled(h,'assessment'),b=await enrolled(h);
+ await h.call('/sessions/'+a.s.sessionId+'/answers',answer(a.next),a.p.token);
+ await h.call('/sessions/'+b.s.sessionId+'/answers',answer(b.next),b.p.token);
+ const sessions=await h.call('/profile/records/sessions?after=0',null,a.p.token);
+ assert.deepEqual(sessions.rows.map(s=>s.id),[a.s.sessionId]);
+ assert.equal((await h.call('/profile/records/sessions?after=invalid',null,a.p.token)).status,400);
+ const attempts=await h.call('/profile/records/presentations',null,a.p.token);
+ assert.equal(attempts.rows.length,1);assert.equal('item_snapshot_json' in attempts.rows[0],false);
+ const challenge=await h.call('/profile/deletion-challenge',{},a.p.token);
+ const payload={confirmation:challenge.confirmation,confirmText:'DELETE'};
+ assert.equal((await h.call('/profile/delete',payload,b.p.token)).status,409);
+ assert.equal((await h.call('/profile/delete',{...payload,confirmText:'no'},a.p.token)).status,400);
+ assert.equal((await h.call('/profile/responses',null,a.p.token)).rows.length,1);
+ await assert.rejects(h.env.DB.prepare('DELETE FROM session_model_pins WHERE session_id=?').bind(a.s.sessionId).run(),/retained/);
+ assert.equal((await h.call('/profile/delete',payload,a.p.token)).deleted,true);
+ assert.equal((await h.call('/profile',null,a.p.token)).status,401);
+ assert.equal((await h.call('/privacy/deletion-receipt',{confirmation:payload.confirmation})).deleted,true);
+ assert.equal((await h.call('/profile/responses',null,b.p.token)).rows.length,1);
+ const db=h.env.DB;assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE participant_id=?').bind(a.p.participantId).first()).n,0);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM privacy_confirmations').first()).n,0);
+ assert.ok((await db.prepare('SELECT COUNT(*) AS n FROM bank_versions').first()).n>0);
+});
+
+test('the editorial queue ingests flags, reports first-response distractors and pins retirements to future sessions',async t=>{
+ const h=setup();t.after(()=>h.env.DB.close());
+ const p=await h.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const all=[...bank.values()].filter(q=>q.course==='ap-micro');
+ const item=all.find(q=>q.format==='choice'&&all.filter(x=>x.family===q.family).length===1);
+ const params={course:item.course,mode:'practice',skill:item.course+':'+item.family};
+ const old=await h.call('/sessions',params,p.token),q=await h.call('/sessions/'+old.sessionId+'/next',{},p.token);
+ assert.equal(q.item.id,item.id);
+ const a=answer(q);a.response=(item.answerIndex+1)%item.options.length;await h.call('/sessions/'+old.sessionId+'/answers',a,p.token);
+ assert.equal((await h.call('/profile/item-flag',{presentationId:q.presentationId,reason:'ambiguous',note:'Please review the framing.'},p.token)).saved,true);
+ const admin='test-only-admin',path='/admin/item-quality?course=ap-micro&filter=review';
+ assert.equal((await h.call(path,null,p.token)).status,403);
+ const queue=await h.call(path,null,admin);assert.equal(queue.items.length,1);const row=queue.items[0];
+ assert.equal(row.id,item.id);assert.equal(row.n,1);assert.equal(row.percentCorrect,0);assert.equal(row.options[a.response].n,1);assert.equal(row.flags[0].count,1);
+ const note=await h.call('/admin/item-quality/flags?'+new URLSearchParams({version:item.version,item:item.id}),null,admin);assert.equal(note.rows[0].note,'Please review the framing.');
+ const prior=await h.call('/sessions',params,p.token),decision={itemId:item.id,version:item.version,retired:true,rationale:'Retiring this version for a wording revision.'};
+ await h.call('/admin/item-quality/decision',decision,admin);
+ assert.equal((await h.call('/sessions',params,p.token)).status,400);
+ assert.equal((await h.call('/sessions/'+prior.sessionId+'/next',{},p.token)).item.id,item.id);
+ await h.call('/admin/item-quality/decision',{...decision,retired:false,rationale:'Editorial review confirms the original interpretation.'},admin);
+ assert.equal((await h.call('/sessions',params,p.token)).status,200);
+});
+test('a skipped question advances once, stays unanswered and earns no mastery or diagnostic credit',async()=>{
+ const t=setup();try{
+  const {p,s,next}=await enrolled(t,'assessment'),url='/sessions/'+s.sessionId;
+  const first={presentationId:next.presentationId};
+  assert.equal((await t.call(url+'/skip',first,p.token)).skipped,true);
+  const again=await t.call(url+'/next',{},p.token);
+  assert.notEqual(again.item.id,next.item.id);assert.equal(again.sequence,2);
+  assert.equal((await t.call(url+'/skip',first,p.token)).skipped,true);
+  assert.equal((await t.call(url+'/next',{},p.token)).presentationId,again.presentationId);
+  await t.call(url+'/answers',answer(again),p.token);
+  assert.equal((await t.call(url+'/skip',{presentationId:again.presentationId},p.token)).status,409);
+  await t.call(url+'/complete',{},p.token);const result=await t.call(url+'/report',null,p.token);
+  assert.equal(result.coverage.unanswered,1);assert.equal(result.rows.length,1);assert.equal(result.rows[0].presentationId,again.presentationId);
  }finally{t.env.DB.close();}
 });

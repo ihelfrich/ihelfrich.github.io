@@ -1,0 +1,16 @@
+---
+import PracticeTheme from './PracticeTheme.astro';
+const {kind}=Astro.props;
+const exam=kind==='exam';
+---
+<div id="paper-app" class="econ-practice practice-edition" data-kind={kind} data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
+<nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a></nav>
+<h1>{exam?'Practice exams':'Free-response workshop'}</h1><PracticeTheme/>
+<p>{exam?'Each original exam contains 60 multiple-choice questions and three written questions. Timed mode gives you 70 minutes for multiple choice and 60 minutes for writing, including reading time.':'Write an answer, submit it, then compare your reasoning with the model and score it one point at a time. Graph shifts are checked against the model.'}</p>
+<section id="paper-setup"><label>{exam?'Exam':'Free-response question'}<select id="paper-template"></select></label>
+<label><input id="paper-timed" type="checkbox" checked={exam}/> Use a timer {exam?'':'(30 minutes for a long question, 15 for a short question)'}</label>
+<label><input id="paper-consent" type="checkbox"/> I agree to store my responses and rubric scores with my practice profile.</label>
+<button id="paper-start" disabled>Start {exam?'exam':'question'}</button><div id="paper-resume"></div></section>
+<p id="paper-status" role="status"></p><section id="paper-work"></section>
+<noscript>Enable JavaScript to save answers and review your rubric.</noscript></div>
+<script>import '../../scripts/practice/papers.mjs';</script>

@@ -1,5 +1,18 @@
 # Economics practice deployment
 
+## December release candidate
+
+The illustrated edition lives on branch `codex/econ-practice-comics`. Build the site and Worker from the same approved commit. The intended bank identifier is `2026.12.06.economics.4`. The October procedure below records the original account configuration.
+
+1. Run the review workflow on the proposed commit. Complete the owner economics review and the physical-phone accessibility walkthrough in [the release blockers](../BLOCKERS.md).
+2. Record the current GitHub Pages deployment, Cloudflare Worker version, D1 database identity and recovery bookmark. Export the production database to the operator’s protected backup location and confirm an isolated restore. Exclude raw learner records from Git and public artifacts.
+3. Rehearse migrations through `0023_skipped_presentations.sql` against an isolated copy. Verify the old receipt, archived question, response hash, calibration metadata, foreign keys and integrity. A local synthetic rehearsal is recorded in [the recovery report](audits/recovery-rehearsal.json).
+4. Once authorized, apply the additive D1 migrations, release the matching Worker, check its health edition, then publish the corresponding Pages build. Retain the previous release identifiers for rollback. If a client fails, revert its deployment and keep the ledger and additive columns intact.
+5. At the authorized website origin, exercise anonymous consent, real Google sign-in and optional linking with a designated test account. Reopen a pre-upgrade response, compare its item and receipt, and verify that an active diagnostic conceals its feedback. Keep the public release open until those checks are documented.
+
+## Original deployment notes
+
+
 Working checkout: `/Users/ian/Developer/agent-playground/economics-practice`, branch `codex/adaptive-economics`. Nothing in this document establishes a production deployment. The response service uses Cloudflare Workers and D1; the static site uses the existing GitHub Pages workflow.
 
 ## Account setup

@@ -17,7 +17,7 @@ test('reviewed IO numerical keys satisfy the stated profit, incentive and welfar
  assert.equal(key('3-01'),`x = ${(24-20+10)/20}.`);
  assert.equal(key('3-07'),`An increase of $${50*(20-12)-300}.`);
  assert.equal(key('4-01'),`$${4*25-80}.`);
- assert.ok(120/3**2>=10&&120/4**2<=10);
+ assert.ok(120/3**2>=10);assert.ok(120/4**2<=10);
  for(const delta of [.5,2/3,.8])assert.equal(5/(1-delta)+1e-12>=9+3*delta/(1-delta),delta>=2/3);
  assert.equal(key('5-05'),`$${15-(8-5)}.`);
  const wholesale=100/2,retailQuantity=(100-wholesale)/2;

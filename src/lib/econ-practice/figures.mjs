@@ -30,5 +30,11 @@ export function renderGraph(g){
   parts.push(`<path class="curve curve-${i%3}" d="M${L},${ly}h35"/><text x="${L+45}" y="${ly+5}">${escape(line.label)}</text>`);
  });
  parts.push(`<text x="${W/2}" y="365" text-anchor="middle">${escape(g.xLabel)}</text><text transform="translate(17 175) rotate(-90)" text-anchor="middle">${escape(g.yLabel)}</text></svg>`);
+ parts.push('<details><summary>Graph coordinates</summary><table><caption>Endpoints of each visible straight line</caption><thead><tr><th scope="col">Curve</th><th scope="col">'+escape(g.xLabel)+'</th><th scope="col">'+escape(g.yLabel)+'</th></tr></thead><tbody>');
+ for(const line of g.lines){
+  const segment=visibleSegment(line,g.xMax,g.yMax);
+  for(const [q,p] of segment??[])parts.push('<tr><th scope="row">'+escape(line.label)+'</th><td>'+fmt(q)+'</td><td>'+fmt(p)+'</td></tr>');
+ }
+ parts.push('</tbody></table></details>');
  return parts.join('');
 }

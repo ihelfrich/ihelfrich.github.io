@@ -1,0 +1,11 @@
+---
+const {id,course,items,starter}=Astro.props;
+const familyCount=new Set(items.map((q:any)=>q.family)).size;
+---
+<details class="session-answer" data-course-name={course.name}><summary>{course.name}{starter?' (Starter)':''} · {items.length.toLocaleString('en-US')} questions</summary><p><a href={`/economics-practice/?course=${encodeURIComponent(id)}`}>Practice {course.name}</a></p>{course.level&&<p>{course.level}</p>}<p>{familyCount} distinct question families. Numerical or contextual variants within a family practice the same underlying task.</p>
+ {course.prerequisites&&<><p>Recommended preparation:</p><ul>{course.prerequisites.map((prerequisite:string)=><li>{prerequisite}</li>)}</ul></>}
+ {course.units.map((unit:string,i:number)=>{
+  const unitItems=items.filter((q:any)=>q.unit===i+1);
+  const tasks=[...new Map(unitItems.map((q:any)=>[q.family,q.title])).values()];
+  return <details class="session-answer"><summary>{unit}: {unitItems.length} questions</summary><p><a href={`/economics-practice/?course=${encodeURIComponent(id)}&unit=${i+1}`}>Practice {unit}</a></p><p>{tasks.length} question families currently available:</p><ul>{tasks.map(title=><li>{title}</li>)}</ul></details>;
+ })}</details>

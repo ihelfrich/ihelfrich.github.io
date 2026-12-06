@@ -1,0 +1,28 @@
+---
+interface Props {title:string;description:string;noindex?:boolean;excludeFromSearch?:boolean}
+const {title,description,noindex=false,excludeFromSearch=false}=Astro.props;
+const canonical=new URL(Astro.url.pathname,Astro.site??Astro.url.origin);
+---
+<!doctype html><html lang="en" data-pagefind-ignore={excludeFromSearch?'all':undefined}><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} | Ian Helfrich, PhD</title><meta name="description" content={description}/>
+<meta name="theme-color" content="#192335"/><link rel="canonical" href={canonical}/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:image" content={new URL('/economics-practice/art/port-city.webp',canonical)}/>
+<meta property="og:url" content={canonical}/><meta property="og:type" content="website"/>
+{noindex&&<meta name="robots" content="noindex, nofollow"/>}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="manifest" href="/economics-practice/manifest.webmanifest"/>
+<slot name="head"/>
+<style is:global>
+:root{--paper:#fffbef;--ink:#192335;--rule:#817d72;--rule-strong:#192335;--surface:#fffbef;--surface-raised:#fffef8;--space-4:1rem;--space-5:1.5rem;--radius-control:.24rem;--focus-ring:#af4708;--font-display:Georgia,serif;--font-data:ui-monospace,monospace;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+*,*::before,*::after{box-sizing:border-box}body{margin:0}input,button,select,textarea{font:inherit}button{cursor:pointer}img,svg{max-width:100%}
+a{color:#164a94}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+.practice-mast{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem max(1rem,calc((100vw - 1100px)/2));background:#192335;color:#fffaf0;font-weight:650}
+.practice-mast a{color:inherit;display:inline-flex;align-items:center;min-height:44px}.practice-mast a:first-child{font-family:Georgia,serif;font-size:1.15rem}
+.practice-skip{position:absolute;left:1rem;top:-8rem;background:white;padding:.5rem;z-index:2}.practice-skip:focus{top:0}
+[hidden]{display:none!important}details summary{cursor:pointer}
+@media print{.practice-mast,.practice-skip{display:none}body{background:white;color:black}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><a class="practice-skip" href="#main-content">Skip to content</a>
+<header class="practice-mast"><a href="/">Ian Helfrich, PhD</a><a href="/economics-practice/">Economics practice</a></header>
+<main id="main-content"><slot/></main></body></html>

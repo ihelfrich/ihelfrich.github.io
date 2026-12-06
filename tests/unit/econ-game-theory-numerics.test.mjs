@@ -17,8 +17,8 @@ test('Bayesian games, auctions and signaling satisfy probability and incentive c
  assert.equal(Math.max(6,5),6);assert.match(item('u5-08').correct,/pays 6/);
  const posterior=(1/3*.5)/(1/3*.5+2/3*.25);assert.equal(posterior,.5);assert.match(item('u6-01').correct,/1\/2/);
  assert.equal(5*(2/5)-2,0);assert.match(item('u6-03').correct,/2\/5/);
- assert(4-1>1&&1>4-4);assert.match(item('u6-04').correct,/neither type wants to imitate/);
- assert(2.5>1-2&&2.5>1-4);assert.match(item('u6-05').correct,/2.5/);
+ assert(4-1>1);assert(1>4-4);assert.match(item('u6-04').correct,/neither type wants to imitate/);
+ assert(2.5>1-2);assert(2.5>1-4);assert.match(item('u6-05').correct,/2.5/);
  assert(4-2>1);assert.match(item('u6-06').correct,/L gains/);
  for(const epsilon of [.0001,.01,.5,.99])assert(1>1-epsilon);
  assert.match(item('u6-09').correct,/U strictly better/);

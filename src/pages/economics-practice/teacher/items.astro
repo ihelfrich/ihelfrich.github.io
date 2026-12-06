@@ -1,0 +1,14 @@
+---
+import Base from '../../../layouts/EconomicsPractice.astro';
+import {courses} from '../../../lib/econ-practice/curriculum.mjs';
+import '../../../styles/econ-practice.css';import '../../../styles/econ-edition.css';
+---
+<Base title="Economics item analysis" description="Instructor review of question performance, distractors and learner flags." noindex excludeFromSearch>
+<section class="econ-practice practice-edition" id="quality-app" data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
+<nav aria-label="Instructor"><a href="/economics-practice/instructor/">Instructor workspace</a></nav><h1>Item analysis</h1>
+<p id="quality-status" role="status">Checking instructor access…</p><form id="quality-filters" hidden>
+<label>Course<select id="quality-course">{Object.entries(courses).map(([id,c])=><option value={id} selected={id==='ap-macro'}>{c.name}</option>)}</select></label>
+<label>Show<select id="quality-filter"><option value="review">Flagged, weak or retired items</option><option value="all">All items</option></select></label><button>Load items</button></form>
+<p>Percent correct counts fully correct first responses. Item–rest discrimination compares the item with other first-exposure items in the same unit, diagnostic session and model. An estimate requires at least 30 learners and three other eligible items per learner.</p>
+<div id="quality-list"></div><button hidden id="quality-more">Load more items</button></section></Base>
+<script>import '../../../scripts/practice/item-quality.mjs';</script>

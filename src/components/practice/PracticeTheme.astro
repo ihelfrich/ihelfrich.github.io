@@ -1,0 +1,13 @@
+<label class="practice-theme">Page theme
+  <select data-practice-theme><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select>
+</label>
+<script>
+const select = document.querySelector<HTMLSelectElement>('select[data-practice-theme]');
+const practice = select?.closest<HTMLElement>('.practice-edition');
+if (select && practice) {
+  try { const saved = localStorage.getItem('economics-practice-theme'); if (['light','dark','contrast'].includes(saved ?? '')) select.value = saved!; } catch {}
+  const apply = () => { practice.dataset.theme = select.value; };
+  apply();
+  select.addEventListener('change', () => { apply(); try { localStorage.setItem('economics-practice-theme', select.value); } catch {} });
+}
+</script>

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import items from '../../content/econ-drafts/international-trade.json' with {type:'json'};
 const key=suffix=>items.find(q=>q.id===`international-trade-u${suffix}`).correct;
 test('reviewed trade keys satisfy the stated cost, allocation and policy calculations',()=>{
- assert.ok(2/6<4/8);assert.ok(2<3&&3<5);
+ assert.ok(2/6<4/8);assert.ok(2<3);assert.ok(3<5);
  assert.equal(key('1-03'),`Bicycles only, with a $${18/3} wage.`);assert.ok(18/3>8/2);
  assert.equal(key('1-04'),`${120/2-20} fish and ${20/1} jars of honey.`);
  assert.equal(key('1-06'),`Foreign production, at $${9/3} per usable crate versus $${(12/6)/.5} for imports.`);
  assert.equal(key('1-08'),`${50*(10-8)} units.`);
- assert.ok(1.04/1.10<1&&1.04>1);
+ assert.ok(1.04/1.10<1);assert.ok(1.04>1);
  const laborA=(100-80+100)/2;assert.equal(key('2-05'),`${laborA} workers in A and ${100-laborA} in B.`);
  assert.ok(Math.abs(1.10/Math.sqrt(1.21)-1)<1e-12);
  assert.equal(key('3-01'),`North, because its capital-labor ratio is ${300/100} rather than ${500/250}.`);

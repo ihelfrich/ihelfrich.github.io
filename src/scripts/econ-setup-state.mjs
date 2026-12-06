@@ -9,6 +9,6 @@ export function signInReason({connection,configured,consent,busy}){
  if(connection!=='connected')return 'Sign-in is unavailable while the response service is disconnected. Reload after the connection is restored.';
  if(!configured)return 'Google sign-in is not configured in this environment. Anonymous practice is available; instructor access requires a configured sign-in service.';
  if(busy)return 'Please wait for the current request to finish before signing in.';
- if(!consent)return 'To sign in, first acknowledge answer storage under “Your answer history” below.';
+ if(!consent)return 'To sign in, first acknowledge answer storage using the answer storage checkbox.';
  return '';
 }

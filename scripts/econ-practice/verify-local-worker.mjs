@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {buildBank} from '../../src/lib/econ-practice/index.mjs';
-const origin='http://127.0.0.1:8788',bank=new Map(buildBank().map(q=>[q.id,q]));
+const port=Number(process.env.ECON_LOCAL_VERIFY_PORT??8788);
+assert.ok(Number.isInteger(port)&&port>=1024&&port<=65535);
+const origin='http://127.0.0.1:'+port,bank=new Map(buildBank().map(q=>[q.id,q]));
 async function call(path,data,token,status=200){
  const r=await fetch(origin+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(15000)});
  const b=await r.json();assert.equal(r.status,status,JSON.stringify(b));return b;

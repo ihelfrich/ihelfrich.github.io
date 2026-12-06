@@ -1,0 +1,21 @@
+---
+import StudyHistory from '../../components/practice/StudyHistory.astro';
+export function getStaticPaths(){return ['_styleguide','review','mistakes','progress'].map(reference=>({params:{reference}}));}
+const view=Astro.params.reference as '_styleguide'|'review'|'mistakes'|'progress';
+const title={_styleguide:'Practice design reference',review:'Spaced review',mistakes:'Error notebook',progress:'Skill progress'}[view];
+import Base from '../../layouts/EconomicsPractice.astro';
+import PracticeTheme from '../../components/practice/PracticeTheme.astro';
+import '../../styles/econ-practice.css';
+import '../../styles/econ-edition.css';
+---
+<Base title={title} description={title + " in Economics Practice."}>
+{view!=='_styleguide' ? <StudyHistory view={view} /> : (
+<div class="econ-practice practice-edition"><nav aria-label="Practice home"><a href="/economics-practice/">Economics practice</a></nav>
+<h1>Practice design reference</h1><PracticeTheme />
+<section><h2>Navigation and actions</h2><nav class="practice-course-nav" aria-label="Course directory"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a><a href="/economics-practice/curriculum/">Course directory</a></nav></section>
+<section><h2>Question and feedback</h2><article><h3>In which account does a domestically produced but unsold book enter GDP?</h3>
+<fieldset><legend>Your answer</legend>{['Consumption','Inventory investment','Government purchases'].map(option=><label><input type="radio" name="sample" />{option}</label>)}</fieldset>
+<details><summary>Show sample feedback</summary><p>The publisher produced the book this year. Adding it to inventory records that production as investment until a customer buys it.</p></details></article></section>
+<section><h2>Reading a data table</h2><table><caption>Illustrative publisher inventory, books</caption><thead><tr><th scope="col">Opening stock</th><th scope="col">Printed</th><th scope="col">Sold</th><th scope="col">Closing stock</th></tr></thead><tbody><tr><td>10</td><td>50</td><td>40</td><td>20</td></tr></tbody></table></section>
+</div>)}
+</Base>

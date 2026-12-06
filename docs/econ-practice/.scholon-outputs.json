@@ -1,0 +1,179 @@
+{
+  "projects": [
+    {
+      "id": "economics-practice-redesign-audit",
+      "root": "/Users/ian/.codex/worktrees/econ-practice-comics/ihelfrich.github.io/docs/econ-practice",
+      "description": "Source and calculator audit for the Economics Practice redesign"
+    }
+  ],
+  "assets": [
+    {
+      "id": "economics-practice-redesign-audit.macro-2026-12-05",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/macro-quality-baseline.json",
+      "kind": "result",
+      "title": "AP Macro question-bank baseline and independent answer verification",
+      "summary": "Coverage of the 463 legacy items, independent calculations for 432 published numerical questions, and a 1,000-input stress test per numerical family.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "AP Macroeconomics",
+        "question bank",
+        "answer verification"
+      ],
+      "limits": [
+        "Historical bank 2026.10.13.35 only. Structural and arithmetic checks do not establish educational quality or calibration."
+      ],
+      "evidence": [
+        "audits/macro-quality-baseline.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.mobile-offline-2026-12-05",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/mobile-accessibility.json",
+      "kind": "result",
+      "title": "Economics Practice mobile runtime and accessibility checks",
+      "summary": "Lighthouse mobile measurements, cold and consented first-question timings, and axe findings for the rebuilt local practice pages.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "AP Macroeconomics",
+        "accessibility",
+        "mobile performance"
+      ],
+      "limits": [
+        "Local isolated Worker and compiled frontend. No production, physical device, or human screen-reader certification."
+      ],
+      "evidence": [
+        "audits/mobile-accessibility.json",
+        "OFFLINE-AND-ACCESSIBILITY.md"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.micro-2026-12-06",
+      "project": "economics-practice-redesign-audit",
+      "path": "AP-MICRO-AUDIT.md",
+      "kind": "result",
+      "title": "AP Micro question family and graph audit",
+      "summary": "Coverage of the inherited 1,316 items, their teaching feedback and the 28 new graded graph tasks.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "AP Microeconomics",
+        "graphs",
+        "teaching"
+      ],
+      "limits": [
+        "Local release candidate. No empirical mastery validation or production release claim."
+      ],
+      "evidence": [
+        "AP-MICRO-AUDIT.md",
+        "audits/bank-structure.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.classroom-rehearsal",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/classroom-rehearsal.json",
+      "kind": "result",
+      "title": "Classroom concurrency and response receipt replay",
+      "summary": "One synthetic classroom of 24 learners against the local Worker and D1 emulator. All 72 retried answers retrieved the same receipts.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "release verification"
+      ],
+      "limits": [
+        "Synthetic local test only. Production capacity and recovery require independent checks."
+      ],
+      "evidence": [
+        "audits/classroom-rehearsal.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.recovery-rehearsal",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/recovery-rehearsal.json",
+      "kind": "result",
+      "title": "Economics Practice migration and restore rehearsal",
+      "summary": "Synthetic October ledger restored into an isolated database and migrated through schema 0023. Prior receipt and question survive.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "release verification"
+      ],
+      "limits": [
+        "Synthetic local test only. Production capacity and recovery require independent checks."
+      ],
+      "evidence": [
+        "audits/recovery-rehearsal.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.ap-editorial-review",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/ap-editorial-checks.json",
+      "kind": "result",
+      "title": "AP economics editorial validation",
+      "summary": "Language, source attribution and known Macro misconception checks across the online and downloadable AP banks and original written tasks.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "content validation"
+      ],
+      "limits": [
+        "Rule-based checks. No owner-supplied text for source overlap comparison."
+      ],
+      "evidence": [
+        "audits/ap-editorial-checks.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.illustrated-source-cases",
+      "project": "economics-practice-redesign-audit",
+      "path": "research/illustrated-source-cases.md",
+      "kind": "result",
+      "title": "Primary-source checks for three illustrated AP Macroeconomics calculations",
+      "summary": "Verifies an overnight interest spread, a counterfactual budget deficit, and a euro invoice against dated central-bank and Treasury observations.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Federal Reserve",
+        "U.S. Treasury",
+        "Danmarks Nationalbank",
+        "ECB"
+      ],
+      "limits": [
+        "Historical observations and teaching calculations. Fictional invoice, with no retail exchange terms."
+      ],
+      "evidence": [
+        "research/illustrated-source-cases.md"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.authoring-checks",
+      "project": "economics-practice-redesign-audit",
+      "path": "AUTHORING.md",
+      "kind": "procedure",
+      "title": "AP Economics content authoring and independent written-answer verification",
+      "summary": "How to add and version practice questions and compare displayed written-task rubric values with independent calculations from the student prompt.",
+      "status": "locally_tested",
+      "facets": [
+        "AP Macroeconomics",
+        "assessment authoring",
+        "numerical verification"
+      ],
+      "limits": [
+        "Current local candidate and registered formats. Owner economics and accessibility release reviews remain open."
+      ],
+      "evidence": [
+        "AUTHORING.md"
+      ],
+      "depends_on": []
+    }
+  ]
+}

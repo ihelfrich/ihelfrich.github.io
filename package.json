@@ -36,6 +36,8 @@
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
+    "lint:practice": "eslint --config scripts/econ-practice/eslint.config.mjs content/practice scripts/econ-practice services/econ-response/*.mjs src/lib/econ-practice src/scripts/econ-*.mjs src/scripts/practice tests/unit/econ-*.mjs tests/browser/econ-*.mjs",
+    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/check-editorial.ts && node scripts/econ-practice/check-illustrated-bank.mjs && node scripts/econ-practice/release-review.mjs && node scripts/econ-practice/migrate-content.ts",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
     "check:stataverse:live": "node scripts/check-stataverse-live.mjs"
@@ -53,15 +55,22 @@
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
     "three": "0.186.0",
-    "web-ifc": "0.0.77"
+    "web-ifc": "0.0.77",
+    "zod": "4.5.4"
   },
   "devDependencies": {
     "@astrojs/rss": "4.0.19",
+    "axe-core": "^4.14.1",
+    "chrome-launcher": "^1.2.3",
+    "esbuild": "^0.28.2",
+    "eslint": "10.16.0",
     "happy-dom": "^20.11.2",
     "js-yaml": "^4.3.2",
+    "lighthouse": "^13.7.0",
     "pagefind": "^1.5.2",
     "pdfjs-dist": "^6.2.108",
     "playwright-core": "1.64.0",
+    "typescript": "5.9.3",
     "wrangler": "4.149.0"
   },
   "overrides": {

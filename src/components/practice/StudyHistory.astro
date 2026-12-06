@@ -1,0 +1,18 @@
+---
+import PracticeTheme from './PracticeTheme.astro';
+interface Props { view: 'review' | 'mistakes' | 'progress'; }
+const { view } = Astro.props;
+const names = { review:'Spaced review', mistakes:'Error notebook', progress:'Skill progress' };
+---
+<div class="econ-practice practice-edition" id="study-history" data-view={view} data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
+  <h1>{names[view]}</h1>
+  <nav class="practice-course-nav" aria-label="Practice tools"><a href="/economics-practice/">Practice</a>
+  {Object.entries(names).filter(([key])=>key!==view).map(([key,title])=><a href={`/economics-practice/${key}/`}>{title}</a>)}</nav>
+  <PracticeTheme />
+  <p id="history-status" role="status">Loading your saved work…</p>
+  <div id="history-controls" hidden><label>Course<select id="history-course"></select></label>
+    {view==='mistakes'&&<button type="button" id="print-notebook">Print notebook or save PDF</button>}
+  </div><div id="history-content"></div>
+  <noscript>Enable JavaScript to read your private response history.</noscript>
+</div>
+<script>import '../../scripts/practice/study-history.ts';</script>

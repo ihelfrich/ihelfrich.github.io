@@ -1,0 +1,70 @@
+name: Economics Practice review
+on:
+  pull_request:
+    paths:
+      - 'content/practice/**'
+      - 'content/econ-drafts/**'
+      - 'services/econ-response/**'
+      - 'packages/practice-graphs/**'
+      - 'src/**/*practice*'
+      - 'src/**/practice/**'
+      - 'src/**/econ-practice/**'
+      - 'src/pages/economics-practice/**'
+      - 'src/layouts/EconomicsPractice.astro'
+      - 'public/economics-practice/**'
+      - 'scripts/econ-practice/**'
+      - 'tests/**/econ-*'
+      - 'package*.json'
+      - 'tsconfig.practice.json'
+      - '.github/workflows/economics-practice-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Read the companion site package revision
+        id: stata
+        run: node -e 'require("fs").appendFileSync(process.env.GITHUB_OUTPUT,"commit="+require("./config/stataverse.json").commit+"\n")'
+      - uses: actions/checkout@v4
+        with:
+          repository: ihelfrich/STATAverse
+          ref: ${{ steps.stata.outputs.commit }}
+          path: .sources/stataverse
+          persist-credentials: false
+      - name: Build the pinned companion site package
+        working-directory: .sources/stataverse
+        run: npm ci && npm run package:site
+      - run: npm ci
+      - name: Validate practice code, types, bank and response rules
+        run: |
+          npm run lint:practice
+          npm run check:practice-foundations
+          npm run check:econ-practice
+          node scripts/econ-practice/rehearse-recovery.mjs
+      - run: npm run build:fast
+      - name: Browser accessibility, performance and learner journeys
+        run: |
+          node --test tests/browser/econ-*.browser.*
+          node scripts/econ-practice/mobile-audit.mjs /tmp/practice-mobile.json
+      - name: Exercise local workerd with a classroom of synthetic learners
+        run: |
+          npx wrangler d1 migrations apply helfrich-economics-responses --local --persist-to .local/econ-response/review --config services/econ-response/wrangler.jsonc
+          npx wrangler dev --local --port 8788 --persist-to .local/econ-response/review --config services/econ-response/wrangler.jsonc >/tmp/practice-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8788/health > /dev/null; then break; fi
+            if ! kill -0 "$worker_pid" 2>/dev/null; then cat /tmp/practice-worker.log; exit 1; fi
+            sleep 1
+          done
+          node scripts/econ-practice/verify-local-worker.mjs
+          node scripts/econ-practice/classroom-rehearsal.mjs

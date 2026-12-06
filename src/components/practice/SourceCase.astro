@@ -1,0 +1,38 @@
+---
+import {sourceCases,type SourceUnit} from '../../lib/practice/source-cases.ts';
+interface Props {unit:SourceUnit}
+const c=sourceCases[Astro.props.unit];
+---
+<section class="source-case" aria-labelledby="source-case-title">
+ <img src={'/economics-practice/art/'+c.image+'.webp'} width={c.width} height="720" alt={c.alt} loading="lazy" decoding="async"/>
+ <div><h2 id="source-case-title">{c.title}</h2><p>{c.story}</p>
+ <table><caption>{c.caption}</caption><thead><tr>{c.columns.map(label=><th scope="col">{label}</th>)}</tr></thead>
+ <tbody>{c.rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(v=><td>{v}</td>)}</tr>)}</tbody></table>
+ <form data-answer={c.answer}>
+ <p id="source-case-question">{c.ask}</p><label>{c.unit}<input type="number" inputmode="decimal" step="any" required aria-describedby="source-case-question"/></label>
+ <button type="submit">Check my calculation</button><p class="case-receipt" role="status"></p></form>
+ <details><summary>Hint</summary><p>{c.hint}</p></details>
+ <details><summary>Worked calculation</summary><p>{c.work}</p></details>
+ <p class="case-sources">{c.sources.map((s,i)=><>{i>0&&' · '}<a href={s.url}>{s.label}</a></>)}</p>
+ </div>
+</section>
+<script>
+for(const form of document.querySelectorAll<HTMLFormElement>('.source-case form')){
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const input=form.querySelector<HTMLInputElement>('input')!,value=input.valueAsNumber;
+  const expected=Number(form.dataset.answer);
+  const result=form.querySelector<HTMLElement>('[role="status"]')!;
+  result.textContent=Number.isFinite(value)&&Math.abs(value-expected)<1e-8
+   ?'Correct. Open the worked calculation to see what the difference means.'
+   :'Check the units and the order of subtraction. The hint identifies the figures to use.';
+ });
+}
+</script>
+<style>
+.source-case{margin:2rem 0;display:grid;grid-template-columns:minmax(12rem,0.85fr) minmax(0,1.6fr);gap:clamp(1rem,3vw,2.6rem);align-items:start}
+.source-case>img{width:100%;height:auto;border:3px solid currentColor}
+.source-case h2{margin-top:0}.source-case table{width:100%;margin:1rem 0}.source-case caption{text-align:left;font-weight:600}.source-case th,.source-case td{padding:.45rem;text-align:left}
+.source-case input{width:min(10rem,100%);margin-inline:.4rem}.source-case summary{padding-block:.65rem;cursor:pointer}.case-receipt:empty{margin:0}
+@media(max-width:640px){.source-case{grid-template-columns:1fr}.source-case>img{max-width:24rem}.source-case label{display:block;margin-bottom:.5rem}}
+</style>

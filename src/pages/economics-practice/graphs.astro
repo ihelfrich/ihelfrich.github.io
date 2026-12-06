@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/EconomicsPractice.astro';
+import PracticeTheme from '../../components/practice/PracticeTheme.astro';
+import {models} from '../../../packages/practice-graphs/models.ts';
+import '../../styles/econ-practice.css';
+import '../../styles/econ-edition.css';
+---
+<Base title="Economics graph lab" description="Shift curves and examine equilibrium in eight economic models.">
+<div class="econ-practice practice-edition"><h1>Graph lab</h1><PracticeTheme/>
+<label>Economic model<select id="graph-model">{Object.entries(models).map(([id,m])=><option value={id}>{m.title}</option>)}</select></label>
+<div id="graph-workbench"></div><p><a href="/economics-practice/ap-micro/#micro-lab">AP Micro graph lab for firms, welfare and policy</a></p><p><a href="/economics-practice/ap-macro/">AP Macroeconomics</a></p></div>
+<script>
+import {models} from '../../../packages/practice-graphs/models.ts';
+import {mountGraph} from '../../../packages/practice-graphs/widget.ts';
+const select=document.querySelector<HTMLSelectElement>('#graph-model')!,root=document.getElementById('graph-workbench')!;
+const initial=new URLSearchParams(location.search).get('model');
+if(initial && Object.hasOwn(models,initial))select.value=initial;
+const render=()=>mountGraph(root,select.value);
+select.addEventListener('change',render);render();
+</script></Base>

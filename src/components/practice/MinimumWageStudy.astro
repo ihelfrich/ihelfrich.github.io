@@ -1,0 +1,28 @@
+---
+import study from '../../../content/practice/sources/card-krueger-1994.json';
+const [nj,pa]=study.observations;
+const difference=(nj.after-nj.before)-(pa.after-pa.before);
+---
+<section class="evidence-panel" aria-labelledby="wage-case">
+<h2 id="wage-case">What happened to jobs at the restaurants?</h2>
+<p>On April 1, 1992, New Jersey raised its hourly minimum wage from $4.25 to $5.05. Pennsylvania kept its $4.25 minimum. David Card and Alan Krueger surveyed fast-food restaurants on both sides of the state line before and after the increase.</p>
+<table><caption>Average full-time-equivalent employees per store</caption><thead><tr><th scope="col">State</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>{study.observations.map(r=><tr><th scope="row">{r.state}</th><td>{r.before.toFixed(2)}</td><td>{r.after.toFixed(2)}</td></tr>)}</tbody></table>
+<p>Look at Pennsylvania first. If New Jersey employment would otherwise have changed by the same amount, how many full-time-equivalent jobs per store did New Jersey gain or lose relative to that benchmark?</p>
+<form id="wage-comparison" data-answer={difference.toFixed(2)}>
+<label>Your estimate in jobs per store<input type="number" step="0.01" required name="estimate"/></label>
+<button>Check my calculation</button><p role="status"></p></form>
+<details><summary>Work through the evidence</summary>
+<p>New Jersey gained {(nj.after-nj.before).toFixed(2)} jobs per store. Pennsylvania lost {(pa.before-pa.after).toFixed(2)}. Subtracting the Pennsylvania change gives a relative gain of {difference.toFixed(2)}. The authors report {study.publishedDifferenceInDifferences.toFixed(2)} with a standard error of {study.publishedStandardError.toFixed(2)} using their unrounded data.</p>
+<p>One full-time-equivalent job can represent two part-time employees. The comparison uses the stores with available data in each survey wave. To interpret the relative gain as an effect of the law, we need the Pennsylvania change to represent what would have happened in New Jersey without the wage increase. A state-specific change in restaurant demand could upset that comparison.</p>
+</details><p><a href={study.url}>Read Table 3 in Card and Krueger’s 1994 paper</a></p>
+</section>
+<script>
+const form=document.querySelector<HTMLFormElement>('#wage-comparison')!;
+form.addEventListener('submit',e=>{
+ e.preventDefault();const answer=Number(form.dataset.answer),value=Number(new FormData(form).get('estimate'));
+ const message=Math.abs(value-answer)<.005?'Yes. This is the difference between the two changes.':
+   'Calculate after minus before for each state. Then subtract the Pennsylvania change from the New Jersey change, keeping its sign.';
+ form.querySelector('[role="status"]')!.textContent=message;
+});
+</script>

@@ -1,0 +1,58 @@
+{
+  "stress": {
+    "generated": 18000,
+    "matched": 18000,
+    "failures": 0,
+    "firstFailures": []
+  },
+  "bankVersion": "2026.10.13.35",
+  "scope": "Existing AP Macro, report only",
+  "items": 463,
+  "numericKeysVerified": 432,
+  "issues": {
+    "missingPrimarySkill": 463,
+    "unmappedOfficialCedTopic": 463,
+    "missingHintLadder": 463,
+    "missingExpectedTime": 463,
+    "missingMisconceptionTags": 463,
+    "missingPublicationReview": 463,
+    "missingDistractorRationales": 31
+  },
+  "examples": {
+    "missingPrimarySkill": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "unmappedOfficialCedTopic": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "missingHintLadder": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "missingExpectedTime": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "missingMisconceptionTags": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "missingPublicationReview": [
+      "ap-macro:opportunity:01",
+      "ap-macro:opportunity:02",
+      "ap-macro:opportunity:03"
+    ],
+    "missingDistractorRationales": [
+      "ap-macro:trade:01",
+      "ap-macro:cycle:01",
+      "ap-macro:supply-shock:01"
+    ]
+  }
+}

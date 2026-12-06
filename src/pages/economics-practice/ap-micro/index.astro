@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/EconomicsPractice.astro';
+import MinimumWageStudy from '../../../components/practice/MinimumWageStudy.astro';
+import ExamDate from '../../../components/practice/ExamDate.astro';
+import PracticeTheme from '../../../components/practice/PracticeTheme.astro';
+import {courses} from '../../../lib/econ-practice/curriculum.mjs';
+import {microModels} from '../../../../packages/practice-graphs/micro-models.ts';
+import '../../../styles/econ-practice.css';
+import '../../../styles/econ-edition.css';
+---
+<Base title="AP Microeconomics practice" description="Practice price theory, graph production costs, and measure how policy changes surplus.">
+<div class="econ-practice practice-edition">
+<header class="practice-cover micro-cover">
+<div class="cover-copy"><h1>AP Microeconomics</h1><p>The poster shop has one press. A second print run takes more ink, paper and time. Which costs keep running when the press stops?</p>
+<a class="panel-link" href="/economics-practice/?course=ap-micro#setup">Practice across units</a> <a href="#micro-lab">Explore the print shop’s costs</a></div>
+<img src="/economics-practice/art/print-shop.webp" srcset="/economics-practice/art/print-shop-small.webp 600w, /economics-practice/art/print-shop.webp 1250w" sizes="(max-width: 740px) 96vw, 920px" width="1250" height="426" alt="An illustrator holds one comet print, feeds the printing press, and watches a colleague sell posters from a full stack." fetchpriority="high" />
+</header>
+<PracticeTheme/><nav class="practice-course-nav" aria-label="Study modes"><a href="/economics-practice/offline/?course=ap-micro">Download an offline practice set</a></nav>
+<ExamDate course="ap-micro"/><h2>Choose a unit</h2>
+<ol class="practice-unit-list">{courses['ap-micro'].units.map((name,i)=><li><small>Unit {i+1}</small><h3><a href={'/economics-practice/?course=ap-micro&unit='+(i+1)+'#setup'}>{name}</a></h3></li>)}</ol>
+<section aria-labelledby="micro-lab"><h2 id="micro-lab">Market graph lab</h2>
+<p>Choose a hypothetical market and change its costs or taxes. Use the graph or read the same schedules and outcomes in the tables.</p>
+<label>Market<select id="micro-model">{Object.entries(microModels).map(([id,m])=><option value={id}>{m.title}</option>)}</select></label>
+<label><span id="micro-control"></span><input id="micro-setting" type="range" min="0" max="6" step="1" value="2"/></label>
+<p id="micro-summary" role="status"></p>
+<div class="micro-plot" id="micro-graph"></div></section><MinimumWageStudy/></div>
+<script>
+import {microModels,microOutcome,displayNumber,type MicroModel} from '../../../../packages/practice-graphs/micro-models.ts';
+import {mountMicroGraph} from '../../../../packages/practice-graphs/micro-widget.ts';
+const model=document.querySelector<HTMLSelectElement>('#micro-model')!,setting=document.querySelector<HTMLInputElement>('#micro-setting')!;
+const requested=new URLSearchParams(location.search).get('model');
+if(requested&&Object.hasOwn(microModels,requested))model.value=requested;
+function render(){
+ const key=model.value as MicroModel,value=setting.valueAsNumber,r=microOutcome(key,value);
+ document.querySelector('#micro-control')!.textContent=microModels[key].control;
+ setting.setAttribute('aria-valuetext',r.description.split('. ')[0]);
+ document.querySelector('#micro-summary')!.textContent=r.pointName+' at ('+displayNumber(r.point.x)+', '+displayNumber(r.point.y)+').';
+ mountMicroGraph(document.getElementById('micro-graph')!,key,value,true);
+}
+model.addEventListener('change',render);setting.addEventListener('input',render);render();
+</script>
+</Base>

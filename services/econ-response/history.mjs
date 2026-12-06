@@ -32,7 +32,7 @@ export async function replayHistory(env,participantId,{course,sessionId}={}){
    if(['late-receipt','after-completion'].includes(r.validity))continue;
    const item=JSON.parse(r.item_snapshot_json);
    const persistedPresentationEligible=r.calibration_eligible===1;
-   if(persistedPresentationEligible)requireValue(r.first_family_exposure===1&&r.presentation_session_id===r.session_id&&r.attempt_number===1&&r.mode==='assessment'&&r.hints_used===0&&r.feedback_before_answer===0&&r.validity==='valid'&&item.format!=='multipart','Stored measurement eligibility has inconsistent presentation provenance.',503);
+   if(persistedPresentationEligible)requireValue(r.first_family_exposure===1&&r.presentation_session_id===r.session_id&&r.attempt_number===1&&r.mode==='assessment'&&r.hints_used===0&&r.feedback_before_answer===0&&r.validity==='valid'&&item.format!=='multipart'&&item.format!=='structured','Stored measurement eligibility has inconsistent presentation provenance.',503);
    record(item,{parameterSnapshot:replayParameters(r,item),response:JSON.parse(r.raw_answer_json),at:Date.parse(r.server_received_at),mode:r.mode,hints:r.hints_used,sessionId:r.session_id,eventId:r.event_id,measurementEligible:persistedPresentationEligible,persistedPresentationEligible});
   }
   after=rows.at(-1).ledger_sequence;

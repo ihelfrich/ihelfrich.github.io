@@ -42,6 +42,24 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '1.3':'Measure one team’s opportunity cost in the same units as the other team’s. Between the opportunity costs lies the range of mutually beneficial prices.',
+ '1.4':'Evaluate willingness to buy at the original price. A change in that quantity identifies a shift rather than a later movement along demand.',
+ '1.5':'Evaluate suppliers’ willingness to sell at an unchanged price. A change in unit costs can change that quantity at every price.',
+ '1.6':'Compute quantity demanded and quantity supplied at the same market price. Competitive adjustment follows the sign of excess demand.',
+ '6.5':'Hold the exporter’s sticker price fixed, convert it into the buyer’s currency, and use the resulting price to reason about quantity demanded.',
+ '6.6':'Compare investment proceeds in the same currency at the same date. Allow for the exchange rate expected when funds return home.',
+ '2.6':'Use the GDP deflator as a ratio when converting current-dollar spending into the purchasing power of the base year.',
+ '2.7':'Compare actual and potential output at one date to measure a gap. Compare actual output at two dates to measure growth.',
+ '4.6':'Read the operating regime before choosing a policy instrument. Identify how the decision affects short-term market interest rates.',
+ '4.7':'In a loanable-funds market, planned saving and borrowing must agree at a common real interest rate. Trace the changed schedule first.',
+ '5.7':'Identify the resource or productive method the policy changes. Separate a change in capacity from a temporary change in demand.',
+ '5.6':'Compare changes in output with changes in inputs, keeping the same base year and units for both observations.',
+ '3.5':'Find the intersection of the two short-run schedules first. Compare that output with the level of sustainable production marked by LRAS.',
+ '3.6':'Compare the old and new intersections of AD and SRAS. Track output and the price level separately when the shock changes production costs.',
+ '3.7':'Start with the output gap, then follow the effect of slack or tight labor markets on nominal wages, unit costs and short-run supply.',
+ '3.8':'Calculate the difference between actual and potential output before deciding on the sign and size of a fiscal intervention.',
+ '3.9':'Begin with the existing tax and benefit rules. Ask how receipts and transfers change when income moves without a new vote.',
+
  '1.1':'Separate a move toward the existing production frontier from a shift of the frontier. What resources are currently unused?',
  '1.2':'Compare opportunity costs in the same units. For a proposed trade, check whether each side does better than producing the import itself.',
  '2.1':'Ask whether production occurred domestically in the current period. Then identify consumption, investment, government purchases, or net exports; avoid counting the same production twice.',
@@ -95,6 +113,7 @@ const macroFamily={
  'macro-stabilizers':'Trace how the existing tax rule changes disposable income as earnings fall. Compare the income decline with what would happen if tax payments did not respond.'
 };
 export function hintFor(item){
+ if(item.teaching?.hintLadder?.length&&!item.contextId?.startsWith('legacy-'))return {hint:item.teaching.hintLadder[0],hintVersion:'practice-ladder-v1',hintScope:item.course+':family:'+item.family};
  const extension=fieldVariantHintFor(item);
  if(extension)return {hint:extension,hintVersion:HINT_VERSION,hintScope:`${item.course}:family:${item.family}:variant:${item.variant}`};
  if(item.course==='ap-micro'&&microFamily[item.family])return {hint:microFamily[item.family],hintVersion:HINT_VERSION,hintScope:`ap-micro:family:${item.family}`};

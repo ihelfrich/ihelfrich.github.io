@@ -1,0 +1,61 @@
+{
+  "runtime": "Isolated local Wrangler workerd plus D1 emulator",
+  "bankVersion": "2026.12.06.economics.4",
+  "concurrentLearners": 24,
+  "answersPerLearner": 3,
+  "totalAnswers": 72,
+  "identicalReceiptReplays": 72,
+  "requests": 313,
+  "elapsedMs": 2206,
+  "stages": {
+    "health": {
+      "requests": 1,
+      "p50ms": 17,
+      "p95ms": 17,
+      "maxMs": 17
+    },
+    "enroll": {
+      "requests": 24,
+      "p50ms": 64,
+      "p95ms": 65,
+      "maxMs": 66
+    },
+    "start": {
+      "requests": 24,
+      "p50ms": 38,
+      "p95ms": 42,
+      "maxMs": 42
+    },
+    "next": {
+      "requests": 72,
+      "p50ms": 562,
+      "p95ms": 587,
+      "maxMs": 588
+    },
+    "answer": {
+      "requests": 72,
+      "p50ms": 66,
+      "p95ms": 96,
+      "maxMs": 619
+    },
+    "retry": {
+      "requests": 72,
+      "p50ms": 42,
+      "p95ms": 43,
+      "maxMs": 44
+    },
+    "finish": {
+      "requests": 24,
+      "p50ms": 27,
+      "p95ms": 28,
+      "maxMs": 28
+    },
+    "report": {
+      "requests": 24,
+      "p50ms": 43,
+      "p95ms": 43,
+      "maxMs": 44
+    }
+  },
+  "limits": "One synchronized classroom on this host. Production edge latency, network contention and sustained capacity require separate evidence."
+}

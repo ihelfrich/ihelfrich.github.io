@@ -1,3 +1,4 @@
+import {classifyItem} from '../lib/practice/mastery.ts';
 import {formatResponse} from './econ-answer-form.mjs';
 import {renderGraph} from '../lib/econ-practice/figures.mjs';
 export function renderSessionReport(container,report){
@@ -8,6 +9,7 @@ export function renderSessionReport(container,report){
  if(report.coverage){const c=report.coverage;container.append(node('p',`${c.answered} distinct questions answered; ${c.unanswered} shown without a submitted answer; ${c.presented} shown of ${c.planned} planned. The score above covers submitted attempts only, not unanswered or unpresented questions.`));}
  const terminalMessages={
   'precision-and-coverage':'This session ended because every required unit met its session-pinned calibrated precision and evidence thresholds. This stopping rule does not establish mastery.',
+  'drill-time-limit':'The 90-second fluency drill is complete. A question already on screen could be finished after time elapsed.',
   'maximum-length':'This session reached its maximum question count. Reaching the limit does not establish that the precision thresholds were met.',
   'session-length':'This session reached its fixed question count.',
   'eligible-bank-exhausted':'This session ended because no additional eligible questions remained. This does not establish that the precision thresholds were met.',
@@ -26,6 +28,25 @@ export function renderSessionReport(container,report){
   }
   container.append(units);
  }
+ if(report.completed&&report.mode==='assessment'){
+  const skills=new Map();
+  for(const row of counted){
+   const item=row.item,key=classifyItem(item).skill,skill=key.slice(item.course.length+1);
+   const entry=skills.get(key)??{name:skill.replaceAll('-',' '),course:item.course,skill,earned:0,possible:0,count:0};
+   entry.count++;entry.earned+=row.earned??Number(row.correct);entry.possible+=row.possible??1;skills.set(key,entry);
+  }
+  container.append(node('h3','Your next study session'));
+  if(skills.size){
+   const ordered=[...skills.values()].sort((a,b)=>a.earned/a.possible-b.earned/b.possible||a.count-b.count||a.name.localeCompare(b.name));
+   const list=node('ol','');
+   for(const entry of ordered){
+    const line=node('li',entry.name+' · '+entry.earned+' of '+entry.possible+' points on '+entry.count+(entry.count===1?' question. ':' questions. '));
+    const link=node('a','Practice this skill');
+    link.href='/economics-practice/?'+new URLSearchParams({course:entry.course,skill:entry.course+':'+entry.skill});line.append(link);list.append(line);
+   }
+   container.append(node('p','Begin with the first skill below. The order follows the share of points earned on the questions you answered in this diagnostic.'),list);
+  }else container.append(node('p','Answer a diagnostic question to see a study plan based on your work.'));
+ }
  const label=node('label','Show'),select=doc.createElement('select');select.setAttribute('aria-label','Filter session answers');
  for(const [value,text] of [['all',`All answers (${report.rows.length})`],['review',`Answers to review (${review})`],['excluded',`Excluded receipts (${report.rows.length-counted.length})`]]){const option=node('option',text);option.value=value;select.append(option);}label.append(select);container.append(label);
  const list=doc.createElement('div'),status=node('p','');status.setAttribute('role','status');container.append(status,list);
@@ -37,7 +58,10 @@ export function renderSessionReport(container,report){
   if(r.item.graph){const figure=doc.createElement('div');figure.innerHTML=renderGraph(r.item.graph);detail.append(figure);}
   if(r.countsTowardResult===false)detail.append(node('p','Retained in history; excluded from the assessment result.'));
   detail.append(node('p',`Your answer: ${formatResponse(r.item,r.response)}`),node('p',`Answer: ${r.answer}`),node('p',r.explanation));
-  if(r.parts)for(const part of r.parts){const prompt=r.item.parts?.find(p=>p.id===part.id)?.prompt??part.id;detail.append(node('p',`${prompt}: ${part.earned}/${part.possible} points. Answer: ${part.answer}. ${part.explanation}`));}
+  if(r.selectedRationale)detail.append(node('p',r.selectedRationale));
+  if(r.workedSolution?.length){const steps=node('ol','');for(const step of r.workedSolution)steps.append(node('li',step));detail.append(steps);}
+  if(r.confidence)detail.append(node('p','Confidence before submitting: '+r.confidence+'.'));
+  if(r.parts)for(const part of r.parts){const prompt=r.item.parts?.find(p=>p.id===part.id)?.prompt??r.item.activity?.fields.find(f=>f.id===part.id)?.label??part.id;detail.append(node('p',`${prompt}: ${part.earned}/${part.possible} points. Answer: ${part.answer}. ${part.explanation}`));}
   list.append(detail);
  });status.textContent=visible?`${visible} answer${visible===1?'':'s'} shown. Open an answer to review the explanation.`:'No answers in this view.';}
  select.addEventListener('change',render);render();
