@@ -1,5 +1,5 @@
 import {microTopics} from './curriculum.mjs';
-export const BANK_VERSION='2026.12.05.u6.1';
+export const BANK_VERSION='2026.12.05.u1.1';
 export const families=[];
 const num=x=>Number(x.toFixed(3));
 const fmt=x=>Number.isInteger(x)?String(x):String(num(x));

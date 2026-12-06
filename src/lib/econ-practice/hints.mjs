@@ -42,6 +42,10 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '1.3':'Measure one team’s opportunity cost in the same units as the other team’s. Between the opportunity costs lies the range of mutually beneficial prices.',
+ '1.4':'Evaluate willingness to buy at the original price. A change in that quantity identifies a shift rather than a later movement along demand.',
+ '1.5':'Evaluate suppliers’ willingness to sell at an unchanged price. A change in unit costs can change that quantity at every price.',
+ '1.6':'Compute quantity demanded and quantity supplied at the same market price. Competitive adjustment follows the sign of excess demand.',
  '6.5':'Hold the exporter’s sticker price fixed, convert it into the buyer’s currency, and use the resulting price to reason about quantity demanded.',
  '6.6':'Compare investment proceeds in the same currency at the same date. Allow for the exchange rate expected when funds return home.',
  '2.6':'Use the GDP deflator as a ratio when converting current-dollar spending into the purchasing power of the base year.',
