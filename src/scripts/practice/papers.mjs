@@ -4,7 +4,7 @@ import {models} from '../../../packages/practice-graphs/models.ts';
 const root=document.getElementById('paper-app');
 if(root){
  const get=id=>root.querySelector('#'+id),work=get('paper-work'),status=get('paper-status'),setup=get('paper-setup');
- const exam=root.dataset.kind==='exam',api=root.dataset.api;
+ const exam=root.dataset.kind==='exam',api=root.dataset.api,assignedId=new URLSearchParams(location.search).get('assignment');
  const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
  const storage=(key)=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
  let profile=storage('econ-profile-v1'),state,index=0,busy=false,interval,pendingExpiry=false,dirty=false;
@@ -34,15 +34,22 @@ if(root){
    localStorage.setItem('econ-profile-v1',JSON.stringify(profile));
   }
   const template=get('paper-template').value,timed=get('paper-timed').checked;
-  const creationKey='econ-paper-start:'+profile.participantId+':'+template+':'+timed;
+  const creationKey='econ-paper-start:'+profile.participantId+':'+template+':'+timed+':'+(assignedId??'');
   const id=localStorage.getItem(creationKey)??crypto.randomUUID();localStorage.setItem(creationKey,id);
-  state=await req('/papers',{id,template,timed});localStorage.removeItem(creationKey);
+  state=await req('/papers',{id,template,timed,...(assignedId?{assignmentId:assignedId}:{})});localStorage.removeItem(creationKey);
   setup.hidden=true;index=0;dirty=false;draw();
  }));
  async function initialize(){
   if(!api)throw Error('The response service is unavailable on this build.');
   const catalog=await req('/papers/catalog'),items=exam?catalog.exams:catalog.frqs;
   const select=get('paper-template');select.replaceChildren(...items.map(q=>new Option(exam?q.title:'Unit '+q.unit+' · '+q.title+' ('+q.points+' points)',q.id)));
+  if(assignedId){
+   if(!exam||profile?.identityKind!=='account'){select.replaceChildren();throw Error('Sign in on the practice home, then reopen this class exam.');}
+   const task=(await req('/classes')).exams.find(e=>e.id===assignedId);
+   if(!task){select.replaceChildren();throw Error('This exam is unavailable to the current profile.');}
+   select.value=task.template;select.disabled=true;get('paper-timed').checked=true;get('paper-timed').disabled=true;
+   status.textContent=task.classTitle+' · '+task.title+' · due '+new Date(task.closes_at).toLocaleString();
+  }
   syncStart();get('paper-resume').replaceChildren();
   if(profile?.token){
    const {attempts}=await req('/papers');

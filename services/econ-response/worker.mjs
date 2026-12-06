@@ -1,3 +1,4 @@
+import {classes} from './classes.mjs';
 import {profileRecords,deletionChallenge,deletionReceipt,deleteOwnProfile} from './profile-privacy.mjs';
 import {openOfflinePack,readPack} from './offline.mjs';
 import {paperCatalog,papers} from './papers.mjs';
@@ -125,6 +126,7 @@ async function route(request,env){
   throw new HttpError(404,'Unknown instructor route.');
  }
  const p=await participant(request,env);
+ if(path==='/classes'||path.startsWith('/classes/'))return classes(request,env,p,path,body);
  if(path==='/profile/deletion-challenge'&&method==='POST')return deletionChallenge(env.DB,p.id);
  if(path==='/profile/delete'&&method==='POST')return deleteOwnProfile(env.DB,p.id,await body(request));
  if(path.startsWith('/profile/records/')&&method==='GET')return profileRecords(env.DB,p.id,path.slice('/profile/records/'.length),url.searchParams.get('after')??'');
@@ -246,7 +248,8 @@ async function route(request,env){
   // Continue with the immutable bank selected when the session was created.
   if(s.bank_version===BANK_VERSION)await ensureCurrentBank(env.DB);
   const originalBank=await archivedBank(env.DB,s.bank_version,s.course);
-  const sessionBank=s.practice_skill?originalBank.filter(item=>classifyItem(item).skill===s.practice_skill):originalBank;
+  const selectedSkills=s.skill_set?JSON.parse(s.skill_set):s.practice_skill?[s.practice_skill]:[];
+  const sessionBank=selectedSkills.length?originalBank.filter(item=>selectedSkills.includes(classifyItem(item).skill)):originalBank;
   const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
   if(s.drill_deadline&&s.drill_deadline<=iso())return stop('drill-time-limit');

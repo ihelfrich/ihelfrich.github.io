@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/EconomicsPractice.astro';
+import {courses} from '../../lib/econ-practice/curriculum.mjs';
+import {macroSkills} from '../../lib/practice/macro-skills.ts';
+import '../../styles/econ-practice.css';import '../../styles/econ-edition.css';
+---
+<Base title="Economics classes" description="Join your instructor’s economics class and review assigned practice." noindex excludeFromSearch>
+<div class="econ-practice practice-edition" id="class-app" data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
+<h1>Economics classes</h1><p id="class-status" role="status"></p><p><a href="/economics-practice/?course=ap-macro#setup">Sign in or open assigned work</a></p>
+<section id="class-student" hidden><h2>Your classes</h2><div id="class-memberships"></div><div id="class-exams"></div>
+<form id="class-join"><label>Class code<input id="class-code" required maxlength="20" autocapitalize="characters" spellcheck="false"/></label>
+<label><input type="checkbox" id="share-assigned" required/> Share my verified email and my work on class assignments with this instructor.</label><button>Join class</button></form></section>
+<section id="class-teacher" hidden><h2>Classes you teach</h2><div id="class-list"></div><details><summary>Create a class</summary><form id="class-create">
+<label>Class name<input id="class-name" maxlength="120" required/></label><label>Course<select id="class-course">{Object.entries(courses).map(([k,v])=><option value={k} selected={k==='ap-macro'}>{v.name}</option>)}</select></label><button>Create class</button></form></details>
+<p id="class-invite" role="status"></p><section id="class-dashboard" hidden><h2 id="class-title"></h2><button id="class-rotate">Replace invite link</button>
+<details><summary>Assign practice or a timed quiz</summary><form id="class-task">
+<label id="task-format-label">Assignment type<select id="task-format"><option value="quiz">Practice or quiz</option>{[1,2,3,4,5].map(n=><option value={'form-'+n}>Full AP Macro exam {n}</option>)}</select></label><label>Assignment title<input id="task-title" required maxlength="160"/></label><label>Unit<select id="task-unit"></select></label>
+<details id="task-skills"><summary>Focus on selected AP Macro skills</summary><fieldset><legend>Skill set</legend>{macroSkills.map(s=><label><input type="checkbox" value={'ap-macro:'+s.id}/> {s.ced} · {s.label}</label>)}</fieldset></details>
+<label>Questions<input id="task-count" type="number" min="6" max="48" value="6" required/></label><label>Attempts allowed<input id="task-attempts" type="number" min="1" max="10" value="1" required/></label>
+<label>Explanations<select id="task-feedback"><option value="assessment">After finishing the diagnostic</option><option value="practice">After each practice answer</option></select></label>
+<label>Time limit in minutes (optional)<input id="task-time" type="number" min="1" max="180"/></label>
+<label>Opens in your local time<input id="task-opens" type="datetime-local" required/></label>
+<label>Due in your local time<input id="task-closes" type="datetime-local" required/></label><button>Assign to class</button></form></details>
+<div id="class-report"></div><button id="class-csv">Download class CSV</button></section></section></div>
+</Base>
+<script>import '../../scripts/practice/classes.mjs';</script>
+<style>
+#class-app input[type=checkbox]{width:auto}#class-app label{display:block;margin-block:.5rem}#class-report{overflow-x:auto}
+:global(#class-report table){border-collapse:collapse;margin-block:1rem}:global(#class-report th),:global(#class-report td){padding:.5rem;border:1px solid var(--rule);text-align:left}
+:global(#class-report .low-credit){border-inline-start:4px dashed var(--ink)}:global(#class-report .high-credit){border-inline-start:4px solid var(--accent)}
+</style>

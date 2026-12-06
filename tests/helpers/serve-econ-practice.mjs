@@ -5,7 +5,7 @@ import worker from '../../services/econ-response/worker.mjs';
 import {serve} from './serve-dist.mjs';
 
 // Exercise the compiled site's actual network and service-worker requests with an isolated receipt ledger.
-export async function serveEconomics(){
+export async function serveEconomics(environment={}){
  const staticSite=await serve(),db=createLocalDB();
  const migrations=new URL('../../services/econ-response/migrations/',import.meta.url);
  for(const name of readdirSync(migrations).filter(n=>n.endsWith('.sql')).sort())db.exec(readFileSync(new URL(name,migrations),'utf8'));
@@ -16,7 +16,7 @@ export async function serveEconomics(){
     const chunks=[];for await(const part of req)chunks.push(part);
     const response=await worker.fetch(new Request('http://localhost'+url.pathname.slice(10)+url.search,{
      headers:req.headers,method:req.method,...(chunks.length?{body:Buffer.concat(chunks)}:{})
-    }),{DB:db,ALLOWED_ORIGINS:'http://127.0.0.1:'+server.address().port});
+    }),{...environment,DB:db,ALLOWED_ORIGINS:'http://127.0.0.1:'+server.address().port});
     res.writeHead(response.status,Object.fromEntries(response.headers)).end(await response.text());return;
    }
    const response=await fetch(staticSite.base+url.pathname+url.search);

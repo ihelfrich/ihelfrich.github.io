@@ -15,6 +15,7 @@ function getTemplate(id){
 }
 async function load(db,owner,id){
  const at=iso();
+ await query(db,"UPDATE paper_attempts SET stage='complete',completed_at=due_at,deadline=NULL WHERE id=? AND participant_id=? AND stage!='complete' AND due_at<=?",id,owner,at).run();
  await query(db,`UPDATE paper_attempts SET stage=CASE stage WHEN 'mc' THEN 'break' ELSE 'complete' END,
  completed_at=CASE stage WHEN 'frq' THEN deadline ELSE NULL END,deadline=NULL
  WHERE id=? AND participant_id=? AND stage IN ('mc','frq') AND deadline<=?`,id,owner,at).run();
@@ -56,16 +57,32 @@ export async function papers(request,db,participant,path,body){
  const method=request.method;
  if(path==='/papers'&&method==='GET')return {attempts:await all(db,'SELECT id,template,version,stage,created_at,completed_at FROM paper_attempts WHERE participant_id=? ORDER BY created_at DESC LIMIT 100',participant.id)};
  if(path==='/papers'&&method==='POST'){
-  const b=await body(request),template=getTemplate(b.template);
-  requireValue(typeof b.timed==='boolean'&&uuidPattern.test(b.id)&&template,'Invalid paper selection.');
+  const b=await body(request);
+  requireValue(typeof b.timed==='boolean'&&uuidPattern.test(b.id),'Invalid paper selection.');
+  let assigned=null,template;
+  if(b.assignmentId!==undefined){
+   requireValue(participant.identity_kind==='account'&&typeof b.assignmentId==='string'&&b.timed,'Sign in for an assigned timed exam.',403);
+   assigned=await query(db,`SELECT e.* FROM class_exams e JOIN teaching_classes c ON c.id=e.class_id JOIN teaching_members m ON m.class_id=c.id WHERE e.id=? AND m.participant_id=? AND c.archived_at IS NULL`,b.assignmentId,participant.id).first();
+   requireValue(assigned&&assigned.template===b.template,'Exam not assigned to this profile.',404);template=JSON.parse(assigned.snapshot);
+  }else template=getTemplate(b.template);
+  requireValue(template,'Invalid paper selection.');
   const existing=await query(db,'SELECT id FROM paper_attempts WHERE id=? AND participant_id=?',b.id,participant.id).first();
   if(!existing){
    const count=await query(db,"SELECT count(*) AS n FROM paper_attempts WHERE participant_id=? AND created_at>strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')",participant.id).first();
    requireValue(count.n<100,'Daily paper limit reached.',429);
    const stage=template.mc.length?'mc':'frq',minutes=stage==='mc'?70:template.frq[0].kind==='long'?30:15;
-   await query(db,'INSERT INTO paper_attempts(id,participant_id,template,version,snapshot,timed,stage,created_at,deadline) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',b.id,participant.id,template.id,template.version,JSON.stringify(template),Number(b.timed),stage,iso(),deadline(minutes,b.timed)).run();
+   if(assigned){
+    const at=iso();requireValue(assigned.opens_at<=at&&assigned.closes_at>at,'The assigned exam is closed.',403);
+    const sectionEnd=new Date(Math.min(Date.parse(assigned.closes_at),Date.now()+70*60000)).toISOString();
+    const saved=await query(db,`INSERT INTO paper_attempts(id,participant_id,template,version,snapshot,timed,stage,created_at,deadline,class_exam_id,assigned_attempt,due_at)
+     SELECT ?,?,e.template,e.version,e.snapshot,1,'mc',?,?,e.id,1+(SELECT COUNT(*) FROM paper_attempts p WHERE p.class_exam_id=e.id AND p.participant_id=?),e.closes_at
+     FROM class_exams e JOIN teaching_members m ON m.class_id=e.class_id JOIN teaching_classes c ON c.id=e.class_id
+     WHERE e.id=? AND m.participant_id=? AND c.archived_at IS NULL AND e.opens_at<=? AND e.closes_at>?
+     AND (SELECT COUNT(*) FROM paper_attempts p WHERE p.class_exam_id=e.id AND p.participant_id=?)<e.max_attempts ON CONFLICT(id) DO NOTHING`,b.id,participant.id,at,sectionEnd,participant.id,assigned.id,participant.id,at,at,participant.id).run();
+    if(!saved.meta.changes){const retry=await query(db,'SELECT id FROM paper_attempts WHERE id=? AND participant_id=? AND class_exam_id=?',b.id,participant.id,assigned.id).first();requireValue(retry,'No assigned exam attempts remain.',409);}
+   }else await query(db,'INSERT INTO paper_attempts(id,participant_id,template,version,snapshot,timed,stage,created_at,deadline) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',b.id,participant.id,template.id,template.version,JSON.stringify(template),Number(b.timed),stage,iso(),deadline(minutes,b.timed)).run();
   }
-  const row=await load(db,participant.id,b.id);requireValue(row.template===b.template&&!!row.timed===b.timed,'The attempt identifier already belongs to different settings.',409);return view(db,row);
+  const row=await load(db,participant.id,b.id);requireValue(row.template===b.template&&!!row.timed===b.timed&&row.class_exam_id===(b.assignmentId??null),'The attempt identifier already belongs to different settings.',409);return view(db,row);
  }
  const match=path.match(/^\/papers\/([a-f0-9-]{36})(?:\/(answers|advance|marks))?$/);
  requireValue(match,'Unknown paper route.',404);
@@ -76,7 +93,7 @@ export async function papers(request,db,participant,path,body){
   const next={mc:'break',break:'frq',frq:'complete'}[b.from];
   requireValue(!!next,'Invalid paper stage.');
   if(row.stage===b.from){
-   await query(db,'UPDATE paper_attempts SET stage=?,deadline=?,completed_at=? WHERE id=? AND participant_id=? AND stage=?',next,next==='frq'?deadline(60,row.timed):null,next==='complete'?iso():null,id,participant.id,b.from).run();
+   await query(db,'UPDATE paper_attempts SET stage=?,deadline=?,completed_at=? WHERE id=? AND participant_id=? AND stage=?',next,next==='frq'?(row.due_at?new Date(Math.min(Date.parse(row.due_at),Date.now()+60*60000)).toISOString():deadline(60,row.timed)):null,next==='complete'?iso():null,id,participant.id,b.from).run();
   }else requireValue(row.stage===next,'The paper has already advanced.',409);
   return view(db,await load(db,participant.id,id));
  }
