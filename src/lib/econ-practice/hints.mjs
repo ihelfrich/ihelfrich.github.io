@@ -42,6 +42,8 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '6.5':'Hold the exporter’s sticker price fixed, convert it into the buyer’s currency, and use the resulting price to reason about quantity demanded.',
+ '6.6':'Compare investment proceeds in the same currency at the same date. Allow for the exchange rate expected when funds return home.',
  '2.6':'Use the GDP deflator as a ratio when converting current-dollar spending into the purchasing power of the base year.',
  '2.7':'Compare actual and potential output at one date to measure a gap. Compare actual output at two dates to measure growth.',
  '4.6':'Read the operating regime before choosing a policy instrument. Identify how the decision affects short-term market interest rates.',

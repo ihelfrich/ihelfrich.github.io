@@ -6,7 +6,8 @@ import {checkUnit3} from './verify-unit3.mjs';
 import {checkUnit5} from './verify-unit5.mjs';
 import {checkUnit4} from './verify-unit4.mjs';
 import {checkUnit2} from './verify-unit2.mjs';
-const verifiers={u2:checkUnit2,u3:checkUnit3,u4:checkUnit4,u5:checkUnit5};
+import {checkUnit6} from './verify-unit6.mjs';
+const verifiers={u6:checkUnit6,u2:checkUnit2,u3:checkUnit3,u4:checkUnit4,u5:checkUnit5};
 const seen=new Set(),totals=new Map();
 let seeds=0;
 for(const family of families.filter(f=>Object.hasOwn(verifiers,f.id.split('-')[0]))){
