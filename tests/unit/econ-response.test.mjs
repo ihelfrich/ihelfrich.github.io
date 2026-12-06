@@ -461,3 +461,26 @@ test('profile deletion requires a current owner-bound confirmation and preserves
  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM privacy_confirmations').first()).n,0);
  assert.ok((await db.prepare('SELECT COUNT(*) AS n FROM bank_versions').first()).n>0);
 });
+
+test('the editorial queue ingests flags, reports first-response distractors and pins retirements to future sessions',async t=>{
+ const h=setup();t.after(()=>h.env.DB.close());
+ const p=await h.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const all=[...bank.values()].filter(q=>q.course==='ap-micro');
+ const item=all.find(q=>q.format==='choice'&&all.filter(x=>x.family===q.family).length===1);
+ const params={course:item.course,mode:'practice',skill:item.course+':'+item.family};
+ const old=await h.call('/sessions',params,p.token),q=await h.call('/sessions/'+old.sessionId+'/next',{},p.token);
+ assert.equal(q.item.id,item.id);
+ const a=answer(q);a.response=(item.answerIndex+1)%item.options.length;await h.call('/sessions/'+old.sessionId+'/answers',a,p.token);
+ assert.equal((await h.call('/profile/item-flag',{presentationId:q.presentationId,reason:'ambiguous',note:'Please review the framing.'},p.token)).saved,true);
+ const admin='test-only-admin',path='/admin/item-quality?course=ap-micro&filter=review';
+ assert.equal((await h.call(path,null,p.token)).status,403);
+ const queue=await h.call(path,null,admin);assert.equal(queue.items.length,1);const row=queue.items[0];
+ assert.equal(row.id,item.id);assert.equal(row.n,1);assert.equal(row.percentCorrect,0);assert.equal(row.options[a.response].n,1);assert.equal(row.flags[0].count,1);
+ const note=await h.call('/admin/item-quality/flags?'+new URLSearchParams({version:item.version,item:item.id}),null,admin);assert.equal(note.rows[0].note,'Please review the framing.');
+ const prior=await h.call('/sessions',params,p.token),decision={itemId:item.id,version:item.version,retired:true,rationale:'Retiring this version for a wording revision.'};
+ await h.call('/admin/item-quality/decision',decision,admin);
+ assert.equal((await h.call('/sessions',params,p.token)).status,400);
+ assert.equal((await h.call('/sessions/'+prior.sessionId+'/next',{},p.token)).item.id,item.id);
+ await h.call('/admin/item-quality/decision',{...decision,retired:false,rationale:'Editorial review confirms the original interpretation.'},admin);
+ assert.equal((await h.call('/sessions',params,p.token)).status,200);
+});

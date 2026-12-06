@@ -1,6 +1,7 @@
 import {query,all,requireValue,hash,secret,iso} from './common.mjs';
 
 const records={
+ flags:{base:'item_flags r',owner:'r.participant_id',fields:'r.id,r.presentation_id,r.item_id,r.item_version,r.reason,r.note,r.created_at'},
  sessions:{base:'sessions r',owner:'r.participant_id',fields:'r.id,r.course,r.mode,r.bank_version,r.started_at,r.completed_at,r.expires_at,r.unit_filter,r.topic_filter,r.practice_skill,r.practice_order,r.offline_pack,r.drill_deadline,r.assignment_id,r.terminal_reason'},
  presentations:{base:'presentations r JOIN sessions s ON s.id=r.session_id',owner:'s.participant_id',fields:'r.id,r.session_id,r.item_id,r.item_version,r.family_id,r.topic,r.unit,r.presented_at,r.sequence,r.hints_used'},
  hints:{base:'hint_events r JOIN presentations q ON q.id=r.presentation_id JOIN sessions s ON s.id=q.session_id',owner:'s.participant_id',fields:'r.id,r.presentation_id,r.hint_version,r.hint_scope,r.hint_text,r.server_received_at'},
@@ -37,6 +38,7 @@ export async function deleteOwnProfile(db,owner,b){
  const ownSessions='SELECT id FROM sessions WHERE participant_id=?';
  const ownPresentations='SELECT id FROM presentations WHERE session_id IN ('+ownSessions+')';
  const where=[
+  ['item_flags','participant_id=?'],
   ['learning_notes','event_id IN (SELECT event_id FROM responses WHERE participant_id=?)'],
   ['hint_events','presentation_id IN ('+ownPresentations+')'],
   ['unscored_submissions','participant_id=?'],['responses','participant_id=?'],

@@ -43,6 +43,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
     <div class="confidence-options">{['Guess','Unsure','Sure'].map(label=><label><input type="radio" name="confidence" value={label.toLowerCase()} />{label}</label>)}</div>
   </fieldset><button id="submit-answer" type="submit">Submit answer</button></form>
   <p id="drill-clock" role="timer" hidden></p><div class="actions"><button id="hint" class="secondary">Show a hint</button><button id="next" hidden>Next question</button></div>
+  <details id="flag-question"><summary>Report a question issue</summary><form id="flag-form"><label>Issue<select id="flag-reason"><option value="ambiguous">Ambiguous wording</option><option value="wrong-key">Possible answer-key error</option><option value="figure">Graph or table</option><option value="accessibility">Accessibility</option><option value="other">Other</option></select></label><label>What should we check? (optional)<textarea id="flag-note" maxlength="300" rows="2"></textarea></label><button>Flag for review</button><p role="status" id="flag-status"></p></form></details>
   <ol id="hint-history" aria-live="polite"></ol>
   <p id="receipt" role="status"></p><button id="retry-save" class="secondary" hidden>Retry saving queued answer</button><div id="feedback" aria-live="polite"></div>
  </section>

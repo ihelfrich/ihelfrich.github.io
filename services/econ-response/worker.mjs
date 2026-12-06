@@ -1,3 +1,4 @@
+import {retiredItems,flagItem,itemQuality,editorialDecision,flagNotes} from './item-quality.mjs';
 import {classes} from './classes.mjs';
 import {profileRecords,deletionChallenge,deletionReceipt,deleteOwnProfile} from './profile-privacy.mjs';
 import {openOfflinePack,readPack} from './offline.mjs';
@@ -57,6 +58,9 @@ async function route(request,env){
  if(path.startsWith('/admin/')){
   const instructor=await requireInstructor(request,env);
   const audit=async(action,target,details)=>query(env.DB,'INSERT INTO audit_log VALUES (?,?,?,?,?,?)',uuid(),iso(),instructor.id,action,target,JSON.stringify(details)).run();
+  if(path==='/admin/item-quality'&&method==='GET')return itemQuality(env.DB,url,bank,BANK_VERSION);
+  if(path==='/admin/item-quality/flags'&&method==='GET')return flagNotes(env.DB,url);
+  if(path==='/admin/item-quality/decision'&&method==='POST')return editorialDecision(env.DB,instructor,await body(request),bank,BANK_VERSION);
   if(path==='/admin/questions'&&method==='GET'){
    const course=url.searchParams.get('course')??'',unit=url.searchParams.get('unit')??'',search=(url.searchParams.get('q')??'').trim().toLowerCase(),after=url.searchParams.get('after')??'';
    const expectedVersion=url.searchParams.get('version');
@@ -127,6 +131,7 @@ async function route(request,env){
  }
  const p=await participant(request,env);
  if(path==='/classes'||path.startsWith('/classes/'))return classes(request,env,p,path,body);
+ if(path==='/profile/item-flag'&&method==='POST')return flagItem(env.DB,p,await body(request));
  if(path==='/profile/deletion-challenge'&&method==='POST')return deletionChallenge(env.DB,p.id);
  if(path==='/profile/delete'&&method==='POST')return deleteOwnProfile(env.DB,p.id,await body(request));
  if(path.startsWith('/profile/records/')&&method==='GET')return profileRecords(env.DB,p.id,path.slice('/profile/records/'.length),url.searchParams.get('after')??'');
@@ -171,13 +176,14 @@ async function route(request,env){
   const id=uuid(),at=iso();
   const timedDrill=b.drill==='ninety-seconds';
   const drillDeadline=timedDrill?new Date(Date.parse(at)+90000).toISOString():null;
-  const eligible=bank.filter(q=>(!timedDrill||fluencyItem(q))&&q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
+  const retired=await retiredItems(env.DB,BANK_VERSION);
+  const eligible=bank.filter(q=>!retired.includes(q.id)&&(!timedDrill||fluencyItem(q))&&q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
   requireValue(eligible.length>0,'No questions are available for that selection.');
   const targetCount=timedDrill?Math.min(100,eligible.length):b.drill==='five'?Math.min(5,eligible.length):Math.min(36,new Set(eligible.map(q=>q.family)).size);
   const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'||b.drill?targetCount:100,units:eligible.map(q=>q.unit)});
   const plan=b.mode==='assessment'?await prepareSessionModels(env,{bankVersion:BANK_VERSION,course:b.course,unit:b.unit??0,topic:b.topic??'',targetCount},bank):null;
   const statements=[query(env.DB,'INSERT INTO sessions (id,participant_id,course,mode,bank_version,started_at,token_hash,expires_at,assigned,unit_filter,topic_filter,target_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,p.id,b.course,b.mode,BANK_VERSION,at,'participant-auth',new Date(Date.now()+30*86400000).toISOString(),0,b.unit??0,b.topic??'',targetCount)];
-  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=?,drill_deadline=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',drillDeadline,id));
+  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=?,drill_deadline=?,item_exclusions=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',drillDeadline,retired.length?JSON.stringify(retired):null,id));
   if(plan)statements.push(sessionModelPinStatement(env,id,plan,at));
   try{await env.DB.batch(statements);}catch(error){if(String(error.message).includes('json_valid'))requireValue(false,'Calibration release changed while starting. Please retry.',409);throw error;}
   return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION,...(b.drill?{drill:b.drill,startedAt:at,drillDeadline}:{})};
@@ -249,7 +255,8 @@ async function route(request,env){
   if(s.bank_version===BANK_VERSION)await ensureCurrentBank(env.DB);
   const originalBank=await archivedBank(env.DB,s.bank_version,s.course);
   const selectedSkills=s.skill_set?JSON.parse(s.skill_set):s.practice_skill?[s.practice_skill]:[];
-  const sessionBank=selectedSkills.length?originalBank.filter(item=>selectedSkills.includes(classifyItem(item).skill)):originalBank;
+  const excluded=s.item_exclusions?new Set(JSON.parse(s.item_exclusions)):null;
+  const sessionBank=originalBank.filter(item=>(!excluded||!excluded.has(item.id))&&(!selectedSkills.length||selectedSkills.includes(classifyItem(item).skill)));
   const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
   if(s.drill_deadline&&s.drill_deadline<=iso())return stop('drill-time-limit');

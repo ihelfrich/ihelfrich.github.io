@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-06T05:39:45.573Z",
+  "runAt": "2026-12-06T05:56:01.666Z",
   "accessibility": [
     {
       "page": "hub",
@@ -62,7 +62,19 @@
       "violations": []
     },
     {
+      "page": "classes/",
+      "violations": []
+    },
+    {
+      "page": "privacy/",
+      "violations": []
+    },
+    {
       "page": "ap-macro/packets/3/",
+      "violations": []
+    },
+    {
+      "page": "teacher/items/",
       "violations": []
     },
     {
@@ -91,8 +103,8 @@
       "seo": 100
     },
     "metrics": {
-      "first-contentful-paint": 905.3693000000001,
-      "largest-contentful-paint": 2330.3693,
+      "first-contentful-paint": 905.4789000000001,
+      "largest-contentful-paint": 2405.4789,
       "total-blocking-time": 0,
       "cumulative-layout-shift": 0
     },
@@ -100,7 +112,7 @@
       {
         "id": "largest-contentful-paint",
         "title": "Largest Contentful Paint",
-        "value": "2.3 s"
+        "value": "2.4 s"
       },
       {
         "id": "network-dependency-tree-insight",
@@ -109,8 +121,8 @@
     ]
   },
   "firstQuestion": {
-    "fromNavigationMs": 1744,
-    "fromConsentedStartMs": 415,
+    "fromNavigationMs": 1785,
+    "fromConsentedStartMs": 400,
     "cpuSlowdown": 4,
     "latencyMs": 100,
     "downloadKbps": 1600,

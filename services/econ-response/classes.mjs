@@ -1,4 +1,6 @@
 import {all,query,requireValue,uuid,hash,iso,HttpError} from './common.mjs';
+import {retiredItems} from './item-quality.mjs';
+import {BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
 import {isInstructor} from './auth.mjs';
 import {createAssignment} from './assignments.mjs';
@@ -100,6 +102,7 @@ export async function classes(request,env,p,path,body){
   requireValue(typeof b.title==='string'&&b.title.trim().length>0&&b.title.length<=160,'Provide an exam title.');
   requireValue(Number.isFinite(Date.parse(b.opensAt))&&Number.isFinite(Date.parse(b.closesAt))&&Date.parse(b.closesAt)>Date.parse(b.opensAt),'Provide valid opening and closing times.');
   requireValue(Number.isInteger(b.maxAttempts)&&b.maxAttempts>=1&&b.maxAttempts<=10,'Choose 1–10 attempts.');
+  const retired=new Set(await retiredItems(env.DB,BANK_VERSION));requireValue(!template.mc.some(q=>retired.has(q.id)),'This exam form is under editorial review. Choose a different form.',409);
   const id=uuid();await query(env.DB,'INSERT INTO class_exams(id,class_id,title,template,version,snapshot,opens_at,closes_at,max_attempts,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
    id,group.id,b.title.trim(),template.id,template.version,JSON.stringify(template),new Date(b.opensAt).toISOString(),new Date(b.closesAt).toISOString(),b.maxAttempts,iso()).run();
   return {examId:id};

@@ -36,7 +36,7 @@
   - Offline PWA, receipt reconciliation, mobile measurements, axe, rendered mobile review, keyboard and accessibility-tree tests, and print/PDF exports are implemented. The physical-phone screen-reader check is tracked in docs/BLOCKERS.md.
 
 **Phase 6: Teacher tools and analytics**
-- [ ] Class/assignment/dashboard; item analytics report; data export/delete controls.
+- [x] Class/assignment/dashboard; item analytics report; data export/delete controls. See the class, item analysis and privacy documentation; tests use isolated learner records.
 
 **Phase 7: Propagate**
 - [ ] Apply the same engine, feedback standards, and graph module to AP Micro (already deep, 1,316 items): audit, add hints/rationales, add graph items (cost curves, welfare, externalities, market structures).

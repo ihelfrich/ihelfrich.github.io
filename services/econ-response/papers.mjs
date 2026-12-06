@@ -1,3 +1,5 @@
+import {retiredItems} from './item-quality.mjs';
+import {BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
 import {freeResponse,freeById,publicFRQ} from '../../content/practice/ap-macro/free-response/index.mjs';
 import {models,gradeShifts} from '../../packages/practice-graphs/models.ts';
@@ -68,6 +70,9 @@ export async function papers(request,db,participant,path,body){
   requireValue(template,'Invalid paper selection.');
   const existing=await query(db,'SELECT id FROM paper_attempts WHERE id=? AND participant_id=?',b.id,participant.id).first();
   if(!existing){
+   if(!assigned&&template.mc.length){
+    const retired=new Set(await retiredItems(db,BANK_VERSION));requireValue(!template.mc.some(q=>retired.has(q.id)),'This exam form is under editorial review. Choose a different form.',409);
+   }
    const count=await query(db,"SELECT count(*) AS n FROM paper_attempts WHERE participant_id=? AND created_at>strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')",participant.id).first();
    requireValue(count.n<100,'Daily paper limit reached.',429);
    const stage=template.mc.length?'mc':'frq',minutes=stage==='mc'?70:template.frq[0].kind==='long'?30:15;

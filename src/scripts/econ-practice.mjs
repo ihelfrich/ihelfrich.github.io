@@ -51,7 +51,7 @@ if(root){
   await flush();const result=await request(`/sessions/${session.sessionId}/next`,twinOf?{twinOf}:{});if(result.done){await finish();return;}
   nextHintLevel=1;hintsRemaining=true;$('hint').textContent='Show a hint';$('hint-history').replaceChildren();
   current=result;started=performance.now();active=0;lastTick=performance.now();
-  const q=result.item;
+  const q=result.item;$('flag-question').open=false;$('flag-note').value='';$('flag-status').textContent='';
   const clock=$('drill-clock');clock.hidden=!session.drill&&!session.quizDeadline;
   const sources=$('question-sources');sources.replaceChildren();
   for(const source of q.sources??[]){
@@ -68,6 +68,12 @@ if(root){
  async function finish(){await flush();await request(`/sessions/${session.sessionId}/complete`,{});report=await request(`/sessions/${session.sessionId}/report`);save(SESSION_KEY,null);renderSessionReport($('report-content'),report);show('report');$('report-heading').focus();}
  const identity=setupIdentity({request,flush,getProfile:()=>profile,setProfile:p=>{profile=p;save(PROFILE_KEY,p);},getSession:()=>session,setSession:s=>{session=s;save(SESSION_KEY,s);},beginSession:next,ready,show,save});
  $('start').addEventListener('click',async()=>{busy=true;ready();$('setup-error').textContent='';try{await identity.ensureProfile();await flush();session=await request('/sessions',{course:$('course').value,mode:['mixed','speed'].includes($('mode').value)?'practice':$('mode').value,...($('mode').value==='speed'?{drill:'ninety-seconds'}:{}),...($('mode').value==='mixed'?{order:'interleaved'}:{}),unit:Number($('unit').value),...(skillFilter&&$('mode').value==='practice'?{skill:skillFilter}:{})});save(SESSION_KEY,session);await next();}catch(e){$('setup-error').textContent=e.message;}finally{busy=false;ready();}});
+ $('flag-form').addEventListener('submit',async e=>{
+  e.preventDefault();if(!current)return;const id=current.presentationId;
+  try{await request('/profile/item-flag',{presentationId:id,reason:$('flag-reason').value,note:$('flag-note').value});
+   if(current?.presentationId===id)$('flag-status').textContent='Flag saved for the editor.';}
+  catch(error){if(current?.presentationId===id)$('flag-status').textContent=error.message;}
+ });
  $('answer-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('submit-answer').disabled=true;try{
   const value=readAnswerInputs($('answer-options'),current.item);
   const confidence=$('confidence').querySelector('input:checked')?.value;
