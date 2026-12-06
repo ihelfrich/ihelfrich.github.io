@@ -1,5 +1,5 @@
 ---
-import Base from '../../../layouts/Base.astro';
+import Base from '../../../layouts/EconomicsPractice.astro';
 import PayrollVintage from '../../../components/practice/PayrollVintage.astro';
 import PracticeCover from '../../../components/practice/PracticeCover.astro';
 import PracticeTheme from '../../../components/practice/PracticeTheme.astro';
@@ -14,7 +14,7 @@ const bank=buildBank().filter(q=>q.course==='ap-macro');
   <PracticeCover title="AP Macroeconomics" description="A ship brings imported parts to the dock. Where do they enter GDP? What happens when the exchange rate changes? Trace decisions like these across six units.">
     <a class="panel-link" href="/economics-practice/?course=ap-macro#setup">Practice across units</a>
   </PracticeCover>
-  <PracticeTheme /><nav class="practice-course-nav" aria-label="Exam practice"><a href="/economics-practice/free-response/">Free-response workshop</a><a href="/economics-practice/exams/">Practice exams</a><a href="/economics-practice/graphs/">Graph lab</a></nav>
+  <PracticeTheme /><nav class="practice-course-nav" aria-label="Exam practice"><a href="/economics-practice/free-response/">Free-response workshop</a><a href="/economics-practice/exams/">Practice exams</a><a href="/economics-practice/graphs/">Graph lab</a><a href="/economics-practice/offline/">Offline practice</a></nav>
   <h2>Choose a unit</h2>
   <ol class="practice-unit-list">{course.units.map((unit, i) => <li><small>Unit {i+1}</small><h3><a href={`/economics-practice/ap-macro/unit-${i+1}/`}>{unit}</a></h3><p>{new Set(bank.filter(q=>q.unit===i+1).map(q=>q.family)).size} question families</p></li>)}</ol>
   <PayrollVintage />

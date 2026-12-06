@@ -1,0 +1,119 @@
+{
+  "runAt": "2026-12-06T05:39:45.573Z",
+  "accessibility": [
+    {
+      "page": "hub",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-1/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-2/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-3/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-4/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-5/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/unit-6/",
+      "violations": []
+    },
+    {
+      "page": "graphs/",
+      "violations": []
+    },
+    {
+      "page": "exams/",
+      "violations": []
+    },
+    {
+      "page": "free-response/",
+      "violations": []
+    },
+    {
+      "page": "progress/",
+      "violations": []
+    },
+    {
+      "page": "mistakes/",
+      "violations": []
+    },
+    {
+      "page": "review/",
+      "violations": []
+    },
+    {
+      "page": "offline/",
+      "violations": []
+    },
+    {
+      "page": "ap-macro/packets/3/",
+      "violations": []
+    },
+    {
+      "page": "instructor/",
+      "violations": []
+    },
+    {
+      "page": "worked lesson",
+      "violations": []
+    },
+    {
+      "page": "active practice question",
+      "violations": []
+    },
+    {
+      "page": "completed session",
+      "violations": []
+    }
+  ],
+  "lighthouse": {
+    "version": "13.7.0",
+    "scores": {
+      "performance": 98,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 905.3693000000001,
+      "largest-contentful-paint": 2330.3693,
+      "total-blocking-time": 0,
+      "cumulative-layout-shift": 0
+    },
+    "remaining": [
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "value": "2.3 s"
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "title": "Network dependency tree"
+      }
+    ]
+  },
+  "firstQuestion": {
+    "fromNavigationMs": 1744,
+    "fromConsentedStartMs": 415,
+    "cpuSlowdown": 4,
+    "latencyMs": 100,
+    "downloadKbps": 1600,
+    "uploadKbps": 750
+  }
+}

@@ -1,0 +1,37 @@
+---
+import {offlineBundle} from '../../../scripts/econ-practice/offline-bundle.mjs';
+const client=offlineBundle().url;
+import {courses} from '../../lib/econ-practice/curriculum.mjs';
+import practiceCss from '../../styles/econ-practice.css?raw';
+import editionCss from '../../styles/econ-edition.css?raw';
+---
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Offline AP Macroeconomics practice | Ian Helfrich</title>
+<meta name="description" content="Download AP Macroeconomics questions, work through them offline and sync your answers to your profile."/>
+<meta name="theme-color" content="#15283b"/><link rel="manifest" href="/economics-practice/manifest.webmanifest"/>
+<style is:inline set:html={practiceCss+editionCss}></style>
+<style is:inline>
+:root{color-scheme:light;color:#17283a;background:#faf6ec;font:1rem/1.55 system-ui,sans-serif}
+body{margin:0}main{margin:auto;padding:clamp(1rem,4vw,3rem);max-width:54rem}
+a{color:#154980}button,select,input{font:inherit}button,select{min-height:44px}
+button{cursor:pointer}label{display:block;margin-block:.5rem}fieldset{min-width:0}
+section{margin:1.5rem 0}button{margin:.25rem .5rem .25rem 0}button:disabled{cursor:default}
+:focus-visible{outline:3px solid #a73512;outline-offset:3px}button[hidden],[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){:root{background:#141c26;color:#f4f1e7}a{color:#a2d6ff}}
+</style></head><body><main class="econ-practice practice-edition" id="download-app" data-api={import.meta.env.PUBLIC_ECON_API_URL??''}>
+<nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a></nav><h1>Offline practice</h1>
+<p>Download a unit while connected. Your answers and hints stay on this device until they receive a storage receipt from your practice profile.</p>
+<section aria-labelledby="download-heading"><h2 id="download-heading">Download a question set</h2>
+<label>AP Macro unit<select id="download-unit">{courses['ap-macro'].units.map((name,i)=><option value={i+1}>{i+1}. {name}</option>)}</select></label>
+<label><input type="checkbox" id="download-consent"/> I agree to store my questions and submitted answers on this device and sync my answers to my practice profile.</label>
+<button id="download" disabled>Download questions</button><p id="download-status" role="status"></p></section>
+<section><h2>Your downloads</h2><div id="download-list"></div><button type="button" id="download-sync" hidden>Sync saved answers</button><button type="button" id="download-recover" hidden>Recover downloads from a linked profile</button></section>
+<section id="download-work" hidden><p id="download-meta"></p><h2 id="download-prompt" tabindex="-1"></h2><div id="download-figure"></div>
+<form id="download-form"><fieldset id="download-fields"><legend>Your answer</legend></fieldset>
+<label>Confidence (optional)<select id="download-confidence"><option value="">Choose</option><option value="guess">Guess</option><option value="unsure">Unsure</option><option value="sure">Sure</option></select></label>
+<button type="submit" id="download-submit">Save answer</button></form>
+<button id="download-hint">Show a hint</button><ol id="download-hints" aria-live="polite"></ol><div id="download-feedback" aria-live="polite"></div>
+<p id="answer-status" role="status"></p><button id="download-prev">Previous question</button><button id="download-next">Next question</button></section>
+<p>Original practice material. This site is not affiliated with or endorsed by the College Board.</p>
+<noscript>Enable JavaScript to save a question set and use it offline.</noscript></main><script is:inline src={client} defer></script></body></html>

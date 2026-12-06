@@ -1,6 +1,6 @@
 ---
 import {macroSkills} from '../../../lib/practice/macro-skills.ts';
-import Base from '../../../layouts/Base.astro';
+import Base from '../../../layouts/EconomicsPractice.astro';
 import ReliefDepot from '../../../components/practice/ReliefDepot.astro';
 import NightShift from '../../../components/practice/NightShift.astro';
 import PayrollVintage from '../../../components/practice/PayrollVintage.astro';
@@ -13,6 +13,6 @@ const {title,number} = Astro.props;
 const topics = [...new Map(buildBank().filter(q=>q.course==='ap-macro'&&q.unit===number).map(q=>[q.family,q])).values()];
 ---
 <Base title={title + ' · AP Macroeconomics'} description={`Practice ${title} in AP Macroeconomics Unit ${number}.`}>
-<div class="econ-practice practice-edition"><nav aria-label="Breadcrumb"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a> / Unit {number}</nav>
-<h1>{title}</h1><a class="panel-link" href={`/economics-practice/?course=ap-macro&unit=${number}#setup`}>Practice Unit {number}</a>
+<div class="econ-practice practice-edition"><nav aria-label="Course"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a> / Unit {number}</nav>
+<h1>{title}</h1><a class="panel-link" href={`/economics-practice/?course=ap-macro&unit=${number}#setup`}>Practice Unit {number}</a> <a class="panel-link" href={'/economics-practice/ap-macro/packets/'+number+'/'}>Print a unit review packet</a>
 <PracticeTheme /><h2>Mini-lessons</h2><ul>{macroSkills.filter(s=>Number(s.ced.split('.')[0])===number).map(s=><li><a href={'/economics-practice/ap-macro/lessons/'+s.id+'/'}>{s.label}</a></li>)}</ul><h2>Questions in this unit</h2><ul>{topics.map(f=><li>{f.title}</li>)}</ul>{number===1 && <ReliefDepot />}{number===2 && <PayrollVintage />}{number===3 && <NightShift />}</div></Base>

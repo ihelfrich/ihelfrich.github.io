@@ -1,4 +1,4 @@
-import {gradeStructured,validStructured,formatField} from '../practice/structured.ts';
+import {gradeStructured,validStructured,formatField} from '../practice/structured-core.ts';
 // Rubric parts are distinct observations for feedback, not independent IRT items.
 const finiteAnswer=value=>(typeof value==='number'||typeof value==='string')&&String(value).trim()!==''&&Number.isFinite(Number(value));
 export function gradeResponse(item,response){

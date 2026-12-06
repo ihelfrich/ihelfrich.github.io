@@ -1,0 +1,37 @@
+---
+import Base from '../../../../layouts/EconomicsPractice.astro';
+import {offlineEdition} from '../../../../../services/econ-response/offline.mjs';
+import {courses} from '../../../../lib/econ-practice/curriculum.mjs';
+import {formatField} from '../../../../lib/practice/structured-core.ts';
+import {renderGraph} from '../../../../lib/econ-practice/figures.mjs';
+import {models} from '../../../../../packages/practice-graphs/models.ts';
+import '../../../../styles/econ-practice.css';
+import '../../../../styles/econ-edition.css';
+export function getStaticPaths(){return Array.from({length:6},(_,i)=>({params:{unit:String(i+1)}}));}
+const unit=Number(Astro.params.unit),title=courses['ap-macro'].units[unit-1],pool=offlineEdition().filter(q=>q.unit===unit);
+const used=new Set<string>(),questions=[];
+for(const kind of ['graph-shift','direction-grid','numeric','choice','table-completion','scenario-cluster','comparison','sequence','error-spotting','multi-select','*']){
+ for(const q of pool){if(questions.length>=6)break;if(used.has(q.family)||(kind!=='*'&&kind!==(q.activity?.kind??q.format)))continue;used.add(q.family);questions.push(q);if(kind!=='*')break;}
+}
+---
+<Base title={'Unit '+unit+' review packet · AP Macro'} description={'Original printable questions and worked answers for '+title+'.'}>
+<article class="econ-practice practice-edition packet"><nav aria-label="Course"><a href={'/economics-practice/ap-macro/unit-'+unit+'/'}>Return to Unit {unit}</a></nav>
+<h1>Unit {unit} review packet</h1><p>{title}</p>
+<div class="print-options"><label><input type="checkbox" id="packet-key"/> Include the worked answer key</label><button type="button" id="packet-print">Print or save PDF</button></div>
+{questions.map((q,i)=><section><h2>{i+1}. {q.title}</h2><p>{q.prompt}</p>{q.graph&&<div set:html={renderGraph(q.graph)}></div>}
+{q.options&&<ol type="A">{q.options.map((o:string)=><li>{o}</li>)}</ol>}
+{q.activity&&<ol>{q.activity.fields.map((f:any)=><li>{f.label}{f.unit?' ('+f.unit+')':''}{f.options&&<span> — {f.options.map((o:any)=>o.label).join(' / ')}</span>}{f.kind==='graph'&&<p>Sketch {models[f.model].title}. Label the horizontal axis {models[f.model].x.toLowerCase()} and the vertical axis {models[f.model].y.toLowerCase()}. Label initial and final curves and mark the change.</p>}</li>)}</ol>}
+<p class="work-space">Reasoning and answer</p>
+{q.teaching.sources.map((s:any)=><p><a href={s.url}>{s.title}</a> · {s.vintage}</p>)}</section>)}
+<section id="packet-answers" hidden><h2>Worked answer key</h2>{questions.map((q,i)=><article><h3>{i+1}. {q.title}</h3>
+{q.activity?<ol>{q.activity.fields.map((f:any)=><li><strong>{formatField(f,q.key[f.id].answer)}</strong>. {q.key[f.id].explanation}</li>)}</ol>:<><p><strong>{q.format==='numeric'?q.answerDisplay:q.options[q.answerIndex]}</strong></p><p>{q.explanation}</p></>}</article>)}</section>
+</article></Base>
+<script>
+const checkbox=document.getElementById('packet-key') as HTMLInputElement;
+checkbox.addEventListener('change',()=>{document.getElementById('packet-answers')!.hidden=!checkbox.checked;});
+document.getElementById('packet-print')!.addEventListener('click',()=>window.print());
+</script>
+<style>
+.work-space{padding-block:1rem 3rem;border-bottom:1px solid currentColor}.packet section{break-inside:avoid}.print-options{margin-block:1rem}
+@media print{.packet nav,.print-options{display:none}.packet{background:white;color:black;padding:0}.packet h1{font-size:22pt}#packet-answers{break-before:page;break-inside:auto}.packet article{break-inside:avoid}}
+</style>

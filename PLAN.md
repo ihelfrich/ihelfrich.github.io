@@ -31,8 +31,9 @@
 - [x] Run validator in enforcing mode; zero blocking errors.
 
 **Phase 5: Modes and polish**
-- [ ] Exam simulator, speed drills, diagnostic upgrade with skill report and study plan.
+- [x] Exam simulator, 90-second fluency drills, diagnostic skill report and focused study plan.
 - [ ] PWA/offline, performance tuning, a11y pass (axe + manual), mobile polish, print/PDF exports.
+  - Offline PWA, receipt reconciliation, mobile measurements, axe, rendered mobile review, keyboard and accessibility-tree tests, and print/PDF exports are implemented. The physical-phone screen-reader check is tracked in docs/BLOCKERS.md.
 
 **Phase 6: Teacher tools and analytics**
 - [ ] Class/assignment/dashboard; item analytics report; data export/delete controls.

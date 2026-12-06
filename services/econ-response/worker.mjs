@@ -1,3 +1,4 @@
+import {openOfflinePack,readPack} from './offline.mjs';
 import {paperCatalog,papers} from './papers.mjs';
 import {classifyItem,mixedPracticePool} from '../../src/lib/practice/mastery.ts';
 import {hintsForPresentation} from '../../src/lib/practice/hint-ladder.ts';
@@ -21,6 +22,7 @@ const bank=buildBank(),byId=new Map(bank.map(q=>[q.id,q]));
 import {iso,uuid,secret,hash,query,all,requireValue,HttpError,CONSENT_VERSION} from './common.mjs';
 import {participant,issueCredential,createChallenge,finishSignIn,bearer,requireInstructor,isInstructor} from './auth.mjs';
 const publicItem=publicQuestion,feedback=responseFeedback;
+const fluencyItem=q=>['choice','numeric'].includes(q.format)||q.activity?.kind==='direction-grid';
 async function ownSession(env,p,id){
  const s=await query(env.DB,'SELECT * FROM sessions WHERE id=? AND participant_id=?',id,p.id).first();
  requireValue(s,'Session not found.',404);return s;
@@ -121,6 +123,11 @@ async function route(request,env){
   throw new HttpError(404,'Unknown instructor route.');
  }
  const p=await participant(request,env);
+ if(path==='/offline/packs'&&method==='POST')return openOfflinePack(env.DB,p,await body(request));
+ const packMatch=path.match(/^\/offline\/packs\/([a-f0-9-]{36})$/);
+ if(packMatch&&method==='GET'){
+  const pack=await readPack(env.DB,p.id,packMatch[1]);requireValue(pack,'Download unavailable.',404);return pack;
+ }
  if(path==='/papers'||path.startsWith('/papers/'))return papers(request,env.DB,p,path,body);
  if(path==='/profile'&&method==='GET')return {participantId:p.id,identityKind:p.identity_kind,email:p.verified_email,isInstructor:isInstructor(p,env)};
  if(path==='/profile/unscored-submissions'&&method==='GET')return unscoredPage(env,url,p.id);
@@ -149,22 +156,24 @@ async function route(request,env){
   requireValue(!b.assigned||p.identity_kind==='account','Assigned assessments require a verified account.',403);
   requireValue(validCourseUnit(b.course,b.unit??0,{allowAll:true}),'Invalid unit.');
   requireValue(!b.topic||(typeof b.topic==='string'&&bank.some(q=>q.course===b.course&&q.topic===b.topic)),'Invalid topic.');
-  requireValue(b.drill===undefined||(b.mode==='practice'&&b.drill==='five'),'Unknown speed drill.');
+  requireValue(b.drill===undefined||(b.mode==='practice'&&['five','ninety-seconds'].includes(b.drill)),'Unknown speed drill.');
   requireValue(b.order===undefined||(b.mode==='practice'&&['adaptive','interleaved'].includes(b.order)),'Invalid practice order.');
   requireValue(b.skill===undefined||(b.mode==='practice'&&typeof b.skill==='string'&&b.skill.length<=180),'Invalid practice skill.');
   const recent=await query(env.DB,'SELECT COUNT(*) AS n FROM sessions WHERE participant_id=? AND started_at>?',p.id,new Date(Date.now()-86400000).toISOString()).first();requireValue(recent.n<100,'Daily session limit reached.',429);
   await ensureCurrentBank(env.DB);
   const id=uuid(),at=iso();
-  const eligible=bank.filter(q=>q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
+  const timedDrill=b.drill==='ninety-seconds';
+  const drillDeadline=timedDrill?new Date(Date.parse(at)+90000).toISOString():null;
+  const eligible=bank.filter(q=>(!timedDrill||fluencyItem(q))&&q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
   requireValue(eligible.length>0,'No questions are available for that selection.');
-  const targetCount=b.drill==='five'?Math.min(5,eligible.length):Math.min(36,new Set(eligible.map(q=>q.family)).size);
-  const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'||b.drill==='five'?targetCount:100,units:eligible.map(q=>q.unit)});
+  const targetCount=timedDrill?Math.min(100,eligible.length):b.drill==='five'?Math.min(5,eligible.length):Math.min(36,new Set(eligible.map(q=>q.family)).size);
+  const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'||b.drill?targetCount:100,units:eligible.map(q=>q.unit)});
   const plan=b.mode==='assessment'?await prepareSessionModels(env,{bankVersion:BANK_VERSION,course:b.course,unit:b.unit??0,topic:b.topic??'',targetCount},bank):null;
   const statements=[query(env.DB,'INSERT INTO sessions (id,participant_id,course,mode,bank_version,started_at,token_hash,expires_at,assigned,unit_filter,topic_filter,target_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,p.id,b.course,b.mode,BANK_VERSION,at,'participant-auth',new Date(Date.now()+30*86400000).toISOString(),0,b.unit??0,b.topic??'',targetCount)];
-  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',id));
+  statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=?,drill_deadline=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',drillDeadline,id));
   if(plan)statements.push(sessionModelPinStatement(env,id,plan,at));
   try{await env.DB.batch(statements);}catch(error){if(String(error.message).includes('json_valid'))requireValue(false,'Calibration release changed while starting. Please retry.',409);throw error;}
-  return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION,...(b.drill?{drill:b.drill,startedAt:at}:{})};
+  return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION,...(b.drill?{drill:b.drill,startedAt:at,drillDeadline}:{})};
  }
  const match=path.match(/^\/sessions\/([a-f0-9-]{36})\/(next|answers|hint|complete|report)$/);requireValue(match,'Unknown route.',404);
  const [,sid,action]=match,s=await ownSession(env,p,sid);
@@ -186,7 +195,8 @@ async function route(request,env){
   requireValue(Number.isInteger(b.elapsedMs)&&b.elapsedMs>=0&&b.elapsedMs<=86400000,'Invalid elapsed time.');requireValue(Number.isInteger(b.activeMs)&&b.activeMs>=0&&b.activeMs<=b.elapsedMs,'Invalid active time.');
   requireValue(typeof b.submittedAt==='string'&&Number.isFinite(Date.parse(b.submittedAt)),'Invalid submission time.');
   requireValue(b.confidence===undefined||['guess','unsure','sure'].includes(b.confidence),'Unknown confidence level.');
-  const canonical=JSON.stringify({presentationId:b.presentationId,attemptNumber:b.attemptNumber,response:b.response,elapsedMs:b.elapsedMs,activeMs:b.activeMs,submittedAt:b.submittedAt,...(b.confidence===undefined?{}:{confidence:b.confidence})});const digest=await hash(canonical);
+  requireValue(b.offlineHints===undefined||(s.offline_pack===1&&Number.isInteger(b.offlineHints)&&b.offlineHints>=0&&b.offlineHints<=3),'Invalid downloaded hint count.');
+  const canonical=JSON.stringify({...(b.offlineHints===undefined?{}:{offlineHints:b.offlineHints}),presentationId:b.presentationId,attemptNumber:b.attemptNumber,response:b.response,elapsedMs:b.elapsedMs,activeMs:b.activeMs,submittedAt:b.submittedAt,...(b.confidence===undefined?{}:{confidence:b.confidence})});const digest=await hash(canonical);
   const pr=await query(env.DB,'SELECT * FROM presentations WHERE id=? AND session_id=?',b.presentationId,sid).first();requireValue(pr,'Presentation not found.',404);
   const item=JSON.parse(pr.item_snapshot_json);
   requireValue(validResponseShape(item,b.response),'Provide a valid answer for every part.');
@@ -197,7 +207,7 @@ async function route(request,env){
   const previous=await query(env.DB,'SELECT COUNT(*) AS n FROM responses WHERE presentation_id=?',pr.id).first();if(b.attemptNumber!==previous.n+1)return archive('attempt-sequence-conflict');if(s.mode!=='practice'&&previous.n!==0)return archive('assessment-answer-locked');
   const grade=gradeResponse(item,b.response),correct=grade.correct,validity=b.activeMs<1500?'rapid-response':'valid';
   const eligible=item.format!=='multipart'&&item.format!=='structured'&&s.mode==='assessment'&&pr.first_family_exposure===1&&pr.hints_used===0&&previous.n===0&&validity==='valid';
-  let inserted;try{inserted=await query(env.DB,`INSERT INTO responses (event_id,presentation_id,session_id,participant_id,attempt_number,raw_answer_json,correct,score,client_submitted_at,server_received_at,elapsed_ms,active_ms,hints_used,feedback_before_answer,validity,calibration_eligible,payload_sha256,confidence) SELECT ?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?,?,current.hints_used,?,CASE WHEN completed_at IS NOT NULL THEN 'after-completion' WHEN expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN 'late-receipt' ELSE ? END,CASE WHEN completed_at IS NOT NULL OR expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') OR current.hints_used>0 THEN 0 ELSE ? END,?,? FROM sessions JOIN presentations current ON current.id=? WHERE sessions.id=? AND sessions.participant_id=?`,b.eventId,pr.id,sid,p.id,b.attemptNumber,JSON.stringify(b.response),Number(correct),grade.score,b.submittedAt,b.elapsedMs,b.activeMs,Number(previous.n>0&&s.mode==='practice'),validity,Number(eligible),digest,b.confidence??null,pr.id,sid,p.id).run();}
+  let inserted;try{inserted=await query(env.DB,`INSERT INTO responses (event_id,presentation_id,session_id,participant_id,attempt_number,raw_answer_json,correct,score,client_submitted_at,server_received_at,elapsed_ms,active_ms,hints_used,feedback_before_answer,validity,calibration_eligible,payload_sha256,confidence) SELECT ?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?,?,MAX(current.hints_used,?),?,CASE WHEN completed_at IS NOT NULL THEN 'after-completion' WHEN expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN 'late-receipt' ELSE ? END,CASE WHEN completed_at IS NOT NULL OR expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') OR current.hints_used>0 THEN 0 ELSE ? END,?,? FROM sessions JOIN presentations current ON current.id=? WHERE sessions.id=? AND sessions.participant_id=?`,b.eventId,pr.id,sid,p.id,b.attemptNumber,JSON.stringify(b.response),Number(correct),grade.score,b.submittedAt,b.elapsedMs,b.activeMs,b.offlineHints??0,Number(previous.n>0&&s.mode==='practice'),validity,Number(eligible),digest,b.confidence??null,pr.id,sid,p.id).run();}
   catch(error){
    const raced=await query(env.DB,'SELECT * FROM responses WHERE event_id=?',b.eventId).first();
    if(!raced){const duplicate=await query(env.DB,'SELECT event_id FROM responses WHERE presentation_id=? AND attempt_number=?',pr.id,b.attemptNumber).first();if(duplicate)return archive('attempt-sequence-conflict');throw error;}
@@ -223,6 +233,7 @@ async function route(request,env){
   return {...hint,hintId};
  }
  if(action==='next'){
+  requireValue(!s.offline_pack,'Open this download from the offline practice page.',409);
   const options=request.body?await body(request):{};
   if(options.twinOf!==undefined)requireValue(s.mode==='practice'&&typeof options.twinOf==='string','Twins are available after a practice answer.',403);
   const current=await query(env.DB,'SELECT * FROM presentations WHERE session_id=? ORDER BY sequence DESC LIMIT 1',sid).first();
@@ -233,6 +244,7 @@ async function route(request,env){
   const sessionBank=s.practice_skill?originalBank.filter(item=>classifyItem(item).skill===s.practice_skill):originalBank;
   const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
+  if(s.drill_deadline&&s.drill_deadline<=iso())return stop('drill-time-limit');
   if(decision.stop)return stop(decision.reason);
   const calibrationsByUnit=s.mode==='assessment'?await sessionModels(env,s):undefined;
   let twinPool;
@@ -241,14 +253,14 @@ async function route(request,env){
    requireValue(previous&&previous.id===current?.id,'Choose a twin from the most recent saved answer.',409);
    const source=classifyItem(JSON.parse(previous.item_snapshot_json));
    const used=new Set(state.history.filter(h=>h.sessionId===sid).map(h=>h.itemId));
-   const twins=sessionBank.filter(q=>!used.has(q.id)&&(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)&&classifyItem(q).skill===source.skill);
+   const twins=sessionBank.filter(q=>(!s.drill_deadline||fluencyItem(q))&&!used.has(q.id)&&(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)&&classifyItem(q).skill===source.skill);
    const otherContexts=twins.filter(q=>classifyItem(q).context!==source.context);
    twinPool=otherContexts.length?otherContexts:twins;
    requireValue(twinPool.length,'You have used all the variants for this skill in this session. Choose Next question.',409);
   }
   const selectionBank=twinPool??(s.mode==='practice'&&s.practice_order==='interleaved'
    ?mixedPracticePool(sessionBank.filter(q=>(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)),state.history.filter(h=>h.sessionId===sid))
-   :sessionBank);
+   :s.drill_deadline?sessionBank.filter(fluencyItem):sessionBank);
   const exposed=s.mode==='assessment'?await all(env.DB,'SELECT DISTINCT pr.family_id FROM presentations pr JOIN sessions owner ON owner.id=pr.session_id WHERE owner.participant_id=? AND owner.course=?',p.id,s.course):[],selected=selectItem(selectionBank,state,{course:s.course,mode:s.mode,unit:s.unit_filter,topic:s.topic_filter,sessionId:sid,calibrationsByUnit,exposedFamilies:exposed.map(r=>r.family_id)});if(!selected)return stop('eligible-bank-exhausted');
   const {selection,parameters}=selected,id=uuid(),sequence=(current?.sequence??0)+1;
   const item={...selected.item,revision:await contentRevision(selected.item,selected.item.teaching)};

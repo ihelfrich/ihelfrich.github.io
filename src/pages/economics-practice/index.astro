@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Base from '../../layouts/EconomicsPractice.astro';
 import {courses,families} from '../../lib/econ-practice/index.mjs';
 import '../../styles/econ-practice.css';
 import '../../styles/econ-edition.css';
@@ -10,9 +10,9 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
 ---
 <Base title="Economics practice" description="Adaptive economics practice with original questions, worked explanations, and topic-level review.">
 <div class="econ-practice practice-edition" id="econ-app" data-api={api}>
- <PracticeCover title="Economics practice" description="Follow output, prices and employment through an economy. Choose a course to work through questions and review your reasoning." />
+ <PracticeCover title="Economics practice" description="Follow output, prices and employment through an economy. Choose a course to work through questions and review your reasoning."><a class="panel-link" href="#setup">Choose your practice</a></PracticeCover>
  <nav class="practice-course-nav" aria-label="Courses"><a href="/economics-practice/ap-macro/">AP Macroeconomics</a><a href="?course=ap-micro#setup">AP Microeconomics</a><a href="/economics-practice/curriculum/">Course directory</a></nav>
- <nav class="practice-course-nav" aria-label="Your learning"><a href="/economics-practice/review/">Spaced review</a><a href="/economics-practice/graphs/">Graph lab</a><a href="/economics-practice/mistakes/">Error notebook</a><a href="/economics-practice/progress/">Skill progress</a></nav>
+ <nav class="practice-course-nav" aria-label="Your learning"><a href="/economics-practice/review/">Spaced review</a><a href="/economics-practice/graphs/">Graph lab</a><a href="/economics-practice/offline/">Offline practice</a><a href="/economics-practice/mistakes/">Error notebook</a><a href="/economics-practice/progress/">Skill progress</a></nav>
  <PracticeTheme />
  <p id="connection-status" role="status">Connecting to the response service…</p>
  <noscript>This practice platform needs JavaScript to display questions and save answers.</noscript>
@@ -23,7 +23,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
   </div></fieldset>
   <div class="setup-grid">
    <label>All courses<select id="course">{Object.entries(courses).map(([id,c])=><option value={id} selected={id==='ap-macro'}>{c.name}{counts[id]<=60?' (Starter)':''}</option>)}</select></label>
-   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="mixed">Interleaved practice</option><option value="speed">Speed drill · five questions</option><option value="assessment">Diagnostic assessment</option></select></label>
+   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="mixed">Interleaved practice</option><option value="speed">90-second fluency drill</option><option value="assessment">Diagnostic assessment</option></select></label>
    <label>Coverage<select id="unit"><option value="0">All units</option></select></label>
   </div>
   <p id="course-count"></p>
@@ -36,7 +36,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
  </section>
  <section id="question-panel" hidden aria-labelledby="question-heading">
   <div class="question-meta"><span id="question-meta"></span><button id="finish" class="secondary">Finish session</button></div>
-  <h2 id="question-heading" tabindex="-1"></h2>
+  <h1 id="question-heading" tabindex="-1"></h1>
   <div id="question-sources"></div>
   <div id="figure"></div>
   <form id="answer-form"><fieldset id="answer-options"><legend>Your answer</legend></fieldset><fieldset id="confidence"><legend>How confident are you? <small>(optional)</small></legend>

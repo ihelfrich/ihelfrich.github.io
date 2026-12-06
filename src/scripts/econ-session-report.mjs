@@ -9,6 +9,7 @@ export function renderSessionReport(container,report){
  if(report.coverage){const c=report.coverage;container.append(node('p',`${c.answered} distinct questions answered; ${c.unanswered} shown without a submitted answer; ${c.presented} shown of ${c.planned} planned. The score above covers submitted attempts only, not unanswered or unpresented questions.`));}
  const terminalMessages={
   'precision-and-coverage':'This session ended because every required unit met its session-pinned calibrated precision and evidence thresholds. This stopping rule does not establish mastery.',
+  'drill-time-limit':'The 90-second fluency drill is complete. A question already on screen could be finished after time elapsed.',
   'maximum-length':'This session reached its maximum question count. Reaching the limit does not establish that the precision thresholds were met.',
   'session-length':'This session reached its fixed question count.',
   'eligible-bank-exhausted':'This session ended because no additional eligible questions remained. This does not establish that the precision thresholds were met.',

@@ -411,7 +411,7 @@ test('a five-question drill can request a distinct twin in the same session', as
  const service=setup();
  t.after(()=>service.env.DB.close());
  const p=await service.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
- const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'five'},p.token);
+ const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'five',skill:'ap-micro:opportunity-cost'},p.token);
  const route='/sessions/'+s.sessionId;
  let q=await service.call(route+'/next',{},p.token);
  const first=q.item;
@@ -423,4 +423,16 @@ test('a five-question drill can request a distinct twin in the same session', as
  }
  assert.equal(q.reason,'session-length');
  assert.equal((await service.call('/sessions',{course:'ap-micro',mode:'assessment',drill:'five'},p.token)).status,400);
+});
+
+test('the timed drill preserves the question on screen and stops issuing prompts at 90 seconds',async t=>{
+ const service=setup();t.after(()=>service.env.DB.close());
+ const p=await service.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'ninety-seconds'},p.token);
+ assert.equal(Date.parse(s.drillDeadline)-Date.parse(s.startedAt),90000);
+ const route='/sessions/'+s.sessionId,q=await service.call(route+'/next',{},p.token);
+ await service.env.DB.prepare('UPDATE sessions SET drill_deadline=? WHERE id=?').bind('2001-01-01T00:00:00Z',s.sessionId).run();
+ assert.equal((await service.call(route+'/next',{},p.token)).presentationId,q.presentationId);
+ assert.equal((await service.call(route+'/answers',answer(q),p.token)).countsTowardResult,true);
+ assert.equal((await service.call(route+'/next',{},p.token)).reason,'drill-time-limit');
 });

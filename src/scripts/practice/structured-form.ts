@@ -1,6 +1,6 @@
 import { mountGraph } from '../../../packages/practice-graphs/widget.ts';
 import {models} from '../../../packages/practice-graphs/models.ts';
-import {validStructured,formatField,type Activity,type Answer} from '../../lib/practice/structured.ts';
+import {validStructured,formatField,type Activity,type Answer} from '../../lib/practice/structured-core.ts';
 const readers=new WeakMap<HTMLElement,()=>Record<string,Answer>>();
 export function renderStructured(root:HTMLElement,item:{activity:Activity}){
   const doc=root.ownerDocument;

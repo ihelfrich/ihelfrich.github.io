@@ -3,7 +3,7 @@ import StudyHistory from '../../components/practice/StudyHistory.astro';
 export function getStaticPaths(){return ['_styleguide','review','mistakes','progress'].map(reference=>({params:{reference}}));}
 const view=Astro.params.reference as '_styleguide'|'review'|'mistakes'|'progress';
 const title={_styleguide:'Practice design reference',review:'Spaced review',mistakes:'Error notebook',progress:'Skill progress'}[view];
-import Base from '../../layouts/Base.astro';
+import Base from '../../layouts/EconomicsPractice.astro';
 import PracticeTheme from '../../components/practice/PracticeTheme.astro';
 import '../../styles/econ-practice.css';
 import '../../styles/econ-edition.css';
