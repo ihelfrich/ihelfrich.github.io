@@ -7,5 +7,8 @@ const { title, description } = Astro.props;
     <h1>{title}</h1><p>{description}</p>
     <slot />
   </div>
-  <img src="/economics-practice/art/port-city.webp" srcset="/economics-practice/art/port-city-small.webp 550w, /economics-practice/art/port-city.webp 960w" sizes="(max-width:680px) 95vw, 520px" width="960" height="480" alt="A researcher watches freight move between a dock, a train and the city beyond." fetchpriority="high" />
+  <picture>
+    <source type="image/avif" srcset="/economics-practice/art/port-city-480.avif 480w, /economics-practice/art/port-city-768.avif 768w, /economics-practice/art/port-city-960.avif 960w" sizes="(max-width:680px) 95vw, 520px" />
+    <img src="/economics-practice/art/port-city.webp" srcset="/economics-practice/art/port-city-small.webp 550w, /economics-practice/art/port-city.webp 960w" sizes="(max-width:680px) 95vw, 520px" width="960" height="480" alt="A researcher watches freight move between a dock, a train and the city beyond." fetchpriority="high" />
+  </picture>
 </header>
