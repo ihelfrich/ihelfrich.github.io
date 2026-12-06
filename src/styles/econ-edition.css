@@ -71,3 +71,5 @@
 .practice-edition .micro-plot .curve{stroke-width:3}
 .practice-edition .micro-plot details{overflow-x:auto}
 .practice-edition .micro-plot input{max-width:16rem}
+.practice-edition .micro-cover{grid-template-columns:1fr}
+.practice-edition .micro-cover img{grid-row:auto;display:block;width:100%;height:auto;min-height:0;border:0;border-top:var(--panel-border)}

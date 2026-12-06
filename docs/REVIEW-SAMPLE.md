@@ -8,7 +8,7 @@ The release distinguishes exact and approximate Fisher rates, limited and ample 
 
 ap-macro:u5-policy-objectives:08 · CED 5.1 · comparison
 
-Actual output is above potential. The legislature introduces a lump-sum surtax on current household income. The central bank wants total spending to decrease and proposes to raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.
+Actual output is above potential. The legislature introduces a lump-sum surtax on current household income. The central bank wants total spending to decrease. To that end, it raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.
 
 **Key.** How does the proposed monetary measure interact with the fiscal measure? — Reinforce the fiscal change / Predicted change in aggregate demand without magnitudes — Decrease
 
@@ -478,7 +478,7 @@ A lender financing a transit renewal contracts at a nominal rate of 17% for one 
 
 ap-macro:u5-policy-objectives:05 · CED 5.1 · comparison
 
-Actual output is above potential. The legislature funds additional drainage construction. The central bank wants total spending to decrease and proposes to raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.
+Actual output is above potential. The legislature funds additional drainage construction. The central bank wants total spending to decrease. To that end, it raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.
 
 **Key.** How does the proposed monetary measure interact with the fiscal measure? — Offset the fiscal change / Predicted change in aggregate demand without magnitudes — Cannot determine from the information given
 
@@ -774,7 +774,17 @@ In this hypothetical economy, renovation of rural clinics employs builders who p
 
 **Reasoning.** Unsold output enters unplanned inventories. Planned spending equals output minus the unplanned change, or 526 billion. At equilibrium, planned purchases absorb all output. The required output change is −(-16) / (1 − 0.5), bringing output to 542 billion.
 
-## 78. Draw the impact of a spending shock
+## 78. Read a labor-force transition from a household panel
+
+ap-macro:u2-back-to-search:02 · CED 2.3 · table-completion
+
+A household panel follows the same 520 working-age residents. Initially 310 are in the labor force, including 268 who are employed. In the next interview 12 people who had stopped looking have resumed active job search. They are available to work and have yet to find jobs. Everyone else keeps their original status. Find the change in participation in percentage points and the new unemployment rate.
+
+**Key.** Change in participation — 2.307692307692308 percentage points / New unemployment rate — 16.770186335403725 percent
+
+**Reasoning.** The labor force gains 12 people while the population stays at 520. The difference in participation rates is 100 times 12 divided by 520. The new labor force is 322. Subtract the 268 employed people to get the unemployed numerator.
+
+## 79. Draw the impact of a spending shock
 
 ap-macro:u3-demand-shift:03 · CED 3.1 · graph-shift
 
@@ -784,7 +794,7 @@ A change in expected future sales causes businesses throughout the economy to ca
 
 **Reasoning.** At a given price level, total planned purchases decrease. Aggregate demand shifts left. The new intersection lies below the original price level.
 
-## 79. Money growth and inflation
+## 80. Money growth and inflation
 
 ap-macro:quantity-theory:16 · CED 5.3 · numeric
 
@@ -794,7 +804,7 @@ Use the growth-rate approximation to MV = PY. Money grows 10%, velocity is const
 
 **Reasoning.** Approximate inflation = money growth + velocity growth − real output growth.
 
-## 80. Recover price levels from money and turnover
+## 81. Recover price levels from money and turnover
 
 ap-macro:u5-quantity-prices:16 · CED 5.3 · table-completion
 
@@ -804,7 +814,7 @@ A hypothetical central bank reports money balances of 130 billion and turnover o
 
 **Reasoning.** Nominal spending is 390 billion. Divide by 175 billion of real output. In year B money times velocity is 382.25 billion. Divide by year B real output. Divide the new price level by the old one, subtract one and multiply by 100. Use unrounded intermediate values.
 
-## 81. Currency conversion
+## 82. Currency conversion
 
 ap-macro:exchange:09 · CED 6.2 · numeric
 
@@ -814,7 +824,7 @@ The exchange rate is 2 domestic currency units per foreign unit. A foreign produ
 
 **Reasoning.** Multiply the foreign price by domestic currency units per foreign unit.
 
-## 82. Compare growth and the output gap
+## 83. Compare growth and the output gap
 
 ap-macro:u2-output-gap:08 · CED 2.7 · comparison
 
@@ -824,7 +834,7 @@ Actual real output rises from 328 to 333 billion. Potential output at the second
 
 **Reasoning.** Measure the change relative to the previous actual output. At that date subtract potential from actual, then scale by potential. The sign of the current gap determines the position even when actual output is increasing.
 
-## 83. Clear a limited-reserves money market
+## 84. Clear a limited-reserves money market
 
 ap-macro:u4-money-demand:11 · CED 4.5 · scenario-cluster
 
@@ -834,7 +844,7 @@ In a limited-reserves model, nominal money demand is M = 150 − 8i, where i is 
 
 **Reasoning.** Set the money stock equal to money demanded. The larger money stock clears at a lower nominal rate. Solve the same schedule for the new stock.
 
-## 84. Interest rates and capital flows
+## 85. Interest rates and capital flows
 
 ap-macro:capital-flows:01 · CED 6.6 · choice
 
@@ -844,7 +854,7 @@ Domestic real interest rates rise by 1 percentage points relative to foreign rat
 
 **Reasoning.** Higher relative returns attract financial capital, increasing demand for domestic currency under these assumptions.
 
-## 85. Size a purchase change to close an output gap
+## 86. Size a purchase change to close an output gap
 
 ap-macro:u3-close-purchases:02 · CED 3.8 · table-completion
 
@@ -854,7 +864,7 @@ In this hypothetical economy, replacement of corroded water mains employs pipefi
 
 **Reasoning.** Potential less actual output is 48 billion. The relevant multiplier is 2.5. Divide the required output change by the multiplier to get 19.2 billion.
 
-## 86. Balanced-budget multiplier
+## 87. Balanced-budget multiplier
 
 ap-macro:balanced-budget:07 · CED 3.2 · numeric
 
@@ -864,7 +874,7 @@ In a closed fixed-price economy with lump-sum taxes, unchanged autonomous invest
 
 **Reasoning.** The spending multiplier is 5 and the tax multiplier is −4. Equal changes therefore have net multiplier 1.
 
-## 87. Allocate a borrowing shock between savers and firms
+## 88. Allocate a borrowing shock between savers and firms
 
 ap-macro:u5-funds-displacement:15 · CED 5.5 · table-completion
 
@@ -874,7 +884,7 @@ In a closed loanable-funds market, private investment is I = 98 − 4r, saving i
 
 **Reasoning.** Equate saving with investment plus public borrowing before and after the change. The new real rate is 7.667%, compared with 8.333% initially. Private investment changes by −4 times the change in the real rate. Include any saving-intercept shift and the movement along saving induced by the new rate.
 
-## 88. Real versus nominal output
+## 89. Real versus nominal output
 
 ap-macro:deflator:02 · CED 2.6 · numeric
 
@@ -884,7 +894,7 @@ Nominal GDP is 1320 billion and the GDP deflator is 120 (base year = 100). What 
 
 **Reasoning.** Real GDP = nominal GDP / (deflator/100).
 
-## 89. Separate expectations from a labor-market movement
+## 90. Separate expectations from a labor-market movement
 
 ap-macro:u5-phillips-infer:10 · CED 5.2 · scenario-cluster
 
@@ -894,7 +904,7 @@ In a hypothetical expectations-augmented Phillips curve, inflation equals expect
 
 **Reasoning.** The unemployment gap is -1 percentage points. Apply the slope to this signed difference. Keep expectations and the natural rate fixed and substitute the new unemployment rate. An unemployment change at fixed expectations selects a different point along the same schedule.
 
-## 90. Returns and risk
+## 91. Returns and risk
 
 ap-macro:macro-capital-risk:01 · CED 6.6 · choice
 
@@ -904,7 +914,7 @@ A country’s interest rate rises, but investors also perceive a large increase 
 
 **Reasoning.** Capital-flow predictions that hold risk fixed cannot be applied without adjustment when risk changes substantially.
 
-## 91. Labor-force measurement
+## 92. Labor-force measurement
 
 ap-macro:unemployment:24 · CED 2.3 · numeric
 
@@ -914,7 +924,7 @@ There are 1590 employed people and 445 unemployed people actively seeking work. 
 
 **Reasoning.** Divide unemployed people by the labor force, employed plus unemployed, and multiply by 100.
 
-## 92. Trace a loan write-off through equity
+## 93. Trace a loan write-off through equity
 
 ap-macro:u4-loan-writeoff:04 · CED 4.4 · choice
 
@@ -924,7 +934,7 @@ For a regional commercial bank, reserves are 15 million, loans are 81 million an
 
 **Reasoning.** Assets sum to 121 million before any write-off. Debts to depositors and wholesale lenders sum to 98 million. Equity is the remainder after deducting liabilities and the loan loss, or 18 million.
 
-## 93. Trace exchange-rate pass-through to an export customer
+## 94. Trace exchange-rate pass-through to an export customer
 
 ap-macro:u6-export-price:05 · CED 6.5 · scenario-cluster
 
@@ -934,7 +944,7 @@ A U.S. seller keeps the dollar price of roasted coffee at 76 dollars. The exchan
 
 **Reasoning.** Divide the dollar sticker price by the dollars obtained from one euro. The sticker price in dollars stays fixed while the exchange rate changes. The foreign-currency price moves down, so quantity demanded moves in the opposite direction.
 
-## 94. Measure output per hour across two periods
+## 95. Measure output per hour across two periods
 
 ap-macro:u5-hourly-product:20 · CED 5.6 · table-completion
 
@@ -944,7 +954,7 @@ A water filtration cooperative records 468 physical units in 78 labor hours befo
 
 **Reasoning.** Divide the initial physical output by the hours used to produce it. Use the second period’s hours and output together. Compare the hourly output rates. More total output can coincide with lower hourly output.
 
-## 95. Labor-force measurement
+## 96. Labor-force measurement
 
 ap-macro:unemployment:12 · CED 2.3 · numeric
 
@@ -954,7 +964,7 @@ There are 1230 employed people and 265 unemployed people actively seeking work. 
 
 **Reasoning.** Divide unemployed people by the labor force, employed plus unemployed, and multiply by 100.
 
-## 96. Deficits and debt
+## 97. Deficits and debt
 
 ap-macro:debt:21 · CED 5.4 · numeric
 
@@ -964,7 +974,7 @@ Beginning public debt is 2000 billion. The annual budget deficit, including inte
 
 **Reasoning.** The deficit is a flow that adds to the debt stock. Do not add interest again when the deficit already includes it.
 
-## 97. Find a bank’s immediate lending capacity
+## 98. Find a bank’s immediate lending capacity
 
 ap-macro:u4-reserve-limit:14 · CED 4.4 · table-completion
 
@@ -974,7 +984,7 @@ In a textbook limited-reserves system, a rural savings bank has checkable deposi
 
 **Reasoning.** Apply the reserve ratio to existing deposits. After settlement, the new loan’s deposit has left. The bank must retain reserves against its original deposits.
 
-## 98. Read a price and quantity surprise
+## 99. Read a price and quantity surprise
 
 ap-macro:u3-inflation-signs:05 · CED 3.6 · error-spotting
 
@@ -984,7 +994,7 @@ In a hypothetical category-month for furniture, price is statistically indisting
 
 **Reasoning.** One surprise cannot be distinguished from zero. Its sign provides insufficient evidence for this classification. The method classifies unexpected comovement. More than one event can affect a category in the same month.
 
-## 99. Show public borrowing in the funds market
+## 100. Show public borrowing in the funds market
 
 ap-macro:u5-borrowing-graph:03 · CED 5.5 · graph-shift
 
@@ -993,13 +1003,3 @@ The treasury issues more debt to repair roads. Show the immediate change in a cl
 **Key.** Move the affected curves — Borrowing shifts right by 1 axis unit. Saving stays in its initial position. Funds per year (billions): 6 → 6.5. Real interest rate (%): 5.8 → 6.15. / Private investment — Decrease
 
 **Reasoning.** The public component changes aggregate borrowing demand at each real rate. Saving then responds to the new equilibrium rate. With a downward-sloping private investment schedule, the rate response moves firms along that schedule.
-
-## 100. Recover a short-run equilibrium and its output gap
-
-ap-macro:u3-equilibrium-read:04 · CED 3.5 · scenario-cluster
-
-A hypothetical planning office estimates the short-run schedules P = 236 − 1Y and P = Y − 54. P is a price index and Y is real GDP in billions. LRAS stands at Y = 165. Recover the equilibrium and output gap.
-
-**Key.** Short-run output — 145 billions / Equilibrium price level — 91 index points / Actual output minus potential output — -20 billions
-
-**Reasoning.** Set both inverse schedules equal. Output is (236 − (-54)) / 2 = 145 billion. Substitute output into SRAS to get 91 index points. The vertical LRAS line marks 165 billion. Subtract that benchmark from actual production.

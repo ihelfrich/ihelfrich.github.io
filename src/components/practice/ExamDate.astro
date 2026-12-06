@@ -1,0 +1,16 @@
+---
+interface Props {course:'ap-macro'|'ap-micro'}
+const {course}=Astro.props;
+const macro=course==='ap-macro';
+const date=macro?'2027-05-07':'2027-05-04';
+const label=macro?'Friday, May 7, 2027':'Tuesday, May 4, 2027';
+const url='https://apstudents.collegeboard.org/courses/'+(macro?'ap-macroeconomics':'ap-microeconomics')+'/assessment';
+---
+<p data-exam-date={date}>Regular AP exam · <time datetime={date}>{label}</time>, session 2. <span></span> <a href={url}>College Board exam schedule</a></p>
+<script>
+for(const node of document.querySelectorAll<HTMLElement>('[data-exam-date]')){
+ const today=new Date(),day=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+ const remaining=Math.round((Date.parse(node.dataset.examDate+'T00:00:00Z')-day)/86400000);
+ node.querySelector('span')!.textContent=remaining>1?remaining+' days to go.':remaining===1?'Tomorrow.':remaining===0?'Today.':'';
+}
+</script>

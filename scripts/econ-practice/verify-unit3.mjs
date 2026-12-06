@@ -7,7 +7,10 @@ const value=(prompt,pattern)=>{
 };
 export function checkUnit3(family,q){
  const text=q.prompt,expected={},f=family.replace(/^u3-/,'');
- if(['purchase-rounds','tax-rounds','balanced-package'].includes(f)){
+ if(f==='output-survey'){
+  const [low,dl,sl,middle,match,high,dh,sh,potential]=[...text.matchAll(/-?\d+(?:\.\d+)?/g)].map(m=>Number(m[0]));
+  assert.ok(low<middle&&middle<high&&dl>sl&&dh<sh);expected.gdp=match;expected.gap=match-potential;
+ }else if(['purchase-rounds','tax-rounds','balanced-package'].includes(f)){
   const purchases=value(text,/purchases change by (-?[\d.]+) billion/),taxes=value(text,/taxes change by (-?[\d.]+) billion/);
   const c=value(text,/spend ([\d.]+) cents of each/)/100;
   expected.initial=purchases-c*taxes;

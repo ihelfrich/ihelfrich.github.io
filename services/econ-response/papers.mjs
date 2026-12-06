@@ -2,7 +2,7 @@ import {retiredItems} from './item-quality.mjs';
 import {BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
 import {freeResponse,freeById,publicFRQ} from '../../content/practice/ap-macro/free-response/index.mjs';
-import {models,gradeShifts} from '../../packages/practice-graphs/models.ts';
+import {models,gradeShifts,gradeEquilibriumPoint} from '../../packages/practice-graphs/models.ts';
 import {all,query,requireValue,iso,hash} from './common.mjs';
 const uuidPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const publicMC=({id,unit,prompt,options,sources})=>({id,unit,prompt,options,sources});
@@ -30,9 +30,18 @@ function validWriting(item,value){
   const entry=value['p'+i];
   if(!entry||typeof entry!=='object'||Array.isArray(entry)||typeof entry.text!=='string'||entry.text.length>4000)return false;
   if(!part.graph)return Object.keys(entry).length===1;
-  const curves=models[part.graph.model].curves;
-  return Object.keys(entry).length===2&&entry.shifts&&typeof entry.shifts==='object'&&Object.keys(entry.shifts).length===curves.length&&curves.every(c=>Number.isInteger(entry.shifts[c.id])&&Math.abs(entry.shifts[c.id])<=3);
+  const model=models[part.graph.model],curves=model.curves,point=entry.point;
+  if(point!==undefined&&(!point||typeof point!=='object'||Array.isArray(point)||Object.keys(point).length!==3||
+    !Number.isFinite(point.x)||point.x<0||point.x>model.xMax||!Number.isFinite(point.y)||point.y<0||point.y>model.yMax||
+    typeof point.label!=='string'||!point.label.trim()||point.label.length>12))return false;
+  return Object.keys(entry).every(k=>['text','shifts','point'].includes(k))&&entry.shifts&&typeof entry.shifts==='object'&&Object.keys(entry.shifts).length===curves.length&&curves.every(c=>Number.isInteger(entry.shifts[c.id])&&Math.abs(entry.shifts[c.id])<=3);
  });
+}
+function gradeDiagram(graph,entry){
+ const model=models[graph.model],shiftCorrect=!!entry&&gradeShifts(model,entry.shifts,graph.shift).correct;
+ if(!graph.point)return {graphCorrect:shiftCorrect};
+ const pointCorrect=!!entry&&gradeEquilibriumPoint(model,entry.shifts,entry.point,graph.point.label,graph.point.tolerance);
+ return {graphCorrect:shiftCorrect&&pointCorrect,shiftCorrect,pointCorrect};
 }
 function review(snapshot,answers,marks){
  const byId=new Map(answers.map(a=>[a.item_id,JSON.parse(a.answer)]));
@@ -40,8 +49,8 @@ function review(snapshot,answers,marks){
   key:item.options[item.answerIndex],explanation:item.explanation,selectedRationale:item.rationales[item.options[value]]};});
  const frq=snapshot.frq.map(item=>{
   const response=byId.get(item.id),own=marks.find(m=>m.item_id===item.id);
-  return {id:item.id,pitfall:item.pitfall,marks:own?JSON.parse(own.marks):null,parts:item.parts.map((part,i)=>({
-   ask:part.ask,criteria:part.criteria,...(part.graph?{graphCorrect:!!response&&gradeShifts(models[part.graph.model],response['p'+i].shifts,part.graph.shift).correct}:{}),
+  return {id:item.id,pitfall:item.pitfall,sources:item.sources??[],marks:own?JSON.parse(own.marks):null,parts:item.parts.map((part,i)=>({
+   ask:part.ask,criteria:part.criteria,...(part.graph?gradeDiagram(part.graph,response?.['p'+i]):{}),
   }))};
  });
  return {mc,frq};
@@ -133,7 +142,7 @@ export async function papers(request,db,participant,path,body){
   requireValue(stored,'Only a submitted response can receive points.',409);
   const response=JSON.parse(stored.answer);let offset=0;
   for(const [i,part] of item.parts.entries()){
-   if(part.graph)b.marks[offset]=gradeShifts(models[part.graph.model],response['p'+i].shifts,part.graph.shift).correct;
+   if(part.graph)b.marks[offset]=gradeDiagram(part.graph,response['p'+i]).graphCorrect;
    else if(!response['p'+i].text.trim())for(let j=0;j<part.criteria.length;j++)b.marks[offset+j]=false;
    offset+=part.criteria.length;
   }

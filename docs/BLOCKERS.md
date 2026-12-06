@@ -22,3 +22,15 @@ NotebookLM completed the bakery illustration. Two attempts at an illustrated Spi
 ## Release verification on assistive technology
 
 The December 5 local checks exercise keyboard-only completion, an accessibility-tree reading of a manipulated graph, reduced motion, phone-width rendering and axe. A human VoiceOver or TalkBack pass on a physical phone remains open. The local mobile audit does not certify every WCAG 2.2 AA criterion. Keep the public release gate open for that review while other phases proceed.
+
+
+## Decisions and checks before production
+
+| Owner or environment | Open work | Evidence already available |
+|---|---|---|
+| Dr. Helfrich | Review the [100-item spot check](REVIEW-SAMPLE.md) and record any changes to the [economic conventions](ap-conventions.md). | Reproducible sample covers 55 families. The local validator checks every item. |
+| Physical-device reviewer | Use VoiceOver or TalkBack to complete a session on a phone, change a curve and label an equilibrium, inspect its data table, and navigate the results. Record device, OS, reader, failures and retest. | Keyboard-only completion, browser accessibility-tree checks and the [axe audit](econ-practice/audits/mobile-accessibility.json) passed locally. |
+| Repository owner | Authorize the branch push and draft pull request so GitHub can run the checks on this revision. Authorize production deployment separately. | The branch includes both review and main workflows. |
+| Deployment operator and test-account holder | Back up production D1, verify a restore, then check authorized Google sign-in, optional anonymous history linking, and an existing receipt on the version-matched deployment. | The current public health endpoint reports the older edition. The local database rehearsal and synthetic account tests passed. |
+
+The candidate uses an original illustrated print-shop case for Micro. Its monopoly question asks the student to locate output where marginal revenue equals marginal cost and read the posted price from the demand curve.

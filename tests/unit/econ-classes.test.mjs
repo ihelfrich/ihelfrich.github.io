@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
 import {createLocalDB} from '../../services/econ-response/local-db.mjs';
 import {issueCredential} from '../../services/econ-response/auth.mjs';
+import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
 import worker from '../../services/econ-response/worker.mjs';
 import {CONSENT_VERSION} from '../../services/econ-response/common.mjs';
 test('a tutor can teach only their roster, and the heatmap excludes private work and unfinished diagnostics',async t=>{
@@ -55,9 +56,16 @@ test('a tutor can teach only their roster, and the heatmap excludes private work
  assert.equal((await call('/papers',examData,student)).id,paper.id);
  assert.equal((await call('/papers',{...examData,id:crypto.randomUUID()},student)).status,409);
  const examRoster=await call('/classes/'+macro.id,null,a);assert.equal(examRoster.examAttempts.length,1);
+ assert.equal(examRoster.examAttempts[0].mcCorrect,null);
+ const card=examForms()[0].mc.find(item=>item.id===paper.mc[0].id);
+ const response={item:card.id,eventId:crypto.randomUUID(),revision:1,value:card.answerIndex};
+ assert.equal((await call('/papers/'+paper.id+'/answers',response,student)).status,200);
  assert.equal((await call('/classes',null,student)).exams[0].id,exam.examId);
  await DB.prepare('UPDATE paper_attempts SET due_at=? WHERE id=?').bind('2000-01-01T00:00:00Z',paper.id).run();
  assert.equal((await call('/papers/'+paper.id,null,student)).stage,'complete');
+ const finishedRoster=await call('/classes/'+macro.id,null,a);
+ assert.equal(finishedRoster.examAttempts[0].mcCorrect,1);
+ assert.equal(finishedRoster.examAttempts[0].mcPossible,60);
  const rot=await call(g+'/rotate',{},a);assert.notEqual(rot.code,group.code);
  assert.equal((await call('/classes/join',{code:group.code,shareAssigned:true},other)).status,404);
  await call(g+'/leave',{},student);assert.equal((await call(g,null,a)).students.length,0);assert.equal((await call('/assignments',null,student)).assignments.length,0);

@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/EconomicsPractice.astro';
 import MinimumWageStudy from '../../../components/practice/MinimumWageStudy.astro';
-import PracticeCover from '../../../components/practice/PracticeCover.astro';
+import ExamDate from '../../../components/practice/ExamDate.astro';
 import PracticeTheme from '../../../components/practice/PracticeTheme.astro';
 import {courses} from '../../../lib/econ-practice/curriculum.mjs';
 import {microModels} from '../../../../packages/practice-graphs/micro-models.ts';
@@ -10,9 +10,13 @@ import '../../../styles/econ-edition.css';
 ---
 <Base title="AP Microeconomics practice" description="Practice price theory, graph production costs, and measure how policy changes surplus.">
 <div class="econ-practice practice-edition">
-<PracticeCover title="AP Microeconomics" description="A ticket tax drives a wedge between what a buyer pays and what a seller keeps. Follow the money, then measure the value of the trips people give up."><a class="panel-link" href="/economics-practice/?course=ap-micro#setup">Practice across units</a></PracticeCover>
+<header class="practice-cover micro-cover">
+<div class="cover-copy"><h1>AP Microeconomics</h1><p>The poster shop has one press. A second print run takes more ink, paper and time. Which costs keep running when the press stops?</p>
+<a class="panel-link" href="/economics-practice/?course=ap-micro#setup">Practice across units</a> <a href="#micro-lab">Explore the print shop’s costs</a></div>
+<img src="/economics-practice/art/print-shop.webp" srcset="/economics-practice/art/print-shop-small.webp 600w, /economics-practice/art/print-shop.webp 1250w" sizes="(max-width: 740px) 96vw, 920px" width="1250" height="426" alt="An illustrator holds one comet print, feeds the printing press, and watches a colleague sell posters from a full stack." fetchpriority="high" />
+</header>
 <PracticeTheme/>
-<h2>Choose a unit</h2>
+<ExamDate course="ap-micro"/><h2>Choose a unit</h2>
 <ol class="practice-unit-list">{courses['ap-micro'].units.map((name,i)=><li><small>Unit {i+1}</small><h3><a href={'/economics-practice/?course=ap-micro&unit='+(i+1)+'#setup'}>{name}</a></h3></li>)}</ol>
 <section aria-labelledby="micro-lab"><h2 id="micro-lab">Market graph lab</h2>
 <p>Choose a hypothetical market and change its costs or taxes. Use the graph or read the same schedules and outcomes in the tables.</p>

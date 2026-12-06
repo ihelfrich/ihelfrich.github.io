@@ -1,0 +1,25 @@
+{
+  "scope": "New temporary synthetic SQLite database, online snapshot and isolated restore. No production data.",
+  "legacyBank": "2026.10.13.35",
+  "baselineSchema": "0014_stopping_policy_immutable.sql",
+  "applied": [
+    "0015_answer_confidence.sql",
+    "0016_practice_review.sql",
+    "0017_archive_pages.sql",
+    "0018_exam_attempts.sql",
+    "0019_offline_packs.sql",
+    "0020_profile_privacy.sql",
+    "0021_teaching_classes.sql",
+    "0022_item_quality.sql",
+    "0023_skipped_presentations.sql"
+  ],
+  "ledgerRows": 1,
+  "matchingPayloadHash": true,
+  "matchingQuestionSnapshot": true,
+  "archivedQuestionRead": true,
+  "confidenceDefault": null,
+  "foreignKeyViolations": 0,
+  "integrity": "ok",
+  "originalDatabaseUntouched": true,
+  "recoveryMs": 13
+}

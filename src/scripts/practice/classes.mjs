@@ -41,10 +41,15 @@ function showReport(){
  for(const task of report.tasks){const missing=report.students.filter(s=>!s.started.includes(task.id)).map(s=>s.email);root.append(el('p',task.title+' · due '+new Date(task.closes_at).toLocaleString()+'. '+(missing.length?'Not started: '+missing.join(', '):report.students.length?'Everyone has started.':'No students enrolled.')));}
  for(const exam of report.exams){
   root.append(el('h4',exam.title+' · full practice exam'));
-  const roster=table('Exam attempts',['Student','Status','Reviewed rubric points']);
+  const roster=table('Exam attempts',['Student','Attempt','Status','Multiple choice','Written self-score']);
   for(const student of report.students){
    const attempts=report.examAttempts.filter(a=>a.class_exam_id===exam.id&&a.participant_id===student.id);
-   row(roster.body,[student.email,attempts.length?attempts.map(a=>a.stage==='complete'||Date.parse(a.due_at)<=Date.now()?'Complete':a.stage==='mc'?'Multiple choice':a.stage==='frq'?'Writing':'Between sections').join(', '):'Not started',attempts.reduce((sum,a)=>sum+(a.rubricPointsReviewed??0),0)]);
+   if(!attempts.length)row(roster.body,[student.email,'—','Not started','—','—']);
+   for(const [i,a] of attempts.entries()){
+    const stage=a.stage==='complete'?'Complete':Date.parse(a.due_at)<=Date.now()?'Time expired':a.stage==='mc'?'Multiple choice':a.stage==='frq'?'Writing':'Between sections';
+    row(roster.body,[student.email,i+1,stage,a.mcCorrect==null?'—':a.mcCorrect+' / '+a.mcPossible,
+      a.rubricPointsReviewed?a.rubricPointsEarned+' / '+a.rubricPointsReviewed+' reviewed points':'Awaiting rubric review']);
+   }
   }root.append(roster.out);
  }
  const skillKeys=ranked(report.skills).map(([id])=>id);

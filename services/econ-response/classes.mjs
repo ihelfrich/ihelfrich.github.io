@@ -22,8 +22,13 @@ async function dashboard(db,group){
  const started=await all(db,`SELECT s.participant_id AS id,s.assignment_id AS assignmentId,count(*) AS sessions FROM sessions s JOIN assignments a ON a.id=s.assignment_id JOIN teaching_members m ON m.participant_id=s.participant_id AND m.class_id=a.class_id WHERE a.class_id=? GROUP BY s.participant_id,s.assignment_id`,group.id);
  const exams=await all(db,'SELECT id,title,template,opens_at,closes_at,max_attempts FROM class_exams WHERE class_id=? ORDER BY created_at DESC',group.id);
  const examAttempts=await all(db,`SELECT p.id,p.class_exam_id,p.participant_id,p.stage,p.due_at,p.completed_at,
- (SELECT SUM(json_array_length(m.marks)) FROM paper_self_scores m WHERE m.attempt_id=p.id) AS rubricPointsReviewed
- FROM paper_attempts p JOIN class_exams e ON e.id=p.class_exam_id JOIN teaching_members m ON m.participant_id=p.participant_id AND m.class_id=e.class_id WHERE e.class_id=?`,group.id);
+ (SELECT SUM(json_array_length(m.marks)) FROM paper_self_scores m WHERE m.attempt_id=p.id) AS rubricPointsReviewed,
+ (SELECT SUM(entry.value) FROM paper_self_scores m,json_each(m.marks) entry WHERE m.attempt_id=p.id) AS rubricPointsEarned,
+ CASE WHEN p.stage='complete' THEN (SELECT COUNT(*) FROM json_each(p.snapshot,'$.mc') card
+    JOIN paper_answers a ON a.attempt_id=p.id AND a.item_id=json_extract(card.value,'$.id')
+    WHERE json_extract(a.answer,'$')=json_extract(card.value,'$.answerIndex')) END AS mcCorrect,
+ json_array_length(p.snapshot,'$.mc') AS mcPossible
+ FROM paper_attempts p JOIN class_exams e ON e.id=p.class_exam_id JOIN teaching_members m ON m.participant_id=p.participant_id AND m.class_id=e.class_id WHERE e.class_id=? ORDER BY p.created_at,p.id`,group.id);
  const people=new Map(members.map(m=>[m.id,{...m,started:[],skills:{},activeMs:0,assisted:0,answered:0,confidence:{},mistakes:[]}]));
  for(const r of started)people.get(r.id)?.started.push(r.assignmentId);
  const skills={},misconceptions={};

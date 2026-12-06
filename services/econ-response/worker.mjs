@@ -188,7 +188,7 @@ async function route(request,env){
   try{await env.DB.batch(statements);}catch(error){if(String(error.message).includes('json_valid'))requireValue(false,'Calibration release changed while starting. Please retry.',409);throw error;}
   return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION,...(b.drill?{drill:b.drill,startedAt:at,drillDeadline}:{})};
  }
- const match=path.match(/^\/sessions\/([a-f0-9-]{36})\/(next|answers|hint|complete|report)$/);requireValue(match,'Unknown route.',404);
+ const match=path.match(/^\/sessions\/([a-f0-9-]{36})\/(next|answers|hint|skip|complete|report)$/);requireValue(match,'Unknown route.',404);
  const [,sid,action]=match,s=await ownSession(env,p,sid);
  if(action==='report'&&method==='GET'){
   const rows=await all(env.DB,'SELECT r.*,p.item_snapshot_json,p.sequence FROM responses r JOIN presentations p ON p.id=r.presentation_id WHERE r.session_id=? ORDER BY p.sequence,r.attempt_number',sid);
@@ -233,6 +233,17 @@ async function route(request,env){
  }
  if(action==='next'&&s.terminal_reason&&!s.completed_at)return {done:true,reason:s.terminal_reason};
  requireValue(!s.completed_at,'Session is complete.',409);requireValue(s.expires_at>iso(),'Session expired.',409);
+ if(action==='skip'){
+  const b=await body(request);requireValue(typeof b.presentationId==='string'&&!s.offline_pack,'Choose an online presentation to skip.');
+  const chosen=await query(env.DB,'SELECT skipped_at FROM presentations WHERE id=? AND session_id=?',b.presentationId,sid).first();
+  requireValue(chosen,'Presentation not found.',404);if(chosen.skipped_at)return {skipped:true};
+  const result=await query(env.DB,`UPDATE presentations SET skipped_at=? WHERE id=? AND session_id=?
+   AND sequence=(SELECT MAX(sequence) FROM presentations WHERE session_id=?)
+   AND NOT EXISTS(SELECT 1 FROM responses WHERE presentation_id=?)
+   AND EXISTS(SELECT 1 FROM sessions WHERE id=? AND completed_at IS NULL AND terminal_reason IS NULL AND expires_at>?)`,
+   iso(),b.presentationId,sid,sid,b.presentationId,sid,iso()).run();
+  requireValue(result.meta.changes===1,'Only the current unanswered question can be skipped.',409);return {skipped:true};
+ }
  if(action==='hint'){
   requireValue(s.mode==='practice','Hints are unavailable during assessments.',403);const b=await body(request);
   const pr=await query(env.DB,'SELECT * FROM presentations WHERE id=? AND session_id=?',b.presentationId,sid).first();requireValue(pr,'Presentation not found.',404);
@@ -250,14 +261,15 @@ async function route(request,env){
   const options=request.body?await body(request):{};
   if(options.twinOf!==undefined)requireValue(s.mode==='practice'&&typeof options.twinOf==='string','Twins are available after a practice answer.',403);
   const current=await query(env.DB,'SELECT * FROM presentations WHERE session_id=? ORDER BY sequence DESC LIMIT 1',sid).first();
-  if(current){const answered=await query(env.DB,'SELECT event_id FROM responses WHERE presentation_id=? LIMIT 1',current.id).first();if(!answered)return {presentationId:current.id,item:publicItem(JSON.parse(current.item_snapshot_json)),sequence:current.sequence};}
+  if(current&&!current.skipped_at){const answered=await query(env.DB,'SELECT event_id FROM responses WHERE presentation_id=? LIMIT 1',current.id).first();if(!answered)return {presentationId:current.id,item:publicItem(JSON.parse(current.item_snapshot_json)),sequence:current.sequence};}
   // Continue with the immutable bank selected when the session was created.
   if(s.bank_version===BANK_VERSION)await ensureCurrentBank(env.DB);
   const originalBank=await archivedBank(env.DB,s.bank_version,s.course);
   const selectedSkills=s.skill_set?JSON.parse(s.skill_set):s.practice_skill?[s.practice_skill]:[];
-  const excluded=s.item_exclusions?new Set(JSON.parse(s.item_exclusions)):null;
-  const sessionBank=originalBank.filter(item=>(!excluded||!excluded.has(item.id))&&(!selectedSkills.length||selectedSkills.includes(classifyItem(item).skill)));
-  const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
+  const skipped=await all(env.DB,'SELECT item_id FROM presentations WHERE session_id=? AND skipped_at IS NOT NULL',sid);
+  const excluded=new Set([...(s.item_exclusions?JSON.parse(s.item_exclusions):[]),...skipped.map(r=>r.item_id)]);
+  const sessionBank=originalBank.filter(item=>!excluded.has(item.id)&&(!selectedSkills.length||selectedSkills.includes(classifyItem(item).skill)));
+  const stop=async reason=>{const result=await query(env.DB,`UPDATE sessions SET terminal_reason=? WHERE id=? AND participant_id=? AND completed_at IS NULL AND terminal_reason IS NULL AND (SELECT COALESCE(MAX(sequence),0) FROM presentations WHERE session_id=?)=? AND NOT EXISTS (SELECT 1 FROM presentations pr WHERE pr.session_id=? AND pr.skipped_at IS NULL AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id))`,reason,sid,p.id,sid,current?.sequence??0,sid).run();requireValue(result.meta.changes===1,'Session changed while deciding whether to finish. Retry.',409);return {done:true,reason};};
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
   if(s.drill_deadline&&s.drill_deadline<=iso())return stop('drill-time-limit');
   if(decision.stop)return stop(decision.reason);

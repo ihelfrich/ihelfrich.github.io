@@ -485,3 +485,18 @@ test('the editorial queue ingests flags, reports first-response distractors and 
  await h.call('/admin/item-quality/decision',{...decision,retired:false,rationale:'Editorial review confirms the original interpretation.'},admin);
  assert.equal((await h.call('/sessions',params,p.token)).status,200);
 });
+test('a skipped question advances once, stays unanswered and earns no mastery or diagnostic credit',async()=>{
+ const t=setup();try{
+  const {p,s,next}=await enrolled(t,'assessment'),url='/sessions/'+s.sessionId;
+  const first={presentationId:next.presentationId};
+  assert.equal((await t.call(url+'/skip',first,p.token)).skipped,true);
+  const again=await t.call(url+'/next',{},p.token);
+  assert.notEqual(again.item.id,next.item.id);assert.equal(again.sequence,2);
+  assert.equal((await t.call(url+'/skip',first,p.token)).skipped,true);
+  assert.equal((await t.call(url+'/next',{},p.token)).presentationId,again.presentationId);
+  await t.call(url+'/answers',answer(again),p.token);
+  assert.equal((await t.call(url+'/skip',{presentationId:again.presentationId},p.token)).status,409);
+  await t.call(url+'/complete',{},p.token);const result=await t.call(url+'/report',null,p.token);
+  assert.equal(result.coverage.unanswered,1);assert.equal(result.rows.length,1);assert.equal(result.rows[0].presentationId,again.presentationId);
+ }finally{t.env.DB.close();}
+});

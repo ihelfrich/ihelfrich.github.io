@@ -71,6 +71,46 @@
         "audits/bank-structure.json"
       ],
       "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.classroom-rehearsal",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/classroom-rehearsal.json",
+      "kind": "result",
+      "title": "Classroom concurrency and response receipt replay",
+      "summary": "One synthetic classroom of 24 learners against the local Worker and D1 emulator. All 72 retried answers retrieved the same receipts.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "release verification"
+      ],
+      "limits": [
+        "Synthetic local test only. Production capacity and recovery require independent checks."
+      ],
+      "evidence": [
+        "audits/classroom-rehearsal.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.recovery-rehearsal",
+      "project": "economics-practice-redesign-audit",
+      "path": "audits/recovery-rehearsal.json",
+      "kind": "result",
+      "title": "Economics Practice migration and restore rehearsal",
+      "summary": "Synthetic October ledger restored into an isolated database and migrated through schema 0023. Prior receipt and question survive.",
+      "status": "local_numerical_checks_passed",
+      "facets": [
+        "Economics Practice",
+        "release verification"
+      ],
+      "limits": [
+        "Synthetic local test only. Production capacity and recovery require independent checks."
+      ],
+      "evidence": [
+        "audits/recovery-rehearsal.json"
+      ],
+      "depends_on": []
     }
   ]
 }

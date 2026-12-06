@@ -60,7 +60,9 @@ jobs:
           npm run check:calculus
           npm run check:ols
           npm run check:econ-practice
+          npm run lint:practice
           npm run check:practice-foundations
+          node scripts/econ-practice/rehearse-recovery.mjs
       - name: Verify economics Worker startup and D1 response workflow
         timeout-minutes: 3
         run: |
@@ -74,6 +76,7 @@ jobs:
             sleep 1
           done
           node scripts/econ-practice/verify-local-worker.mjs
+          node scripts/econ-practice/classroom-rehearsal.mjs
       - name: Verify ocean calculations, coastal retrieval, and scientific release files
         run: |
           node --test tests/unit/hidden-rivers*.test.mjs tests/unit/water-atlas.test.mjs tests/unit/dye-tank*.test.mjs

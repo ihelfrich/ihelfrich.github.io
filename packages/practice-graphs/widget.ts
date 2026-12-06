@@ -21,7 +21,7 @@ function equation(c:Curve){
   if(c.kind==='vertical')return 'x = '+number(c.at);
   return 'y = '+number(c.intercept)+(c.slope>=0?' + ':' − ')+number(Math.abs(c.slope))+'x'+(c.kind==='cycle'?' + '+number(c.amplitude)+' sin(πx/3)':'');
 }
-export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},onChange?:(s:Shifts)=>void) {
+export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},onChange?:(s:Shifts)=>void,options:{annotation?:Annotation;hideEquilibrium?:boolean}={}) {
   const model=models[modelKey];if(!model)throw new Error('Unknown economic graph');
   let shifts={...initial};
   const chart=document.createElementNS(ns,'svg');chart.setAttribute('viewBox',`0 0 ${W} ${H}`);chart.setAttribute('role','img');
@@ -29,7 +29,7 @@ export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},on
   const controls=html('fieldset'),legend=html('legend','Shift a curve');controls.append(legend);
   const details=html('details'),table=html('table');details.append(html('summary','Graph data and equations'),table);
   const x=(v:number)=>L+v/model.xMax*(W-L-R),y=(v:number)=>H-B-v/model.yMax*(H-B-T);
-  let annotation:Annotation|undefined;
+  let annotation:Annotation|undefined=options.annotation;
   const marks=html('fieldset'), markLegend=html('legend','Label a point');
   marks.append(markLegend);
   function coordinate(axis:string,max:number) {
@@ -41,17 +41,18 @@ export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},on
   pointName.maxLength=12;pointName.value='E';nameLabel.append(pointName);marks.append(nameLabel);
   const mark=html('button','Place point');mark.type='button';mark.className='secondary';marks.append(mark);
   const notice=html('p');notice.setAttribute('role','status');marks.append(notice);
+  if(annotation){pointX.value=String(annotation.x);pointY.value=String(annotation.y);pointName.value=annotation.label;}
   mark.addEventListener('click',()=>{
     const xx=pointX.valueAsNumber,yy=pointY.valueAsNumber,name=pointName.value.trim();
     if(!name||!Number.isFinite(xx)||!Number.isFinite(yy)||xx<0||xx>model.xMax||yy<0||yy>model.yMax){
       notice.textContent='Enter a label and coordinates within the axes.';return;
     }
-    annotation={x:xx,y:yy,label:name};draw();
+    annotation={x:xx,y:yy,label:name};draw();onChange?.({...shifts});
     notice.textContent=name+' marked at ('+number(xx)+', '+number(yy)+').';
   });
   const sliders=new Map<string,HTMLInputElement>();
   function draw(){
-    const summaryText=describe(model,shifts);
+    const summaryText=describe(model,shifts,!options.hideEquilibrium);
     chart.setAttribute('aria-label',model.title+'. '+summaryText);
     chart.replaceChildren(shape('title',{},model.title),shape('desc',{},summaryText));
     chart.append(shape('path',{d:`M${L} ${T} V${H-B} H${W-R}`,class:'axis'}));
@@ -92,7 +93,7 @@ export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},on
       slider.setAttribute('aria-valuetext',curve.label+', '+slider.value+' from the initial position');
     }
     const eq=equilibrium(model,shifts);
-    if(eq){chart.append(shape('circle',{cx:x(eq.x),cy:y(eq.y),r:4,class:'equilibrium-dot'}));
+    if(eq&&!options.hideEquilibrium){chart.append(shape('circle',{cx:x(eq.x),cy:y(eq.y),r:4,class:'equilibrium-dot'}));
       const row=html('tr');row.append(html('th',modelKey==='phillips'?'At natural unemployment':'Equilibrium'),html('td','Intersection'),html('td',number(eq.x)),html('td',number(eq.y)));body.append(row);}
     if(annotation){
       const {label,x:xx,y:yy}=annotation;
@@ -123,5 +124,5 @@ export function mountGraph(root:HTMLElement,modelKey:string,initial:Shifts={},on
   });
   const end=()=>{drag=undefined;};chart.addEventListener('pointerup',end);chart.addEventListener('pointercancel',end);
   root.replaceChildren(html('p',model.note),chart,controls,reset,marks,summary,details);draw();
-  return {read:()=>({...shifts})};
+  return {read:()=>({...shifts}),readPoint:()=>annotation?{...annotation}:undefined};
 }

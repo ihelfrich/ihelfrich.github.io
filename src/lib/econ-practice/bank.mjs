@@ -1,7 +1,7 @@
 import {addMicroTeaching} from '../../../content/practice/ap-micro/teaching.mjs';
 import {addLegacyTeaching} from '../../../content/practice/ap-macro/legacy-teaching.mjs';
 import {microTopics} from './curriculum.mjs';
-export const BANK_VERSION='2026.12.06.economics.1';
+export const BANK_VERSION='2026.12.06.economics.3';
 export const families=[];
 const num=x=>Number(x.toFixed(3));
 const fmt=x=>Number.isInteger(x)?String(x):String(num(x));

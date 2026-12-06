@@ -40,7 +40,7 @@ test('exam answers have idempotent receipts, section deadlines and owner-scoped 
  assert.equal((await call(url+'/answers',{...payload,revision:2,eventId:crypto.randomUUID()},token)).status,409);
  const written=await call(url+'/advance',{from:'break'},token);assert.equal(written.frq.length,3);assert.equal(written.review,undefined);
  const q=written.frq[0];assert.equal(q.pitfall,undefined);assert.equal(q.parts[0].criteria,undefined);
- const ans=Object.fromEntries(q.parts.map(p=>[p.id,p.model?{text:'',shifts:{ad:0,sras:-2,lras:0}}:{text:'My explanation.'}]));
+ const ans=Object.fromEntries(q.parts.map(p=>[p.id,p.model?{text:'',shifts:{ad:0,sras:-2,lras:0},point:{x:5,y:7,label:'E1'}}:{text:'My explanation.'}]));
  const event={item:q.id,eventId:crypto.randomUUID(),revision:1,value:ans};assert.equal((await call(url+'/answers',event,token)).status,200);
  assert.equal((await call(url+'/marks',{item:q.id,marks:Array(q.points).fill(true)},token)).status,409);
  const finished=await call(url+'/advance',{from:'frq'},token);assert.equal(finished.review.frq[0].parts[0].graphCorrect,true);

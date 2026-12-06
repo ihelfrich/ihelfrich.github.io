@@ -159,19 +159,27 @@ for (const kind of ['exams', 'free-response']) {
     }
     const writtenPart=page.getByLabel('Your response',{exact:true}).first();
     const answer = kind === 'free-response' ? 'The rehearsal is the forgone use.' : 'My explanation for part A.';
+    if(kind==='exams'){
+      const panel=page.locator('#paper-work .graph-widget').first();
+      const shift=panel.getByRole('slider',{name:/SRAS/});await shift.focus();await page.keyboard.press('ArrowLeft');
+      await panel.getByRole('spinbutton').nth(0).fill('5.5');await panel.getByRole('spinbutton').nth(1).fill('6.6');
+      await panel.getByLabel('Point label').fill('E1');await panel.getByRole('button',{name:'Place point'}).click();
+    }
     await writtenPart.fill(answer);
     await page.getByRole('button',{name:'Save answer',exact:true}).click();
     await page.getByText('Answer saved to your profile.',{exact:true}).waitFor();
     await page.reload();
     await page.locator('#paper-resume button').first().click();
     assert.equal(await writtenPart.inputValue(), answer);
+    if(kind==='exams')assert.equal(await page.getByLabel('Point label').first().inputValue(),'E1');
     assert.equal(await page.getByRole('button',{name:'Save rubric score'}).count(),0);
     await page.getByText('Submit written section',{exact:true}).click();
     await page.getByRole('button',{name:'Submit this section'}).click();
     await page.getByText('Your response: '+answer,{exact:true}).waitFor();
+    if(kind==='exams')await page.getByText('Equilibrium coordinates and label match.',{exact:true}).waitFor();
     await page.locator('#paper-work input[type=checkbox]:enabled').first().check();
     await page.getByRole('button',{name:'Save rubric score'}).first().click();
-    await page.getByRole('status').filter({hasText:/Self-score: 1 \/ /}).waitFor();
+    await page.getByRole('status').filter({hasText:kind==='exams'?'Self-score: 2 / 9':'Self-score: 1 / 4'}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   });
 }

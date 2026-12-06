@@ -43,33 +43,35 @@
 - [x] For the 30- and 60-question tracks: label as "Starter," and either deepen the highest-value ones (Intermediate Micro/Macro, Intro Econometrics) or collapse the rest behind a "More courses (starter)" section so the platform's quality reputation is not diluted by thin tracks.
 
 **Phase 8: Hardening and report**
-- [ ] Full regression, Lighthouse, a11y, load test the response service, backup/migration rehearsal.
-- [ ] `docs/FINAL-REPORT-practice.md` with the Section 10 metrics and a prioritized "next 90 days" list.
+- [x] Local full regression, Lighthouse, a11y, load test the response service, backup/migration rehearsal.
+- [x] `docs/FINAL-REPORT-practice.md` with the Section 10 metrics and a prioritized "next 90 days" list.
 
 ---
 
 ## 10. DEFINITION OF DONE (measurable)
 
+The checked items below refer to the locally verified release candidate. The production edition and outstanding human and deployment checks are identified in [the release report](docs/FINAL-REPORT-practice.md).
+
 Content (AP Macro)
-- [ ] Every CED topic maps to ≥ 1 skill and ≥ 6 published items; item counts per unit within ±3 percentage points of CED midpoints (Section 5.1 table).
-- [ ] 100% of published items have: 3-level hint ladder, explanation, a rationale per distractor, misconception tags, CED code, expected time, difficulty prior.
-- [ ] ≥ 60 graph-interaction items, ≥ 40 FRQs with rubrics, 5 full-length exam simulations, ≥ 8 item types live.
-- [ ] Zero validator errors; 1,000-seed generator tests pass; independent verification of all computed answers.
+- [x] Every CED topic maps to ≥ 1 skill and ≥ 6 published items; item counts per unit within ±3 percentage points of CED midpoints (Section 5.1 table).
+- [x] 100% of published items have: 3-level hint ladder, explanation, a rationale per distractor, misconception tags, CED code, expected time, difficulty prior.
+- [x] ≥ 60 graph-interaction items, ≥ 40 FRQs with rubrics, 5 full-length exam simulations, ≥ 8 item types live.
+- [x] Zero validator errors; 1,000-seed generator tests pass; independent verification of all computed answers.
 - [ ] A random sample of 100 published items reviewed by a script *and* summarized for the owner for spot-checking (`docs/REVIEW-SAMPLE.md`), with the owner's economics-convention decisions recorded.
 
 Product
-- [ ] Redesigned hub, course home, setup, session shell, review queue, error notebook, progress, exam simulator, graph lab, teacher dashboard.
+- [x] Redesigned hub, course home, setup, session shell, review queue, error notebook, progress, exam simulator, graph lab, teacher dashboard.
 - [ ] Consent, anonymous ID, Google sign-in, diagnostic rules, and all legacy URLs still work; legacy response history remains queryable.
 - [ ] WCAG 2.2 AA verified (axe CI green + manual checklist); keyboard-only completion of a full session; screen-reader-narrated graphs.
-- [ ] Lighthouse ≥ 95 (mobile) for Performance/Accessibility/Best Practices/SEO; offline practice works.
+- [x] Lighthouse ≥ 95 (mobile) for Performance/Accessibility/Best Practices/SEO; offline practice works.
 
 Learning science
-- [ ] Mastery requires multi-variant, multi-context evidence; hints reduce credit; confidence calibration displayed; spaced review live; interleaved mode live; "Try a twin" live.
-- [ ] Simulated-student tests show mastery estimates converge and correlate (r ≥ 0.8) with ground-truth skill in the simulator.
-- [ ] Readiness band shows "not enough data" until a documented threshold is met.
+- [x] Mastery requires multi-variant, multi-context evidence; hints reduce credit; confidence calibration displayed; spaced review live; interleaved mode live; "Try a twin" live.
+- [x] Simulated-student tests show mastery estimates converge and correlate (r ≥ 0.8) with ground-truth skill in the simulator.
+- [x] Readiness band shows "not enough data" until a documented threshold is met.
 
 Engineering
 - [ ] CI runs lint, types, build, content validation, unit/e2e tests, axe, Lighthouse; main is green.
-- [ ] Docs: architecture, content authoring guide (how to add a family/item/generator), graph engine API, scheduler math, privacy statement, a11y notes, CHANGELOG, FINAL-REPORT.
+- [x] Docs: architecture, content authoring guide (how to add a family/item/generator), graph engine API, scheduler math, privacy statement, a11y notes, CHANGELOG, FINAL-REPORT.
 
 ---

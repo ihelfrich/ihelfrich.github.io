@@ -20,7 +20,7 @@ for(const task of ['impact','objectives'])register({id:'u5-policy-'+task,skill:'
   ['Trace each instrument while holding the other one fixed.','Ask whether the two spending effects reinforce or oppose each other.','An unknown magnitude matters for the sign when the two effects point in opposite directions.'],context);
  const gap=ms>0?'below':'above',desired=ms>0?'increase':'decrease';
  const opt=[option('reinforce','Reinforce the fiscal change'),option('offset','Offset the fiscal change'),option('neutral','Leave planned spending unaffected')];
- return activity('comparison','Actual output is '+gap+' potential. The legislature '+policy+'. The central bank wants total spending to '+desired+' and proposes to '+rate+'. Hold expected inflation fixed and let investment respond to the real borrowing rate.',[
+ return activity('comparison','Actual output is '+gap+' potential. The legislature '+policy+'. The central bank wants total spending to '+desired+'. To that end, it '+rate+'. Hold expected inflation fixed and let investment respond to the real borrowing rate.',[
   selection('select','interaction','How does the proposed monetary measure interact with the fiscal measure?',opt,ms===fs?'reinforce':'offset','The rate change pushes spending '+(ms>0?'up':'down')+' while the fiscal measure pushes it '+(fs>0?'up.':'down.')),
   direction('total','Predicted change in aggregate demand without magnitudes',combined,ms===fs?'Both demand impulses point the same way.':'The policy goal alone does not determine the strength of the actions.')],
   ['Read the proposed actions separately from the central bank’s stated goal.','Translate the rate decision into investment spending.','Compare the two resulting spending directions before predicting their sum.'],context);

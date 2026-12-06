@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 export function checkUnit2(id,q){
  const v=[...q.prompt.matchAll(/-?\d+(?:\.\d+)?/g)].map(m=>Number(m[0])),expected={};let mc;
  switch(id.slice(3)){
+  case 'back-to-search':{
+   const [pop,old,employed,reenter]=v;expected.change=100*(old+reenter)/pop-100*old/pop;
+   expected.rate=100*(1-employed/(old+reenter));break;
+  }
   case 'inventories':expected.gdp=v[0]*v[2];expected.consumption=v[1]*v[2];expected.investment=expected.gdp-expected.consumption;break;
   case 'value-added':mc=v[1]-v[0];break;
   case 'labor-flows':{

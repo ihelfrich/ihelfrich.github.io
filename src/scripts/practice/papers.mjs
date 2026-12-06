@@ -19,6 +19,11 @@ if(root){
   try{await fn();}catch(e){status.textContent=e.message||'The request did not complete. Your local draft is still on this browser.';}
   finally{busy=false;root.removeAttribute('aria-busy');}
  }
+ function sources(root,items=[]){
+  const group=el('p');for(const s of items){if(!/^https:\/\//i.test(s.url))continue;
+   if(group.childNodes.length)group.append(document.createTextNode(' · '));group.append(link(s.title,s.url));}
+  if(group.childNodes.length)root.append(group);
+ }
  function link(label,href){const a=el('a',label);a.href=href;return a;}
  async function enter(id){
   state=await req('/papers/'+id);index=0;dirty=false;setup.hidden=true;draw();
@@ -92,9 +97,9 @@ if(root){
     const label=el('label',part.model?'Explain your graph (optional)':'Your response'),input=el('textarea');input.rows=4;input.maxLength=4000;
     input.value=initial?.[part.id]?.text??'';label.append(input);group.append(label);
     let graph;
-    if(part.model){const container=el('div');group.append(container);const zero=Object.fromEntries(models[part.model].curves.map(c=>[c.id,0]));
-     graph=mountGraph(container,part.model,initial?.[part.id]?.shifts??zero,()=>remember());}
-    work.append(group);parts.push([part.id,()=>({text:input.value,...(graph?{shifts:graph.read()}:{})})]);
+    if(part.model){const container=el('div');container.className='graph-widget';group.append(container);const zero=Object.fromEntries(models[part.model].curves.map(c=>[c.id,0]));
+     graph=mountGraph(container,part.model,initial?.[part.id]?.shifts??zero,()=>remember(),{annotation:initial?.[part.id]?.point,hideEquilibrium:!!part.pointLabel});}
+    work.append(group);parts.push([part.id,()=>({text:input.value,...(graph?{shifts:graph.read(),...(graph.readPoint()?{point:graph.readPoint()}:{})}:{})})]);
    });
    read=()=>Object.fromEntries(parts.map(([id,fn])=>[id,fn()]));
   }
@@ -126,12 +131,17 @@ if(root){
   work.oninput=null;const {review}=state;
   if(review.mc.length){const count=review.mc.filter(c=>c.correct).length;work.append(el('p',count+' of '+review.mc.length+' multiple-choice answers correct.'));
    review.mc.forEach((r,i)=>{const d=el('details'),q=state.mc[i],response=state.answers[q.id];d.append(el('summary',(i+1)+'. '+(r.answered?r.correct?'Correct':'Review':'Unanswered')),el('p',q.prompt),
-    el('p','Your answer: '+(response?q.options[response.value]:'Unanswered')),el('p','Key: '+r.key),el('p',r.explanation));if(r.selectedRationale)d.append(el('p',r.selectedRationale));work.append(d);});}
+    el('p','Your answer: '+(response?q.options[response.value]:'Unanswered')),el('p','Key: '+r.key),el('p',r.explanation));if(r.selectedRationale)d.append(el('p',r.selectedRationale));sources(d,q.sources);work.append(d);});}
   review.frq.forEach((r,i)=>{
    const q=state.frq[i],response=state.answers[q.id]?.value,section=el('section');section.append(el('h3',q.title),el('p',q.scenario));
+   sources(section,r.sources);
    const inputs=[];
    r.parts.forEach((p,j)=>{const group=el('fieldset');group.append(el('legend',p.ask),el('p','Your response: '+(response?.['p'+j]?.text||'No written response.')));
-    if('graphCorrect' in p)group.append(el('p',p.graphCorrect?'Graph shift matches the model.':'The submitted graph does not match the required shift.'));
+    if('pointCorrect' in p){
+     const mark=response?.['p'+j]?.point;
+     if(mark)group.append(el('p','Your point '+mark.label+' at ('+mark.x+', '+mark.y+').'));
+     group.append(el('p',p.shiftCorrect?'Curve shifts match.':'Review the direction of the curve shifts.'),el('p',p.pointCorrect?'Equilibrium coordinates and label match.':'Review the intersection and the requested point label.'));
+    }else if('graphCorrect' in p)group.append(el('p',p.graphCorrect?'Graph shift matches the model.':'The submitted graph does not match the required shift.'));
     for(const c of p.criteria){const label=el('label'),input=el('input');input.type='checkbox';input.checked=r.marks?.[inputs.length]??false;
      if('graphCorrect' in p){input.checked=p.graphCorrect;input.disabled=true;}else if(!response?.['p'+j]?.text.trim()){input.disabled=true;input.checked=false;}
      label.append(input,document.createTextNode(c.criterion));group.append(label,el('p',c.model));inputs.push(input);}

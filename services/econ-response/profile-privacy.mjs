@@ -3,7 +3,7 @@ import {query,all,requireValue,hash,secret,iso} from './common.mjs';
 const records={
  flags:{base:'item_flags r',owner:'r.participant_id',fields:'r.id,r.presentation_id,r.item_id,r.item_version,r.reason,r.note,r.created_at'},
  sessions:{base:'sessions r',owner:'r.participant_id',fields:'r.id,r.course,r.mode,r.bank_version,r.started_at,r.completed_at,r.expires_at,r.unit_filter,r.topic_filter,r.practice_skill,r.practice_order,r.offline_pack,r.drill_deadline,r.assignment_id,r.terminal_reason'},
- presentations:{base:'presentations r JOIN sessions s ON s.id=r.session_id',owner:'s.participant_id',fields:'r.id,r.session_id,r.item_id,r.item_version,r.family_id,r.topic,r.unit,r.presented_at,r.sequence,r.hints_used'},
+ presentations:{base:'presentations r JOIN sessions s ON s.id=r.session_id',owner:'s.participant_id',fields:'r.id,r.session_id,r.item_id,r.item_version,r.family_id,r.topic,r.unit,r.presented_at,r.sequence,r.hints_used,r.skipped_at'},
  hints:{base:'hint_events r JOIN presentations q ON q.id=r.presentation_id JOIN sessions s ON s.id=q.session_id',owner:'s.participant_id',fields:'r.id,r.presentation_id,r.hint_version,r.hint_scope,r.hint_text,r.server_received_at'},
  papers:{base:'paper_attempts r',owner:'r.participant_id',fields:'r.id,r.template,r.version,r.timed,r.stage,r.created_at,r.deadline,r.completed_at,r.class_exam_id,r.assigned_attempt,r.due_at'},
  paperRevisions:{base:'paper_receipts r JOIN paper_attempts p ON p.id=r.attempt_id',owner:'p.participant_id',fields:'r.attempt_id,r.event_id,r.item_id,r.revision,r.received_at,r.response_json'},

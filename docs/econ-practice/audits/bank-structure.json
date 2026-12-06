@@ -1,6 +1,6 @@
 {
-  "bankVersion": "2026.12.06.economics.1",
-  "bankSHA256": "cd6354472e6ea3d49114d90253f58c0b5955c6fb0dc34da7b67d4ac77a60e1cb",
+  "bankVersion": "2026.12.06.economics.3",
+  "bankSHA256": "5607089b64d0c766aafed3f9dadf898879a9097ddf06883564cb5cc24be69f30",
   "scope": "Structural checks and review inventory only; not a claim of substantive review, empirical calibration, or complete AP skill coverage.",
   "counts": {
     "ap-micro": {
@@ -136,8 +136,8 @@
       "families": 60
     },
     "ap-macro": {
-      "items": 1378,
-      "families": 130
+      "items": 1387,
+      "families": 133
     },
     "college-micro": {
       "items": 366,
@@ -38597,7 +38597,7 @@
       "structuralChecks": "passed",
       "first": {
         "id": "ap-macro:u5-policy-objectives:01",
-        "prompt": "Actual output is below potential. The legislature funds additional drainage construction. The central bank wants total spending to increase and proposes to lowers the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.",
+        "prompt": "Actual output is below potential. The legislature funds additional drainage construction. The central bank wants total spending to increase. To that end, it lowers the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate.",
         "answer": {
           "interaction": "reinforce",
           "total": "up"
@@ -38606,7 +38606,7 @@
       },
       "last": {
         "id": "ap-macro:u5-policy-objectives:08",
-        "prompt": "Actual output is above potential. The legislature introduces a lump-sum surtax on current household income. The central bank wants total spending to decrease and proposes to raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate."
+        "prompt": "Actual output is above potential. The legislature introduces a lump-sum surtax on current household income. The central bank wants total spending to decrease. To that end, it raises the policy rate. Hold expected inflation fixed and let investment respond to the real borrowing rate."
       }
     },
     {
@@ -39943,6 +39943,78 @@
       "last": {
         "id": "ap-micro:plot-monopoly:07",
         "prompt": "A single publisher must charge all readers the same price. Demand is linear and the marginal cost of printing another book is $16. Fixed costs are sunk and the publisher operates. Mark M at the publisher’s profit-maximizing quantity and the price readers pay."
+      }
+    },
+    {
+      "course": "ap-macro",
+      "family": "u1-auction-book",
+      "topic": "1.6",
+      "count": 3,
+      "format": "structured",
+      "distinctAnswers": 3,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-macro:u1-auction-book:01",
+        "prompt": "Ferry companies submit buy and sell orders for dock slots. At $7 there are 20 bids and 16 offers. At $8 there are 18 bids and 18 offers. At $9 there are 16 bids and 20 offers. Each order is for one slot. Identify the price that clears all orders willing to trade at that price and the number traded.",
+        "answer": {
+          "price": 8,
+          "volume": 18
+        },
+        "explanation": "At $8 the number of bids matches the number of offers. Each trade pairs a buyer with a seller. The 18 matched pairs trade 18 slots."
+      },
+      "last": {
+        "id": "ap-macro:u1-auction-book:03",
+        "prompt": "Ferry companies submit buy and sell orders for dock slots. At $9 there are 26 bids and 18 offers. At $10 there are 22 bids and 22 offers. At $11 there are 18 bids and 26 offers. Each order is for one slot. Identify the price that clears all orders willing to trade at that price and the number traded."
+      }
+    },
+    {
+      "course": "ap-macro",
+      "family": "u2-back-to-search",
+      "topic": "2.3",
+      "count": 3,
+      "format": "structured",
+      "distinctAnswers": 3,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-macro:u2-back-to-search:01",
+        "prompt": "A household panel follows the same 500 working-age residents. Initially 300 are in the labor force, including 260 who are employed. In the next interview 10 people who had stopped looking have resumed active job search. They are available to work and have yet to find jobs. Everyone else keeps their original status. Find the change in participation in percentage points and the new unemployment rate.",
+        "answer": {
+          "change": 2,
+          "rate": 16.129032258064516
+        },
+        "explanation": "The labor force gains 10 people while the population stays at 500. The difference in participation rates is 100 times 10 divided by 500. The new labor force is 310. Subtract the 260 employed people to get the unemployed numerator."
+      },
+      "last": {
+        "id": "ap-macro:u2-back-to-search:03",
+        "prompt": "A household panel follows the same 540 working-age residents. Initially 320 are in the labor force, including 276 who are employed. In the next interview 14 people who had stopped looking have resumed active job search. They are available to work and have yet to find jobs. Everyone else keeps their original status. Find the change in participation in percentage points and the new unemployment rate."
+      }
+    },
+    {
+      "course": "ap-macro",
+      "family": "u3-output-survey",
+      "topic": "3.5",
+      "count": 3,
+      "format": "structured",
+      "distinctAnswers": 3,
+      "graphItems": 0,
+      "contentReview": "pending",
+      "structuralChecks": "passed",
+      "first": {
+        "id": "ap-macro:u3-output-survey:01",
+        "prompt": "A regional production survey reports plans at three price-index levels. At 92, buyers plan 168 billion in real purchases and firms plan 152 billion in output. At 96, each side plans 160 billion. At 100, buyers plan 152 billion and firms plan 168 billion. Potential GDP is 168 billion. Find short-run equilibrium GDP and the signed gap, actual minus potential.",
+        "answer": {
+          "gdp": 160,
+          "gap": -8
+        },
+        "explanation": "At index 96 planned purchases equal planned production of 160 billion. Subtract sustainable output of 168 from actual equilibrium GDP of 160 billion."
+      },
+      "last": {
+        "id": "ap-macro:u3-output-survey:03",
+        "prompt": "A regional production survey reports plans at three price-index levels. At 96, buyers plan 180 billion in real purchases and firms plan 156 billion in output. At 100, each side plans 168 billion. At 104, buyers plan 156 billion and firms plan 180 billion. Potential GDP is 180 billion. Find short-run equilibrium GDP and the signed gap, actual minus potential."
       }
     }
   ]

@@ -60,7 +60,7 @@ export function equilibrium(model:Model,shifts:Shifts):Point|undefined{
   return intersection(a,b);
 }
 export const number=(n:number)=>Number(n.toFixed(2)).toString();
-export function describe(model:Model,shifts:Shifts){
+export function describe(model:Model,shifts:Shifts,showEquilibrium=true){
   const lines=model.curves.map(c=>{
     const step=shifts[c.id]??0;
     if(!step)return c.label+' stays in its initial position.';
@@ -68,7 +68,7 @@ export function describe(model:Model,shifts:Shifts){
     return c.label+' shifts '+dir+' by '+Math.abs(step)+' axis '+(Math.abs(step)===1?'unit.':'units.');
   });
   const before=equilibrium(model,{}),after=equilibrium(model,shifts);
-  if(before&&after)lines.push(model.x+': '+number(before.x)+' → '+number(after.x)+'. '+model.y+': '+number(before.y)+' → '+number(after.y)+'.');
+  if(showEquilibrium&&before&&after)lines.push(model.x+': '+number(before.x)+' → '+number(after.x)+'. '+model.y+': '+number(before.y)+' → '+number(after.y)+'.');
   return lines.join(' ');
 }
 export function gradeShifts(model:Model,actual:Shifts,expected:Shifts){
@@ -77,4 +77,10 @@ export function gradeShifts(model:Model,actual:Shifts,expected:Shifts){
   // Count requested shifts only when all untouched curves stay in place.
   const parts=model.curves.map(c=>({id:c.id,correct:Math.sign(actual[c.id]??0)===Math.sign(expected[c.id]??0)}));
   return {correct:parts.every(p=>p.correct),parts};
+}
+
+export function gradeEquilibriumPoint(model:Model,shifts:Shifts,point:{x:number;y:number;label:string}|undefined,required:string,tolerance:number){
+  const target=equilibrium(model,shifts);
+  return !!target&&!!point&&point.label.trim().toUpperCase()===required.toUpperCase()&&
+    Math.abs(point.x-target.x)<=tolerance&&Math.abs(point.y-target.y)<=tolerance;
 }
