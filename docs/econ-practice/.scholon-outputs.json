@@ -1,0 +1,16 @@
+{
+  "projects": [{"id":"economics-practice-redesign-audit","root":"/Users/ian/.codex/worktrees/econ-practice-comics/ihelfrich.github.io/docs/econ-practice","description":"Source and calculator audit for the Economics Practice redesign"}],
+  "assets": [{
+    "id":"economics-practice-redesign-audit.macro-2026-12-05",
+    "project":"economics-practice-redesign-audit",
+    "path":"audits/macro-quality-baseline.json",
+    "kind":"result",
+    "title":"AP Macro question-bank baseline and independent answer verification",
+    "summary":"Coverage of the 463 legacy items, independent calculations for 432 published numerical questions, and a 1,000-input stress test per numerical family.",
+    "status":"local_numerical_checks_passed",
+    "facets":["AP Macroeconomics","question bank","answer verification"],
+    "limits":["Historical bank 2026.10.13.35 only. Structural and arithmetic checks do not establish educational quality or calibration."],
+    "evidence":["audits/macro-quality-baseline.json"],
+    "depends_on":[]
+  }]
+}

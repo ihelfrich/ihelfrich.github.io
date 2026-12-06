@@ -10,6 +10,6 @@ export function createSessionActions({isBusy,setBusy,onError}){
 }
 // A delayed hint belongs only to the presentation on which it was requested.
 export async function loadCurrentHint({presentationId,request,isCurrent,show,onError}){
- try{const result=await request();if(isCurrent(presentationId))show(result.hint);}
+ try{const result=await request();if(isCurrent(presentationId))show(result.hint,result);}
  catch(error){if(isCurrent(presentationId))onError(error);}
 }

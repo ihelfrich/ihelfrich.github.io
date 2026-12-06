@@ -37,6 +37,9 @@ export function renderSessionReport(container,report){
   if(r.item.graph){const figure=doc.createElement('div');figure.innerHTML=renderGraph(r.item.graph);detail.append(figure);}
   if(r.countsTowardResult===false)detail.append(node('p','Retained in history; excluded from the assessment result.'));
   detail.append(node('p',`Your answer: ${formatResponse(r.item,r.response)}`),node('p',`Answer: ${r.answer}`),node('p',r.explanation));
+  if(r.selectedRationale)detail.append(node('p',r.selectedRationale));
+  if(r.workedSolution?.length){const steps=node('ol','');for(const step of r.workedSolution)steps.append(node('li',step));detail.append(steps);}
+  if(r.confidence)detail.append(node('p','Confidence before submitting: '+r.confidence+'.'));
   if(r.parts)for(const part of r.parts){const prompt=r.item.parts?.find(p=>p.id===part.id)?.prompt??part.id;detail.append(node('p',`${prompt}: ${part.earned}/${part.possible} points. Answer: ${part.answer}. ${part.explanation}`));}
   list.append(detail);
  });status.textContent=visible?`${visible} answer${visible===1?'':'s'} shown. Open an answer to review the explanation.`:'No answers in this view.';}

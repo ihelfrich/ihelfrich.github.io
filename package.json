@@ -36,7 +36,7 @@
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
-    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts",
+    "check:practice-foundations": "tsc -p tsconfig.practice.json && node --check scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/quality-baseline.ts && node scripts/econ-practice/migrate-content.ts",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
     "check:stataverse:live": "node scripts/check-stataverse-live.mjs"
@@ -54,7 +54,8 @@
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
     "three": "0.186.0",
-    "web-ifc": "0.0.77"
+    "web-ifc": "0.0.77",
+    "zod": "4.5.4"
   },
   "devDependencies": {
     "@astrojs/rss": "4.0.19",

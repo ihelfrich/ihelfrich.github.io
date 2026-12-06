@@ -85,3 +85,7 @@ The graph renderer clips straight lines and supplies an SVG description and axis
 A second implementation read the numbers from each rendered numeric stem. All 432 published numeric keys matched the recalculation within 0.000501, allowing the bank's three-decimal rounding. The report also exercises 1,000 index values per numerical family beyond the 24 shipped variants. See the machine-readable baseline for those separate counts. Neither check judges the distractors, the instructional sequence, or the originality of a stem.
 
 At the audit revision, 226 economics unit tests passed. The added mobile-viewport Chromium regression runs the compiled page against the real Worker request handler and an ephemeral migrated SQLite database. It checks the absence of a participant before consent, both legacy query parameters, persistence of the anonymous profile after reload, one stored answer, immediate practice feedback and delayed diagnostic feedback. It does not establish a production sign-in, D1 deployment or WCAG conformance.
+
+## Follow-up on compatibility
+
+Phase 1 adds a content hash to new presentation snapshots while retaining the original item ID, item-version column, bank-version pins and historical snapshots. The migration compiler validates all 5,037 source objects and reconstructs them across 216 course/unit files. These private build artifacts include scoring keys. The live Worker continues to select questions from its pinned D1 bank. No production migrations or Google sign-ins were performed during the baseline checks.

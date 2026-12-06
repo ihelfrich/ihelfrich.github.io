@@ -58,9 +58,12 @@ for (const mode of ['practice', 'assessment']) {
     const options = page.locator('#answer-options input');
     if (await options.first().getAttribute('type') === 'radio') await options.first().check();
     else await options.first().fill('0');
+    await page.getByLabel('Sure', { exact:true }).check();
+    assert.equal(await page.locator('#hint').isVisible(), mode === 'practice');
     await page.locator('#submit-answer').click();
     await page.getByText('Answer saved to your response history.', { exact: true }).waitFor();
     assert.equal((await db.prepare('SELECT count(*) AS n FROM responses').first())?.n, 1);
+    assert.equal((await db.prepare('SELECT confidence FROM responses').first())?.confidence, 'sure');
     assert.equal(await page.locator('#feedback h3').count(), mode === 'practice' ? 1 : 0);
     if (mode === 'assessment') assert.match(await page.locator('#feedback').innerText(), /when you finish/);
     await page.locator('#finish').click();

@@ -1,0 +1,11 @@
+{
+  "series": "U.S. total nonfarm payroll employment",
+  "measure": "Seasonally adjusted change from March to April 2020",
+  "unit": "thousands of jobs",
+  "publisher": "U.S. Bureau of Labor Statistics",
+  "table": "Summary table B, Establishment data, seasonally adjusted",
+  "observations": [
+    {"vintage":"2020-05-08","value":-20537,"source":"https://www.bls.gov/news.release/archives/empsit_05082020.htm"},
+    {"vintage":"2020-06-05","value":-20687,"source":"https://www.bls.gov/news.release/archives/empsit_06052020.htm"}
+  ]
+}

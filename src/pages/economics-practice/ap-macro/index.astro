@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PayrollVintage from '../../../components/practice/PayrollVintage.astro';
+import PracticeCover from '../../../components/practice/PracticeCover.astro';
+import PracticeTheme from '../../../components/practice/PracticeTheme.astro';
+import { courses, families } from '../../../lib/econ-practice/index.mjs';
+import '../../../styles/econ-practice.css';
+import '../../../styles/econ-edition.css';
+const course = courses['ap-macro'];
+---
+<Base title="AP Macroeconomics practice" description="Choose an AP Macroeconomics unit and practice economic reasoning, calculations and policy analysis.">
+<div class="econ-practice practice-edition">
+  <PracticeCover title="AP Macroeconomics" description="A ship brings imported parts to the dock. Where do they enter GDP? What happens when the exchange rate changes? Trace decisions like these across six units.">
+    <a class="panel-link" href="/economics-practice/?course=ap-macro#setup">Practice across units</a>
+  </PracticeCover>
+  <PracticeTheme />
+  <h2>Choose a unit</h2>
+  <ol class="practice-unit-list">{course.units.map((unit, i) => <li><small>Unit {i+1}</small><h3><a href={`/economics-practice/ap-macro/unit-${i+1}/`}>{unit}</a></h3><p>{families.filter(f=>f.course==='ap-macro'&&Number(f.topic.split('.')[0])===i+1).length} question families</p></li>)}</ol>
+  <PayrollVintage />
+</div></Base>

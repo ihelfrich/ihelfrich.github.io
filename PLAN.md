@@ -7,10 +7,10 @@
 - [x] Add the validator (6.5) in report-only mode; produce a baseline quality report.
 
 **Phase 1: Foundations**
-- [ ] New content schema + loader + migration script for existing items (non-destructive).
-- [ ] Design tokens, base components, styleguide page, dark/light/high-contrast themes.
-- [ ] Rebuilt hub, course home, setup page (3.1–3.2), keeping all URL params and consent gating.
-- [ ] Session shell v1 with confidence slider, hint ladder, structured feedback panel (using existing explanations where present, with an "explanation missing" flag).
+- [x] New content schema + loader + migration script for existing items (non-destructive).
+- [x] Design tokens, base components, styleguide page, dark/light/high-contrast themes.
+- [x] Rebuilt hub, course home, setup page (3.1–3.2), keeping all URL params and consent gating.
+- [x] Session shell v1 with confidence slider, hint ladder, structured feedback panel (using existing explanations where present, with an "explanation missing" flag).
 
 **Phase 2: Learning engine**
 - [ ] Skill graph + misconception taxonomy for AP Macro (full CED coverage map).

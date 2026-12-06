@@ -1,0 +1,15 @@
+---
+import payrolls from '../../../content/practice/sources/us-payrolls-april-2020.json';
+const [first, next] = payrolls.observations;
+const integer = new Intl.NumberFormat('en-US');
+const jobs = (x:number) => integer.format(Math.abs(x) * 1000);
+---
+<article class="data-edition">
+ <h2>How many jobs disappeared in April 2020?</h2>
+ <p>On May 8, the Bureau of Labor Statistics reported one month of extraordinary payroll losses. Four weeks later it published a different figure for the same month. An economist advising Congress in May could have seen only the first estimate.</p>
+ <table><caption>{payrolls.series}. {payrolls.measure}, {payrolls.unit}.</caption>
+ <thead><tr><th scope="col">Release date</th><th scope="col">Change in payroll jobs (thousands)</th></tr></thead>
+ <tbody>{payrolls.observations.map(o => <tr><th scope="row"><a href={o.source}>{o.vintage}</a></th><td>{integer.format(o.value)}</td></tr>)}</tbody></table>
+ <details><summary>How much larger was the estimated loss in the second release?</summary>
+ <p>The second estimate puts the loss {jobs(next.value-first.value)} jobs higher. Subtracting the first signed estimate from the second gives {integer.format(next.value-first.value)} thousand jobs. Both estimates describe April. The difference tells us how the estimate changed as additional information arrived.</p></details>
+</article>
