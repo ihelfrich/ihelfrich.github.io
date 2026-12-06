@@ -153,6 +153,27 @@
         "research/illustrated-source-cases.md"
       ],
       "depends_on": []
+    },
+    {
+      "id": "economics-practice-redesign-audit.authoring-checks",
+      "project": "economics-practice-redesign-audit",
+      "path": "AUTHORING.md",
+      "kind": "procedure",
+      "title": "AP Economics content authoring and independent written-answer verification",
+      "summary": "How to add and version practice questions and compare displayed written-task rubric values with independent calculations from the student prompt.",
+      "status": "locally_tested",
+      "facets": [
+        "AP Macroeconomics",
+        "assessment authoring",
+        "numerical verification"
+      ],
+      "limits": [
+        "Current local candidate and registered formats. Owner economics and accessibility release reviews remain open."
+      ],
+      "evidence": [
+        "AUTHORING.md"
+      ],
+      "depends_on": []
     }
   ]
 }

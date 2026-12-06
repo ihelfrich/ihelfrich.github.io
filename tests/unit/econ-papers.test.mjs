@@ -48,3 +48,35 @@ test('exam answers have idempotent receipts, section deadlines and owner-scoped 
  const marks=await call(url+'/marks',{item:q.id,marks:Array(q.points).fill(false)},token);assert.equal(marks.earned,1);
  assert.equal((await call(url,null,token)).review.frq[0].marks[0],true);
 });
+
+test('written quantitative keys must agree with the quantities in the student prompt',async()=>{
+ const {verifyWrittenAnswers}=await import('../../scripts/econ-practice/verify-written-answers.ts');
+ assert.deepEqual(verifyWrittenAnswers(freeResponse),{tasks:40,quantitative:23,conceptual:17,numericalCriteria:64,values:73});
+ const changed=structuredClone(freeResponse);
+ const item=changed.find(q=>q.id==='reciprocal-quote');
+ item.scenario=item.scenario.replace('1.25','1.50');
+ assert.throws(()=>verifyWrittenAnswers(changed),/reciprocal-quote/);
+ item.scenario=freeResponse.find(q=>q.id===item.id).scenario;
+ item.parts[1].criteria[0].model='The dollar price of one euro falls by 19.999999999999996%.';
+ assert.throws(()=>verifyWrittenAnswers(changed),/Display precision/);
+});
+
+test('new FX papers use the revised rubric while saved papers retain their edition and receipt',async t=>{
+ const {call,consent,DB}=await setup(t),{token}=await consent();
+ const start=async()=>call('/papers',{id:crypto.randomUUID(),template:'reciprocal-quote',timed:false},token);
+ const old=await start(),url='/papers/'+old.id;
+ // Reconstruct an isolated pre-update attempt from the earlier published rubric.
+ const snapshot=JSON.parse((await DB.prepare('SELECT snapshot FROM paper_attempts WHERE id=?').bind(old.id).first()).snapshot);
+ snapshot.version='2026.12.frq1';snapshot.frq[0].version=snapshot.version;
+ snapshot.frq[0].parts[1].criteria[0].model='The dollar price of one euro falls by 19.999999999999996%.';
+ await DB.prepare('UPDATE paper_attempts SET version=?,snapshot=? WHERE id=?').bind(snapshot.version,JSON.stringify(snapshot),old.id).run();
+ const event={item:'reciprocal-quote',eventId:crypto.randomUUID(),revision:1,value:{p0:{text:'0.8 to 1 euro per dollar.'},p1:{text:'20% decrease and 25% increase.'}}};
+ const original=await call(url+'/answers',event,token);assert.equal(original.status,200);
+ assert.equal((await call(url+'/answers',event,token)).receipt,original.receipt);
+ const resumed=await call(url,null,token);assert.equal(resumed.frq[0].version,'2026.12.frq1');assert.equal(resumed.review,undefined);
+ const newer=await start();assert.equal(newer.frq[0].version,'2026.12.frq4');assert.equal(newer.review,undefined);
+ const priorReview=await call(url+'/advance',{from:'frq'},token);
+ assert.match(priorReview.review.frq[0].parts[1].criteria[0].model,/19\.999999999999996%/);
+ const review=await call('/papers/'+newer.id+'/advance',{from:'frq'},token);
+ assert.match(review.review.frq[0].parts[1].criteria[0].model,/falls by 20%/);
+});

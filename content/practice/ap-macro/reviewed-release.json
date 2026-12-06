@@ -78,10 +78,17 @@
   ],
   "skillLessons": 50,
   "writtenTasks": 40,
+  "writtenNumerics": {
+    "tasks": 40,
+    "quantitative": 23,
+    "conceptual": 17,
+    "numericalCriteria": 64,
+    "values": 73
+  },
   "examForms": 5,
   "examMultipleChoice": 300,
   "bankHash": "70467df4427aa0e4d3123127a2836929489ade0f347806a92dc5a1e712705f83",
-  "writingHash": "f8bb2a2d02098b15245005d456bf0d54dcd63cbff797ce23550e77907abac1c2",
+  "writingHash": "a755f864117f6148bbd2ff3b96eab3cae94d0027867c61d6e5b0ac5be02cca42",
   "examHash": "d6348274784efbf4b0b1d13c33deb73a14efc1264f12a5a5b13aa8e94b05e119",
   "lessonHash": "da68aa7b56fa32c73cf4c5590884ca9f27c679d5f41134b1d2f0a5d2b1980c9e"
 }

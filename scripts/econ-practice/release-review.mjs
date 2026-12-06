@@ -5,6 +5,7 @@ import {buildBank,BANK_VERSION} from '../../src/lib/econ-practice/index.mjs';
 import {macroSkills,macroSkillById} from '../../src/lib/practice/macro-skills.ts';
 import {recomputeLegacyMacro} from '../../src/lib/practice/legacy-numeric.ts';
 import {teachingSchema} from '../../src/lib/practice/content.ts';
+import {verifyWrittenAnswers} from './verify-written-answers.ts';
 import {ownerReview} from './review-sample.ts';
 import {checkRubric} from '../../src/lib/practice/structured.ts';
 import {canonicalJSON} from '../../src/lib/econ-practice/canonical-json.mjs';
@@ -47,7 +48,7 @@ assert.ok(graphs>=60&&types.size>=8&&freeResponse.length>=40&&examForms().length
 const newCount=bank.length-originals.length;assert.ok(newCount>=600);
 const metrics={version:BANK_VERSION,allItems:bank.length,newVariants:newCount,legacyItemsWithFeedback:originals.length,legacyNumeric,units,topics:Object.fromEntries([...topics].sort()),
  formats:[...types].sort(),graphInteractions:graphs,rationales:optionFeedback,choiceKeyPositions:positions,skillLessons:macroSkills.length,
- writtenTasks:freeResponse.length,examForms:examForms().length,examMultipleChoice:new Set(examForms().flatMap(f=>f.mc.map(q=>q.id))).size};
+ writtenTasks:freeResponse.length,writtenNumerics:verifyWrittenAnswers(freeResponse),examForms:examForms().length,examMultipleChoice:new Set(examForms().flatMap(f=>f.mc.map(q=>q.id))).size};
 const lock={...metrics,bankHash:sha(canonicalJSON(bank)),writingHash:sha(canonicalJSON(freeResponse)),examHash:sha(canonicalJSON(examForms())),lessonHash:sha(canonicalJSON([lessonNotes,workedExamples]))};
 const file='content/practice/ap-macro/reviewed-release.json';
 if(process.argv.includes('--lock-reviewed'))writeFileSync(file,JSON.stringify(lock,null,2)+'\n');else assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),lock,'Release content changed since review.');
