@@ -9,9 +9,21 @@ async function prepare(version,items){
  }
  const chunks=[];
  for(const [key,group] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
-  const [course,unit]=JSON.parse(key),json=JSON.stringify(group.sort((a,b)=>a.id.localeCompare(b.id)));
-  requireValue(new TextEncoder().encode(json).length<=512*1024,'Bank archive chunk exceeds the configured size limit.',500);
-  chunks.push({course,unit,count:group.length,sha256:await hash(json),json});
+  const [course,unit]=JSON.parse(key);
+  const encoder=new TextEncoder(),limit=512*1024;
+  let page=0,rows=[],bytes=2;
+  async function finishPage(){
+   const json='['+rows.join(',')+']';
+   chunks.push({course,unit,...(page?{page}:{}),count:rows.length,sha256:await hash(json),json});
+   page++;rows=[];bytes=2;
+  }
+  for(const item of group.sort((a,b)=>a.id.localeCompare(b.id))){
+   const json=JSON.stringify(item),size=encoder.encode(json).length;
+   requireValue(size+2<=limit,'A single question exceeds the archive size limit.',500);
+   if(rows.length&&bytes+size+1>limit)await finishPage();
+   bytes+=size+(rows.length?1:0);rows.push(json);
+  }
+  if(rows.length)await finishPage();
  }
  const manifest=JSON.stringify({version,itemCount:items.length,chunks:chunks.map(({json,...metadata})=>metadata)});
  return {version,chunks,manifest,digest:await hash(manifest)};
@@ -25,7 +37,9 @@ async function registerPrepared(db,prepared){
  if(!existing){
   await db.batch([
    query(db,"INSERT INTO bank_versions (version,manifest_json,manifest_sha256,created_at) VALUES (?,?,?,?) ON CONFLICT(version) DO NOTHING",version,manifest,digest,iso()),
-   ...chunks.map(c=>query(db,'INSERT INTO bank_chunks (version,course,unit,items_json) SELECT ?,?,?,? FROM bank_versions WHERE version=? AND manifest_sha256=? ON CONFLICT(version,course,unit) DO NOTHING',version,c.course,c.unit,c.json,version,digest))
+   ...chunks.map(c=>c.page
+    ?query(db,'INSERT INTO bank_chunk_pages (version,course,unit,page,items_json) SELECT ?,?,?,?,? FROM bank_versions WHERE version=? AND manifest_sha256=? ON CONFLICT(version,course,unit,page) DO NOTHING',version,c.course,c.unit,c.page,c.json,version,digest)
+    :query(db,'INSERT INTO bank_chunks (version,course,unit,items_json) SELECT ?,?,?,? FROM bank_versions WHERE version=? AND manifest_sha256=? ON CONFLICT(version,course,unit) DO NOTHING',version,c.course,c.unit,c.json,version,digest))
   ]);
   existing=await query(db,'SELECT manifest_sha256 FROM bank_versions WHERE version=?',version).first();
  }
@@ -38,8 +52,12 @@ export async function archivedBank(db,version,course){
  requireValue(await hash(record.manifest_json)===record.manifest_sha256,'Bank manifest integrity check failed.',503);
  const manifest=JSON.parse(record.manifest_json),expected=manifest.chunks.filter(c=>c.course===course);
  const chunks=await all(db,'SELECT unit,items_json FROM bank_chunks WHERE version=? AND course=? ORDER BY unit',version,course);
+ if(expected.some(c=>c.page)){
+  const pages=await all(db,'SELECT unit,page,items_json FROM bank_chunk_pages WHERE version=? AND course=? ORDER BY unit,page',version,course);
+  chunks.push(...pages);chunks.sort((a,b)=>a.unit-b.unit||(a.page??0)-(b.page??0));
+ }
  requireValue(expected.length>0&&chunks.length===expected.length,'The original question bank is incomplete.',503);
  const items=[];
- for(const chunk of chunks){const metadata=expected.find(c=>c.unit===chunk.unit);requireValue(metadata&&await hash(chunk.items_json)===metadata.sha256,'Bank chunk integrity check failed.',503);const parsed=JSON.parse(chunk.items_json);requireValue(parsed.length===metadata.count,'Bank item count mismatch.',503);items.push(...parsed);}
+ for(const chunk of chunks){const metadata=expected.find(c=>c.unit===chunk.unit&&c.page===chunk.page);requireValue(metadata&&await hash(chunk.items_json)===metadata.sha256,'Bank chunk integrity check failed.',503);const parsed=JSON.parse(chunk.items_json);requireValue(parsed.length===metadata.count,'Bank item count mismatch.',503);items.push(...parsed);}
  return items;
 }

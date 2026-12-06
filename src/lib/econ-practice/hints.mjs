@@ -42,6 +42,12 @@ const micro={
  '6.5':'Distinguish a group’s population share from its income share. Relative inequality does not by itself tell you anyone’s absolute income.'
 };
 const macro={
+ '3.5':'Find the intersection of the two short-run schedules first. Compare that output with the level of sustainable production marked by LRAS.',
+ '3.6':'Compare the old and new intersections of AD and SRAS. Track output and the price level separately when the shock changes production costs.',
+ '3.7':'Start with the output gap, then follow the effect of slack or tight labor markets on nominal wages, unit costs and short-run supply.',
+ '3.8':'Calculate the difference between actual and potential output before deciding on the sign and size of a fiscal intervention.',
+ '3.9':'Begin with the existing tax and benefit rules. Ask how receipts and transfers change when income moves without a new vote.',
+
  '1.1':'Separate a move toward the existing production frontier from a shift of the frontier. What resources are currently unused?',
  '1.2':'Compare opportunity costs in the same units. For a proposed trade, check whether each side does better than producing the import itself.',
  '2.1':'Ask whether production occurred domestically in the current period. Then identify consumption, investment, government purchases, or net exports; avoid counting the same production twice.',
@@ -95,6 +101,7 @@ const macroFamily={
  'macro-stabilizers':'Trace how the existing tax rule changes disposable income as earnings fall. Compare the income decline with what would happen if tax payments did not respond.'
 };
 export function hintFor(item){
+ if(item.teaching?.hintLadder?.length)return {hint:item.teaching.hintLadder[0],hintVersion:'practice-ladder-v1',hintScope:item.course+':family:'+item.family};
  const extension=fieldVariantHintFor(item);
  if(extension)return {hint:extension,hintVersion:HINT_VERSION,hintScope:`${item.course}:family:${item.family}:variant:${item.variant}`};
  if(item.course==='ap-micro'&&microFamily[item.family])return {hint:microFamily[item.family],hintVersion:HINT_VERSION,hintScope:`ap-micro:family:${item.family}`};

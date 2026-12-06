@@ -1,7 +1,7 @@
 import { buildBank, families, BANK_VERSION } from '../../src/lib/econ-practice/index.mjs';
 import { recomputeLegacyMacro } from '../../src/lib/practice/legacy-numeric.ts';
 
-const bank = buildBank().filter(item => item.course === 'ap-macro');
+const bank = buildBank().filter(item => item.course === 'ap-macro' && !item.teaching);
 const examples: Record<string, string[]> = {};
 const issues: Record<string, number> = {};
 let recomputed = 0;
@@ -35,7 +35,7 @@ for (const q of bank) {
 }
 // Probe raw integer parameters as a stress test. Only indices 0–23 ship today.
 const stress = { generated: 0, matched: 0, failures: 0, firstFailures: [] as string[] };
-for (const family of families.filter(f => f.course === 'ap-macro' && f.count > 1)) {
+for (const family of families.filter(f => f.course === 'ap-macro' && f.count > 1 && !f.make(0).teaching)) {
   for (let seed = 0; seed < 1000; seed++) {
     stress.generated++;
     try {

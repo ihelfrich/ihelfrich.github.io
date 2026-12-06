@@ -6,3 +6,4 @@ import './undergrad-concepts.mjs';
 import './multipart.mjs';
 export {buildBank,families,BANK_VERSION} from './bank.mjs';
 export {courses,microTopics} from './curriculum.mjs';
+import '../../../content/practice/ap-macro/unit-3/index.mjs';

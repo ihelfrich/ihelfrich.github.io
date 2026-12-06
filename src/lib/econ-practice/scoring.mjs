@@ -19,6 +19,7 @@ export function gradeResponse(item,response){
 }
 export function publicQuestion(item){
  const {answer,answerDisplay,answerIndex,explanation,tolerance,parts,key,teaching,workedSolution,distractorRationales,hintLadder,...visible}=item;
+ if(teaching?.sources?.length)visible.sources=teaching.sources;
  if(parts)visible.parts=parts.map(({id,prompt,points})=>({id,prompt,points}));
  return visible;
 }
@@ -27,7 +28,7 @@ export function responseFeedback(item,response){
  if(item.format==='structured'){
   const parts=result.parts.map((part,index)=>{
    const field=item.activity.fields[index],criterion=item.key[field.id];
-   return {...part,answer:formatField(field,criterion.answer),explanation:criterion.explanation};
+   return {...part,label:field.label,answer:formatField(field,criterion.answer),explanation:criterion.explanation};
   });
   return {...result,parts,answer:parts.map(part=>part.answer).join('; '),explanation:item.explanation};
  }

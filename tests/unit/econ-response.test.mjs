@@ -391,3 +391,17 @@ test('assessment persists a graph and a direction response, withholding the rubr
  const result=(await service.call(path+'/report',null,p.token)).rows[0];
  assert.equal(result.parts[0].correct,true);assert.equal(result.parts[1].answer,'Falls');
 });
+
+test('large unit archives split by UTF-8 bytes and missing overflow pages fail closed',async t=>{
+ const {registerBank,archivedBank}=await import('../../services/econ-response/bank-archive.mjs');
+ const {env}=setup();t.after(()=>env.DB.close());
+ const version='page-test',course='ap-macro',unit=3;
+ const items=Array.from({length:5},(_,i)=>({version,course,unit,id:'item-'+i,prompt:'é'.repeat(70000)}));
+ await registerBank(env.DB,version,items);
+ const overflow=await env.DB.prepare('SELECT COUNT(*) AS n FROM bank_chunk_pages WHERE version=?').bind(version).first();
+ assert.equal(overflow.n,1);
+ assert.deepEqual(await archivedBank(env.DB,version,course),items);
+ await registerBank(env.DB,version,items.toReversed());
+ await env.DB.prepare('DELETE FROM bank_chunk_pages WHERE version=?').bind(version).run();
+ await assert.rejects(archivedBank(env.DB,version,course),/incomplete/);
+});

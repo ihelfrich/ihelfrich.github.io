@@ -57,9 +57,16 @@ for (const mode of ['practice', 'assessment']) {
     await page.locator('#question-heading').waitFor({ state: 'visible' });
     const profile = await page.evaluate(() => localStorage.getItem('econ-profile-v1'));
     assert.ok(profile);
-    const options = page.locator('#answer-options input');
-    if (await options.first().getAttribute('type') === 'radio') await options.first().check();
-    else await options.first().fill('0');
+    const field=page.locator('#answer-options');
+    for(const input of await field.locator('input[type=number][required]').all())await input.fill('0');
+    for(const group of await field.locator('fieldset').all()){
+      const selects=group.locator(':scope > label > select');
+      for(const [i,select] of (await selects.all()).entries())await select.selectOption({index:i+1});
+      const multi=group.locator(':scope > label > input[type=checkbox]');
+      if(await multi.count())await multi.first().check();
+    }
+    const radios=field.locator('input[type=radio]');
+    if(await radios.count())await radios.first().check();
     await page.getByLabel('Unsure', { exact:true }).check();
     assert.equal(await page.locator('#hint').isVisible(), mode === 'practice');
     await page.locator('#submit-answer').click();

@@ -1,3 +1,4 @@
+import {formatField} from '../lib/practice/structured.ts';
 import {renderGraph} from '../lib/econ-practice/figures.mjs';
 export function setupQuestionLibrary(request,document=globalThis.document){
  const $=id=>document.getElementById(id),form=$('question-library-form'),results=$('question-library-results'),status=$('question-library-status'),more=$('question-library-more');
@@ -9,6 +10,9 @@ export function setupQuestionLibrary(request,document=globalThis.document){
   detail.append(node('summary',`${q.id} · ${q.title}`),node('p',`${q.course} · Unit ${q.unit} · ${q.topicName} · Family ${q.family} · Variant ${q.variant}`),node('p',q.prompt));
   if(q.graph){const graph=document.createElement('div');graph.className='econ-graph';graph.innerHTML=renderGraph(q.graph);detail.append(graph);}
   if(q.options){const choices=document.createElement('ol');choices.type='A';q.options.forEach((option,index)=>choices.append(node('li',`${option}${index===q.answerIndex?' : correct answer':''}`)));detail.append(choices);}
+  if(q.format==='structured'){
+   for(const field of q.activity.fields){const key=q.key[field.id];detail.append(node('p',field.label+' · '+formatField(field,key.answer)+'. '+key.explanation));}
+  }
   if(q.parts){for(const part of q.parts)detail.append(node('p',`${part.prompt??part.label??part.id}: ${part.answerDisplay??part.answer} (points ${part.points??1}). ${part.explanation??""}`));}
   else if(q.format==='numeric')detail.append(node('p',`Answer: ${q.answerDisplay??q.answer} · tolerance: ${q.tolerance}`));
   if(hint)detail.append(node('h3','Current practice hint'),node('p',hint.hint),node('p',`Guidance ${hint.hintVersion} · ${hint.hintScope}. Historical hint events retain the wording returned at the time.`));

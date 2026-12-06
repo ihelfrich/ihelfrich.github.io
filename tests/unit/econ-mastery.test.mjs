@@ -10,7 +10,7 @@ test('the skill graph covers every Fall 2026 CED topic and maps all legacy Macro
   assert.equal(macroSkillById.size,macroSkills.length);
   function visit(id,visited=new Set()){assert.ok(!visited.has(id));const s=macroSkillById.get(id);assert.ok(s);for(const prereq of s.prerequisites)visit(prereq,new Set([...visited,id]));}
   for(const s of macroSkills)visit(s.id);
-  for(const q of buildBank().filter(q=>q.course==='ap-macro'))assert.ok(macroSkillById.has(legacyFamilySkill[q.family]),q.id);
+  for(const q of buildBank().filter(q=>q.course==='ap-macro'))assert.ok(macroSkillById.has(q.primarySkill??legacyFamilySkill[q.family]),q.id);
 });
 test('mastery requires independent work in distinct contexts and expires when review is due',()=>{
   const series=[event(1),event(2),event(3),event(4)];

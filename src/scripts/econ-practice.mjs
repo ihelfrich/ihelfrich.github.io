@@ -41,7 +41,14 @@ if(root){
   await flush();const result=await request(`/sessions/${session.sessionId}/next`,{});if(result.done){await finish();return;}
   nextHintLevel=1;hintsRemaining=true;$('hint').textContent='Show a hint';$('hint-history').replaceChildren();
   current=result;started=performance.now();active=0;lastTick=performance.now();
-  const q=result.item;$('question-heading').textContent=q.prompt;$('question-meta').textContent=`${courses[session.course].name} · Unit ${q.unit} · Question ${result.sequence}`;
+  const q=result.item;
+  const sources=$('question-sources');sources.replaceChildren();
+  for(const source of q.sources??[]){
+   if(!/^https:\/\//i.test(source.url))continue;
+   const link=node('a',source.title);link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+   const citation=node('p',source.vintage+' ');citation.append(link);sources.append(citation);
+  }
+  $('question-heading').textContent=q.prompt;$('question-meta').textContent=`${courses[session.course].name} · Unit ${q.unit} · Question ${result.sequence}`;
   $('figure').innerHTML=renderGraph(q.graph);$('feedback').replaceChildren();$('receipt').textContent='';$('next').hidden=true;$('submit-answer').disabled=false;$('hint').hidden=session.mode==='assessment';$('hint').disabled=false;
   $('confidence').disabled=false;for(const input of $('confidence').querySelectorAll('input'))input.checked=false;
   renderAnswerInputs($('answer-options'),q);

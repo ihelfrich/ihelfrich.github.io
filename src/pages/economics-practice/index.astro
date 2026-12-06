@@ -37,6 +37,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
  <section id="question-panel" hidden aria-labelledby="question-heading">
   <div class="question-meta"><span id="question-meta"></span><button id="finish" class="secondary">Finish session</button></div>
   <h2 id="question-heading" tabindex="-1"></h2>
+  <div id="question-sources"></div>
   <div id="figure"></div>
   <form id="answer-form"><fieldset id="answer-options"><legend>Your answer</legend></fieldset><fieldset id="confidence"><legend>How confident are you? <small>(optional)</small></legend>
     <div class="confidence-options">{['Guess','Unsure','Sure'].map(label=><label><input type="radio" name="confidence" value={label.toLowerCase()} />{label}</label>)}</div>

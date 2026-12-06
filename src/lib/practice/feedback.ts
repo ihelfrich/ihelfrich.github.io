@@ -1,6 +1,6 @@
 export interface PracticeFeedback {
   correct: boolean; answer: string; explanation?: string; workedSolution?: string[];
-  selectedRationale?: string; parts?: { id: string; earned: number; possible: number; explanation: string }[];
+  selectedRationale?: string; parts?: { id: string; label?: string; earned: number; possible: number; explanation: string }[];
 }
 export function renderPracticeFeedback(container: HTMLElement, feedback: PracticeFeedback) {
   const doc = container.ownerDocument;
@@ -22,6 +22,6 @@ export function renderPracticeFeedback(container: HTMLElement, feedback: Practic
     container.append(disclosure);
   }
   for (const part of feedback.parts ?? []) {
-    container.append(element('p', part.id + ': ' + part.earned + '/' + part.possible + ' points. ' + part.explanation));
+    container.append(element('p', (part.label ?? part.id) + ': ' + part.earned + '/' + part.possible + ' points. ' + part.explanation));
   }
 }
