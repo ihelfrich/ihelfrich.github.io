@@ -1,3 +1,4 @@
+import {paperCatalog,papers} from './papers.mjs';
 import {classifyItem,mixedPracticePool} from '../../src/lib/practice/mastery.ts';
 import {hintsForPresentation} from '../../src/lib/practice/hint-ladder.ts';
 import {contentRevision} from '../../src/lib/practice/revision.ts';
@@ -40,6 +41,7 @@ async function unscoredPage(env,url,participantId){
 }
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
+ if(path==='/papers/catalog'&&method==='GET')return paperCatalog();
  if(path==='/health'&&method==='GET')return {ok:true,bankVersion:BANK_VERSION,consentVersion:CONSENT_VERSION,tracking:'server-receipts',signInConfigured:!!env.GOOGLE_CLIENT_ID};
  if(path==='/profiles'&&method==='POST'){
   const b=await body(request);requireValue(b.consentVersion===CONSENT_VERSION&&b.accepted===true,'Accept the current response-collection notice to begin.');
@@ -119,6 +121,7 @@ async function route(request,env){
   throw new HttpError(404,'Unknown instructor route.');
  }
  const p=await participant(request,env);
+ if(path==='/papers'||path.startsWith('/papers/'))return papers(request,env.DB,p,path,body);
  if(path==='/profile'&&method==='GET')return {participantId:p.id,identityKind:p.identity_kind,email:p.verified_email,isInstructor:isInstructor(p,env)};
  if(path==='/profile/unscored-submissions'&&method==='GET')return unscoredPage(env,url,p.id);
  if(path==='/profile/learning-note'&&method==='POST'){
@@ -146,6 +149,7 @@ async function route(request,env){
   requireValue(!b.assigned||p.identity_kind==='account','Assigned assessments require a verified account.',403);
   requireValue(validCourseUnit(b.course,b.unit??0,{allowAll:true}),'Invalid unit.');
   requireValue(!b.topic||(typeof b.topic==='string'&&bank.some(q=>q.course===b.course&&q.topic===b.topic)),'Invalid topic.');
+  requireValue(b.drill===undefined||(b.mode==='practice'&&b.drill==='five'),'Unknown speed drill.');
   requireValue(b.order===undefined||(b.mode==='practice'&&['adaptive','interleaved'].includes(b.order)),'Invalid practice order.');
   requireValue(b.skill===undefined||(b.mode==='practice'&&typeof b.skill==='string'&&b.skill.length<=180),'Invalid practice skill.');
   const recent=await query(env.DB,'SELECT COUNT(*) AS n FROM sessions WHERE participant_id=? AND started_at>?',p.id,new Date(Date.now()-86400000).toISOString()).first();requireValue(recent.n<100,'Daily session limit reached.',429);
@@ -153,14 +157,14 @@ async function route(request,env){
   const id=uuid(),at=iso();
   const eligible=bank.filter(q=>q.course===b.course&&(!b.unit||q.unit===b.unit)&&(!b.topic||q.topic===b.topic)&&(!b.skill||classifyItem(q).skill===b.skill));
   requireValue(eligible.length>0,'No questions are available for that selection.');
-  const targetCount=Math.min(36,new Set(eligible.map(q=>q.family)).size);
-  const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'?targetCount:100,units:eligible.map(q=>q.unit)});
+  const targetCount=b.drill==='five'?Math.min(5,eligible.length):Math.min(36,new Set(eligible.map(q=>q.family)).size);
+  const policy=stoppingPolicy({kind:b.mode==='assessment'?(b.stoppingPolicy??'unit-precision'):'fixed',maxItems:b.mode==='assessment'||b.drill==='five'?targetCount:100,units:eligible.map(q=>q.unit)});
   const plan=b.mode==='assessment'?await prepareSessionModels(env,{bankVersion:BANK_VERSION,course:b.course,unit:b.unit??0,topic:b.topic??'',targetCount},bank):null;
   const statements=[query(env.DB,'INSERT INTO sessions (id,participant_id,course,mode,bank_version,started_at,token_hash,expires_at,assigned,unit_filter,topic_filter,target_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',id,p.id,b.course,b.mode,BANK_VERSION,at,'participant-auth',new Date(Date.now()+30*86400000).toISOString(),0,b.unit??0,b.topic??'',targetCount)];
   statements.push(query(env.DB,'UPDATE sessions SET stopping_policy_json=?,practice_skill=?,practice_order=? WHERE id=?',JSON.stringify(policy),b.skill??null,b.order??'adaptive',id));
   if(plan)statements.push(sessionModelPinStatement(env,id,plan,at));
   try{await env.DB.batch(statements);}catch(error){if(String(error.message).includes('json_valid'))requireValue(false,'Calibration release changed while starting. Please retry.',409);throw error;}
-  return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION};
+  return {sessionId:id,course:b.course,mode:b.mode,bankVersion:BANK_VERSION,...(b.drill?{drill:b.drill,startedAt:at}:{})};
  }
  const match=path.match(/^\/sessions\/([a-f0-9-]{36})\/(next|answers|hint|complete|report)$/);requireValue(match,'Unknown route.',404);
  const [,sid,action]=match,s=await ownSession(env,p,sid);
@@ -168,7 +172,7 @@ async function route(request,env){
   const rows=await all(env.DB,'SELECT r.*,p.item_snapshot_json,p.sequence FROM responses r JOIN presentations p ON p.id=r.presentation_id WHERE r.session_id=? ORDER BY p.sequence,r.attempt_number',sid);
   const hints=await all(env.DB,'SELECT h.* FROM hint_events h JOIN presentations p ON p.id=h.presentation_id WHERE p.session_id=? ORDER BY h.ledger_sequence',sid);
   const presentationCounts=await query(env.DB,'SELECT COUNT(*) AS presented,COUNT(CASE WHEN NOT EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=p.id) THEN 1 END) AS unanswered FROM presentations p WHERE p.session_id=?',sid).first();
-  return {sessionId:sid,bankVersion:s.bank_version,currentBankVersion:BANK_VERSION,completed:!!s.completed_at,terminalReason:s.terminal_reason,stoppingPolicy:sessionStoppingPolicy(s),hints,coverage:{planned:s.target_count,presented:presentationCounts.presented,unanswered:presentationCounts.unanswered,answered:presentationCounts.presented-presentationCounts.unanswered},rows:rows.map(r=>({eventId:r.event_id,presentationId:r.presentation_id,sequence:r.sequence,attemptNumber:r.attempt_number,item:publicItem(JSON.parse(r.item_snapshot_json)),response:JSON.parse(r.raw_answer_json),confidence:r.confidence??null,...(s.mode==='practice'||s.completed_at?feedback(JSON.parse(r.item_snapshot_json),JSON.parse(r.raw_answer_json)):{}),receipt:r.server_received_at,validity:r.validity,countsTowardResult:!['late-receipt','after-completion'].includes(r.validity)})),progress:progress(await stateFor(env,p,{course:s.course,sessionId:sid}),s.course,{sessionId:sid})};
+  return {sessionId:sid,mode:s.mode,bankVersion:s.bank_version,currentBankVersion:BANK_VERSION,completed:!!s.completed_at,terminalReason:s.terminal_reason,stoppingPolicy:sessionStoppingPolicy(s),hints,coverage:{planned:s.target_count,presented:presentationCounts.presented,unanswered:presentationCounts.unanswered,answered:presentationCounts.presented-presentationCounts.unanswered},rows:rows.map(r=>({eventId:r.event_id,presentationId:r.presentation_id,sequence:r.sequence,attemptNumber:r.attempt_number,item:publicItem(JSON.parse(r.item_snapshot_json)),response:JSON.parse(r.raw_answer_json),confidence:r.confidence??null,...(s.mode==='practice'||s.completed_at?feedback(JSON.parse(r.item_snapshot_json),JSON.parse(r.raw_answer_json)):{}),receipt:r.server_received_at,validity:r.validity,countsTowardResult:!['late-receipt','after-completion'].includes(r.validity)})),progress:progress(await stateFor(env,p,{course:s.course,sessionId:sid}),s.course,{sessionId:sid})};
  }
  requireValue(method==='POST','Method not allowed.',405);
  if(action==='complete'){
@@ -219,6 +223,8 @@ async function route(request,env){
   return {...hint,hintId};
  }
  if(action==='next'){
+  const options=request.body?await body(request):{};
+  if(options.twinOf!==undefined)requireValue(s.mode==='practice'&&typeof options.twinOf==='string','Twins are available after a practice answer.',403);
   const current=await query(env.DB,'SELECT * FROM presentations WHERE session_id=? ORDER BY sequence DESC LIMIT 1',sid).first();
   if(current){const answered=await query(env.DB,'SELECT event_id FROM responses WHERE presentation_id=? LIMIT 1',current.id).first();if(!answered)return {presentationId:current.id,item:publicItem(JSON.parse(current.item_snapshot_json)),sequence:current.sequence};}
   // Continue with the immutable bank selected when the session was created.
@@ -229,9 +235,20 @@ async function route(request,env){
   const state=await stateFor(env,p,{course:s.course}),decision=sessionStoppingDecision(s,state,current?.sequence??0);
   if(decision.stop)return stop(decision.reason);
   const calibrationsByUnit=s.mode==='assessment'?await sessionModels(env,s):undefined;
-  const selectionBank=s.mode==='practice'&&s.practice_order==='interleaved'
+  let twinPool;
+  if(options.twinOf){
+   const previous=await query(env.DB,'SELECT pr.* FROM presentations pr WHERE pr.id=? AND pr.session_id=? AND EXISTS (SELECT 1 FROM responses r WHERE r.presentation_id=pr.id)',options.twinOf,sid).first();
+   requireValue(previous&&previous.id===current?.id,'Choose a twin from the most recent saved answer.',409);
+   const source=classifyItem(JSON.parse(previous.item_snapshot_json));
+   const used=new Set(state.history.filter(h=>h.sessionId===sid).map(h=>h.itemId));
+   const twins=sessionBank.filter(q=>!used.has(q.id)&&(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)&&classifyItem(q).skill===source.skill);
+   const otherContexts=twins.filter(q=>classifyItem(q).context!==source.context);
+   twinPool=otherContexts.length?otherContexts:twins;
+   requireValue(twinPool.length,'You have used all the variants for this skill in this session. Choose Next question.',409);
+  }
+  const selectionBank=twinPool??(s.mode==='practice'&&s.practice_order==='interleaved'
    ?mixedPracticePool(sessionBank.filter(q=>(!s.unit_filter||q.unit===s.unit_filter)&&(!s.topic_filter||q.topic===s.topic_filter)),state.history.filter(h=>h.sessionId===sid))
-   :sessionBank;
+   :sessionBank);
   const exposed=s.mode==='assessment'?await all(env.DB,'SELECT DISTINCT pr.family_id FROM presentations pr JOIN sessions owner ON owner.id=pr.session_id WHERE owner.participant_id=? AND owner.course=?',p.id,s.course):[],selected=selectItem(selectionBank,state,{course:s.course,mode:s.mode,unit:s.unit_filter,topic:s.topic_filter,sessionId:sid,calibrationsByUnit,exposedFamilies:exposed.map(r=>r.family_id)});if(!selected)return stop('eligible-bank-exhausted');
   const {selection,parameters}=selected,id=uuid(),sequence=(current?.sequence??0)+1;
   const item={...selected.item,revision:await contentRevision(selected.item,selected.item.teaching)};

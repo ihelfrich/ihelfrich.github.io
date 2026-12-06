@@ -23,7 +23,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
   </div></fieldset>
   <div class="setup-grid">
    <label>All courses<select id="course">{Object.entries(courses).map(([id,c])=><option value={id} selected={id==='ap-macro'}>{c.name}{counts[id]<=60?' (Starter)':''}</option>)}</select></label>
-   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="mixed">Interleaved practice</option><option value="assessment">Diagnostic assessment</option></select></label>
+   <label>Session<select id="mode"><option value="practice">Adaptive practice</option><option value="mixed">Interleaved practice</option><option value="speed">Speed drill · five questions</option><option value="assessment">Diagnostic assessment</option></select></label>
    <label>Coverage<select id="unit"><option value="0">All units</option></select></label>
   </div>
   <p id="course-count"></p>
@@ -42,7 +42,7 @@ const api=import.meta.env.PUBLIC_ECON_API_URL??'';
   <form id="answer-form"><fieldset id="answer-options"><legend>Your answer</legend></fieldset><fieldset id="confidence"><legend>How confident are you? <small>(optional)</small></legend>
     <div class="confidence-options">{['Guess','Unsure','Sure'].map(label=><label><input type="radio" name="confidence" value={label.toLowerCase()} />{label}</label>)}</div>
   </fieldset><button id="submit-answer" type="submit">Submit answer</button></form>
-  <div class="actions"><button id="hint" class="secondary">Show a hint</button><button id="next" hidden>Next question</button></div>
+  <p id="drill-clock" role="timer" hidden></p><div class="actions"><button id="hint" class="secondary">Show a hint</button><button id="next" hidden>Next question</button></div>
   <ol id="hint-history" aria-live="polite"></ol>
   <p id="receipt" role="status"></p><button id="retry-save" class="secondary" hidden>Retry saving queued answer</button><div id="feedback" aria-live="polite"></div>
  </section>

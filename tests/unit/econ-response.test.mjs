@@ -406,3 +406,21 @@ test('large unit archives split by UTF-8 bytes and missing overflow pages fail c
  await env.DB.prepare('DELETE FROM bank_chunk_pages WHERE version=?').bind(version).run();
  await assert.rejects(archivedBank(env.DB,version,course),/incomplete/);
 });
+
+test('a five-question drill can request a distinct twin in the same session', async t => {
+ const service=setup();
+ t.after(()=>service.env.DB.close());
+ const p=await service.call('/profiles',{accepted:true,consentVersion:CONSENT_VERSION});
+ const s=await service.call('/sessions',{course:'ap-micro',mode:'practice',drill:'five'},p.token);
+ const route='/sessions/'+s.sessionId;
+ let q=await service.call(route+'/next',{},p.token);
+ const first=q.item;
+ for(let sequence=1;sequence<=5;sequence++){
+  assert.equal(q.sequence,sequence);
+  assert.equal((await service.call(route+'/answers',answer(q),p.token)).status,200);
+  q=await service.call(route+'/next',sequence===1?{twinOf:q.presentationId}:{},p.token);
+  if(sequence===1){assert.equal(q.item.family,first.family);assert.notEqual(q.item.id,first.id);}
+ }
+ assert.equal(q.reason,'session-length');
+ assert.equal((await service.call('/sessions',{course:'ap-micro',mode:'assessment',drill:'five'},p.token)).status,400);
+});

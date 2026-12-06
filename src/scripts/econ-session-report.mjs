@@ -1,3 +1,4 @@
+import {classifyItem} from '../lib/practice/mastery.ts';
 import {formatResponse} from './econ-answer-form.mjs';
 import {renderGraph} from '../lib/econ-practice/figures.mjs';
 export function renderSessionReport(container,report){
@@ -25,6 +26,25 @@ export function renderSessionReport(container,report){
    units.append(node('li',`Unit ${unit.unit}: ${unit.name}. ${statuses[unit.measurementStatus]??'Measurement status unavailable'}. ${unit.measurementResponses??0} eligible response${unit.measurementResponses===1?'':'s'}. ${summary}`));
   }
   container.append(units);
+ }
+ if(report.completed&&report.mode==='assessment'){
+  const skills=new Map();
+  for(const row of counted){
+   const item=row.item,key=classifyItem(item).skill,skill=key.slice(item.course.length+1);
+   const entry=skills.get(key)??{name:skill.replaceAll('-',' '),course:item.course,skill,earned:0,possible:0,count:0};
+   entry.count++;entry.earned+=row.earned??Number(row.correct);entry.possible+=row.possible??1;skills.set(key,entry);
+  }
+  container.append(node('h3','Your next study session'));
+  if(skills.size){
+   const ordered=[...skills.values()].sort((a,b)=>a.earned/a.possible-b.earned/b.possible||a.count-b.count||a.name.localeCompare(b.name));
+   const list=node('ol','');
+   for(const entry of ordered){
+    const line=node('li',entry.name+' · '+entry.earned+' of '+entry.possible+' points on '+entry.count+(entry.count===1?' question. ':' questions. '));
+    const link=node('a','Practice this skill');
+    link.href='/economics-practice/?'+new URLSearchParams({course:entry.course,skill:entry.course+':'+entry.skill});line.append(link);list.append(line);
+   }
+   container.append(node('p','Begin with the first skill below. The order follows the share of points earned on the questions you answered in this diagnostic.'),list);
+  }else container.append(node('p','Answer a diagnostic question to see a study plan based on your work.'));
  }
  const label=node('label','Show'),select=doc.createElement('select');select.setAttribute('aria-label','Filter session answers');
  for(const [value,text] of [['all',`All answers (${report.rows.length})`],['review',`Answers to review (${review})`],['excluded',`Excluded receipts (${report.rows.length-counted.length})`]]){const option=node('option',text);option.value=value;select.append(option);}label.append(select);container.append(label);

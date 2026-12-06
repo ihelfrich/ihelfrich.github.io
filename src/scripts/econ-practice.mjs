@@ -36,17 +36,23 @@ if(root){
  function displayReceipt(r){$('confidence').disabled=true;$('answer-options').disabled=true;$('retry-save').hidden=true;$('receipt').textContent=r.receiptId?'Submission saved separately because an answer was already recorded or its attempt number was out of sequence. The scored answer has not changed.':r.countsTowardResult===false?'Answer saved to your history, but received after the deadline or session completion. It does not count toward this assessment.':'Answer saved to your response history.';$('submit-answer').disabled=true;$('next').hidden=false;$('hint').hidden=true;
   if('correct' in r){
    renderPracticeFeedback($('feedback'),r);
+   if(session.mode==='practice'&&current){
+    const twin=node('button','Try a twin');twin.type='button';
+    twin.addEventListener('click',()=>runSessionAction(()=>next(current.presentationId)));
+    $('feedback').append(twin);
+   }
    if(current?.item?.course==='ap-macro'&&current.item.primarySkill){
     const lesson=node('a','Review the idea');lesson.href='/economics-practice/ap-macro/lessons/'+encodeURIComponent(current.item.primarySkill)+'/';lesson.target='_blank';lesson.rel='noopener';$('feedback').append(lesson);
    }
   }
   else $('feedback').replaceChildren(node('p',r.receiptId?'This submission is available in your downloaded history and is excluded from scores and ability estimates.':'Answer recorded. Explanations will appear when you finish the diagnostic.'));
  }
- async function next(){
-  await flush();const result=await request(`/sessions/${session.sessionId}/next`,{});if(result.done){await finish();return;}
+ async function next(twinOf){
+  await flush();const result=await request(`/sessions/${session.sessionId}/next`,twinOf?{twinOf}:{});if(result.done){await finish();return;}
   nextHintLevel=1;hintsRemaining=true;$('hint').textContent='Show a hint';$('hint-history').replaceChildren();
   current=result;started=performance.now();active=0;lastTick=performance.now();
   const q=result.item;
+  const clock=$('drill-clock');clock.hidden=!session.drill;
   const sources=$('question-sources');sources.replaceChildren();
   for(const source of q.sources??[]){
    if(!/^https:\/\//i.test(source.url))continue;
@@ -61,7 +67,7 @@ if(root){
  }
  async function finish(){await flush();await request(`/sessions/${session.sessionId}/complete`,{});report=await request(`/sessions/${session.sessionId}/report`);save(SESSION_KEY,null);renderSessionReport($('report-content'),report);show('report');$('report-heading').focus();}
  const identity=setupIdentity({request,flush,getProfile:()=>profile,setProfile:p=>{profile=p;save(PROFILE_KEY,p);},getSession:()=>session,setSession:s=>{session=s;save(SESSION_KEY,s);},beginSession:next,ready,show,save});
- $('start').addEventListener('click',async()=>{busy=true;ready();$('setup-error').textContent='';try{await identity.ensureProfile();await flush();session=await request('/sessions',{course:$('course').value,mode:$('mode').value==='mixed'?'practice':$('mode').value,...($('mode').value==='mixed'?{order:'interleaved'}:{}),unit:Number($('unit').value),...(skillFilter&&$('mode').value==='practice'?{skill:skillFilter}:{})});save(SESSION_KEY,session);await next();}catch(e){$('setup-error').textContent=e.message;}finally{busy=false;ready();}});
+ $('start').addEventListener('click',async()=>{busy=true;ready();$('setup-error').textContent='';try{await identity.ensureProfile();await flush();session=await request('/sessions',{course:$('course').value,mode:['mixed','speed'].includes($('mode').value)?'practice':$('mode').value,...($('mode').value==='speed'?{drill:'five'}:{}),...($('mode').value==='mixed'?{order:'interleaved'}:{}),unit:Number($('unit').value),...(skillFilter&&$('mode').value==='practice'?{skill:skillFilter}:{})});save(SESSION_KEY,session);await next();}catch(e){$('setup-error').textContent=e.message;}finally{busy=false;ready();}});
  $('answer-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('submit-answer').disabled=true;try{
   const value=readAnswerInputs($('answer-options'),current.item);
   const confidence=$('confidence').querySelector('input:checked')?.value;
@@ -74,7 +80,7 @@ if(root){
  $('hint').addEventListener('click',()=>{if(busy||!current)return;const presentationId=current.presentationId,sessionId=session.sessionId;$('hint').disabled=true;loadCurrentHint({presentationId,request:()=>request(`/sessions/${sessionId}/hint`,{presentationId,level:nextHintLevel}),isCurrent:id=>current?.presentationId===id&&!$('hint').hidden,show:(hint,step)=>{const total=step.total??1;$('hint-history').append(node('li',hint));nextHintLevel++;hintsRemaining=nextHintLevel<=total;$('hint').textContent=hintsRemaining?'Show hint '+nextHintLevel+' of '+total:'All hints shown';},onError:error=>{$('receipt').textContent=error.message;}}).finally(()=>{if(current?.presentationId===presentationId)$('hint').disabled=!hintsRemaining;});});
  $('again').addEventListener('click',()=>{session=null;current=null;show('setup');});
  $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`economics-session-${report.sessionId}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
- setInterval(()=>{const now=performance.now();if(current&&!document.hidden)active+=Math.min(now-lastTick,1200);lastTick=now;},1000);
+ setInterval(()=>{const now=performance.now();if(session?.drill&&current){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(session.startedAt))/1000));$('drill-clock').textContent='Elapsed '+Math.floor(seconds/60)+' min '+seconds%60+' sec';}if(current&&!document.hidden)active+=Math.min(now-lastTick,1200);lastTick=now;},1000);
  window.addEventListener('online',()=>flush().catch(e=>$('connection-status').textContent=e.message));
  if(!API){$('connection-status').textContent='Preview: the response service is not connected. Sessions are disabled until answers can be saved.';}
  else request('/health').then(async health=>{available=true;connection='connected';root.dataset.signin=health.signInConfigured?'true':'';$('connection-status').textContent='Response service connected. Submitted answers receive a storage receipt.';ready();if(profile){if(await identity.refresh()===false)return;await flush();if(session){await next();}}}).catch(e=>{if(!available)connection='disconnected';ready();$('connection-status').textContent=`Response service unavailable: ${e.message}`;});

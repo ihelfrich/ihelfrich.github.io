@@ -117,3 +117,61 @@ test('graph lab supports keyboard shifts, numeric labels, data tables and resets
  assert.equal(await supply.inputValue(),'0');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 });
+
+for (const kind of ['exams', 'free-response']) {
+  test(kind + ' resumes a saved answer and unlocks the rubric only after submission', async t => {
+    const db = createLocalDB();
+    t.after(() => db.close());
+    const migrations = new URL('../../services/econ-response/migrations/', import.meta.url);
+    for (const file of readdirSync(migrations).filter(f => f.endsWith('.sql')).sort()) {
+      db.exec(readFileSync(new URL(file, migrations), 'utf8'));
+    }
+    const page = await browser.newPage({viewport:{width:390,height:844}});
+    t.after(() => page.close());
+    const path = '/economics-practice/' + kind + '/';
+    await page.route('**/*', async route => {
+      const req = route.request(), url = new URL(req.url());
+      if (url.origin !== site.base) return route.abort();
+      if (url.pathname.startsWith('/local-api/')) {
+        const body = req.postData();
+        const response = await worker.fetch(new Request('http://localhost' + url.pathname.slice(10) + url.search, {
+          method:req.method(), headers:await req.allHeaders(), ...(body ? {body} : {}),
+        }), {DB:db,ALLOWED_ORIGINS:site.base});
+        return route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});
+      }
+      if (url.pathname === path) {
+        const response = await route.fetch();
+        return route.fulfill({response,body:(await response.text()).replace(/data-api(?:="[^"]*")?/, 'data-api="/local-api"')});
+      }
+      return route.continue();
+    });
+    await page.goto(site.base + path);
+    if (kind === 'free-response') await page.locator('#paper-template').selectOption('scarce-room');
+    assert.equal(await page.locator('#paper-start').isDisabled(), true);
+    await page.locator('#paper-consent').check();
+    await page.locator('#paper-start').click();
+    if (kind === 'exams') {
+      await page.getByRole('timer').waitFor();
+      await page.getByRole('radio').first().check();
+      await page.getByText('Finish multiple choice',{exact:true}).click();
+      await page.getByRole('button',{name:'Submit this section'}).click();
+      await page.getByRole('button',{name:'Begin written section'}).click();
+    }
+    const writtenPart=page.getByLabel('Your response',{exact:true}).first();
+    const answer = kind === 'free-response' ? 'The rehearsal is the forgone use.' : 'My explanation for part A.';
+    await writtenPart.fill(answer);
+    await page.getByRole('button',{name:'Save answer',exact:true}).click();
+    await page.getByText('Answer saved to your profile.',{exact:true}).waitFor();
+    await page.reload();
+    await page.locator('#paper-resume button').first().click();
+    assert.equal(await writtenPart.inputValue(), answer);
+    assert.equal(await page.getByRole('button',{name:'Save rubric score'}).count(),0);
+    await page.getByText('Submit written section',{exact:true}).click();
+    await page.getByRole('button',{name:'Submit this section'}).click();
+    await page.getByText('Your response: '+answer,{exact:true}).waitFor();
+    await page.locator('#paper-work input[type=checkbox]:enabled').first().check();
+    await page.getByRole('button',{name:'Save rubric score'}).first().click();
+    await page.getByRole('status').filter({hasText:/Self-score: 1 \/ /}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  });
+}

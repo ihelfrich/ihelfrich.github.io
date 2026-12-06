@@ -66,6 +66,7 @@ export async function finishSignIn(env,p,b,verify=verifyGoogleToken){
    query(env.DB,`INSERT INTO audit_log SELECT ?,?,?,?,id,? FROM participants WHERE id=? AND identity_kind='anonymous' AND disabled_at IS NULL AND NOT EXISTS (SELECT 1 FROM audit_log WHERE action='explicit-anonymous-link' AND target=participants.id)`,linkId,at,account.id,'explicit-anonymous-link',JSON.stringify({destination:account.id}),linkSource.id),
    query(env.DB,'UPDATE responses SET participant_id=? WHERE participant_id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',account.id,linkSource.id,linkId),
    query(env.DB,'UPDATE unscored_submissions SET participant_id=? WHERE participant_id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',account.id,linkSource.id,linkId),
+   query(env.DB,'UPDATE paper_attempts SET participant_id=? WHERE participant_id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',account.id,linkSource.id,linkId),
    query(env.DB,'UPDATE sessions SET participant_id=? WHERE participant_id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',account.id,linkSource.id,linkId),
    query(env.DB,'UPDATE credentials SET revoked_at=? WHERE participant_id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',at,linkSource.id,linkId),
    query(env.DB,'UPDATE participants SET disabled_at=? WHERE id=? AND EXISTS (SELECT 1 FROM audit_log WHERE id=?)',at,linkSource.id,linkId)

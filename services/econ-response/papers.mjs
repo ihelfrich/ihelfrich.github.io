@@ -1,0 +1,122 @@
+import {examForms} from '../../content/practice/ap-macro/exam-forms.mjs';
+import {freeResponse,freeById,publicFRQ} from '../../content/practice/ap-macro/free-response/index.mjs';
+import {models,gradeShifts} from '../../packages/practice-graphs/models.ts';
+import {all,query,requireValue,iso,hash} from './common.mjs';
+const uuidPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const publicMC=({id,unit,prompt,options,sources})=>({id,unit,prompt,options,sources});
+const deadline=(min,timed)=>timed?new Date(Date.now()+min*60_000).toISOString():null;
+export function paperCatalog(){
+ return {exams:examForms().map(({id,title,mc,frq})=>({id,title,multipleChoice:mc.length,written:frq.length})),
+  frqs:freeResponse.map(({id,title,kind,unit,points})=>({id,title,kind,unit,points}))};
+}
+function getTemplate(id){
+ if(id?.startsWith('form-'))return examForms().find(f=>f.id===id);
+ const frq=freeById.get(id);return frq?{id:frq.id,title:frq.title,version:frq.version,mc:[],frq:[frq]}:null;
+}
+async function load(db,owner,id){
+ const at=iso();
+ await query(db,`UPDATE paper_attempts SET stage=CASE stage WHEN 'mc' THEN 'break' ELSE 'complete' END,
+ completed_at=CASE stage WHEN 'frq' THEN deadline ELSE NULL END,deadline=NULL
+ WHERE id=? AND participant_id=? AND stage IN ('mc','frq') AND deadline<=?`,id,owner,at).run();
+ const row=await query(db,'SELECT * FROM paper_attempts WHERE id=? AND participant_id=?',id,owner).first();
+ requireValue(row,'Paper not found.',404);return row;
+}
+function validWriting(item,value){
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==item.parts.length)return false;
+ return item.parts.every((part,i)=>{
+  const entry=value['p'+i];
+  if(!entry||typeof entry!=='object'||Array.isArray(entry)||typeof entry.text!=='string'||entry.text.length>4000)return false;
+  if(!part.graph)return Object.keys(entry).length===1;
+  const curves=models[part.graph.model].curves;
+  return Object.keys(entry).length===2&&entry.shifts&&typeof entry.shifts==='object'&&Object.keys(entry.shifts).length===curves.length&&curves.every(c=>Number.isInteger(entry.shifts[c.id])&&Math.abs(entry.shifts[c.id])<=3);
+ });
+}
+function review(snapshot,answers,marks){
+ const byId=new Map(answers.map(a=>[a.item_id,JSON.parse(a.answer)]));
+ const mc=snapshot.mc.map(item=>{const value=byId.get(item.id);return {id:item.id,correct:value===item.answerIndex,answered:value!==undefined,
+  key:item.options[item.answerIndex],explanation:item.explanation,selectedRationale:item.rationales[item.options[value]]};});
+ const frq=snapshot.frq.map(item=>{
+  const response=byId.get(item.id),own=marks.find(m=>m.item_id===item.id);
+  return {id:item.id,pitfall:item.pitfall,marks:own?JSON.parse(own.marks):null,parts:item.parts.map((part,i)=>({
+   ask:part.ask,criteria:part.criteria,...(part.graph?{graphCorrect:!!response&&gradeShifts(models[part.graph.model],response['p'+i].shifts,part.graph.shift).correct}:{}),
+  }))};
+ });
+ return {mc,frq};
+}
+async function view(db,row){
+ const s=JSON.parse(row.snapshot);
+ const answers=await all(db,'SELECT item_id,event_id,answer,revision,received_at FROM paper_answers WHERE attempt_id=?',row.id);
+ const mc=s.mc.map(publicMC);
+ return {id:row.id,title:s.title,template:row.template,version:row.version,timed:!!row.timed,stage:row.stage,deadline:row.deadline,completedAt:row.completed_at,
+  mc,frq:row.stage==='mc'||row.stage==='break'?[]:s.frq.map(publicFRQ),
+  answers:Object.fromEntries(answers.map(a=>[a.item_id,{value:JSON.parse(a.answer),revision:a.revision,receipt:a.received_at}])),
+  ...(row.stage==='complete'?{review:review(s,answers,await all(db,'SELECT item_id,marks FROM paper_self_scores WHERE attempt_id=?',row.id))}:{})};
+}
+export async function papers(request,db,participant,path,body){
+ const method=request.method;
+ if(path==='/papers'&&method==='GET')return {attempts:await all(db,'SELECT id,template,version,stage,created_at,completed_at FROM paper_attempts WHERE participant_id=? ORDER BY created_at DESC LIMIT 100',participant.id)};
+ if(path==='/papers'&&method==='POST'){
+  const b=await body(request),template=getTemplate(b.template);
+  requireValue(typeof b.timed==='boolean'&&uuidPattern.test(b.id)&&template,'Invalid paper selection.');
+  const existing=await query(db,'SELECT id FROM paper_attempts WHERE id=? AND participant_id=?',b.id,participant.id).first();
+  if(!existing){
+   const count=await query(db,"SELECT count(*) AS n FROM paper_attempts WHERE participant_id=? AND created_at>strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')",participant.id).first();
+   requireValue(count.n<100,'Daily paper limit reached.',429);
+   const stage=template.mc.length?'mc':'frq',minutes=stage==='mc'?70:template.frq[0].kind==='long'?30:15;
+   await query(db,'INSERT INTO paper_attempts(id,participant_id,template,version,snapshot,timed,stage,created_at,deadline) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',b.id,participant.id,template.id,template.version,JSON.stringify(template),Number(b.timed),stage,iso(),deadline(minutes,b.timed)).run();
+  }
+  const row=await load(db,participant.id,b.id);requireValue(row.template===b.template&&!!row.timed===b.timed,'The attempt identifier already belongs to different settings.',409);return view(db,row);
+ }
+ const match=path.match(/^\/papers\/([a-f0-9-]{36})(?:\/(answers|advance|marks))?$/);
+ requireValue(match,'Unknown paper route.',404);
+ const [,id,action]=match,row=await load(db,participant.id,id);
+ if(!action&&method==='GET')return view(db,row);
+ requireValue(method==='POST','Method not allowed.',405);const b=await body(request,128000),s=JSON.parse(row.snapshot);
+ if(action==='advance'){
+  const next={mc:'break',break:'frq',frq:'complete'}[b.from];
+  requireValue(!!next,'Invalid paper stage.');
+  if(row.stage===b.from){
+   await query(db,'UPDATE paper_attempts SET stage=?,deadline=?,completed_at=? WHERE id=? AND participant_id=? AND stage=?',next,next==='frq'?deadline(60,row.timed):null,next==='complete'?iso():null,id,participant.id,b.from).run();
+  }else requireValue(row.stage===next,'The paper has already advanced.',409);
+  return view(db,await load(db,participant.id,id));
+ }
+ if(action==='answers'){
+  requireValue(typeof b.eventId==='string'&&uuidPattern.test(b.eventId)&&typeof b.item==='string'&&Number.isInteger(b.revision)&&b.revision>=1&&b.revision<=100000,'Invalid answer event.');
+  const payload=JSON.stringify(b.value);requireValue(typeof payload==='string','Missing answer.');
+  const digest=await hash(JSON.stringify([b.item,b.revision,b.value]));
+  const existing=await query(db,'SELECT * FROM paper_receipts WHERE attempt_id=? AND event_id=?',id,b.eventId).first();
+  if(existing){requireValue(existing.payload_hash===digest,'Event identifier already used.',409);return {receipt:existing.received_at,revision:existing.revision};}
+  const card=s.mc.find(c=>c.id===b.item),frq=s.frq.find(f=>f.id===b.item),stage=card?'mc':'frq';
+  requireValue(row.stage===stage,'This section has closed.',409);
+  requireValue(card?Number.isInteger(b.value)&&b.value>=0&&b.value<card.options.length:frq&&validWriting(frq,b.value),'Invalid answer for this question.');
+  const at=iso();
+  await db.batch([
+   query(db,`INSERT INTO paper_answers(attempt_id,item_id,event_id,answer,revision,received_at)
+   SELECT id,?,?,?,?,? FROM paper_attempts WHERE id=? AND participant_id=? AND stage=? AND (deadline IS NULL OR deadline>?)
+   AND NOT EXISTS(SELECT 1 FROM paper_receipts WHERE attempt_id=? AND event_id=?)
+   AND COALESCE((SELECT revision FROM paper_answers WHERE attempt_id=? AND item_id=?),0)=?
+   ON CONFLICT(attempt_id,item_id) DO UPDATE SET event_id=excluded.event_id,answer=excluded.answer,revision=excluded.revision,received_at=excluded.received_at`,b.item,b.eventId,payload,b.revision,at,id,participant.id,stage,at,id,b.eventId,id,b.item,b.revision-1),
+   query(db,`INSERT INTO paper_receipts(attempt_id,event_id,item_id,payload_hash,revision,received_at)
+   SELECT attempt_id,event_id,item_id,?,revision,received_at FROM paper_answers WHERE attempt_id=? AND item_id=? AND event_id=?
+   ON CONFLICT(attempt_id,event_id) DO NOTHING`,digest,id,b.item,b.eventId)
+  ]);
+  const saved=await query(db,'SELECT payload_hash,received_at,revision FROM paper_receipts WHERE attempt_id=? AND event_id=?',id,b.eventId).first();
+  requireValue(saved?.payload_hash===digest,'The answer changed elsewhere or this section closed. Reload the paper before saving.',409);
+  return {receipt:saved.received_at,revision:saved.revision};
+ }
+ if(action==='marks'){
+  const item=s.frq.find(f=>f.id===b.item);requireValue(row.stage==='complete'&&item,'Complete the writing section before self-scoring.',409);
+  requireValue(Array.isArray(b.marks)&&b.marks.length===item.points&&b.marks.every(m=>typeof m==='boolean'),'Select the individual rubric points.');
+  const stored=await query(db,'SELECT answer FROM paper_answers WHERE attempt_id=? AND item_id=?',id,b.item).first();
+  requireValue(stored,'Only a submitted response can receive points.',409);
+  const response=JSON.parse(stored.answer);let offset=0;
+  for(const [i,part] of item.parts.entries()){
+   if(part.graph)b.marks[offset]=gradeShifts(models[part.graph.model],response['p'+i].shifts,part.graph.shift).correct;
+   else if(!response['p'+i].text.trim())for(let j=0;j<part.criteria.length;j++)b.marks[offset+j]=false;
+   offset+=part.criteria.length;
+  }
+  await query(db,'INSERT INTO paper_self_scores(attempt_id,item_id,marks,updated_at) VALUES(?,?,?,?) ON CONFLICT(attempt_id,item_id) DO UPDATE SET marks=excluded.marks,updated_at=excluded.updated_at',id,b.item,JSON.stringify(b.marks),iso()).run();
+  return {marks:b.marks,earned:b.marks.filter(Boolean).length,possible:item.points};
+ }
+ requireValue(false,'Unknown paper route.',404);
+}
