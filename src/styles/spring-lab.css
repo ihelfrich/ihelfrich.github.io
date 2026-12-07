@@ -1,0 +1,218 @@
+.spring-lab {
+  --ink: var(--p-blue-16);
+  --line: var(--p-neutral-78c);
+  --teal: var(--p-teal-41);
+  max-width: 1140px;
+  padding: clamp(1rem, 4vw, 3rem);
+  margin: auto;
+  color: var(--ink);
+  background: var(--p-graphite-96);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color-scheme: light;
+}
+.spring-lab header > a {
+  color: var(--teal);
+}
+.spring-lab h1 {
+  font:
+    600 clamp(3rem, 8vw, 6rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 0.23em 0;
+}
+.spring-lab h2 {
+  font:
+    600 1.55rem/1.15 Georgia,
+    serif;
+  margin: 0;
+}
+.spring-lab p {
+  max-width: 70ch;
+  margin: 0.65rem 0 1.15rem;
+  line-height: 1.5;
+}
+.spring-presets,
+.spring-steps,
+.spring-transport,
+.spring-readout,
+.spring-top {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spring-presets {
+  padding: 0.5rem 0 1.2rem;
+}
+.spring-lab button,
+.spring-lab select {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  background: var(--p-figure);
+  cursor: pointer;
+}
+.spring-lab button[aria-pressed="true"],
+#sl-play {
+  background: var(--teal);
+  color: var(--p-figure);
+  border-color: var(--teal);
+}
+.spring-lab :focus-visible {
+  outline: 3px solid var(--p-red-50);
+  outline-offset: 2px;
+}
+.spring-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(14rem, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--p-figure);
+}
+.spring-stage,
+.spring-grid aside,
+.spring-math {
+  padding: clamp(0.8rem, 2.4vw, 1.6rem);
+}
+.spring-grid aside {
+  background: var(--p-neutral-95g);
+  border-left: 1px solid var(--line);
+}
+.spring-equation,
+#sl-formula {
+  font:
+    1.4rem/1.5 Georgia,
+    serif;
+}
+.spring-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 0.9rem 0;
+}
+.spring-slider input {
+  grid-column: 1/-1;
+  width: 100%;
+}
+.spring-slider i {
+  color: var(--p-neutral-42d);
+}
+.spring-lab input {
+  accent-color: var(--teal);
+}
+.spring-top {
+  justify-content: space-between;
+}
+.spring-stage canvas {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+}
+.spring-stage #sl-track {
+  height: 150px;
+  background: var(--p-paper);
+  border-radius: 0.5rem;
+}
+.spring-stage #sl-plot {
+  height: 245px;
+}
+.spring-transport {
+  margin: 0.8rem 0 1.5rem;
+}
+.spring-transport label {
+  flex: 1;
+  min-width: 8rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.spring-transport input {
+  min-width: 0;
+  width: 100%;
+}
+.spring-readout {
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  padding: 0.6rem 0;
+  margin-bottom: 1rem;
+}
+.spring-readout output {
+  display: block;
+  font-weight: 650;
+}
+.spring-lab output {
+  font-variant-numeric: tabular-nums;
+}
+#sl-turn-note {
+  font-size: 0.88rem;
+  margin-inline-start: 0.5rem;
+}
+.spring-math {
+  margin: 1.25rem 0;
+  background: var(--p-neutral-93e);
+  border-radius: 12px;
+}
+.spring-proof {
+  padding-top: 1rem;
+}
+.spring-proof p {
+  margin-bottom: 0;
+}
+#sl-formula {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}
+@media (max-width: 760px) {
+  .spring-grid {
+    grid-template-columns: 1fr;
+  }
+  .spring-grid aside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .spring-stage #sl-plot {
+    height: 220px;
+  }
+}
+
+.spring-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.spring-map > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  border-top: 3px solid var(--p-teal);
+  background: var(--p-figure);
+  padding: 0.6rem 0.2rem;
+  color: var(--p-teal-30);
+}
+.spring-map > div:nth-child(2) {
+  color: var(--p-red-34);
+  border-color: var(--p-red-46);
+}
+.spring-map > div:nth-child(3) {
+  color: var(--p-violet-34);
+  border-color: var(--p-blue-46);
+}
+.spring-map strong {
+  font:
+    1.3rem Georgia,
+    serif;
+}
+.spring-map small {
+  font-size: 0.8rem;
+}
+.spring-stage #sl-track {
+  touch-action: none;
+  cursor: grab;
+}
+.spring-stage #sl-track:active {
+  cursor: grabbing;
+}

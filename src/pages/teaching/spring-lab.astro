@@ -1,0 +1,162 @@
+---
+import Base from "../../layouts/Base.astro";
+import "../../styles/spring-lab.css";
+const controls = [
+  ["b", "Damping", "b", 0, 8, 0.25, 2],
+  ["k", "Stiffness", "k", 1, 25, 0.25, 5],
+  ["x0", "Initial position", "x₀", -2, 2, 0.05, 0],
+  ["v0", "Initial velocity", "v₀", -4, 4, 0.1, 1],
+  ["F", "Driving force", "F", 0, 4, 0.25, 0],
+  ["w", "Driving frequency", "ω", 0.25, 6, 0.25, 2],
+] as const;
+---
+
+<Base
+  wide
+  title="Spring Lab · Differential equations"
+  description="Experiment with a spring, inspect its turning points and trace the differential equation back to its characteristic roots."
+>
+  <article class="spring-lab">
+    <header>
+      <a href="/teaching/">← Teaching</a><h1>Spring Lab</h1><p>
+        Drag the block and release it from rest, or press Play to give it the
+        selected initial velocity.
+      </p>
+    </header>
+    <nav class="spring-presets" aria-label="Experiments">
+      {
+        [
+          "Damped spring",
+          "Free oscillation",
+          "Critical damping",
+          "Off-resonance",
+          "Resonance",
+        ].map((name, i) => (
+          <button type="button" data-preset={i} aria-pressed={i === 0}>
+            {name}
+          </button>
+        ))
+      }
+    </nav>
+    <div class="spring-grid">
+      <section class="spring-stage" aria-label="Spring simulation">
+        <div class="spring-top">
+          <h2>Motion</h2><output id="sl-clock">0.00 s</output>
+        </div>
+        <canvas
+          id="sl-track"
+          width="760"
+          height="180"
+          aria-label="Spring attached to a moving mass, with equilibrium marked"
+        ></canvas>
+        <div class="spring-transport">
+          <button id="sl-play" type="button">Play</button><button
+            id="sl-reset"
+            type="button">Rewind</button
+          ><label
+            >Time <input
+              id="sl-time"
+              type="range"
+              min="0"
+              max="12"
+              step=".005"
+              value="0"
+              aria-label="Time in seconds"
+            /></label>
+        </div>
+        <div class="spring-top">
+          <label for="sl-view">Graph</label><select id="sl-view"
+            ><option value="x">Position (m)</option><option value="v"
+              >Velocity (m/s)</option
+            ><option value="energy">Mechanical energy (J)</option><option
+              value="phase">Phase plane (position, velocity)</option
+            ></select>
+        </div>
+        <canvas
+          id="sl-plot"
+          width="760"
+          height="285"
+          aria-label="Graph of the selected quantity with a marker at the current time"
+        ></canvas>
+        <div class="spring-readout">
+          <span>Position <output id="sl-x"></output></span><span
+            >Velocity <output id="sl-v"></output></span
+          ><span>Energy <output id="sl-energy"></output></span>
+        </div>
+        <button type="button" id="sl-turn">Jump to next turn</button><span
+          id="sl-turn-note"
+          role="status"></span>
+      </section><aside>
+        <h2>Set the experiment</h2><p class="spring-equation" id="sl-eq"></p><p>
+          Mass = 1 kg. Positive displacement stretches the spring.
+        </p>
+        {
+          controls.map(([id, title, sym, min, max, step, value]) => (
+            <label class="spring-slider">
+              <>
+                <span>
+                  {title} <i>{sym}</i>
+                </span>
+                <output for={"sl-" + id} id={"sl-out-" + id}>
+                  {value}
+                </output>
+                <input
+                  id={"sl-" + id}
+                  type="range"
+                  {min}
+                  {max}
+                  {step}
+                  {value}
+                />
+              </>
+            </label>
+          ))
+        }
+      </aside>
+    </div>
+    <section class="spring-math">
+      <h2>From motion to roots</h2><p>
+        Follow the free motion term by term. When a driving force is present,
+        these roots describe the homogeneous part of the response.
+      </p>
+      <div role="group" aria-label="Derivation step" class="spring-steps">
+        {
+          [
+            "1 · Differentiate",
+            "2 · Substitute",
+            "3 · Factor",
+            "4 · Read the roots",
+          ].map((name, i) => (
+            <button type="button" data-step={i} aria-pressed={i === 0}>
+              {name}
+            </button>
+          ))
+        }
+      </div>
+      <div class="spring-map" aria-label="Term-by-term substitution">
+        {
+          [
+            ["Acceleration", "x″", "r² eʳᵗ"],
+            ["Damping", "2x′", "2r eʳᵗ"],
+            ["Spring", "5x", "5eʳᵗ"],
+          ].map(([name, term, value], i) => (
+            <div>
+              <>
+                <small>{name}</small>
+                <strong id={"sl-term-" + i}>{term}</strong>
+                <span aria-hidden="true">↓</span>
+                <strong id={"sl-sub-" + i}>{value}</strong>
+              </>
+            </div>
+          ))
+        }
+      </div>
+      <div class="spring-proof" aria-live="polite">
+        <div id="sl-formula"></div><p id="sl-reason"></p>
+      </div>
+    </section>
+  </article>
+  <script>
+    import "../../scripts/spring-lab.mjs";
+  </script>
+</Base>

@@ -109,6 +109,7 @@ export const OVERRIDES = Object.freeze({
   "/teaching/": ["teaching"],
   "/teaching/market-mechanics/": ["teaching"],
   "/teaching/distributions/": ["teaching", "measurement"],
+  "/teaching/spring-lab/": ["teaching"],
   "/teaching/flubber/": ["teaching", "measurement"],
   "/teaching/ols-assumptions/": ["teaching"],
   "/third-space/": ["profile"],
@@ -207,6 +208,7 @@ export const LABELS = Object.freeze({
   "/st-louis/license/": "Property Lab licensing",
   "/teaching/": "Teaching",
   "/teaching/distributions/": "Distribution Lab",
+  "/teaching/spring-lab/": "Spring Lab",
   "/teaching/flubber/": "Probability Flubber",
   "/teaching/market-mechanics/": "Market Mechanics Lab",
   "/teaching/ols-assumptions/": "OLS assumptions lab",
@@ -280,6 +282,7 @@ export const ROUTES = Object.freeze({
     summary: "Econometrics courses, the handbook, a textbook with live figures, interactive labs, booking.",
     steps: [
       ["/teaching/", "Courses and teaching tools."],
+      ["/teaching/spring-lab/", "Spring motion, damping, resonance, and the differential equations behind them."],
       ["/teaching/flubber/", "Probability pinball, the distribution tank, and statistical experiments with optional math."],
       ["/learn/stata/", "Stata commands, data preparation and inference in the browser."],
       ["/econometrics/", "Open course in applied econometrics."],
