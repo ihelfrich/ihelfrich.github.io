@@ -353,12 +353,19 @@ test("plucking deforms the drawn gel while model moments stay fixed; music only 
   assert.equal(await p.locator("#fl-sd").innerText(), "1.00");
   await p.locator("#fl-material").selectOption("taffy");
   await p.locator("#fl-jiggle").click();
-  assert.equal(await p.locator("#fl-music-slot iframe").count(), 0);
-  await p.locator("#fl-music-toggle").click();
-  assert.match(
-    await p.locator("#fl-music-slot iframe").getAttribute("src"),
-    /5zl5vs_T8ec/,
-  );
-  await p.locator("#fl-music-toggle").click();
-  assert.equal(await p.locator("#fl-music-slot iframe").count(), 0);
+  const track = p.locator("#fl-track");
+  const music = p.locator("#fl-music-toggle");
+  assert.equal(await track.getAttribute("src"), null);
+  await music.click();
+  await p.waitForFunction(() => document.querySelector("#fl-track").currentTime > 0.1);
+  assert.equal(await track.evaluate((audio) => audio.loop), true);
+  await p.locator("#fl-jiggle").click();
+  assert.equal(await track.evaluate((audio) => audio.paused), false);
+  await music.click();
+  assert.equal(await track.evaluate((audio) => audio.paused), true);
+  assert.equal(await music.getAttribute("aria-expanded"), "false");
+  const stoppedAt = await track.evaluate((audio) => audio.currentTime);
+  await music.click();
+  await p.waitForFunction((time) => document.querySelector("#fl-track").currentTime > time + 0.1, stoppedAt);
+  await music.click();
 });
