@@ -1,4 +1,5 @@
 ---
+import FlubberMusic from "../../components/FlubberMusic.astro";
 import Base from "../../layouts/Base.astro";
 import "../../styles/flubber.css";
 const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square"],["poll","Polling"],["mix","Blend blobs"],["paint","Fingerpaint"]];
@@ -20,6 +21,7 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
         <canvas id="fl-canvas" aria-label="Elastic distribution with a dashed model curve, violet tail and draggable cutoff. All settings are also available in the controls."></canvas>
         <div class="fl-stage-foot"><span id="fl-gesture">Drag the gel sideways to shift its mean. Pull up to narrow it.</span>
           <button id="fl-jiggle" type="button">∿ Jiggle</button></div>
+        <FlubberMusic />
         <div class="fl-inline-moments">
       <div class="fl-mhead"><h2 id="fl-mode-label">Model moments</h2><div class="fl-actions"><button id="fl-source" aria-pressed="false">Show sample moments</button><button id="fl-pin" aria-pressed="false">Pin model</button></div></div>
       <div class="fl-dials">{[["mean","Mean"],["sd","Standard deviation"],["skew","Skewness"],["kurt","Kurtosis"]].map(([key,name])=><div><span>{name}</span><strong id={"fl-"+key}>…</strong><small id={"fl-ref-"+key}></small></div>)}</div>
