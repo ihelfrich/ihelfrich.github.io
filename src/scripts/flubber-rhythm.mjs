@@ -15,6 +15,20 @@ export function followRecording(el, bounce) {
     lastTap = null;
   const taps = [];
   function renderControls() {
+    // Both optional samplers use the bounce clock. Their controls should show
+    // whether that clock is available when motion has been turned off.
+    for (const input of [
+      el("beat-sample"),
+      document.getElementById("js-beat-drop"),
+    ]) {
+      input.disabled = reduce.matches || mode === "off";
+      input.parentElement.title = reduce.matches
+        ? "Reduced motion is on."
+        : mode === "off"
+          ? "Choose Follow song to resume beat sampling."
+          : "";
+    }
+    el("beat-tap").disabled = reduce.matches;
     el("beat-rate").textContent = reduce.matches
       ? "Reduced motion is on."
       : mode === "off"

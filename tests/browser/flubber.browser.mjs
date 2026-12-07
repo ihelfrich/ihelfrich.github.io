@@ -357,7 +357,9 @@ test("plucking deforms the drawn gel while model moments stay fixed; music only 
   const music = p.locator("#fl-music-toggle");
   assert.equal(await track.getAttribute("src"), null);
   await music.click();
-  await p.waitForFunction(() => document.querySelector("#fl-track").currentTime > 0.1);
+  await p.waitForFunction(
+    () => document.querySelector("#fl-track").currentTime > 0.1,
+  );
   assert.equal(await track.evaluate((audio) => audio.loop), true);
   await p.locator("#fl-jiggle").click();
   assert.equal(await track.evaluate((audio) => audio.paused), false);
@@ -366,86 +368,182 @@ test("plucking deforms the drawn gel while model moments stay fixed; music only 
   assert.equal(await music.getAttribute("aria-expanded"), "false");
   const stoppedAt = await track.evaluate((audio) => audio.currentTime);
   await music.click();
-  await p.waitForFunction((time) => document.querySelector("#fl-track").currentTime > time + 0.1, stoppedAt);
+  await p.waitForFunction(
+    (time) => document.querySelector("#fl-track").currentTime > time + 0.1,
+    stoppedAt,
+  );
   await music.click();
 });
 
-test("recording drives the spring at the measured phase, recovers after seeking, and honors stop and reduced motion",async(t)=>{
-  const p=await visit(t);
+test("recording drives the spring at the measured phase, recovers after seeking, and honors stop and reduced motion", async (t) => {
+  const p = await visit(t);
   await p.locator("#fl-music-toggle").scrollIntoViewIfNeeded();
-  const still = await p.locator("#fl-canvas").evaluate(c=>c.toDataURL());
-  await p.evaluate(()=>{window.pulses=[];document.addEventListener("flubber-beat",e=>window.pulses.push(e.detail));});
+  const still = await p.locator("#fl-canvas").evaluate((c) => c.toDataURL());
+  await p.evaluate(() => {
+    window.pulses = [];
+    document.addEventListener("flubber-beat", (e) =>
+      window.pulses.push(e.detail),
+    );
+  });
   await p.locator("#fl-music-toggle").click();
-  await p.waitForFunction(()=>window.pulses.length>=3);
-  assert.notEqual(await p.locator("#fl-canvas").evaluate(c=>c.toDataURL()),still);
-  assert.equal(await p.locator("#fl-mean").innerText(),"0.00");
+  await p.waitForFunction(() => window.pulses.length >= 3);
+  assert.notEqual(
+    await p.locator("#fl-canvas").evaluate((c) => c.toDataURL()),
+    still,
+  );
+  assert.equal(await p.locator("#fl-mean").innerText(), "0.00");
   await p.locator("#fl-beat-sample").check();
-  await p.waitForFunction(()=>document.querySelector("#fl-count").textContent.includes("of 1 "));
+  await p.waitForFunction(() =>
+    document.querySelector("#fl-count").textContent.includes("of 1 "),
+  );
   await p.locator("#fl-beat-sample").uncheck();
-  const beats=await p.evaluate(()=>window.pulses.slice(-3));
-  for(const beat of beats){const late=beat.time-(.08+.6*beat.beat);assert.ok(late>=-.001&&late<.12);}
-  assert.ok(beats[2].beat>beats[0].beat);
-  assert.match(await p.locator("#fl-beat-rate").innerText(),/100 BPM/);
+  const beats = await p.evaluate(() => window.pulses.slice(-3));
+  for (const beat of beats) {
+    const late = beat.time - (0.08 + 0.6 * beat.beat);
+    assert.ok(late >= -0.001 && late < 0.12);
+  }
+  assert.ok(beats[2].beat > beats[0].beat);
+  assert.match(await p.locator("#fl-beat-rate").innerText(), /100 BPM/);
   await p.locator("#fl-beat-stop").click();
-  const stopped=await p.evaluate(()=>window.pulses.length);
+  const stopped = await p.evaluate(() => window.pulses.length);
   await p.waitForTimeout(780);
-  assert.equal(await p.evaluate(()=>window.pulses.length),stopped);
+  assert.equal(await p.evaluate(() => window.pulses.length), stopped);
   await p.locator("#fl-beat-auto").click();
-  await p.evaluate(()=>{document.querySelector("#fl-track").currentTime=35.5;});
-  await p.waitForFunction(()=>window.pulses.at(-1)?.time>35.5,null,{timeout:4500});
-  await p.emulateMedia({reducedMotion:"reduce"});
-  await p.waitForFunction(()=>document.querySelector("#fl-beat-rate").textContent.includes("Reduced"));
-  const quiet=await p.evaluate(()=>window.pulses.length);await p.waitForTimeout(730);
-  assert.equal(await p.evaluate(()=>window.pulses.length),quiet);
-  assert.equal(await p.locator("#fl-track").evaluate(a=>a.paused),false);
+  await p.evaluate(() => {
+    document.querySelector("#fl-track").currentTime = 35.5;
+  });
+  await p.waitForFunction(() => window.pulses.at(-1)?.time > 35.5, null, {
+    timeout: 4500,
+  });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForFunction(() =>
+    document.querySelector("#fl-beat-rate").textContent.includes("Reduced"),
+  );
+  assert.equal(await p.locator("#js-beat-drop").isDisabled(), true);
+  const quiet = await p.evaluate(() => window.pulses.length);
+  await p.waitForTimeout(730);
+  assert.equal(await p.evaluate(() => window.pulses.length), quiet);
+  assert.equal(await p.locator("#fl-track").evaluate((a) => a.paused), false);
   await p.locator("#fl-music-toggle").click();
-  assert.equal(await p.locator("#fl-track").evaluate(a=>a.paused),true);
+  assert.equal(await p.locator("#fl-track").evaluate((a) => a.paused), true);
 });
 
-test("all Jelly Lab rooms render and grade on a phone; trails, predictions, sharing and keyboard work",async(t)=>{
-  const p=await visit(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+test("all Jelly Lab rooms render and grade on a phone; trails, predictions, sharing and keyboard work", async (t) => {
+  const p = await visit(t, {
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
   await p.locator("#fl-studio").scrollIntoViewIfNeeded();
-  const wing=p.locator("#js-wing"),room=p.locator("#js-room");
-  let count=0;
-  for(const value of await wing.locator("option").evaluateAll(es=>es.map(e=>e.value))){
+  const wing = p.locator("#js-wing"),
+    room = p.locator("#js-room");
+  let count = 0;
+  for (const value of await wing
+    .locator("option")
+    .evaluateAll((es) => es.map((e) => e.value))) {
     await wing.selectOption(value);
-    for(const id of await room.locator("option").evaluateAll(es=>es.map(e=>e.value))){
-      await room.selectOption(id);assert.ok((await p.locator("#js-metrics dd").count())>=2,id);
-      assert.ok(await p.locator(id==="galton"?"#js-pegs":"#js-canvas").isVisible(),id);
-      await p.locator("#js-check").click();assert.ok((await p.locator("#js-feedback").innerText()).length>10,id);
+    for (const id of await room
+      .locator("option")
+      .evaluateAll((es) => es.map((e) => e.value))) {
+      await room.selectOption(id);
+      assert.ok((await p.locator("#js-metrics dd").count()) >= 2, id);
+      assert.ok(
+        await p
+          .locator(id === "galton" ? "#js-pegs" : "#js-canvas")
+          .isVisible(),
+        id,
+      );
+      await p.locator("#js-check").click();
+      assert.ok((await p.locator("#js-feedback").innerText()).length > 10, id);
       count++;
     }
   }
-  assert.ok(count>=81);
-  await p.locator("#js-trail").selectOption("first");assert.equal(await room.inputValue(),"galton");
-  await p.locator("#js-fifty").click();assert.match(await p.locator("#js-landed").innerText(),/50 landed · 0 in flight/);
-  await p.locator("#js-next").click();assert.equal(await room.inputValue(),"binning");
-  await p.locator("#js-prev").click();assert.equal(await room.inputValue(),"galton");
-  await p.locator("#js-find").fill("Welch");await p.locator("#js-results button").click();assert.equal(await room.inputValue(),"welch");
-  await setRange(p,"#js-dial-0",1);await setRange(p,"#js-dial-1",20);await p.locator("#js-check").click();assert.match(await p.locator("#js-feedback").innerText(),/meets the challenge/);
-  await p.locator("#js-predict").click();assert.match(await p.locator("#js-question").innerText(),/will change/);
-  await p.locator('#js-prediction [data-direction="1"]').click();assert.match(await p.locator("#js-feedback").innerText(),/went from/);
-  await p.locator("#js-reset").click();await p.locator("#js-dial-0").focus();await p.keyboard.press("ArrowRight");assert.equal(await p.locator("#js-dial-0").inputValue(),"2.55");
-  await p.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:new URL(url).origin});
-  await p.locator("#js-link").click();await p.waitForFunction(()=>document.querySelector("#js-feedback").textContent.length>0);const feedback=await p.locator("#js-feedback").innerText();assert.match(feedback,/Copied|Experiment link/);
-  const link=feedback.startsWith("Experiment link")?feedback.slice("Experiment link: ".length):await p.evaluate(()=>navigator.clipboard.readText());
-  const params=new URL(link).searchParams;assert.equal(params.get("lab"),"welch");assert.match(params.get("dials"),/2.55,12/);
-  await p.goto(link);assert.equal(await room.inputValue(),"welch");assert.equal(await p.locator("#js-dial-0").inputValue(),"2.55");
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.ok(count >= 81);
+  await p.locator("#js-trail").selectOption("first");
+  assert.equal(await room.inputValue(), "galton");
+  await p.locator("#js-fifty").click();
+  assert.match(
+    await p.locator("#js-landed").innerText(),
+    /50 landed · 0 in flight/,
+  );
+  await p.locator("#js-next").click();
+  assert.equal(await room.inputValue(), "binning");
+  await p.locator("#js-prev").click();
+  assert.equal(await room.inputValue(), "galton");
+  await p.locator("#js-find").fill("Welch");
+  await p.locator("#js-results button").click();
+  assert.equal(await room.inputValue(), "welch");
+  await setRange(p, "#js-dial-0", 1);
+  await setRange(p, "#js-dial-1", 20);
+  await p.locator("#js-check").click();
+  assert.match(
+    await p.locator("#js-feedback").innerText(),
+    /meets the challenge/,
+  );
+  await p.locator("#js-predict").click();
+  assert.match(await p.locator("#js-question").innerText(), /will change/);
+  await p.locator('#js-prediction [data-direction="1"]').click();
+  assert.match(await p.locator("#js-feedback").innerText(), /went from/);
+  await p.locator("#js-reset").click();
+  await p.locator("#js-dial-0").focus();
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.locator("#js-dial-0").inputValue(), "2.55");
+  await p
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(url).origin,
+    });
+  await p.locator("#js-link").click();
+  await p.waitForFunction(
+    () => document.querySelector("#js-feedback").textContent.length > 0,
+  );
+  const feedback = await p.locator("#js-feedback").innerText();
+  assert.match(feedback, /Copied|Experiment link/);
+  const link = feedback.startsWith("Experiment link")
+    ? feedback.slice("Experiment link: ".length)
+    : await p.evaluate(() => navigator.clipboard.readText());
+  const params = new URL(link).searchParams;
+  assert.equal(params.get("lab"), "welch");
+  assert.match(params.get("dials"), /2.55,12/);
+  await p.goto(link);
+  assert.equal(await room.inputValue(), "welch");
+  assert.equal(await p.locator("#js-dial-0").inputValue(), "2.55");
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
 });
 
-test("beat-fed pinball lands real branches, stops spawning on mute, and the surface drag changes the model",async(t)=>{
-  const p=await visit(t);
-  await p.locator("#js-trail").selectOption("first");await p.locator("#js-pegs").scrollIntoViewIfNeeded();
-  await setRange(p,"#js-dial-0",100);await p.locator("#js-beat-drop").check();
+test("beat-fed pinball lands real branches, stops spawning on mute, and the surface drag changes the model", async (t) => {
+  const p = await visit(t);
+  await p.locator("#js-trail").selectOption("first");
+  await p.locator("#js-pegs").scrollIntoViewIfNeeded();
+  await setRange(p, "#js-dial-0", 100);
+  await p.locator("#js-beat-drop").check();
   await p.locator("#js-music").click();
-  await p.waitForFunction(()=>Number.parseInt(document.querySelector("#js-landed").textContent)>0);
+  await p.waitForFunction(
+    () => Number.parseInt(document.querySelector("#js-landed").textContent) > 0,
+  );
   await p.locator("#js-music").click();
-  await p.waitForFunction(()=>document.querySelector("#js-landed").textContent.includes("0 in flight"));
-  const landed=await p.locator("#js-landed").innerText();assert.match(landed,/mean pocket 8.00/);
-  await p.waitForTimeout(700);assert.equal(await p.locator("#js-landed").innerText(),landed);
-  await p.locator("#js-find").fill("z-score");await p.locator("#js-results button").first().click();
-  const canvas=p.locator("#js-canvas");await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();
-  await p.mouse.move(box.x+box.width*.52,box.y+box.height*.62);await p.mouse.down();await p.mouse.move(box.x+box.width*.75,box.y+box.height*.52,{steps:8});await p.mouse.up();
-  assert.ok(Number(await p.locator("#js-dial-0").inputValue())>61);
+  await p.waitForFunction(() =>
+    document.querySelector("#js-landed").textContent.includes("0 in flight"),
+  );
+  const landed = await p.locator("#js-landed").innerText();
+  assert.match(landed, /mean pocket 8.00/);
+  await p.waitForTimeout(700);
+  assert.equal(await p.locator("#js-landed").innerText(), landed);
+  await p.locator("#js-find").fill("z-score");
+  await p.locator("#js-results button").first().click();
+  const canvas = p.locator("#js-canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  await p.mouse.move(box.x + box.width * 0.52, box.y + box.height * 0.62);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.52, {
+    steps: 8,
+  });
+  await p.mouse.up();
+  assert.ok(Number(await p.locator("#js-dial-0").inputValue()) > 61);
 });

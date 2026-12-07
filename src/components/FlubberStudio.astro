@@ -2,66 +2,504 @@
 import { trails } from "../lib/flubber-labs/trails.mjs";
 import { labs, wings } from "../lib/flubber-labs/index.mjs";
 ---
+
 <section class="jelly-studio" id="fl-studio" aria-labelledby="js-title">
   <header class="js-head">
-    <div><h2 id="js-title">Jelly Lab</h2><p>Follow a lesson trail or choose from {labs.length} hands-on experiments.</p></div>
+    <div>
+      <h2 id="js-title">Jelly Lab</h2><p>
+        Follow a lesson trail or choose from {labs.length} hands-on experiments.
+      </p>
+    </div>
     <button id="js-draw-lab" type="button">⤨ Surprise me</button>
   </header>
-  <div class="js-trail"><label for="js-trail">Lesson trail <select id="js-trail"><option value="">Free exploration</option>{trails.map(t=><option value={t.id}>{t.name}</option>)}</select></label><span id="js-trail-count"></span><div id="js-trail-nav" hidden><button id="js-prev" type="button" aria-label="Previous trail experiment">← Previous</button> <button id="js-next" type="button" aria-label="Next trail experiment">Next →</button></div></div>
-  <div class="js-catalog">
-    <label for="js-find">Find a concept<input id="js-find" type="search" placeholder="Try Bayes or regression" autocomplete="off" /></label>
-    <label for="js-wing">Explore a topic<select id="js-wing">{wings.map((w,i)=><option value={i}>{w.name}</option>)}</select></label>
-    <label for="js-room">Experiment<select id="js-room"></select></label>
-    <output id="js-progress" aria-label="Completed challenges">0 / {labs.length} challenges</output>
+  <div class="js-trail">
+    <label for="js-trail"
+      >Lesson trail <select id="js-trail"
+        ><option value="">Free exploration</option>{
+          trails.map((t) => <option value={t.id}>{t.name}</option>)
+        }</select
+      ></label
+    ><span id="js-trail-count"></span><div id="js-trail-nav" hidden>
+      <button id="js-prev" type="button" aria-label="Previous trail experiment"
+        >← Previous</button
+      >
+      <button id="js-next" type="button" aria-label="Next trail experiment"
+        >Next →</button>
+    </div>
   </div>
-  <div id="js-results" class="js-results" aria-label="Matching experiments" hidden></div>
+  <div class="js-catalog">
+    <label for="js-find"
+      >Find a concept<input
+        id="js-find"
+        type="search"
+        placeholder="Try Bayes or regression"
+        autocomplete="off"
+      /></label
+    >
+    <label for="js-wing"
+      >Explore a topic<select id="js-wing"
+        >{wings.map((w, i) => <option value={i}>{w.name}</option>)}</select
+      ></label
+    >
+    <label for="js-room">Experiment<select id="js-room"></select></label>
+    <output id="js-progress" aria-label="Completed challenges"
+      >0 / {labs.length} challenges</output
+    >
+  </div>
+  <div
+    id="js-results"
+    class="js-results"
+    aria-label="Matching experiments"
+    hidden
+  >
+  </div>
   <div class="js-instrument">
-    <div class="js-titlebar"><div><span id="js-concept"></span><h3 id="js-name">Confidence net</h3></div><div class="js-tools"><button id="js-music" type="button">♫ Play Jiggle Jiggle</button> <button id="js-link" type="button">Copy experiment link</button></div></div>
-    <div class="js-surface"><canvas id="js-canvas" aria-label="Statistical experiment. Use the labeled sliders below to change the model."></canvas></div>
-    <div id="js-pinball" hidden><canvas id="js-pegs" aria-label="Pinball board showing independent bounces and model and observed pocket frequencies"></canvas>
-      <div class="js-peg-bar"><button id="js-one" type="button">Drop a bead</button><button id="js-fifty" type="button">Release 50</button><button id="js-empty" type="button">Empty pockets</button><label><input type="checkbox" id="js-beat-drop" /> Drop on the beat</label><output id="js-landed" aria-live="off"></output></div>
-      <div class="js-pocket"><label>Inspect pocket <select id="js-pocket"></select></label><span id="js-pocket-stats"></span></div></div>
+    <div class="js-titlebar">
+      <div>
+        <span id="js-concept"></span><h3 id="js-name">Confidence net</h3>
+      </div><div class="js-tools">
+        <button id="js-music" type="button">♫ Play Jiggle Jiggle</button>
+        <button id="js-link" type="button">Copy experiment link</button>
+      </div>
+    </div>
+    <div class="js-surface">
+      <canvas
+        id="js-canvas"
+        aria-label="Statistical experiment. Use the labeled sliders below to change the model."
+      ></canvas>
+    </div>
+    <div id="js-pinball" hidden>
+      <canvas
+        id="js-pegs"
+        aria-label="Pinball board showing independent bounces and model and observed pocket frequencies"
+      ></canvas>
+      <div class="js-peg-bar">
+        <button id="js-one" type="button">Drop a bead</button><button
+          id="js-fifty"
+          type="button">Release 50</button
+        ><button id="js-empty" type="button">Empty pockets</button><label
+          ><input type="checkbox" id="js-beat-drop" /> Drop on the beat</label
+        ><output id="js-landed" aria-live="off"></output>
+      </div>
+      <div class="js-pocket">
+        <label>Inspect pocket <select id="js-pocket"></select></label><span
+          id="js-pocket-stats"></span>
+      </div>
+    </div>
     <div class="js-legend" id="js-legend" aria-label="Plot legend"></div>
     <div class="js-controls" id="js-controls"></div>
-    <div class="js-command"><div><button id="js-reroll" type="button">Draw again</button><button id="js-pluck" aria-pressed="false" type="button">Pluck gel</button><button id="js-predict" type="button">Predict a change</button><button id="js-reset" type="button">Reset</button></div><span id="js-gesture"></span></div>
+    <div class="js-command">
+      <div>
+        <button id="js-reroll" type="button">Draw again</button><button
+          id="js-pluck"
+          aria-pressed="false"
+          type="button">Pluck gel</button
+        ><button id="js-predict" type="button">Predict a change</button><button
+          id="js-reset"
+          type="button">Reset</button>
+      </div><span id="js-gesture"></span>
+    </div>
   </div>
-  <div class="js-prediction" id="js-prediction" hidden><p id="js-question"></p><div><button type="button" data-direction="1">Higher</button><button type="button" data-direction="-1">Lower</button><button type="button" data-direction="0">Same</button><button id="js-cancel" type="button">Cancel</button></div></div>
+  <div class="js-prediction" id="js-prediction" hidden>
+    <p id="js-question"></p><div>
+      <button type="button" data-direction="1">Higher</button><button
+        type="button"
+        data-direction="-1">Lower</button
+      ><button type="button" data-direction="0">Same</button><button
+        id="js-cancel"
+        type="button">Cancel</button>
+    </div>
+  </div>
   <div class="js-reading"><dl id="js-metrics"></dl><p id="js-note"></p></div>
-  <div class="js-challenge"><div><h4>Can you make it happen?</h4><p id="js-aim"></p></div><div class="js-coach"><button id="js-hint" type="button">Hint</button> <button id="js-check" type="button">Check my setup</button></div><output id="js-feedback" aria-live="polite"></output></div>
+  <div class="js-challenge">
+    <div><h4>Can you make it happen?</h4><p id="js-aim"></p></div><div
+      class="js-coach"
+    >
+      <button id="js-hint" type="button">Hint</button>
+      <button id="js-check" type="button">Check my setup</button>
+    </div><output id="js-feedback" aria-live="polite"></output>
+  </div>
   <noscript>Enable JavaScript to run the experiments.</noscript>
 </section>
-<script>import "../scripts/flubber-studio.mjs";</script>
+<script>
+  import "../scripts/flubber-studio.mjs";
+</script>
 <style is:global>
-.jelly-studio{margin:2rem 0 2.2rem;scroll-margin-top:5rem;border-top:2px solid var(--p-violet-39);padding-top:1.3rem}
-.js-head,.js-titlebar,.js-command,.js-challenge,.js-reading{display:flex;justify-content:space-between;align-items:center;gap:1.1rem}
-.flubber .js-head h2{font:560 clamp(2.2rem,5vw,3.8rem)/1 var(--font-text);letter-spacing:-.055em;margin:0}
-.flubber .js-head p,.js-reading p,.js-challenge p{font:450 1.04rem/1.45 var(--font-text);margin:.4rem 0 0}
-.js-catalog{display:flex;align-items:end;flex-wrap:wrap;gap:.8rem 1.2rem;margin:1.1rem 0 .8rem}
-.js-catalog label{display:grid;gap:.25rem;font:600 .78rem var(--font-display)}
-.js-catalog #js-find,.js-catalog select{border:1px solid var(--p-neutral-75,var(--p-violet-75));border-radius:.55rem;background:var(--p-figure);color:var(--p-ink);padding:.55rem 2rem .55rem .65rem;font:560 .97rem var(--font-display);min-height:40px}
-#js-progress{margin-left:auto;padding-bottom:.55rem;font:.77rem var(--font-data);color:var(--p-violet-39b)}
-.js-instrument{background:#101e36;color:#f1f8fc;border:1px solid #37495e;border-radius:1.4rem;overflow:hidden;box-shadow:inset 0 1px 0 #68819160}
-.js-titlebar{padding:1rem 1.3rem .4rem}.js-titlebar span{font:520 .78rem var(--font-data);color:#b2d2dc}
-.flubber .js-titlebar h3{font:600 clamp(1.5rem,3.5vw,2.2rem)/1.08 var(--font-display);letter-spacing:-.045em;color:#fff;margin:.23rem 0}
-.flubber .js-instrument button{background:#22324a;color:#eaf6f4;border-color:#526777}.flubber .js-instrument button:hover{background:#334965}
-.js-surface{margin:.25rem .75rem 0;border-radius:1rem;overflow:hidden;background:#0b182b}
-#js-canvas{width:100%;height:clamp(230px,31vw,350px);display:block;touch-action:pan-y;cursor:crosshair}
-.js-legend{display:flex;gap:.4rem 1rem;flex-wrap:wrap;padding:.45rem 1.3rem .25rem;color:#d8e3ec;font:500 .77rem var(--font-display)}
-.js-legend span{display:inline-flex;align-items:center;gap:.35rem}.js-legend i{width:.7rem;height:.7rem;border-radius:50%;box-shadow:inset 0 1px 1px #ffffffaa}
-.js-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:.55rem 1.4rem;padding:.7rem 1.3rem .25rem}
-.js-controls label{display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;align-items:center;color:#eff9fa;font:550 .88rem var(--font-display)}
-.js-controls input{grid-column:1/-1;width:100%;margin:0;accent-color:#97f19c}
-.js-controls output{font:.9rem var(--font-data);color:#b8ffa7}
-.js-command{padding:.5rem 1.3rem .85rem}.js-command>div{display:flex;gap:.45rem;flex-wrap:wrap}.js-command span{font:.8rem/1.35 var(--font-display);color:#bbd2df}
-.js-reading{align-items:start;padding:1rem .2rem;flex-wrap:wrap}.js-reading p{max-width:62ch;flex:1 1 275px;margin:0}
-.js-reading dl{display:flex;flex:1 1 330px;gap:1rem 1.5rem;flex-wrap:wrap;margin:0}.js-reading dt{font:550 .74rem var(--font-display);color:var(--p-violet-39b)}.js-reading dd{font:550 clamp(1.02rem,1.8vw,1.35rem) var(--font-data);margin:.15rem 0}
-.js-challenge{flex-wrap:wrap;background:var(--p-violet-96,var(--p-figure));border:1px solid var(--p-violet-75);padding:.8rem 1rem;border-radius:.9rem}.js-challenge>div{flex:1 1 300px}.flubber .js-challenge h4{font:650 1.02rem var(--font-display);margin:0}.js-challenge p{margin:.18rem 0}.js-challenge output:not(:empty){width:100%;font:550 .93rem var(--font-display)}.js-challenge output:empty{display:none}
-.js-command [hidden],.js-instrument [hidden]{display:none}
-@media(max-width:600px){.js-head,.js-titlebar,.js-command{flex-wrap:wrap;gap:.45rem}.js-head p{font-size:.95rem}.js-catalog{gap:.45rem}.js-catalog label{flex:1 1 165px}.js-catalog #js-find,.js-catalog #js-find,.js-catalog select{width:100%;min-width:0}.js-catalog output{margin:0;padding:0}.js-titlebar,.js-controls,.js-command{padding-inline:.75rem}.js-titlebar button{font-size:.76rem}.js-surface{margin-inline:.3rem}.js-legend{padding-inline:.75rem}.js-controls{grid-template-columns:1fr}.js-reading{gap:.7rem}.js-challenge{gap:.5rem}.js-reading dl{gap:.5rem 1rem}}
-.js-results,.js-prediction{margin:.55rem 0 .8rem;padding:.75rem;background:var(--p-violet-96,var(--p-figure));border:1px solid var(--p-violet-75);border-radius:.85rem}.js-results{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.js-results[hidden],.js-prediction[hidden]{display:none}.js-prediction p{font:550 1.03rem/1.45 var(--font-display);margin:0 0 .5rem}.js-tools{display:flex;gap:.3rem;flex-wrap:wrap}.js-prediction button{margin:.12rem}.js-reading,.js-challenge,.js-prediction{overflow-wrap:anywhere}
-#js-pegs{width:calc(100% - 1.5rem);height:clamp(245px,34vw,375px);display:block;border-radius:.85rem;margin:.35rem auto;cursor:pointer}.js-peg-bar{display:flex;align-items:center;gap:.4rem .65rem;flex-wrap:wrap;padding:.25rem 1rem}.js-peg-bar label,.js-peg-bar output{font:.8rem var(--font-display);color:#dbedec}
-.js-trail{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin:.85rem 0 0;padding:.6rem .8rem;background:var(--p-violet-96,var(--p-figure));border-left:3px solid var(--p-violet-56)}.js-trail label,.js-trail span{font:550 .82rem var(--font-display)}.js-trail select{font:550 .9rem var(--font-display);padding:.35rem .45rem;margin-left:.35rem;max-width:100%;background:var(--p-figure);color:var(--p-ink);border-radius:.4rem}.js-trail button{min-height:32px;padding:.28rem .55rem}.js-trail span:empty{display:none}.js-trail button:disabled{opacity:.5}
-.js-pocket{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .7rem;padding:.35rem 1rem;color:#c6dbdf;font:.8rem var(--font-display)}.js-pocket select{font:inherit;color:#ecf9ef;background:#263f50;border-radius:.4rem;padding:.2rem .35rem}
-.flubber .js-instrument button[aria-pressed="true"]{background:#4a614d;border-color:#b1ed99;color:#f1ffe6}#js-canvas.is-plucking{cursor:grab;touch-action:none}#js-canvas.is-plucking:active{cursor:grabbing}
-.js-challenge .js-coach{flex:0 1 auto}
+  .jelly-studio {
+    margin: 2rem 0 2.2rem;
+    scroll-margin-top: 5rem;
+    border-top: 2px solid var(--p-violet-39);
+    padding-top: 1.3rem;
+  }
+  .js-head,
+  .js-titlebar,
+  .js-command,
+  .js-challenge,
+  .js-reading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.1rem;
+  }
+  .flubber .js-head h2 {
+    font: 560 clamp(2.2rem, 5vw, 3.8rem) / 1 var(--font-text);
+    letter-spacing: -0.055em;
+    margin: 0;
+  }
+  .flubber .js-head p,
+  .js-reading p,
+  .js-challenge p {
+    font: 450 1.04rem/1.45 var(--font-text);
+    margin: 0.4rem 0 0;
+  }
+  .js-catalog {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.2rem;
+    margin: 1.1rem 0 0.8rem;
+  }
+  .js-catalog label {
+    display: grid;
+    gap: 0.25rem;
+    font: 600 0.78rem var(--font-display);
+  }
+  .js-catalog #js-find,
+  .js-catalog select {
+    border: 1px solid var(--p-neutral-75, var(--p-violet-75));
+    border-radius: 0.55rem;
+    background: var(--p-figure);
+    color: var(--p-ink);
+    padding: 0.55rem 2rem 0.55rem 0.65rem;
+    font: 560 0.97rem var(--font-display);
+    min-height: 40px;
+  }
+  #js-progress {
+    margin-left: auto;
+    padding-bottom: 0.55rem;
+    font: 0.77rem var(--font-data);
+    color: var(--p-violet-39b);
+  }
+  .js-instrument {
+    background: #101e36;
+    color: #f1f8fc;
+    border: 1px solid #37495e;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 #68819160;
+  }
+  .js-titlebar {
+    padding: 1rem 1.3rem 0.4rem;
+  }
+  .js-titlebar span {
+    font: 520 0.78rem var(--font-data);
+    color: #b2d2dc;
+  }
+  .flubber .js-titlebar h3 {
+    font: 600 clamp(1.5rem, 3.5vw, 2.2rem) / 1.08 var(--font-display);
+    letter-spacing: -0.045em;
+    color: #fff;
+    margin: 0.23rem 0;
+  }
+  .flubber .js-instrument button {
+    background: #22324a;
+    color: #eaf6f4;
+    border-color: #526777;
+  }
+  .flubber .js-instrument button:hover {
+    background: #334965;
+  }
+  .js-surface {
+    margin: 0.25rem 0.75rem 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #0b182b;
+  }
+  #js-canvas {
+    width: 100%;
+    height: clamp(230px, 31vw, 350px);
+    display: block;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .js-legend {
+    display: flex;
+    gap: 0.4rem 1rem;
+    flex-wrap: wrap;
+    padding: 0.45rem 1.3rem 0.25rem;
+    color: #d8e3ec;
+    font: 500 0.77rem var(--font-display);
+  }
+  .js-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .js-legend i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 1px #ffffffaa;
+  }
+  .js-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 0.55rem 1.4rem;
+    padding: 0.7rem 1.3rem 0.25rem;
+  }
+  .js-controls label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.5rem;
+    align-items: center;
+    color: #eff9fa;
+    font: 550 0.88rem var(--font-display);
+  }
+  .js-controls input {
+    grid-column: 1/-1;
+    width: 100%;
+    margin: 0;
+    accent-color: #97f19c;
+  }
+  .js-controls output {
+    font: 0.9rem var(--font-data);
+    color: #b8ffa7;
+  }
+  .js-command {
+    padding: 0.5rem 1.3rem 0.85rem;
+  }
+  .js-command > div {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .js-command span {
+    font: 0.8rem/1.35 var(--font-display);
+    color: #bbd2df;
+  }
+  .js-reading {
+    align-items: start;
+    padding: 1rem 0.2rem;
+    flex-wrap: wrap;
+  }
+  .js-reading p {
+    max-width: 62ch;
+    flex: 1 1 275px;
+    margin: 0;
+  }
+  .js-reading dl {
+    display: flex;
+    flex: 1 1 330px;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .js-reading dt {
+    font: 550 0.74rem var(--font-display);
+    color: var(--p-violet-39b);
+  }
+  .js-reading dd {
+    font: 550 clamp(1.02rem, 1.8vw, 1.35rem) var(--font-data);
+    margin: 0.15rem 0;
+  }
+  .js-challenge {
+    flex-wrap: wrap;
+    background: var(--p-violet-96, var(--p-figure));
+    border: 1px solid var(--p-violet-75);
+    padding: 0.8rem 1rem;
+    border-radius: 0.9rem;
+  }
+  .js-challenge > div {
+    flex: 1 1 300px;
+  }
+  .flubber .js-challenge h4 {
+    font: 650 1.02rem var(--font-display);
+    margin: 0;
+  }
+  .js-challenge p {
+    margin: 0.18rem 0;
+  }
+  .js-challenge output:not(:empty) {
+    width: 100%;
+    font: 550 0.93rem var(--font-display);
+  }
+  .js-challenge output:empty {
+    display: none;
+  }
+  .js-command [hidden],
+  .js-instrument [hidden] {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .js-head,
+    .js-titlebar,
+    .js-command {
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .js-head p {
+      font-size: 0.95rem;
+    }
+    .js-catalog {
+      gap: 0.45rem;
+    }
+    .js-catalog label {
+      flex: 1 1 165px;
+    }
+    .js-catalog #js-find,
+    .js-catalog #js-find,
+    .js-catalog select {
+      width: 100%;
+      min-width: 0;
+    }
+    .js-catalog output {
+      margin: 0;
+      padding: 0;
+    }
+    .js-titlebar,
+    .js-controls,
+    .js-command {
+      padding-inline: 0.75rem;
+    }
+    .js-titlebar button {
+      font-size: 0.76rem;
+    }
+    .js-surface {
+      margin-inline: 0.3rem;
+    }
+    .js-legend {
+      padding-inline: 0.75rem;
+    }
+    .js-controls {
+      grid-template-columns: 1fr;
+    }
+    .js-reading {
+      gap: 0.7rem;
+    }
+    .js-challenge {
+      gap: 0.5rem;
+    }
+    .js-reading dl {
+      gap: 0.5rem 1rem;
+    }
+  }
+  .js-results,
+  .js-prediction {
+    margin: 0.55rem 0 0.8rem;
+    padding: 0.75rem;
+    background: var(--p-violet-96, var(--p-figure));
+    border: 1px solid var(--p-violet-75);
+    border-radius: 0.85rem;
+  }
+  .js-results {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .js-results[hidden],
+  .js-prediction[hidden] {
+    display: none;
+  }
+  .js-prediction p {
+    font: 550 1.03rem/1.45 var(--font-display);
+    margin: 0 0 0.5rem;
+  }
+  .js-tools {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .js-prediction button {
+    margin: 0.12rem;
+  }
+  .js-reading,
+  .js-challenge,
+  .js-prediction {
+    overflow-wrap: anywhere;
+  }
+  #js-pegs {
+    width: calc(100% - 1.5rem);
+    height: clamp(245px, 34vw, 375px);
+    display: block;
+    border-radius: 0.85rem;
+    margin: 0.35rem auto;
+    cursor: pointer;
+  }
+  .js-peg-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+    flex-wrap: wrap;
+    padding: 0.25rem 1rem;
+  }
+  .js-peg-bar label,
+  .js-peg-bar output {
+    font: 0.8rem var(--font-display);
+    color: #dbedec;
+  }
+  .js-trail {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    flex-wrap: wrap;
+    margin: 0.85rem 0 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--p-violet-96, var(--p-figure));
+    border-left: 3px solid var(--p-violet-56);
+  }
+  .js-trail label,
+  .js-trail span {
+    font: 550 0.82rem var(--font-display);
+  }
+  .js-trail select {
+    font: 550 0.9rem var(--font-display);
+    padding: 0.35rem 0.45rem;
+    margin-left: 0.35rem;
+    max-width: 100%;
+    background: var(--p-figure);
+    color: var(--p-ink);
+    border-radius: 0.4rem;
+  }
+  .js-trail button {
+    min-height: 32px;
+    padding: 0.28rem 0.55rem;
+  }
+  .js-trail span:empty {
+    display: none;
+  }
+  .js-trail button:disabled {
+    opacity: 0.5;
+  }
+  .js-pocket {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.7rem;
+    padding: 0.35rem 1rem;
+    color: #c6dbdf;
+    font: 0.8rem var(--font-display);
+  }
+  .js-pocket select {
+    font: inherit;
+    color: #ecf9ef;
+    background: #263f50;
+    border-radius: 0.4rem;
+    padding: 0.2rem 0.35rem;
+  }
+  .flubber .js-instrument button[aria-pressed="true"] {
+    background: #4a614d;
+    border-color: #b1ed99;
+    color: #f1ffe6;
+  }
+  #js-canvas.is-plucking {
+    cursor: grab;
+    touch-action: none;
+  }
+  #js-canvas.is-plucking:active {
+    cursor: grabbing;
+  }
+  .js-challenge .js-coach {
+    flex: 0 1 auto;
+  }
 </style>

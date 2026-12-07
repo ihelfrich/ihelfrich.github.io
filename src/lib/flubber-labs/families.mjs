@@ -53,7 +53,7 @@ function family(
         ];
       const peak = Math.max(...body.points.map((pt) => pt[1]));
       const m = model.mean(p),
-        v = model.variance(p),
+        v = Number.isFinite(m) ? model.variance(p) : NaN,
         q = model.quantile(0.5, p),
         tail = 1 - model.cdf(gate, p);
       const show = (v) =>

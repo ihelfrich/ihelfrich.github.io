@@ -176,6 +176,8 @@ test("sampling, selection and inference agree with numerical reference examples"
   assert.equal(m("pvalue", [1.95], 1), "0.0512");
   assert.equal(m("permutation", [8], 1), "0.0286");
   assert.equal(m("family-pareto", [1.5], 3), "∞");
+  assert.equal(m("family-pareto", [1], 2), "∞");
+  assert.equal(m("family-pareto", [1], 3), "Undefined");
   assert.equal(m("family-cauchy", [2], 2), "Undefined");
   assert.equal(m("posterior", [15, 10], 0), "0.625");
   assert.equal(m("auc", [1.5, 3], 2), "0.983");
