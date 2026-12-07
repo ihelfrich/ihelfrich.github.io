@@ -1,35 +1,59 @@
 .spring-lab {
-  --ink: var(--p-blue-16);
-  --line: var(--p-neutral-78c);
+  --line: var(--rule);
   --teal: var(--p-teal-41);
-  max-width: 1140px;
-  padding: clamp(1rem, 4vw, 3rem);
+  max-width: 1200px;
+  padding: clamp(1rem, 3vw, 2.75rem);
   margin: auto;
   color: var(--ink);
-  background: var(--p-graphite-96);
-  font-family: var(--font-sans, system-ui, sans-serif);
-  color-scheme: light;
+  font-family: var(--font-display);
 }
-.spring-lab header > a {
-  color: var(--teal);
+.spring-masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: clamp(0.8rem, 1.7vw, 1.3rem);
+  margin-bottom: 1.6rem;
+}
+.spring-masthead nav {
+  display: flex;
+  gap: 0.6rem 1.25rem;
+  flex-wrap: wrap;
+}
+.spring-masthead a {
+  font: 500 0.84rem/1.4 var(--font-display);
+  color: var(--ink);
+  text-underline-offset: 0.23em;
 }
 .spring-lab h1 {
-  font:
-    600 clamp(3rem, 8vw, 6rem) / 1 Georgia,
-    serif;
+  font: 580 clamp(3.2rem, 6vw, 5rem) / 0.98 var(--font-display);
+  letter-spacing: -0.065em;
+  margin: 0;
+}
+.spring-lab h1 em {
+  font: 450 italic 1.05em/1 var(--font-text);
+  color: var(--teal);
   letter-spacing: -0.055em;
-  margin: 0.23em 0;
 }
 .spring-lab h2 {
-  font:
-    600 1.55rem/1.15 Georgia,
-    serif;
+  font: 560 clamp(1.6rem, 3.1vw, 2.65rem) / 1.07 var(--font-display);
+  letter-spacing: -0.045em;
   margin: 0;
 }
 .spring-lab p {
-  max-width: 70ch;
-  margin: 0.65rem 0 1.15rem;
-  line-height: 1.5;
+  max-width: 68ch;
+  margin: 0.65rem 0 1rem;
+  font: 400 clamp(1.13rem, 1.5vw, 1.28rem) / 1.48 var(--font-text);
+}
+.spring-lab h3 {
+  font: 580 1.24rem/1.2 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.spring-lab .spring-section-title {
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 1.5rem;
 }
 .spring-presets,
 .spring-steps,
@@ -46,7 +70,7 @@
 }
 .spring-lab button,
 .spring-lab select {
-  font: inherit;
+  font: 500 0.9rem/1.3 var(--font-display);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -68,7 +92,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2.25fr) minmax(14rem, 1fr);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   overflow: hidden;
   background: var(--p-figure);
 }
@@ -83,9 +107,7 @@
 }
 .spring-equation,
 #sl-formula {
-  font:
-    1.4rem/1.5 Georgia,
-    serif;
+  font: 1.4rem/1.5 var(--font-text);
 }
 .spring-slider {
   display: grid;
@@ -153,7 +175,7 @@
 .spring-math {
   margin: 1.25rem 0;
   background: var(--p-neutral-93e);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .spring-proof {
   padding-top: 1rem;
@@ -202,9 +224,7 @@
   border-color: var(--p-blue-46);
 }
 .spring-map strong {
-  font:
-    1.3rem Georgia,
-    serif;
+  font: 1.3rem var(--font-text);
 }
 .spring-map small {
   font-size: 0.8rem;
@@ -217,21 +237,40 @@
   cursor: grabbing;
 }
 .q9 {
-  border: 1px solid var(--line);
-  background: var(--p-figure);
-  border-radius: 12px;
-  padding: clamp(1rem, 3vw, 2rem);
-  margin-bottom: 1.5rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+#q9-heading span {
+  display: block;
+  margin-bottom: 0.3rem;
+  font: 500 0.8rem/1.4 var(--font-data);
+  letter-spacing: 0;
+  color: var(--ink-muted);
 }
 #question-9,
+#q9-position,
+#q9-turns,
 #spring-experiments {
   scroll-margin-top: 7rem;
 }
 .q9 h3 {
-  margin: 1.8rem 0 0.4rem;
-  font:
-    600 1.35rem Georgia,
-    serif;
+  margin: 1.2rem 0 0.6rem;
+}
+.q9-work {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0;
+  margin: 1.75rem 0 0;
+}
+.q9-work h3 {
+  margin: 0.45rem 0;
+}
+.q9-work > div {
+  max-width: 68ch;
+}
+.q9-work > div > p:first-child {
+  margin-top: 0.25rem;
 }
 .q9-equation,
 .q9-answer {
@@ -243,8 +282,8 @@
   font-size: clamp(0.98rem, 2.1vw, 1.4rem);
 }
 .q9-answer {
-  border-left: 4px solid var(--teal);
-  background: var(--p-paper);
+  border-left: 3px solid var(--teal);
+  background: var(--surface-sunken);
   padding: 0.65rem;
 }
 .q9 .spring-map {
@@ -262,8 +301,7 @@
 .q9 figure {
   margin: 0;
   padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border-top: 1px solid var(--line);
 }
 .q9-plots svg {
   display: block;
@@ -313,7 +351,7 @@
 .phase-studio {
   background: var(--p-blue-16);
   color: var(--p-figure);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   padding: clamp(0.75rem, 2vw, 1.45rem);
   margin: 1rem 0;
 }
@@ -333,9 +371,7 @@
   color: inherit;
 }
 .phase-title output {
-  font:
-    0.9rem ui-monospace,
-    monospace;
+  font: 0.85rem var(--font-data);
 }
 .phase-studio .phase-scene {
   width: 100%;
@@ -437,5 +473,100 @@
   }
   .phase-controls label:last-child input {
     flex: 1;
+  }
+}
+
+.spring-stage h3,
+.spring-grid aside h3 {
+  margin: 0.15rem 0 0.5rem;
+}
+.spring-readout output,
+.spring-slider output,
+#sl-clock {
+  font-family: var(--font-data);
+}
+.spring-lab button:hover,
+.spring-masthead a:hover {
+  border-color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.spring-lab button,
+.spring-lab select {
+  min-height: 40px;
+}
+.q9 #q9-status {
+  min-height: 2.7em;
+}
+.q9 #q9-status strong {
+  display: block;
+  font: 500 0.87rem/1.6 var(--font-data);
+}
+.spring-lab .phase-caption {
+  font: 400 1.08rem/1.4 var(--font-text);
+  max-width: 80ch;
+  margin: 0.4rem 0 0;
+  color: var(--p-neutral-87c);
+}
+.phase-title h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+.phase-title output,
+.phase-values output {
+  font-family: var(--font-data);
+}
+@media (min-width: 900px) {
+  .phase-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(14rem, 1fr);
+    column-gap: 1.6rem;
+    align-items: center;
+  }
+  .phase-title {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--p-blue-31);
+    padding-bottom: 0.6rem;
+  }
+  .phase-scene {
+    grid-column: 1;
+    grid-row: 2/5;
+  }
+  .phase-key,
+  .phase-values,
+  .phase-controls {
+    grid-column: 2;
+  }
+  .phase-key {
+    align-self: end;
+  }
+  .phase-controls {
+    align-self: start;
+  }
+  .phase-controls label:last-child {
+    flex-basis: 100%;
+  }
+  .phase-studio .phase-caption {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--p-blue-31);
+    padding-top: 0.65rem;
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .q9-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .q9-equation,
+  .q9-answer {
+    max-width: 100%;
+  }
+  .phase-studio {
+    margin-inline: 0;
+  }
+  .spring-lab button,
+  .spring-lab select {
+    min-height: 44px;
   }
 }

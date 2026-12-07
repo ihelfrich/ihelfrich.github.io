@@ -15,13 +15,13 @@ const trail = Array.from({ length: 321 }, (_, i) =>
 
 <div id="phase-studio" class="phase-studio" aria-labelledby="phase-heading">
   <div class="phase-title">
-    <h3 id="phase-heading">From a circle to a spring</h3><output id="phase-read"
+    <h3 id="phase-heading">The phase circle</h3><output id="phase-read"
       >θ = 0.0° · t = 0.000 s</output
     >
   </div>
   <svg
     class="phase-scene"
-    viewBox="0 0 620 276"
+    viewBox="28 10 564 253"
     role="img"
     aria-label="Rotating unit vector, shrinking spiral, and a spring coupled to the vertical projection of the spiral"
   >
@@ -184,11 +184,9 @@ const trail = Array.from({ length: 321 }, (_, i) =>
       /></label
     >
   </div>
-  <p>
-    Drag around the circle to set the angle. The mint point turns at 2 radians
-    per second. The copper point follows the same angle as its radius shrinks.
-    Half its vertical coordinate is the spring’s displacement. At the first turn
-    the copper point has reached its greatest height while the mint point is
-    still climbing.
+  <p class="phase-caption">
+    Drag the radius to set the angle. The outer point turns at 2 radians per
+    second. The copper point turns with it on a shrinking radius. Its vertical
+    coordinate gives twice the displacement of the mass.
   </p>
 </div>

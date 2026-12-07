@@ -36,21 +36,19 @@ function equation() {
   const meaning =
     disc < 0
       ? b === 0
-        ? "The imaginary roots give repeated swings of constant amplitude in free motion."
-        : "The real part is negative, so the free oscillation shrinks. The imaginary part sets its angular frequency."
+        ? "With no damping, each free swing reaches the same amplitude."
+        : "The negative real part sets the decay rate. The imaginary part gives the angular frequency of the free oscillation."
       : disc === 0
         ? "The two roots coincide. Free motion has the form (A + Bt) exp(rt) and can return to equilibrium without repeated swings."
         : "Two negative real roots give two decaying exponentials. Free motion returns toward equilibrium without repeated swings.";
   const rows = [
     [
       "x = eʳᵗ   →   x′ = r eʳᵗ   →   x″ = r² eʳᵗ",
-      "Each derivative brings down one factor of r. Two derivatives give r × r.",
+      "Differentiating the exponential once gives a factor of r. Differentiating again gives r².",
     ],
     [
       "r² eʳᵗ" + term(b, "r eʳᵗ") + term(k, "eʳᵗ") + " = 0",
-      "Replace each term in " +
-        ode +
-        " = 0 with its exponential expression. The coefficients stay where they are.",
+      "Replace each term in " + ode + " = 0 by the expression beneath it.",
     ],
     [
       "eʳᵗ (" + poly + ") = 0",
@@ -548,8 +546,7 @@ phasePlay.onclick = () => {
   pause();
   clearMoment();
   if (exampleTime >= 4) exampleTime = 0;
-  document.getElementById("q9-status").textContent =
-    "The two graph markers follow the same instant as the rotating point and the mass.";
+  document.getElementById("q9-status").textContent = "";
   phasePlay.textContent = "Pause motion";
   phaseFrame = requestAnimationFrame(advancePhase);
 };

@@ -17,20 +17,24 @@ const controls = [
   title="Spring Lab · Differential equations"
   description="Experiment with a spring, inspect its turning points and trace the differential equation back to its characteristic roots."
 >
-  <article class="spring-lab">
-    <header>
-      <a href="/teaching/">← Teaching</a><h1>Spring Lab</h1><p>
-        Drag the block and release it from rest, or press Play to give it the
-        selected initial velocity.
-      </p>
+  <article class="spring-lab" data-surface="lab">
+    <header class="spring-masthead">
+      <h1>Spring <em>Lab</em></h1>
+      <nav aria-label="Spring lab sections">
+        <a href="#phase-studio">Phase circle</a>
+        <a href="#q9-position">Worked solution</a>
+        <a href="#spring-experiments">Spring simulator</a>
+      </nav>
     </header>
-    <nav class="spring-presets" aria-label="Spring lab sections">
-      <a href="#question-9">Question 9 · Worked solution</a>
-      <a href="#phase-studio">Animated trig circle</a>
-      <a href="#spring-experiments">Open simulator</a>
-    </nav>
     <SpringQuestionNine />
-    <nav id="spring-experiments" class="spring-presets" aria-label="Experiments">
+    <h2 id="spring-experiments" class="spring-section-title">
+      Spring simulator
+    </h2>
+    <p class="spring-intro">
+      Drag the mass and release it from rest. To launch it with a push, set an
+      initial velocity and press Play.
+    </p>
+    <nav class="spring-presets" aria-label="Experiments">
       {
         [
           "Damped spring",
@@ -48,7 +52,7 @@ const controls = [
     <div class="spring-grid">
       <section class="spring-stage" aria-label="Spring simulation">
         <div class="spring-top">
-          <h2>Motion</h2><output id="sl-clock">0.00 s</output>
+          <h3>Motion</h3><output id="sl-clock">0.00 s</output>
         </div>
         <canvas
           id="sl-track"
@@ -69,7 +73,8 @@ const controls = [
               step=".005"
               value="0"
               aria-label="Time in seconds"
-            /></label>
+            /></label
+          >
         </div>
         <div class="spring-top">
           <label for="sl-view">Graph</label><select id="sl-view"
@@ -77,7 +82,8 @@ const controls = [
               >Velocity (m/s)</option
             ><option value="energy">Mechanical energy (J)</option><option
               value="phase">Phase plane (position, velocity)</option
-            ></select>
+            ></select
+          >
         </div>
         <canvas
           id="sl-plot"
@@ -94,8 +100,10 @@ const controls = [
           id="sl-turn-note"
           role="status"></span>
       </section><aside>
-        <h2>Set the experiment</h2><p class="spring-equation" id="sl-eq"></p><p>
-          Mass = 1 kg. Positive displacement stretches the spring. Changing a slider recomputes the motion from its initial conditions.
+        <h3>Spring and driving force</h3><p class="spring-equation" id="sl-eq">
+        </p><p>
+          The simulated mass is 1 kg. Positive displacement stretches the
+          spring. Each setting applies from <i>t</i> = 0.
         </p>
         {
           controls.map(([id, title, sym, min, max, step, value]) => (
@@ -122,9 +130,9 @@ const controls = [
       </aside>
     </div>
     <section class="spring-math">
-      <h2>From motion to roots</h2><p>
-        Follow the free motion term by term. When a driving force is present,
-        these roots describe the homogeneous part of the response.
+      <h2>Characteristic equation</h2><p>
+        The roots describe the spring’s free motion. A periodic driving force
+        adds a forced response.
       </p>
       <div role="group" aria-label="Derivation step" class="spring-steps">
         {
