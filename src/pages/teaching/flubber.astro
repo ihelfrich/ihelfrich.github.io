@@ -39,7 +39,7 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
         </div><div id="fl-parameters"></div>
         <label class="fl-range"><span>Cutoff <output id="fl-cval" for="fl-cut"></output></span><input type="range" id="fl-cut" /></label>
         <div class="fl-sides" role="group" aria-label="Probability region"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="both">Both tails</button></div>
-        <div class="fl-drops"><h2>Sample drops</h2><div class="fl-actions"><button id="fl-drop">Drop 50</button><button id="fl-rain" aria-pressed="false">Rain</button><button id="fl-clear">Clear</button><button id="fl-export" disabled>Save CSV</button></div>
+        <div class="fl-drops"><h2>Sample drops</h2><div class="fl-actions"><button id="fl-drop">Drop 50</button><button id="fl-rain" aria-pressed="false">Rain</button><button id="fl-clear">Clear</button><a id="fl-export" aria-disabled="true" download>Save CSV</a></div>
         <p id="fl-count" aria-live="polite">Drop a batch to count how many land in violet.</p></div>
         <div class="fl-utility"><button class="fl-reset" id="fl-reset">↺ Reset experiment</button><button class="fl-reset" id="fl-share">Copy setup link</button></div><span id="fl-share-state" role="status"></span>
       </section>

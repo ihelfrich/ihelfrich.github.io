@@ -27,6 +27,9 @@ let draws = [],
   bins = new Array(80).fill(0),
   sampleStats = null;
 let brush = 1;
+let exportUrl = null,
+  exportTick = 0,
+  exportDirty = true;
 const config = () => experiments[state.family];
 const params = () =>
   state.family === "mix" ? state.blobs[state.selected] : state.params;
@@ -235,8 +238,19 @@ function updateMoments() {
     " Kurtosis is the standardized fourth moment (normal = 3). It gives extra weight to far-out draws.";
 }
 function countDraws() {
+  exportDirty = true;
   const hits = draws.reduce((n, x) => n + Number(model.contains(x)), 0);
-  el("export").disabled = draws.length === 0;
+  const link = el("export");
+  link.setAttribute("aria-disabled", String(draws.length === 0));
+  if (!draws.length) {
+    clearTimeout(exportTick);
+    link.removeAttribute("href");
+    releaseExport();
+  } else if (!link.hasAttribute("href")) prepareExport();
+  else {
+    clearTimeout(exportTick);
+    exportTick = setTimeout(prepareExport, 200);
+  }
   el("count").textContent = draws.length
     ? hits.toLocaleString() +
       " of " +
@@ -341,22 +355,30 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopRain();
 });
 el("jiggle").onclick = () => scene.jiggle();
-el("export").onclick = () => {
+function releaseExport() {
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl = null;
+}
+function prepareExport() {
+  clearTimeout(exportTick);
+  if (!exportDirty) return;
+  exportDirty = false;
   if (!draws.length) return;
   const column = state.family === "poll" ? "support_percent" : "value";
   const csv = [
     "draw," + column + ",in_selected_region",
     ...draws.map((x, i) => [i + 1, x, Number(model.contains(x))].join(",")),
   ].join("\n");
-  const url = URL.createObjectURL(
+  releaseExport();
+  exportUrl = URL.createObjectURL(
     new Blob([csv], { type: "text/csv;charset=utf-8" }),
   );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "flubber-" + state.family + "-draws.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
+  const link = el("export");
+  link.href = exportUrl;
+  link.download = "flubber-" + state.family + "-draws.csv";
+}
+el("export").addEventListener("pointerdown", prepareExport);
+el("export").addEventListener("focus", prepareExport);
 el("clear").onclick = () => {
   stopRain();
   resetDraws();

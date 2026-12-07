@@ -28,6 +28,12 @@ async function visit(t, options = {}) {
     await p.close();
     assert.deepEqual(errors, []);
   });
+  await p.route("**/*", (route) => {
+    const target = new URL(route.request().url());
+    if (target.protocol === "blob:" || target.origin === new URL(url).origin)
+      return route.continue();
+    return route.abort();
+  });
   await p.goto(url);
   await p.locator("#fl-mean").filter({ hasText: "0.00" }).waitFor();
   return p;
@@ -176,9 +182,12 @@ test("a two-finger stretch widens a bell; a connected paint stroke changes its m
   assert.ok(Number(await p.locator("#fl-mean").textContent()) > 0);
   assert.ok(await p.locator("#fl-lens-chart").isVisible());
   await p.locator("#fl-drop").tap();
-  const done = p.waitForEvent("download");
-  await p.locator("#fl-export").tap();
-  const download = await done;
+  await p.locator("#fl-export[href^='blob:']").waitFor();
+  assert.match(await p.locator("#fl-count").innerText(), /of 50/);
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    p.locator("#fl-export").tap(),
+  ]);
   assert.equal(download.suggestedFilename(), "flubber-paint-draws.csv");
   const stream = await download.createReadStream();
   let csv = "";

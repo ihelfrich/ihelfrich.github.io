@@ -440,3 +440,27 @@
   font: 640 1.1rem var(--font-display);
   margin-right: 0.6rem;
 }
+
+.flubber #fl-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: 580 0.8rem/1.2 var(--font-display);
+  text-decoration: none;
+  color: var(--p-ink);
+  border: 1px solid var(--p-violet-75);
+  background: var(--p-figure);
+  border-radius: 1.6rem;
+  padding: 0.42rem 0.7rem;
+  min-height: 34px;
+}
+.flubber #fl-export[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.flubber button,
+.flubber #fl-export {
+  touch-action: manipulation;
+}
