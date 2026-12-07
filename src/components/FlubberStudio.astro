@@ -111,6 +111,17 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     </div>
   </div>
   <div class="js-reading"><dl id="js-metrics"></dl><p id="js-note"></p></div>
+  <details id="js-math" class="js-notebook"><summary>Show the math</summary>
+    <p id="js-derivation"></p><code id="js-substitution"></code><p id="js-math-values"></p>
+  </details>
+  <details id="js-stata" class="js-notebook"><summary>Try it in STATAverse</summary>
+    <p>Run this calculation with the current settings. Open the full Console to edit the do-file and try your own commands.</p>
+    <div class="js-command"><div><button type="button" id="js-run">Run calculation</button><button id="js-stop" type="button" hidden>Stop</button>
+      <button id="js-console" type="button">Open in Console</button><button id="js-download" type="button">Save .do</button></div></div>
+    <pre id="js-stata-output" aria-live="polite"></pre>
+    <details><summary>Read the do-file</summary><pre id="js-do-file"></pre></details>
+    <a href="/learn/stata/Labs/">Explore the STATAverse labs →</a>
+  </details>
   <div class="js-challenge">
     <div><h4>Can you make it happen?</h4><p id="js-aim"></p></div><div
       class="js-coach"
@@ -125,6 +136,14 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
   import "../scripts/flubber-studio.mjs";
 </script>
 <style is:global>
+  .js-notebook {border-block-start:1px solid var(--p-violet-39);padding:.9rem 1rem;color:var(--p-violet-92);background:var(--p-violet-15)}
+  .js-notebook summary,.fl-math summary{cursor:pointer;font-weight:650}
+  .js-notebook p{max-width:76ch;line-height:1.6}
+  .js-notebook a{color:inherit}.js-notebook code,.js-notebook pre{font-family:var(--font-data);overflow-wrap:anywhere}
+  .js-notebook pre{max-height:21rem;overflow:auto;white-space:pre-wrap;text-align:left}
+  .js-notebook pre:not(:empty){padding:.75rem;border-inline-start:3px solid var(--p-violet-39)}
+  .js-notebook details{margin:.8rem 0}
+
   .jelly-studio {
     margin: 2rem 0 2.2rem;
     scroll-margin-top: 5rem;

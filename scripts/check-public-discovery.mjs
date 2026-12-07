@@ -1,3 +1,4 @@
+import { routeFile } from "./lib/stata-directory.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { access, readFile, readdir, stat } from "node:fs/promises";
@@ -35,9 +36,14 @@ assert.deepEqual(field.nodes.map(node => node.id).sort(), sitemapRoutes.filter(r
   "Rebuild dist/field.json from the release sitemap before publishing");
 assert.equal(new Set(sitemapRoutes).size, sitemapRoutes.length, "/sitemap.xml must not repeat a route");
 for (const route of navRoutes()) assert.ok(sitemapRoutes.includes(route), `/sitemap.xml must publish navigation route ${route}`);
+const directoryHtml = await readFile(path.join(root, "field/index.html"), "utf8");
+const directoryList = directoryHtml.match(/<details[^>]*data-directory-list[^>]*>([\s\S]*?)<\/details>/)?.[1] || "";
+const directoryLinks = new Set([...directoryList.matchAll(/href="([^"]+)"/g)].map(m=>m[1]));
+assert.deepEqual([...directoryLinks].sort(), [...sitemapRoutes].sort(), "All pages must link every public sitemap destination");
 for (const route of sitemapRoutes) {
-  const html = await readFile(path.join(root, route, "index.html"), "utf8").catch(() => null);
+  const html = await readFile(path.join(root, routeFile(route)), "utf8").catch(() => null);
   assert.ok(html !== null, `${route} is in /sitemap.xml but was not built`);
+  assert.match(html, /href="\/field(?:\/|#|")/, `${route} must have a route back to the site map`);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${route} is in /sitemap.xml but declares noindex`);
 }
 // Every built teaching lab that allows indexing must be discoverable through the sitemap.
@@ -59,8 +65,8 @@ const routeFor = (htmlPath) => {
   return directory ? `/${directory}/` : "/";
 };
 for (const htmlPath of builtHtml) {
-  if (path.basename(htmlPath) !== "index.html") continue;
-  const route = routeFor(htmlPath);
+  if (path.basename(htmlPath) === "404.html") continue;
+  const route = path.basename(htmlPath) === "index.html" ? routeFor(htmlPath) : "/" + path.relative(root, htmlPath);
   const html = await readFile(htmlPath, "utf8");
   if (PRINT_EDITIONS.includes(route)) {
     assert.ok(!sitemapRoutes.includes(route), `${route} repeats its chapters and must stay out of /sitemap.xml`);
@@ -289,6 +295,11 @@ try {
     const paths = await Promise.all(matches.results.map(async (entry) => new URL((await entry.data()).url, origin).pathname));
     assert.ok(paths.includes(route), route + " must be searchable");
     assert.ok(!paths.includes("/economics-practice/instructor/"), "private instructor workspace must stay out of search");
+  }
+  for (const [query, target] of [["Encouragement lever", "/teaching/flubber/?lab=wald#fl-studio"], ["Endogeneity", "/learn/stata/Glossary/concept.html?id=endogeneity"]]) {
+    const result = await pagefind.search(query);
+    const records = await Promise.all(result.results.map(entry => entry.data()));
+    assert.ok(records.some(record=>new URL(record.url,origin).href === new URL(target,origin).href), `Full-text search must open ${target}`);
   }
   for (const { id, title } of archivalProjects) {
     const result = await pagefind.search(title);

@@ -7,6 +7,7 @@ import { pegPath } from "../../src/lib/flubber-labs/galton.mjs";
 import { trails } from "../../src/lib/flubber-labs/trails.mjs";
 import { nextPrediction } from "../../src/lib/flubber-labs/predictions.mjs";
 const answers = {
+  wald:[0.25,0], within:[4,1], rd:[0.1,1], overlap:[0.5,60], "logit-margin":[0,2], exposure:[16,0.75], misclassification:[10,100], reliability:[4,0.5], risks:[5,0], equivalence:[0,0.3],
   bandwidth: [3],
   ranks: [8],
   clusters: [0.2, 11],

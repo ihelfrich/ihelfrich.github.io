@@ -1,5 +1,7 @@
 // The next experiment reuses an idea the learner has just manipulated.
 export const trails = [
+  { id: "identification", name: "Identify a causal effect", ids: ["confounding","within","did","rd","wald","overlap"] },
+  { id: "rates", name: "Follow risk and exposure", ids: ["misclassification","logit-margin","exposure","risks","equivalence"] },
   {
     id: "first",
     name: "Start with five experiments",

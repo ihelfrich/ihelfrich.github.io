@@ -27,7 +27,7 @@ if (rootEl) {
       const panel = document.getElementById("fm-panel");
       if (panel)
         panel.innerHTML =
-          '<div class="pad"><h2>Map data unavailable</h2><p class="d">The map could not load its data. The index of all pages is at <a href="/library/">the public index</a>.</p></div>';
+          '<div class="pad"><h2>Map data unavailable</h2><p class="d">The map could not load its data. <a href="#all-pages">Browse the complete page directory</a>.</p></div>';
     });
 }
 

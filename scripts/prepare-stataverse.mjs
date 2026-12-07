@@ -1,3 +1,4 @@
+import { catalogs, catalogPages } from "./lib/stata-directory.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -16,17 +17,21 @@ const escape = (s) =>
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-export function integrateHtml(html, relative) {
+export function integrateHtml(html, relative, entries = []) {
   // The project Pages bridge runs only at the retired /STATAverse/ address.
   // Canonical pages need no extra blocking request for that redirect.
   html = html.replace(
     /<script src="[^"]*assets\/js\/legacy-location\.js"><\/script>\s*/g,
     "",
   );
+  // Chrome decides cross-document transition eligibility before the mounted app's stylesheet loads.
+  html = html.replace("<head>", "<head><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>");
   const route = release.base + relative.replace(/index\.html$/, "");
   const url = new URL(route, "https://ihelfrich.github.io");
   const links = [
     ...PRIMARY,
+    { label: "Probability Flubber", href: "/teaching/flubber" },
+    { label: "All pages", href: "/field/#all-pages" },
     { label: "Site map", href: "/field" },
     { label: "Search website", href: "/search" },
     BOOK,
@@ -55,6 +60,33 @@ export function integrateHtml(html, relative) {
   html = skip.test(html)
     ? html.replace(skip, `$1\n${nav}`)
     : html.replace(/<body\b[^>]*>/i, `$&\n${nav}`);
+  const catalog = catalogs.find(c => c.index === relative || c.template === relative);
+  if (catalog && entries.length) {
+    const list = entries.map(e => `<li><a href="${escape(e.route)}">${escape(e.title)}</a></li>`).join("");
+    html = html.replace("</main>", `<details class="sv-directory"><summary>${catalog.label}</summary><ul>${list}</ul></details></main>`);
+    if (relative === catalog.template) {
+      html = html.replace(/<link rel="canonical"[^>]+>/, "").replace("</body>", `<script type="module">
+        const id = new URLSearchParams(location.search).get("id");
+        const list = document.querySelector(".sv-directory");
+        if (!id) {
+          document.querySelector("[data-concept-page]")?.removeAttribute("data-concept-page");
+          document.querySelector("[data-script-page]")?.removeAttribute("data-script-page");
+          document.querySelector("main .lesson")?.remove();
+          const h = document.createElement("h1"); h.textContent = ${JSON.stringify(catalog.label)};
+          list.before(h); list.open = true;
+        }
+        const entry = Array.from(list.querySelectorAll("a")).find(a => new URL(a.href).searchParams.get("id") === id);
+        const canonical = document.createElement("link"); canonical.rel = "canonical"; canonical.href = entry?.href || location.origin + location.pathname; document.head.append(canonical);
+        document.title = (entry?.textContent || ${JSON.stringify(catalog.label)}) + " · STATAverse";
+      </script></body>`);
+    }
+  }
+  const experiments = {"index.html":"first", "Labs/index.html":"identification", "Labs/IV/index.html":"wald", "Labs/Regression/index.html":"least-squares", "Labs/Inference/index.html":"coverage", "Labs/Data/index.html":"missingness"};
+  if (experiments[relative]) {
+    const target = experiments[relative], key = ["first","identification"].includes(target) ? "trail" : "lab";
+    html = html.replace("</main>", `<p class="sv-directory"><a href="/teaching/flubber/?${key}=${target}#fl-studio">Try this in Probability Flubber →</a></p></main>`);
+  }
+  if (relative === "Console/index.html") html = html.replace("</body>", `<script type="module" src="${release.base}assets/js/flubber-import.js"></script></body>`);
   return html;
 }
 export async function validatePackage({ packageDir, allowDirty = false } = {}) {
@@ -137,13 +169,22 @@ export async function prepareStataverse(options = {}) {
   const destination = path.resolve(root, "public", "." + release.base),
     staging = destination + ".staging";
   await fs.rm(staging, { recursive: true, force: true });
+  const directory = new Map();
+  for (const catalog of catalogs) {
+    const bytes = verified.find(([file]) => file === catalog.file)?.[1];
+    if (bytes) {
+      const pages = catalogPages(catalog, JSON.parse(bytes));
+      directory.set(catalog.index, pages);
+      directory.set(catalog.template, pages);
+    }
+  }
   for (const [relative, bytes] of verified) {
     const target = path.join(staging, relative);
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.writeFile(
       target,
       relative.endsWith(".html")
-        ? integrateHtml(bytes.toString(), relative)
+        ? integrateHtml(bytes.toString(), relative, directory.get(relative))
         : bytes,
     );
   }
@@ -201,15 +242,18 @@ export async function prepareStataverse(options = {}) {
     path.join(staging, "assets/css/website-navigation.css"),
     navigationCss,
   );
+  const flubberImport = await fs.readFile(path.join(root, "src/scripts/stataverse-flubber-import.js"), "utf8");
+  await fs.mkdir(path.join(staging, "assets/js"), {recursive:true});
+  await fs.writeFile(path.join(staging, "assets/js/flubber-import.js"), flubberImport);
   const workerPath = path.join(staging, "service-worker.js");
   const integrationHash = createHash("sha256")
-    .update(navigationCss + integrateHtml("<body></body>", "index.html"))
+    .update(flubberImport + navigationCss + integrateHtml("<head></head><body></body>", "index.html"))
     .digest("hex")
     .slice(0, 12);
   const worker = (await fs.readFile(workerPath, "utf8"))
     .replace(
       "const CORE_ASSETS = [",
-      'const CORE_ASSETS = [\n  "assets/css/website-navigation.css",',
+      'const CORE_ASSETS = [\n  "assets/css/website-navigation.css",\n  "assets/js/flubber-import.js",',
     )
     .replace(
       /const CACHE_NAME = CACHE_PREFIX \+ "[^"]+";/,

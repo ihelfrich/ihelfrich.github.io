@@ -340,6 +340,20 @@ function refresh(reshape) {
   const blind = arcade.mask(),
     locked = arcade.lockControls();
   el("prob").textContent = blind ? "Your guess" : percent(model.probability);
+  el("tank-math").hidden = blind;
+  const familyMath = {
+    normal: "For a normal draw, subtract μ and divide by σ to get z. The probability below the gate is Φ(z), the area under the standard normal curve up to z.",
+    t: "A t draw is Z/√(V/ν), where Z is standard normal and V is an independent chi-square draw with ν degrees of freedom. A small denominator can put the draw far into a tail.",
+    chisq: "Add k independent squared standard normal draws. Their sum has mean k and variance 2k. Its probability below the gate is the area under the chi-square density from zero to the gate.",
+    poll: "If K of n independent voters support the proposal, the plotted value is 100K/n. For k supporters the probability is C(n,k)pᵏ(1−p)ⁿ⁻ᵏ. Add the probabilities for the counts inside the gates.",
+    mix: "Normalize each blob’s mass to a weight wᵢ. The chance below x is Σwᵢ Φ((x−μᵢ)/σᵢ). A blob contributes its probability in the selected region multiplied by its share of the total mass.",
+    paint: "Each stroke changes the weights of small normal curves of width 0.35. Divide each mass by total mass and add the weighted probabilities inside the region."
+  };
+  el("family-math").textContent=familyMath[state.family];
+  const regionMath = state.side==="interval" ? "Add the probabilities between both endpoints, including their mass." :
+    state.side==="both" ? "Add the two disjoint outer tails, counting the whole distribution when the gates meet." :
+    state.side==="right" ? "Subtract the probability strictly below the cutoff from one." : "Accumulate probability up to and including the cutoff.";
+  el("region-math").textContent=regionMath+" "+el("equation").textContent+" = "+percent(model.probability)+".";
   el("prob-label").textContent = blind
     ? "Set the gate before the rain"
     : "Probability in violet";

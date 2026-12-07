@@ -1,3 +1,4 @@
+import { setupNotebook } from "./flubber-notebook.mjs";
 import { hints } from "../lib/flubber-labs/hints.mjs";
 import { trails } from "../lib/flubber-labs/trails.mjs";
 import { wings, labs, byId } from "../lib/flubber-labs/index.mjs";
@@ -27,6 +28,7 @@ let room,
   drag = null,
   selectedKnob = 0,
   sliders = [];
+const renderNotebook = setupNotebook(() => ({room,values,seed,result:lastResult}));
 let plucking = false;
 document
   .getElementById("fl-material")
@@ -147,6 +149,7 @@ function syncUI() {
     out.value = String(values[i]);
   });
   lastResult = room.run(values, makeRng(seed));
+  renderNotebook();
   const board = lastResult.plot.pegboard;
   el("pluck").hidden = Boolean(board);
   el("pinball").hidden = !board;

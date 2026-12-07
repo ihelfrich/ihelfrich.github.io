@@ -1,4 +1,6 @@
+import { applied } from "./applied.mjs";
 export const hints = {
+  ...Object.fromEntries(applied.map(room => [room.id, room.hint])),
   standardize:
     "Start with the distance from 50 to your score. Divide that distance by the SD on your second dial.",
   quartiles:

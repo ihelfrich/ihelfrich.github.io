@@ -1,4 +1,7 @@
 ---
+import { readFileSync } from "node:fs";
+import { homePageList } from "../lib/home-page-list.mjs";
+const snapshot = JSON.parse(readFileSync("public/field.json", "utf8"));
 import Base from "../layouts/Base.astro";
 import "../styles/field-map.css";
 import { portrait } from "../data/homepage-studio.mjs";
@@ -32,7 +35,8 @@ const fallback = [...PRIMARY, ...RECORDS, ...SECONDARY_PAGES, CONTACT, BOOK];
         <input id="fm-q" type="search" placeholder="Find a page" aria-label="Find a page on the map" autocomplete="off" />
         <div id="fm-res" class="fm-results" role="listbox"></div>
       </div>
-      <button class="fm-btn" id="fm-vt" type="button" aria-pressed="false">Index</button>
+      <a class="fm-btn" href="#all-pages">All pages</a>
+      <button class="fm-btn" id="fm-vt" type="button" aria-pressed="false">Map index</button>
       <button class="fm-btn" id="fm-dbtn" type="button">Dossier (<span id="fm-dn">0</span>)</button>
     </div>
 
@@ -70,7 +74,40 @@ const fallback = [...PRIMARY, ...RECORDS, ...SECONDARY_PAGES, CONTACT, BOOK];
       </nav>
     </noscript>
   </div>
+  <section class="page-directory" id="all-pages" aria-labelledby="directory-title">
+    <h2 id="directory-title">All pages</h2>
+    <label>Find a page by title or address <input id="directory-search" type="search" autocomplete="off" /></label>
+    <output id="directory-count" aria-live="polite"></output>
+    <details open data-field-skip data-directory-list set:html={homePageList(snapshot.nodes)}></details>
+  </section>
 </Base>
+<script>
+  const directory = document.querySelector<HTMLElement>(".page-directory")!;
+  const search = directory.querySelector<HTMLInputElement>("input")!;
+  search.addEventListener("input", () => {
+    const terms = search.value.toLowerCase().trim().split(/\s+/);
+    let count = 0;
+    directory.querySelector("details")!.open = true;
+    for (const section of directory.querySelectorAll("section")) {
+      let matches = 0;
+      for (const item of section.querySelectorAll("li")) {
+        const text = (item.textContent + " " + item.querySelector("a")!.getAttribute("href")).toLowerCase();
+        item.hidden = !terms.every(term => text.includes(term));
+        if (!item.hidden) matches++;
+      }
+      section.hidden = matches === 0;
+      count += matches;
+    }
+    directory.querySelector("output")!.textContent = search.value ? count + (count === 1 ? " match" : " matches") : "";
+  });
+</script>
+<style>
+.page-directory{max-width:76rem;margin:2rem auto;padding:1rem;scroll-margin-top:6rem}
+.page-directory input{display:block;font:inherit;padding:.55rem;width:min(100%,30rem);margin:.35rem 0}
+.page-directory details{margin-top:1rem}.page-directory summary{cursor:pointer}
+.page-directory :global(.hg-all-groups){columns:3 17rem;column-gap:2rem}
+.page-directory :global(h3){break-after:avoid}.page-directory :global(li){break-inside:avoid;margin-block:.4rem}
+</style>
 
 <script>
   import "../scripts/field-map.mjs";

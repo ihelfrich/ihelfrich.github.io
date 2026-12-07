@@ -111,20 +111,23 @@ export const sampling = [
         range = extent(reps),
         h = hist(reps, ...range, 27, "400 resampled means");
       const exact = (sd(sample) * Math.sqrt((n - 1) / n)) / Math.sqrt(n);
-      return result(
-        histogramPlot(h, "Bootstrap mean", [
-          marker(lo, "2.5%", 2),
-          marker(hi, "97.5%", 2),
-          marker(m, "Original"),
-        ]),
-        [
-          ["Original mean", fmt(m)],
-          ["Bootstrap SE", fmt(exact)],
-          ["Percentile interval", fmt(lo) + " to " + fmt(hi)],
-        ],
-        "Each bubble draws a sample of the original size with replacement from the observed beads. The histogram uses 400 replicates. The SE readout uses the exact empirical resampling variance.",
-        exact < 0.25,
-      );
+      return {
+        sample,
+        ...result(
+          histogramPlot(h, "Bootstrap mean", [
+            marker(lo, "2.5%", 2),
+            marker(hi, "97.5%", 2),
+            marker(m, "Original"),
+          ]),
+          [
+            ["Original mean", fmt(m)],
+            ["Bootstrap SE", fmt(exact)],
+            ["Percentile interval", fmt(lo) + " to " + fmt(hi)],
+          ],
+          "Each bubble draws a sample of the original size with replacement from the observed beads. The histogram uses 400 replicates. The SE readout uses the exact empirical resampling variance.",
+          exact < 0.25,
+        ),
+      };
     },
   },
   {

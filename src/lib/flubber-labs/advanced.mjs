@@ -280,25 +280,28 @@ export const advanced = [
         best = hold.indexOf(Math.min(...hold));
       const shaped = curve("Fitted curve", fit, -1, 1, 0, "line"),
         rngY = extent([...ty, ...shaped.points.map((p) => p[1])]);
-      return result(
-        chart([-1.05, 1.05], rngY, "Predictor", "Response", [
-          shaped,
-          curve("Generating mean", f, -1, 1, 2, "line"),
-          series(
-            "dots",
-            "Training points",
-            tx.map((x, i) => [x, ty[i]]),
-            1,
-          ),
-        ]),
-        [
-          ["Training MSE", fmt(MSE(tx, ty, fit), 3)],
-          ["Held-out MSE", fmt(hold[d], 3)],
-          ["Degree", d],
-        ],
-        "Fit on 15 training beads, then score on 120 separate noisy outcomes. Training error cannot increase as degree rises. Choosing a degree on the held-out set uses that set for validation. A fresh test set would evaluate the final choice.",
-        d === best,
-      );
+      return {
+        trainingErrors: tx.map((x, i) => [ty[i], fit(x)]),
+        ...result(
+          chart([-1.05, 1.05], rngY, "Predictor", "Response", [
+            shaped,
+            curve("Generating mean", f, -1, 1, 2, "line"),
+            series(
+              "dots",
+              "Training points",
+              tx.map((x, i) => [x, ty[i]]),
+              1,
+            ),
+          ]),
+          [
+            ["Training MSE", fmt(MSE(tx, ty, fit), 3)],
+            ["Held-out MSE", fmt(hold[d], 3)],
+            ["Degree", d],
+          ],
+          "Fit on 15 training beads, then score on 120 separate noisy outcomes. Training error cannot increase as degree rises. Choosing a degree on the held-out set uses that set for validation. A fresh test set would evaluate the final choice.",
+          d === best,
+        ),
+      };
     },
   },
   {

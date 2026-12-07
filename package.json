@@ -30,7 +30,7 @@
     "astro": "astro",
     "field-data": "node scripts/build-field-data.mjs",
     "fetch-spokes": "node scripts/fetch-spokes.mjs",
-    "pagefind": "pagefind --site dist --output-path dist/pagefind",
+    "pagefind": "node scripts/build-search.mjs",
     "clean-spokes": "node scripts/clean-spokes.mjs",
     "check:macroeconomics": "node --test tests/unit/macroeconomics*.test.mjs",
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",

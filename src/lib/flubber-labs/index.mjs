@@ -1,3 +1,4 @@
+import { applied } from "./applied.mjs";
 import { shapes } from "./shapes.mjs";
 import { chance } from "./chance.mjs";
 import { sampling } from "./sampling.mjs";
@@ -48,6 +49,7 @@ export const wings = [
     name: "Statistical models",
     labs: [...models, ...other("validation", "calibration")],
   },
+  { name: "Applied econometrics", labs: applied },
 ];
 export const labs = wings.flatMap((w) => w.labs);
 export const byId = new Map(labs.map((l) => [l.id, l]));

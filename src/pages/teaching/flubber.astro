@@ -31,6 +31,7 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
         <div class="fl-stage-foot"><span id="fl-gesture">Drag the gel sideways to shift its mean. Pull up to narrow it.</span>
           <div class="fl-toys"><button id="fl-pluck" aria-pressed="false">Pluck</button><button id="fl-jiggle" type="button">∿ Jiggle</button></div></div>
         <FlubberMusic />
+        <details class="fl-details fl-math" id="fl-tank-math"><summary>Show the tank math</summary><p id="fl-family-math"></p><p id="fl-region-math"></p></details>
         <div class="fl-inline-moments">
       <div class="fl-mhead"><h2 id="fl-mode-label">Model moments</h2><div class="fl-actions"><button id="fl-source" aria-pressed="false">Show sample moments</button><button id="fl-pin" aria-pressed="false">Pin model</button></div></div>
       <div class="fl-dials">{[["mean","Mean"],["sd","Standard deviation"],["skew","Skewness"],["kurt","Kurtosis"]].map(([key,name])=><button class="fl-moment-key" data-moment={key} aria-label={"Inspect "+name.toLowerCase()}><span>{name}</span><strong id={"fl-"+key}>…</strong><small id={"fl-ref-"+key}></small></button>)}</div>
@@ -72,14 +73,16 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
       <canvas id="fl-machine-canvas" aria-label="One group of draws, its mean, and a histogram of repeated group means on the same horizontal scale"></canvas>
       <div class="fl-machine-bar"><div class="fl-actions"><button id="fl-group-one">Press one handful</button><button id="fl-group-many">Run 200 handfuls</button><button id="fl-group-clear">Empty tray</button></div>
       <p id="fl-machine-readout" role="status"></p></div>
-      <p id="fl-machine-note"></p>
+      <p id="fl-machine-note"></p><details class="fl-details fl-math"><summary>Show the math of averaging</summary>
+      <p>Each handful reports its mean, (X₁ + ⋯ + Xₙ)/n. For independent drops with finite variance σ², the variances add to nσ². Dividing the sum by n divides its variance by n², giving the mean a standard deviation of σ/√n. Four times as many drops halve that spread.</p></details>
     </section>
     <section class="fl-machine" id="fl-balance" aria-labelledby="fl-balance-title" hidden>
       <div class="fl-machine-head"><div><h2 id="fl-balance-title">The outlier seesaw</h2><p>Seven beads stay put. Drag or fling the violet eighth bead and watch where the board balances. The amber diamond marks the median.</p></div></div>
       <canvas id="fl-board" aria-label="Eight equally weighted observations on a seesaw with the mean as its fulcrum and the median marked in amber"></canvas>
       <label class="fl-range"><span>Violet bead position <output id="fl-wild-value" for="fl-wild">0</output></span><input type="range" id="fl-wild" min="-8" max="8" step=".05" value="0"/></label>
       <div class="fl-machine-bar"><div class="fl-actions"><button id="fl-launch">Launch right</button><button id="fl-center">Return to zero</button></div><p id="fl-balance-readout"></p></div>
-      <p id="fl-balance-note"></p>
+      <p id="fl-balance-note"></p><details class="fl-details fl-math"><summary>Show the balance equation</summary>
+      <p>The fulcrum m balances eight equal weights when Σ(xᵢ − m) = 0. Solving gives m = Σxᵢ/8. Slide one bead eight units to move the fulcrum one unit. The median uses the average of the fourth and fifth ordered beads.</p></details>
     </section>
     <details class="fl-details"><summary>How to read the tank</summary>
       <label><input id="fl-eyes" type="checkbox" checked/> Give the gel eyes</label><p id="fl-model"></p><p>The dashed line follows the model while the gel wobbles around it. The violet readout includes the entire selected tail, even beyond the edge of the tank. Each falling bead marks an independent draw. The pale bars along the floor show the counts for draws within the visible range. The horizontal bracket spans one standard deviation on each side of the mean whenever both moments exist. A pinned model appears as a dashed amber outline on the same axes.</p>

@@ -145,7 +145,7 @@ const personSchema = {
               ))}
             </div>
             <div class="nav-utilities">
-              <a href="/field/" class="site-map-link" aria-current={isActive("/field") ? "page" : undefined}>Map</a>
+              <a href="/field/" class="site-map-link" aria-current={isActive("/field") ? "page" : undefined}>Site map</a>
               <button class="site-index-trigger" type="button" data-index-open><span>Search</span><kbd>⌘K</kbd></button>
               <a href={withSlash(BOOK.href)} class="nav-book" aria-current={isActive(BOOK.href) ? "page" : undefined}>{BOOK.label}</a>
               <a href={withSlash(CONTACT.href)} class="nav-cta" aria-current={isActive(CONTACT.href) ? "page" : undefined}>{CONTACT.label}</a>
@@ -189,7 +189,7 @@ const personSchema = {
 
       <div class="footer-links">
         <div>
-          <strong>Navigate</strong>
+          <strong>Navigate</strong><a href="/field/#all-pages">All pages</a>
           {PRIMARY.map(({ label, href }) => <a href={withSlash(href)}>{label}</a>)}
         </div>
         <div>

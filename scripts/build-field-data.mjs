@@ -5,9 +5,11 @@
 //   --public also refreshes public/field.json, the copy the deployed site serves
 //   --skip leaves out sitemap pages whose route matches, e.g. --skip '^/section/.+' while a section is not ready for the map
 import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
+import { catalogs, catalogPages, routeFile } from "./lib/stata-directory.mjs";
 import path from "node:path";
 import { load as parseYaml } from "js-yaml";
 import { ROUTES, isProvisional, labelFor, topicsFor, typeFor } from "../src/data/field-topics.mjs";
+import { wings } from "../src/lib/flubber-labs/index.mjs";
 import { homePageList } from "../src/lib/home-page-list.mjs";
 import { computeLayouts } from "../src/lib/gravity-layout.mjs";
 import { book as viewFromSomewhere, chapterRoute as viewFromSomewhereRoute } from "../src/data/view-from-somewhere.mjs";
@@ -25,9 +27,10 @@ const decode = (text) => text
   .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, " ");
 
 const normalise = (href) => {
-  const clean = href.split("#")[0].split("?")[0];
+  if (href.startsWith("/learn/stata/") && href.includes(".html?id=")) return href.split("#")[0];
+  const clean = href.split("#")[0].split("?")[0].replace(/\/index\.html$/, "/");
   if (!clean.startsWith("/") || clean.startsWith("//")) return null;
-  return clean.endsWith("/") ? clean : `${clean}/`;
+  return clean.endsWith("/") || clean.endsWith(".html") ? clean : `${clean}/`;
 };
 
 // Removes every element marked data-field-skip, with its contents. The home page's list of all pages
@@ -92,9 +95,16 @@ export async function buildField({ skip = null } = {}) {
   const known = new Set(routes);
 
   const pages = new Map();
+  const entries = new Map();
+  for (const catalog of catalogs) {
+    const json = await readFile(path.join(dist,"learn/stata",catalog.file),"utf8");
+    for (const e of catalogPages(catalog,JSON.parse(json))) entries.set(e.route,e);
+  }
   for (const route of routes) {
-    const html = await readFile(path.join(dist, route, "index.html"), "utf8");
-    pages.set(route, { ...extractPage(html), kb: Math.round(html.length / 1024) });
+    const html = await readFile(path.join(dist, routeFile(route)), "utf8");
+    const entry = entries.get(route);
+    const page = entry ? {title:entry.title,description:entry.description,hrefs:[entry.parent]} : extractPage(html);
+    pages.set(route, { ...page, kb: Math.round(html.length / 1024) });
   }
 
   const nodes = [];
@@ -147,7 +157,8 @@ export async function buildField({ skip = null } = {}) {
   // Rest-state positions for the home-page map, precomputed so the browser only scales them.
   const layout = computeLayouts(nodes, links);
 
-  return { generated: new Date().toISOString().slice(0, 10), site: SITE, nodes, links, layout, routes: routesOut, isolated, provisional };
+  return { generated: new Date().toISOString().slice(0, 10), site: SITE, nodes, links, layout,
+    experiments: wings.flatMap(wing=>wing.labs.map(lab=>({id:"/teaching/flubber/?lab="+lab.id+"#fl-studio", title:lab.name, label:lab.concept, desc:lab.concept+" · Probability Flubber", type:"Experiment", section:wing.name}))), routes: routesOut, isolated, provisional };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -161,6 +172,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const list = /(<details\b[^>]*\bdata-home-page-list\b[^>]*>)[\s\S]*?<\/details>/;
   if (!list.test(html)) throw new Error("Missing home page list in built homepage");
   await writeFile(indexFile, html.replace(list, (_, opening) => opening + homePageList(data.nodes) + "</details>"));
+  const directoryFile = path.join(dist, "field/index.html");
+  const directory = await readFile(directoryFile, "utf8");
+  const marker = /(<details\b[^>]*\bdata-directory-list\b[^>]*>)[\s\S]*?<\/details>/;
+  if (!marker.test(directory)) throw new Error("Missing site directory");
+  const self = { id: "/field/", title: "Site map and all pages", label: "Site map and all pages", topics: ["profile"] };
+  await writeFile(directoryFile, directory.replace(marker, (_, opening) => opening + homePageList([...data.nodes, self]) + "</details>"));
   if (process.argv.includes("--public")) await writeFile(path.resolve("public/field.json"), json);
   console.log(`field.json: ${data.nodes.length} pages, ${data.links.length} links, ${data.isolated.length} unlinked (${(json.length / 1024).toFixed(0)} KB)`);
   if (data.isolated.length) console.log(`Unlinked from other pages: ${data.isolated.join(", ")}`);

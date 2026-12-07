@@ -1,3 +1,4 @@
+import { catalogs, catalogPages } from "../../scripts/lib/stata-directory.mjs";
 import { getCollection } from "astro:content";
 import { isArchivalProject } from "../data/archival-projects.mjs";
 import { filterDiscoverableResearch } from "../data/research-discovery.mjs";
@@ -25,7 +26,7 @@ const teachingLabRoutes = [...new Set([...pageLabRoutes, ...staticLabRoutes])].s
 // The integrated Stata app is built before Astro; discover its directory pages.
 // A page that declares noindex (an unlinked preview) stays out of the sitemap.
 const stataDirectory = resolve("public/learn/stata");
-const stataRoutes = existsSync(stataDirectory) ? readdirSync(stataDirectory, { recursive: true }).filter(name => name === "index.html" || name.endsWith("/index.html")).filter(name => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(resolve(stataDirectory, name), "utf8"))).map(name => "/learn/stata/" + name.replace(/index\.html$/, "")) : [];
+const stataRoutes = existsSync(stataDirectory) ? readdirSync(stataDirectory, { recursive: true }).filter(name => name.endsWith(".html")).filter(name => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(resolve(stataDirectory, name), "utf8"))).map(name => "/learn/stata/" + name.replace(/index\.html$/, "")) : [];
 
 const escapeXml = (value) => value
   .replaceAll("&", "&amp;")
@@ -56,6 +57,7 @@ export async function GET({ site }) {
   const dynamicRoutes = [
     ...teachingLabRoutes,
     ...stataRoutes,
+    ...catalogs.flatMap(c => existsSync(resolve(stataDirectory, c.file)) ? catalogPages(c, JSON.parse(readFileSync(resolve(stataDirectory,c.file),"utf8"))).map(e=>e.route) : []),
     ...chapters.map((entry) => `/econometrics/${entry.id}/`),
     ...measurement.map((entry) => `/econometrics/measurement/${entry.id}/`),
     ...timeSeriesChapters.map((entry) => `/time-series/${entry.id}/`),

@@ -85,7 +85,7 @@ const records = [
           rel={record.external ? "noopener" : undefined}
           data-index-record
           data-index-start={record.start ? "true" : undefined}
-          data-search={`${record.kind} ${record.code} ${record.title} ${record.detail} ${record.search ?? ""}`.toLowerCase()}
+          data-search={`${record.kind} ${record.code} ${record.title} ${record.detail} ${record.href} ${record.search ?? ""}`.toLowerCase()}
         >
           <span>{record.code}</span>
           <small>{record.kind}</small>
@@ -100,7 +100,7 @@ const records = [
       <span><kbd>↑</kbd><kbd>↓</kbd> MOVE</span>
       <span><kbd>ENTER</kbd> OPEN</span>
       <span><kbd>ESC</kbd> CLOSE</span>
-      <a href="/library/">OPEN THE COMPLETE PUBLIC INDEX →</a>
+      <a href="/field/#all-pages">BROWSE ALL PAGES →</a>
     </footer>
   </div>
 </dialog>
@@ -136,7 +136,37 @@ const records = [
       setActive(visible.length ? 0 : -1);
     };
 
+    let loading;
+    const extendIndex = () => {
+      loading ??= fetch("/field.json").then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      }).then(({nodes,experiments=[]}) => {
+        const known = new Set(records.map(record => record.pathname));
+        const fragment = document.createDocumentFragment();
+        for (const node of [...nodes,...experiments]) {
+          if (known.has(node.id)) continue;
+          const row = document.createElement("a");
+          row.href = node.id;
+          row.dataset.indexRecord = "";
+          row.dataset.search = [node.title, node.label, node.desc, node.id].join(" ").toLowerCase();
+          const code = document.createElement("span"), kind = document.createElement("small");
+          const body = document.createElement("div"), title = document.createElement("strong"), detail = document.createElement("p");
+          code.textContent = node.section;
+          kind.textContent = node.type;
+          title.textContent = node.title;
+          detail.textContent = node.desc;
+          body.append(title, detail);
+          row.append(code, kind, body);
+          fragment.append(row);
+          records.push(row);
+        }
+        empty.before(fragment);
+        if (dialog.open) filter();
+      }).catch(() => { loading = undefined; });
+    };
     const open = () => {
+      extendIndex();
       if (!dialog.open) dialog.showModal();
       document.documentElement.classList.add("index-is-open");
       if (input instanceof HTMLInputElement) {

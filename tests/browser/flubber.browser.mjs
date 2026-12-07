@@ -459,7 +459,7 @@ test("all Jelly Lab rooms render and grade on a phone; trails, predictions, shar
       count++;
     }
   }
-  assert.ok(count >= 81);
+  assert.ok(count >= 91);
   await p.locator("#js-trail").selectOption("first");
   assert.equal(await room.inputValue(), "galton");
   await p.locator("#js-fifty").click();
@@ -546,4 +546,51 @@ test("beat-fed pinball lands real branches, stops spawning on mute, and the surf
   });
   await p.mouse.up();
   assert.ok(Number(await p.locator("#js-dial-0").inputValue()) > 61);
+});
+
+test("math, a real Stata run, do-file download, and native Console round trip preserve a lab", async t => {
+  const p = await visit(t);
+  const lab = new URL(url);
+  lab.search = "lab=wald&dials=0.25,0.5&seed=73";
+  lab.hash = "fl-studio";
+  await p.goto(lab.href);
+  assert.equal(await p.locator("#js-math").getAttribute("open"), null);
+  await p.locator("#js-math > summary").click();
+  await p.locator("#js-derivation").filter({hasText:/take-up jump/}).waitFor();
+  assert.match(await p.locator("#js-math-values").innerText(), /4.000/);
+  await p.locator("#js-math > summary").click();
+  assert.equal(await p.locator("#js-derivation").isVisible(), false);
+  await p.locator("#js-stata > summary").click();
+  await p.locator("#js-run").click();
+  await p.locator("#js-stata-output").filter({hasText:/Wald ratio = 4/}).waitFor();
+  const download = p.waitForEvent("download");
+  await p.locator("#js-download").click();
+  assert.equal((await download).suggestedFilename(), "flubber-wald.do");
+  await p.locator("#js-console").click();
+  await p.locator("#console-source").waitFor();
+  await p.getByRole("button",{name:"Import Flubber do-file"}).click();
+  await p.waitForFunction(()=>document.querySelector("#console-source")?.value.includes("Encouragement lever"));
+  await p.getByRole("link",{name:"Return to this Flubber experiment"}).click();
+  await p.waitForFunction(()=>document.querySelector("#js-room")?.value==="wald");
+  assert.match(await p.locator("#js-metrics").innerText(),/4.000/);
+  assert.equal(new URL(p.url()).searchParams.get("seed"),"73");
+});
+test("site search finds an experiment and the mobile page directory opens a named STATAverse concept", async t => {
+  const p=await visit(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const base=new URL(url).origin;
+  await p.goto(base+"/");
+  await p.keyboard.press("Control+k");
+  await p.locator("[data-index-query]").fill("encouragement lever");
+  await p.locator("[data-index-results] a:visible").filter({hasText:"Encouragement lever"}).click();
+  await p.waitForFunction(()=>document.querySelector("#js-room")?.value==="wald");
+  await p.locator(".nav-toggle").click();
+  await p.locator("#primary-nav a.site-map-link").click();
+  await p.locator("a[href='#all-pages']").first().click();
+  await p.locator("#directory-search").fill("endogeneity");
+  const concept=p.locator(".page-directory li:visible a").filter({hasText:/^Endogeneity$/});
+  await concept.click();
+  await p.locator("h1[data-concept-title]").filter({hasText:"Endogeneity"}).waitFor();
+  await p.locator(".sv-site-menu summary").click();
+  await p.locator(".sv-site-menu a").filter({hasText:"All pages"}).click();
+  assert.equal(new URL(p.url()).hash,"#all-pages");
 });

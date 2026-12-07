@@ -280,6 +280,7 @@ export const ROUTES = Object.freeze({
     summary: "Econometrics courses, the handbook, a textbook with live figures, interactive labs, booking.",
     steps: [
       ["/teaching/", "Courses and teaching tools."],
+      ["/teaching/flubber/", "Probability pinball, the distribution tank, and statistical experiments with optional math."],
       ["/learn/stata/", "Stata commands, data preparation and inference in the browser."],
       ["/econometrics/", "Open course in applied econometrics."],
       ["/econometrics/01-argument/", "Chapter 1."],
