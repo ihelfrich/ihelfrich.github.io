@@ -1,3 +1,4 @@
+import { followRecording } from "./flubber-rhythm.mjs";
 import { createSeesaw } from "./flubber-seesaw.mjs";
 import { createArcade } from "./flubber-arcade.mjs";
 import { createMeanMachine } from "./flubber-machine.mjs";
@@ -782,48 +783,7 @@ if (location.hash === "#fl-balance") {
 }
 el("eyes").onchange = (e) => scene.eyes(e.target.checked);
 
-// Taps provide the tempo. The cross-origin player does not expose its audio stream.
-{
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let beat = 0,
-    last = 0,
-    intervals = [];
-  function stopBeat() {
-    clearInterval(beat);
-    beat = last = 0;
-    intervals = [];
-    el("beat-stop").hidden = true;
-    el("beat-rate").textContent = "";
-  }
-  el("beat-tap").onclick = () => {
-    const now = performance.now(),
-      delta = last ? now - last : Infinity;
-    last = now;
-    clearInterval(beat);
-    beat = 0;
-    scene.jiggle();
-    if (reduce.matches) {
-      el("beat-rate").textContent = "Reduced motion is on.";
-      return;
-    }
-    if (delta < 260 || delta > 1450) {
-      intervals = [];
-      el("beat-rate").textContent = "Tap again to set the tempo.";
-      el("beat-stop").hidden = true;
-      return;
-    }
-    intervals.push(delta);
-    if (intervals.length > 5) intervals.shift();
-    const sorted = [...intervals].sort((a, b) => a - b),
-      period = sorted[Math.floor(sorted.length / 2)];
-    el("beat-rate").textContent = Math.round(60000 / period) + " BPM";
-    beat = window.setInterval(() => scene.jiggle(), period);
-    el("beat-stop").hidden = false;
-  };
-  el("beat-stop").onclick = stopBeat;
-  document.addEventListener("flubber-music-off", stopBeat);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopBeat();
-  });
-  reduce.addEventListener("change", stopBeat);
-}
+followRecording(el, (strength, beat) => {
+  scene.dance(strength, beat);
+  if (el("beat-sample").checked && !arcade.active && draws.length < limit) drop(1);
+});

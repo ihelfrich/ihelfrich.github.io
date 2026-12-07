@@ -94,7 +94,7 @@ jobs:
       - name: Build visual map from the release sitemap
         run: npm run field-data
       - name: Verify Probability Flubber models and gestures
-        run: node --test tests/unit/flubber.test.mjs tests/browser/flubber.browser.mjs
+        run: node --test tests/unit/flubber.test.mjs tests/unit/flubber-labs.test.mjs tests/browser/flubber.browser.mjs
       - name: Exercise rendered booking entry points
         run: node --test tests/browser/booking-entry.browser.mjs
       - name: Report built asset sizes

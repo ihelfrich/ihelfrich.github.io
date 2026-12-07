@@ -24,6 +24,10 @@ export function createScene(canvas, gestures) {
     blind = false,
     gateOnly = false,
     eyes = true;
+  let tankVisible = true;
+  new IntersectionObserver((entries) => {
+    tankVisible = entries[0].isIntersecting;
+  }).observe(canvas);
   const splash = [];
   const displacement = new Float64Array(N),
     velocity = new Float64Array(N);
@@ -771,10 +775,20 @@ export function createScene(canvas, gestures) {
       profilePoints();
       wake();
     },
-    jiggle() {
+    dance(strength, beat) {
+      if (!tankVisible || !profile.length || motion.matches) return;
+      const peak = profile.reduce((a, b) => (a.y > b.y ? a : b));
+      // Bounce on the downbeat and alternately stretch the left and right shoulders.
+      const offset = Math.min(width() * 0.075, 48);
+      const side = beat % 2 ? -1 : 1;
+      ripple(peak.px + side * offset, strength);
+      ripple(peak.px - side * offset, -0.52 * strength);
+      if (beat % 4 === 0) ripple(peak.px, 0.6 * strength);
+    },
+    jiggle(strength = 13) {
       if (!profile.length) return;
       const peak = profile.reduce((a, b) => (a.y > b.y ? a : b));
-      ripple(peak.px, 13);
+      ripple(peak.px, strength);
     },
   };
 }

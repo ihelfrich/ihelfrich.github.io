@@ -6,7 +6,8 @@ import recording from "../assets/flubber/jiggle-jiggle.m4a?url";
   <audio id="fl-track" data-src={recording} preload="none" loop></audio>
   <span id="fl-music-status" role="status"></span>
   <div id="fl-music-panel" hidden>
-    <div class="fl-beat"><button id="fl-beat-tap" type="button">Tap the beat</button><button id="fl-beat-stop" type="button" hidden>Stop bouncing</button><output id="fl-beat-rate" aria-live="polite"></output></div>
+    <div class="fl-beat"><button id="fl-beat-tap" type="button">Tap the beat</button><button id="fl-beat-auto" type="button" hidden>Follow song</button><button id="fl-beat-stop" type="button" hidden>Stop bouncing</button><output id="fl-beat-rate" aria-live="polite"></output></div>
+    <label class="fl-beat-sample"><input id="fl-beat-sample" type="checkbox"/> Sample from the tank on each beat</label>
     <p>Duke &amp; Jones × Louis Theroux · <a href="https://www.youtube.com/watch?v=5zl5vs_T8ec" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </div>
 </div>
@@ -49,6 +50,7 @@ import recording from "../assets/flubber/jiggle-jiggle.m4a?url";
 .fl-music{margin:0 1.25rem .75rem}
 .fl-music button{font:550 .8rem var(--font-display);border-radius:1rem;padding:.35rem .7rem;background:var(--p-violet-23);border:1px solid var(--p-violet-39);color:var(--p-violet-92);cursor:pointer}
 .fl-music button:hover,.fl-music button[aria-expanded=true]{color:var(--p-figure);background:var(--p-violet-30)}
+.fl-beat-sample{font:.82rem var(--font-display);color:var(--p-violet-92);display:inline-flex;gap:.35rem;align-items:center;margin:.45rem 0 .15rem}
 .fl-beat{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.35rem}.fl-beat output{font:.75rem var(--font-data);color:var(--p-violet-92)}
 .fl-music p,.fl-music a,#fl-music-status{font:.8rem/1.4 var(--font-display);color:var(--p-violet-92);margin:.3rem 0}
 </style>

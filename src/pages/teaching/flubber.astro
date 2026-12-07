@@ -1,16 +1,18 @@
 ---
+import { labs } from "../../lib/flubber-labs/index.mjs";
+import FlubberStudio from "../../components/FlubberStudio.astro";
 import FlubberMusic from "../../components/FlubberMusic.astro";
 import Base from "../../layouts/Base.astro";
 import "../../styles/flubber.css";
 const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square"],["poll","Polling"],["mix","Blend blobs"],["paint","Fingerpaint"]];
 ---
-<Base wide title="Probability Flubber" description="Stretch a probability distribution, catch its tail and drop random samples into the same experiment." pageClass="flubber-page">
+<Base wide title="Probability Flubber" description="Play a beat-synced probability tank and explore hands-on statistics experiments in Jelly Lab, from the first coin flip to causal inference." pageClass="flubber-page">
   <article class="flubber" id="flubber">
     <header class="fl-head">
       <div><a class="fl-kicker" href="/teaching/distributions/">↖ Distribution Lab</a>
       <h1>Probability <em>Flubber</em></h1></div>
       <div class="fl-entry"><button id="fl-play" type="button">▶ Play the shape arcade</button>
-      <div class="fl-quick"><a href="#fl-machine">Mean machine ↓</a><a href="#fl-balance">Outlier seesaw ↓</a></div></div>
+      <div class="fl-quick"><a href="#fl-studio">Jelly Lab · {labs.length} experiments ↓</a><a href="?trail=first#fl-studio">Jelly pinball ↓</a><a href="#fl-machine">Mean machine ↓</a><a href="#fl-balance">Outlier seesaw ↓</a></div></div>
     </header>
     <div class="fl-families" role="group" aria-label="Distribution">
       {families.map(([key,name]) => <button type="button" data-family={key} aria-pressed={key==="normal"}><canvas class="fl-glyph" width="70" height="32" aria-hidden="true"></canvas>{name}</button>)}
@@ -62,6 +64,7 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
       <p id="fl-moment-note"></p><p id="fl-pinned" hidden></p>
     </section>
     <section class="fl-lesson" id="fl-practice"><div><h2 id="fl-task-title">Catch one drop in twenty</h2><p id="fl-task"></p></div><button id="fl-check">Check my setting</button><p id="fl-feedback" role="status"></p></section>
+    <FlubberStudio />
     <div class="fl-benches" role="group" aria-label="Tabletop experiments"><button data-bench="machine" aria-pressed="true">Mean machine</button><button data-bench="balance" aria-pressed="false">Outlier seesaw</button></div>
     <section class="fl-machine" id="fl-machine" aria-labelledby="fl-machine-title">
       <div class="fl-machine-head"><div><h2 id="fl-machine-title">The mean machine</h2><p>Draw a handful from the gel above. Watch the drops come together at their average, then repeat to see where the averages land.</p></div>
