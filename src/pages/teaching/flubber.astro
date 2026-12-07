@@ -1,0 +1,61 @@
+---
+import Base from "../../layouts/Base.astro";
+import "../../styles/flubber.css";
+const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square"],["poll","Polling"],["mix","Blend blobs"],["paint","Fingerpaint"]];
+---
+<Base wide title="Probability Flubber" description="Stretch a probability distribution, catch its tail and drop random samples into the same experiment." pageClass="flubber-page">
+  <article class="flubber" id="flubber">
+    <header class="fl-head">
+      <div><a class="fl-kicker" href="/teaching/distributions/">↖ Distribution Lab</a>
+      <h1>Probability <em>Flubber</em></h1></div>
+      <p>Grab a handful of probability. How much can you squeeze past the cutoff?</p>
+    </header>
+    <div class="fl-families" role="group" aria-label="Distribution">
+      {families.map(([key,name]) => <button type="button" data-family={key} aria-pressed={key==="normal"}>{name}</button>)}
+    </div>
+    <div class="fl-instrument">
+      <section class="fl-tank" aria-label="Interactive probability plot">
+        <div class="fl-tank-head"><div><span class="fl-caption">Probability in violet</span><strong id="fl-prob">15.87%</strong></div>
+          <div class="fl-equation" id="fl-equation">P(X ≥ 1)</div></div>
+        <canvas id="fl-canvas" aria-label="Elastic distribution with a dashed model curve, violet tail and draggable cutoff. All settings are also available in the controls."></canvas>
+        <div class="fl-stage-foot"><span id="fl-gesture">Drag the gel sideways to shift its mean. Pull up to narrow it.</span>
+          <button id="fl-jiggle" type="button">∿ Jiggle</button></div>
+        <div class="fl-inline-moments">
+      <div class="fl-mhead"><h2 id="fl-mode-label">Model moments</h2><div class="fl-actions"><button id="fl-source" aria-pressed="false">Show sample moments</button><button id="fl-pin" aria-pressed="false">Pin model</button></div></div>
+      <div class="fl-dials">{[["mean","Mean"],["sd","Standard deviation"],["skew","Skewness"],["kurt","Kurtosis"]].map(([key,name])=><div><span>{name}</span><strong id={"fl-"+key}>…</strong><small id={"fl-ref-"+key}></small></div>)}</div>
+        </div>
+      </section>
+      <section class="fl-controls" aria-label="Distribution controls">
+        <h2>Shape the gel</h2>
+        <div id="fl-brush" hidden>
+          <div class="fl-actions" role="group" aria-label="Brush"><button data-brush="1" aria-pressed="true">Pour</button><button data-brush="-1" aria-pressed="false">Scoop</button></div>
+          <label class="fl-range"><span>Brush position <output id="fl-brush-value" for="fl-position">0</output></span><input id="fl-position" type="range" min="-5" max="5" step=".1" value="0"/></label>
+          <button id="fl-stamp">Pour here</button>
+        </div>
+        <div id="fl-mixer" hidden>
+          <label class="fl-preset">Starting shape <select id="fl-preset"><option value="twins">Twin peaks</option><option value="comet">Comet tail</option><option value="heavy">Heavy tails</option><option value="bell">Single bell</option></select></label>
+          <div id="fl-blobs" role="group" aria-label="Select a blob"></div>
+          <div class="fl-actions"><button id="fl-add">Add blob</button><button id="fl-remove">Remove blob</button></div>
+        </div><div id="fl-parameters"></div>
+        <label class="fl-range"><span>Cutoff <output id="fl-cval" for="fl-cut"></output></span><input type="range" id="fl-cut" /></label>
+        <div class="fl-sides" role="group" aria-label="Probability region"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="both">Both tails</button></div>
+        <div class="fl-drops"><h2>Sample drops</h2><div class="fl-actions"><button id="fl-drop">Drop 50</button><button id="fl-rain" aria-pressed="false">Rain</button><button id="fl-clear">Clear</button><button id="fl-export" disabled>Save CSV</button></div>
+        <p id="fl-count" aria-live="polite">Drop a batch to count how many land in violet.</p></div>
+        <div class="fl-utility"><button class="fl-reset" id="fl-reset">↺ Reset experiment</button><button class="fl-reset" id="fl-share">Copy setup link</button></div><span id="fl-share-state" role="status"></span>
+      </section>
+    </div>
+    <section class="fl-moments" aria-label="Moment microscope">
+      <div id="fl-microscope"><label for="fl-lens">Moment microscope</label>
+        <select id="fl-lens"><option value="off">Choose a moment</option><option value="mean">Mean</option><option value="sd">Standard deviation</option><option value="skew">Skewness</option><option value="kurt">Kurtosis</option></select>
+        <canvas id="fl-lens-chart" height="86" aria-label="Signed contributions of visible values to the selected model moment" hidden></canvas>
+        <p id="fl-lens-note" hidden></p></div>
+      <p id="fl-moment-note"></p><p id="fl-pinned" hidden></p>
+    </section>
+    <section class="fl-lesson"><div><h2 id="fl-task-title">Catch one drop in twenty</h2><p id="fl-task"></p></div><button id="fl-check">Check my setting</button><p id="fl-feedback" role="status"></p></section>
+    <details class="fl-details"><summary>How to read the tank</summary>
+      <p id="fl-model"></p><p>The dashed line follows the model while the gel wobbles around it. The violet readout includes the entire selected tail, even beyond the edge of the tank. Each falling bead marks an independent draw. The pale bars along the floor show the counts for draws within the visible range. The horizontal bracket spans one standard deviation on each side of the mean whenever both moments exist. A pinned model appears as a dashed amber outline on the same axes.</p>
+    </details>
+    <noscript>Enable JavaScript to manipulate the gel and draw samples.</noscript>
+  </article>
+</Base>
+<script>import "../../scripts/flubber.mjs";</script>

@@ -93,6 +93,8 @@ jobs:
           PUBLIC_CESIUM_ION_TOKEN: ${{ secrets.CESIUM_ION_TOKEN }}
       - name: Build visual map from the release sitemap
         run: npm run field-data
+      - name: Verify Probability Flubber models and gestures
+        run: node --test tests/unit/flubber.test.mjs tests/browser/flubber.browser.mjs
       - name: Exercise rendered booking entry points
         run: node --test tests/browser/booking-entry.browser.mjs
       - name: Report built asset sizes

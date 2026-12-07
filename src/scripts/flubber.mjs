@@ -1,0 +1,544 @@
+import { renderLens } from "./flubber-lens.mjs";
+import {
+  experiments,
+  initialState,
+  makeModel,
+  moments,
+  clamp,
+  blend,
+  stroke,
+  setupLinkState,
+  packState,
+} from "../lib/flubber.mjs";
+import { makeRng } from "../lib/distributions.mjs";
+import { createScene } from "./flubber-scene.mjs";
+
+const root = document.getElementById("flubber");
+const el = (id) => document.getElementById("fl-" + id);
+const rng = makeRng(crypto.getRandomValues(new Uint32Array(1))[0]);
+const limit = 50000,
+  keys = ["mean", "sd", "skew", "kurt"];
+let state = initialState("normal"),
+  model,
+  timer = null,
+  pinned = null,
+  sampleView = false;
+let draws = [],
+  bins = new Array(80).fill(0),
+  sampleStats = null;
+let brush = 1;
+const config = () => experiments[state.family];
+const params = () =>
+  state.family === "mix" ? state.blobs[state.selected] : state.params;
+const number = (x) => Number(x.toFixed(2)).toString();
+const display = (x) =>
+  Number.isNaN(x)
+    ? "Undefined"
+    : x === Infinity
+      ? "∞"
+      : x.toFixed(2).replace(/^-0\.00$/, "0.00");
+const fmtCut = (x) => number(x) + (state.family === "poll" ? "%" : "");
+const percent = (x) => (100 * x).toFixed(2) + "%";
+const inputs = new Map();
+const scene = createScene(el("canvas"), {
+  cut(x) {
+    setCut(x);
+  },
+  paint(x) {
+    applyBrush(x);
+  },
+  sweep(from, to) {
+    const steps = Math.min(50, Math.ceil(Math.abs(to - from) / 0.2));
+    for (let j = 1; j <= steps; j++)
+      stroke(
+        state.blobs,
+        clamp(from + ((to - from) * j) / steps, -5, 5),
+        brush,
+        0.045,
+      );
+    el("position").value = clamp(to, -5, 5);
+    el("brush-value").textContent = number(Number(el("position").value));
+    resetDraws();
+    refresh(true);
+  },
+  stretch(sigma) {
+    edit({ sigma });
+  },
+  pick(x) {
+    let nearest = state.selected;
+    for (let i = 0; i < state.blobs.length; i++)
+      if (
+        Math.abs(state.blobs[i].mu - x) < Math.abs(state.blobs[nearest].mu - x)
+      )
+        nearest = i;
+    selectBlob(nearest);
+  },
+  shape(dx, dy, start) {
+    const { family } = state;
+    if (family === "normal" || family === "mix") {
+      edit({
+        mu: start.mu + dx * (family === "mix" ? 14 : 10),
+        sigma: start.sigma * Math.exp(-1.4 * dy),
+      });
+    } else {
+      const [key, , min, max] = config().controls[0];
+      edit({ [key]: start[key] + dx * (max - min) * 1.5 });
+    }
+  },
+});
+function snap(v, min, max, step) {
+  return Number(
+    clamp(min + Math.round((v - min) / step) * step, min, max).toFixed(6),
+  );
+}
+function edit(changes) {
+  let changed = false;
+  for (const [key, , min, max, step] of config().controls)
+    if (key in changes) {
+      const v = snap(changes[key], min, max, step);
+      if (v !== params()[key]) {
+        params()[key] = v;
+        changed = true;
+      }
+    }
+  if (changed) {
+    resetDraws();
+    refresh(true);
+  }
+}
+function stopRain() {
+  clearInterval(timer);
+  timer = null;
+  el("count").setAttribute("aria-live", "polite");
+  el("rain").setAttribute("aria-pressed", "false");
+  el("rain").textContent = "Rain";
+}
+function resetDraws() {
+  draws = [];
+  bins = new Array(80).fill(0);
+  sampleStats = null;
+  scene.clear();
+}
+function setCut(x) {
+  const [a, b] = config().domain;
+  state.cut = snap(x, a, b, config().step);
+  refresh(false);
+}
+function showBlobs() {
+  if (state.family !== "mix") return;
+  el("blobs").replaceChildren(
+    ...state.blobs.map((b, i) => {
+      const button = document.createElement("button");
+      button.textContent = String(i + 1);
+      button.setAttribute("aria-label", "Blob " + (i + 1));
+      button.setAttribute("aria-pressed", String(i === state.selected));
+      button.onclick = () => selectBlob(i);
+      return button;
+    }),
+  );
+  el("add").disabled = state.blobs.length >= 6;
+  el("remove").disabled = state.blobs.length <= 1;
+}
+function selectBlob(i) {
+  state.selected = i;
+  el("blobs")
+    .querySelectorAll("button")
+    .forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  refresh(false);
+}
+function controls() {
+  inputs.clear();
+  el("parameters").replaceChildren(
+    ...config().controls.map(([key, name, min, max, step]) => {
+      const label = document.createElement("label"),
+        caption = document.createElement("span"),
+        out = document.createElement("output"),
+        input = document.createElement("input");
+      label.className = "fl-range";
+      caption.append(name, out);
+      input.type = "range";
+      input.id = "fl-param-" + key;
+      input.min = min;
+      input.max = max;
+      input.step = step;
+      input.setAttribute("aria-label", name);
+      out.htmlFor = input.id;
+      input.oninput = () => edit({ [key]: Number(input.value) });
+      label.append(caption, input);
+      inputs.set(key, { input, out });
+      return label;
+    }),
+  );
+  const c = config();
+  el("cut").min = c.domain[0];
+  el("cut").max = c.domain[1];
+  el("cut").step = c.step;
+  el("brush").hidden = state.family !== "paint";
+  el("mixer").hidden = state.family !== "mix";
+  el("preset").value = "twins";
+  showBlobs();
+  el("task-title").textContent = c.title;
+  el("task").textContent = c.task;
+  el("model").textContent = c.model;
+  el("gesture").textContent = c.gesture;
+  root
+    .querySelectorAll("[data-family]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.family === state.family)),
+    );
+  root.querySelector('[data-side="both"]').hidden = state.family === "chisq";
+}
+function sampleMoments() {
+  if (!draws.length) return null;
+  const mean = draws.reduce((a, b) => a + b, 0) / draws.length;
+  let sum2 = 0,
+    sum3 = 0,
+    sum4 = 0;
+  for (const x of draws) {
+    const d = x - mean;
+    sum2 += d * d;
+    sum3 += d ** 3;
+    sum4 += d ** 4;
+  }
+  const v = sum2 / draws.length;
+  return {
+    mean,
+    sd: Math.sqrt(v),
+    skew: v ? sum3 / draws.length / v ** 1.5 : NaN,
+    kurt: v ? sum4 / draws.length / v ** 2 : NaN,
+  };
+}
+function updateMoments() {
+  el("mode-label").textContent = sampleView
+    ? "Sample moments"
+    : "Model moments";
+  const m = sampleView ? sampleStats : moments(state);
+  for (const key of keys) {
+    el(key).textContent = m ? display(m[key]) : "—";
+    el("ref-" + key).textContent = pinned
+      ? "Pinned " + display(pinned[key])
+      : "";
+  }
+  const note = sampleView
+    ? draws.length
+      ? "Empirical moments of " +
+        draws.length.toLocaleString() +
+        " draws. Each draw has weight 1/n."
+      : "Drop a batch to measure the moments of the sample."
+    : state.family === "t"
+      ? "At low degrees of freedom, some t moments are undefined or infinite. Symmetry alone does not give a finite third moment."
+      : state.family === "poll"
+        ? "The mean is percent support. Standard deviation is the standard error of a poll, in percentage points."
+        : "The mean is the balance point. Standard deviation measures spread, and skewness records which tail pulls farther.";
+  el("moment-note").textContent =
+    note +
+    " Kurtosis is the standardized fourth moment (normal = 3). It gives extra weight to far-out draws.";
+}
+function countDraws() {
+  const hits = draws.reduce((n, x) => n + Number(model.contains(x)), 0);
+  el("export").disabled = draws.length === 0;
+  el("count").textContent = draws.length
+    ? hits.toLocaleString() +
+      " of " +
+      draws.length.toLocaleString() +
+      " in violet (" +
+      percent(hits / draws.length) +
+      ")."
+    : "Drop a batch to count how many land in violet.";
+}
+function refresh(reshape) {
+  model = makeModel(state);
+  for (const [key, { input, out }] of inputs) {
+    input.value = params()[key];
+    out.textContent = number(params()[key]);
+  }
+  el("cut").value = state.cut;
+  el("cval").textContent = fmtCut(state.cut);
+  root
+    .querySelectorAll("[data-side]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.side === state.side)),
+    );
+  const v = state.family === "poll" ? "p̂" : "X";
+  el("equation").textContent =
+    state.side === "both"
+      ? v + " ≤ " + fmtCut(model.low) + " or " + v + " ≥ " + fmtCut(model.high)
+      : "P(" +
+        v +
+        (state.side === "left" ? " ≤ " : " ≥ ") +
+        fmtCut(state.cut) +
+        ")";
+  el("prob").textContent = percent(model.probability);
+  renderLens(el("lens-chart"), el("lens-note"), el("lens").value, state, model);
+  el("feedback").textContent = "";
+  scene.update(state, model, reshape);
+  countDraws();
+  updateMoments();
+}
+function drop(n) {
+  n = Math.min(n, limit - draws.length);
+  if (n === 0) {
+    stopRain();
+    return;
+  }
+  const batch = Array.from({ length: n }, () => model.sample(rng));
+  draws.push(...batch);
+  const [a, b] = config().domain;
+  for (const x of batch)
+    if (x >= a && x <= b)
+      bins[
+        Math.min(bins.length - 1, Math.floor(((x - a) / (b - a)) * bins.length))
+      ]++;
+  scene.addSamples(batch, bins);
+  sampleStats = sampleMoments();
+  countDraws();
+  if (sampleView) updateMoments();
+  if (draws.length === limit) {
+    stopRain();
+    el("count").textContent += " Clear to start another batch.";
+  }
+}
+function unpin() {
+  pinned = null;
+  scene.pin(null);
+  el("pin").setAttribute("aria-pressed", "false");
+  el("pin").textContent = "Pin model";
+  el("pinned").hidden = true;
+}
+function start(family) {
+  stopRain();
+  unpin();
+  resetDraws();
+  state = initialState(family);
+  controls();
+  refresh(true);
+}
+root
+  .querySelectorAll("[data-family]")
+  .forEach((b) => (b.onclick = () => start(b.dataset.family)));
+root.querySelectorAll("[data-side]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      state.side = b.dataset.side;
+      refresh(false);
+    }),
+);
+el("cut").oninput = (e) => setCut(Number(e.target.value));
+el("drop").onclick = () => drop(50);
+el("rain").onclick = () => {
+  if (timer) {
+    stopRain();
+    return;
+  }
+  if (draws.length === limit) return;
+  el("count").setAttribute("aria-live", "off");
+  el("rain").setAttribute("aria-pressed", "true");
+  el("rain").textContent = "Stop rain";
+  drop(5);
+  if (draws.length < limit) timer = setInterval(() => drop(5), 180);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopRain();
+});
+el("jiggle").onclick = () => scene.jiggle();
+el("export").onclick = () => {
+  if (!draws.length) return;
+  const column = state.family === "poll" ? "support_percent" : "value";
+  const csv = [
+    "draw," + column + ",in_selected_region",
+    ...draws.map((x, i) => [i + 1, x, Number(model.contains(x))].join(",")),
+  ].join("\n");
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "flubber-" + state.family + "-draws.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+el("clear").onclick = () => {
+  stopRain();
+  resetDraws();
+  countDraws();
+  updateMoments();
+};
+el("reset").onclick = () => start(state.family);
+el("source").onclick = () => {
+  sampleView = !sampleView;
+  el("source").textContent = sampleView
+    ? "Show model moments"
+    : "Show sample moments";
+  el("source").setAttribute("aria-pressed", String(sampleView));
+  updateMoments();
+};
+el("pin").onclick = () => {
+  if (pinned) unpin();
+  else {
+    const copy = structuredClone(state);
+    pinned = moments(copy);
+    scene.pin(makeModel(copy));
+    el("pin").textContent = "Unpin model";
+    el("pin").setAttribute("aria-pressed", "true");
+    el("pinned").hidden = false;
+    el("pinned").textContent =
+      "Amber is the pinned shape. Change a parameter to compare the two models.";
+  }
+  updateMoments();
+};
+function rebuildMixture() {
+  resetDraws();
+  showBlobs();
+  refresh(true);
+}
+el("preset").onchange = (e) => {
+  state.blobs = blend(e.target.value);
+  state.selected = 0;
+  rebuildMixture();
+};
+el("add").onclick = () => {
+  if (state.blobs.length >= 6) return;
+  state.blobs.push({
+    mu: clamp(params().mu + 1.2, -5, 5),
+    sigma: 0.65,
+    mass: 1,
+  });
+  state.selected = state.blobs.length - 1;
+  rebuildMixture();
+};
+el("remove").onclick = () => {
+  if (state.blobs.length <= 1) return;
+  state.blobs.splice(state.selected, 1);
+  state.selected = Math.min(state.selected, state.blobs.length - 1);
+  rebuildMixture();
+};
+el("check").onclick = () => {
+  const { family, side, params: p } = state;
+  let ok, hint, why;
+  if (family === "paint") {
+    const m = moments(state);
+    ok = Math.abs(m.mean) < 0.25 && m.kurt > 5;
+    hint =
+      "Add a small dab near each end. A little distant mass changes kurtosis more than a large second mound.";
+    why =
+      "Small deposits far from the mean raise the fourth moment. Equal deposits on opposite sides preserve the mean.";
+  } else if (family === "mix") {
+    ok = moments(state).skew > 1;
+    hint =
+      "Leave most of the weight in a compact left blob. Move a lighter blob farther right.";
+    why =
+      "A few distant draws on the right pull the third central moment above zero.";
+  } else if (family === "poll") {
+    ok = p.n === 200;
+    hint =
+      "The square root of the sample size is in the denominator. How much must n grow to double its square root?";
+    why =
+      "Four times as many people halves the standard error, from 7.07 to 3.54 percentage points.";
+  } else {
+    const correctShape =
+      family === "normal"
+        ? p.mu === 0 && p.sigma === 1
+        : family === "t"
+          ? p.df === 4
+          : p.k === 1;
+    const correctSide = side === (family === "t" ? "both" : "right");
+    ok =
+      correctShape &&
+      correctSide &&
+      Math.abs(model.probability - 0.05) < 0.0015;
+    hint = !correctShape
+      ? "Set the parameters named in the challenge first."
+      : !correctSide
+        ? "Check which tail or tails the question asks you to count."
+        : model.probability > 0.05
+          ? "Too many drops get through. Move the gate farther into the tail."
+          : "Too few drops get through. Bring the gate closer to the center.";
+    why =
+      family === "t"
+        ? "At about ±2.776, each tail holds 2.5% of the model."
+        : family === "chisq"
+          ? "At about 3.84, one in twenty null statistics lies farther right."
+          : "At about 1.645, one standard-normal draw in twenty lies farther right.";
+  }
+  el("feedback").textContent = ok ? "You found it. " + why : hint;
+  if (ok) scene.jiggle();
+};
+function applyBrush(x) {
+  x = clamp(x, -5, 5);
+  el("position").value = x;
+  el("brush-value").textContent = number(x);
+  if (stroke(state.blobs, x, brush)) {
+    resetDraws();
+    refresh(true);
+  }
+}
+root.querySelectorAll("[data-brush]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      brush = Number(b.dataset.brush);
+      root
+        .querySelectorAll("[data-brush]")
+        .forEach((item) =>
+          item.setAttribute("aria-pressed", String(item === b)),
+        );
+      el("stamp").textContent = brush === 1 ? "Pour here" : "Scoop here";
+    }),
+);
+el("position").oninput = (e) => {
+  el("brush-value").textContent = e.target.value;
+};
+el("stamp").onclick = () => applyBrush(Number(el("position").value));
+function drawLens() {
+  renderLens(el("lens-chart"), el("lens-note"), el("lens").value, state, model);
+}
+el("lens").onchange = drawLens;
+new ResizeObserver(drawLens).observe(el("microscope"));
+el("share").onclick = async () => {
+  const link = new URL(location.href);
+  link.searchParams.set("mode", state.family);
+  if (el("lens").value !== "off")
+    link.searchParams.set("lens", el("lens").value);
+  else link.searchParams.delete("lens");
+  link.hash = new URLSearchParams({
+    setup: JSON.stringify(packState(state)),
+  }).toString();
+  try {
+    await navigator.clipboard.writeText(link.href);
+    el("share-state").textContent = "Setup link copied.";
+  } catch {
+    el("share-state").replaceChildren();
+    const a = document.createElement("a");
+    a.href = link.href;
+    a.textContent = "Open this setup link";
+    el("share-state").append(a);
+  }
+};
+function sharedSetup() {
+  try {
+    const raw = new URLSearchParams(location.hash.slice(1)).get("setup");
+    return raw && raw.length < 5000 ? setupLinkState(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+window.addEventListener("hashchange", () => {
+  const shared = sharedSetup();
+  if (shared) {
+    stopRain();
+    unpin();
+    resetDraws();
+    state = shared;
+    controls();
+    refresh(true);
+  }
+});
+const options = new URLSearchParams(location.search);
+const requestedMode = options.get("mode");
+state =
+  sharedSetup() ??
+  (Object.hasOwn(experiments, requestedMode)
+    ? initialState(requestedMode)
+    : state);
+if (keys.includes(options.get("lens"))) el("lens").value = options.get("lens");
+controls();
+refresh(true);

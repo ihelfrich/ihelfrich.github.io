@@ -1,0 +1,442 @@
+.flubber {
+  --panel: var(--p-blue-08);
+  --quiet: var(--p-violet-75);
+  --acid: var(--p-lime-vivid);
+  --lilac: var(--p-violet-74);
+  font-family: var(--font-display);
+  margin: 0 auto 3rem;
+  max-width: 1220px;
+  color: var(--p-ink);
+}
+.fl-head {
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+  align-items: end;
+  padding: 1rem 0 1.4rem;
+}
+.flubber .fl-kicker {
+  font: 600 0.77rem var(--font-data);
+  text-decoration: none;
+  color: var(--p-violet-39b);
+}
+.flubber .fl-head h1 {
+  font: 650 clamp(2.6rem, 5.7vw, 5.8rem) / 0.99 var(--font-display);
+  letter-spacing: -0.082em;
+  margin: 0.45rem 0 0.18rem;
+  color: var(--p-ink);
+}
+.fl-head h1 em {
+  font-family: var(--font-text);
+  font-weight: 520;
+  letter-spacing: -0.07em;
+  color: var(--p-violet-39b);
+}
+.flubber .fl-head p {
+  font: 420 1.16rem/1.35 var(--font-text);
+  max-width: 29ch;
+  margin: 0 0 0.35rem;
+}
+.flubber button {
+  appearance: none;
+  cursor: pointer;
+  font: 580 0.88rem/1.2 var(--font-display);
+  border: 1px solid var(--p-neutral-75, var(--p-violet-75));
+  background: var(--p-figure);
+  color: var(--p-ink);
+  border-radius: 1.6rem;
+  padding: 0.56rem 0.95rem;
+  min-height: 38px;
+  transition: background 0.12s;
+}
+.flubber button:focus-visible,
+.flubber input:focus-visible,
+.flubber summary:focus-visible {
+  outline: 3px solid var(--p-violet-56);
+  outline-offset: 3px;
+}
+.flubber button:hover {
+  background: var(--p-violet-92);
+}
+.fl-families,
+.fl-actions,
+.fl-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+}
+.fl-families {
+  margin: 0 0 0.8rem;
+}
+.flubber .fl-families button[aria-pressed="true"] {
+  background: var(--p-blue-08);
+  color: var(--p-figure);
+  border-color: var(--p-blue-08);
+}
+.fl-instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 2.6fr) minmax(245px, 1fr);
+  border: 1px solid var(--p-violet-75);
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: var(--p-figure);
+}
+.fl-tank {
+  background: radial-gradient(
+    ellipse at 42% 75%,
+    var(--p-violet-15) 0,
+    var(--panel) 72%
+  );
+  color: var(--p-figure);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fl-tank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.2rem 1.5rem 0;
+}
+.fl-caption,
+.fl-equation {
+  font: 500 0.75rem/1.35 var(--font-data);
+  color: var(--quiet);
+}
+.fl-caption {
+  display: block;
+}
+#fl-prob {
+  display: block;
+  font: 590 clamp(2rem, 4.1vw, 3.5rem) / 1.12 var(--font-display);
+  letter-spacing: -0.07em;
+  color: var(--lilac);
+  font-variant-numeric: tabular-nums;
+}
+.fl-equation {
+  border: 1px solid var(--p-violet-32);
+  border-radius: 1rem;
+  padding: 0.35rem 0.7rem;
+}
+#fl-canvas {
+  width: 100%;
+  height: clamp(240px, 25vw, 340px);
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  flex: 1;
+  min-height: 240px;
+}
+#fl-canvas:active {
+  cursor: grabbing;
+}
+.fl-stage-foot {
+  padding: 0.55rem 1.25rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--quiet);
+  font: 0.85rem/1.4 var(--font-display);
+}
+.flubber .fl-stage-foot button {
+  background: transparent;
+  border-color: var(--p-violet-39);
+  color: var(--p-figure);
+  white-space: nowrap;
+}
+.fl-controls {
+  padding: 1.15rem 1.35rem;
+}
+.flubber .fl-controls h2,
+.flubber .fl-lesson h2 {
+  font: 650 1.18rem/1.15 var(--font-display);
+  letter-spacing: -0.035em;
+  color: var(--p-ink);
+  margin: 0 0 0.8rem;
+}
+.fl-range {
+  display: block;
+  margin: 0.65rem 0;
+  font: 0.87rem/1.2 var(--font-display);
+}
+.fl-range span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fl-range output {
+  font: 570 0.85rem var(--font-data);
+  color: var(--p-violet-39b);
+}
+.fl-range input {
+  display: block;
+  accent-color: var(--p-violet-39b);
+  width: 100%;
+  min-height: 22px;
+  margin: 0.16rem 0;
+}
+.fl-sides button,
+.fl-actions button {
+  font-size: 0.8rem;
+  padding: 0.42rem 0.7rem;
+  min-height: 34px;
+}
+.flubber .fl-sides [aria-pressed="true"],
+.flubber #fl-rain[aria-pressed="true"] {
+  background: var(--p-violet-88);
+  border-color: var(--p-violet-42);
+  color: var(--p-violet-15);
+}
+.fl-drops {
+  border-top: 1px solid var(--p-violet-84);
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+}
+.flubber #fl-drop {
+  background: var(--acid);
+  border-color: var(--p-ink);
+}
+.flubber #fl-count,
+.flubber .fl-details p,
+.flubber .fl-lesson p {
+  font: 0.9rem/1.4 var(--font-display);
+  margin: 0.55rem 0 0;
+}
+.flubber .fl-reset {
+  background: transparent;
+  border: 0;
+  padding: 0.2rem 0;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  min-height: 30px;
+}
+.fl-lesson {
+  margin-top: 0.85rem;
+  border: 1px solid var(--p-violet-78);
+  background: var(--p-violet-92);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 1rem;
+}
+.flubber .fl-lesson h2 {
+  margin: 0;
+}
+.flubber #fl-feedback {
+  grid-column: 1/-1;
+  color: var(--p-violet-30b);
+  font-weight: 580;
+}
+#fl-feedback:empty {
+  display: none;
+}
+.fl-details {
+  margin: 1rem 0.2rem;
+  max-width: 80ch;
+}
+.fl-details summary {
+  font: 570 0.9rem var(--font-display);
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .fl-instrument {
+    grid-template-columns: 1fr;
+  }
+  .fl-head {
+    display: block;
+  }
+  .flubber .fl-head p {
+    margin-top: 0.6rem;
+    max-width: none;
+  }
+  .fl-controls {
+    padding: 1rem;
+  }
+  .fl-tank-head {
+    padding: 1rem 1rem 0;
+  }
+  .fl-lesson {
+    grid-template-columns: 1fr;
+  }
+  .fl-lesson button {
+    justify-self: start;
+    margin-top: 0.6rem;
+  }
+  .fl-stage-foot {
+    padding: 0.5rem 0.9rem 0.8rem;
+  }
+  .fl-families button {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flubber button {
+    transition: none;
+  }
+}
+.fl-moments {
+  padding: 1.05rem 1.3rem;
+  border: 1px solid var(--p-violet-75);
+  border-radius: 1.1rem;
+  margin-top: 0.8rem;
+  background: var(--p-figure);
+}
+.fl-mhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.flubber .fl-mhead h2 {
+  font: 650 1.2rem/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.fl-dials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.4rem;
+}
+.fl-dials > div {
+  padding: 0 0.75rem;
+  border-left: 2px solid var(--p-violet-78);
+}
+.fl-dials span,
+.fl-dials small {
+  display: block;
+  font: 0.77rem/1.4 var(--font-display);
+}
+.fl-dials strong {
+  display: block;
+  font: 550 clamp(1.15rem, 2.8vw, 2rem) / 1.3 var(--font-data);
+  color: var(--p-violet-30b);
+}
+.flubber .fl-moments p {
+  font: 0.83rem/1.42 var(--font-display);
+  margin: 0.45rem 0 0;
+}
+.flubber [hidden] {
+  display: none !important;
+}
+.fl-preset {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 0.83rem var(--font-display);
+}
+.fl-preset select {
+  font: inherit;
+  max-width: 100%;
+}
+#fl-blobs {
+  display: flex;
+  gap: 0.22rem;
+  flex-wrap: wrap;
+  margin: 0.6rem 0;
+}
+.flubber #fl-blobs button {
+  padding: 0.3rem 0.62rem;
+  min-height: 32px;
+}
+.flubber button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.flubber #fl-blobs [aria-pressed="true"],
+.flubber .fl-mhead [aria-pressed="true"] {
+  background: var(--p-violet-88);
+}
+@media (max-width: 550px) {
+  .fl-dials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+}
+.fl-utility {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+#fl-share-state {
+  font: 0.76rem var(--font-display);
+  overflow-wrap: anywhere;
+}
+#fl-brush button[aria-pressed="true"] {
+  background: var(--p-violet-88);
+}
+#fl-microscope {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--p-violet-84);
+}
+#fl-microscope label,
+#fl-microscope select {
+  font: 0.82rem var(--font-display);
+}
+#fl-lens-chart {
+  width: 100%;
+  height: 86px;
+  display: block;
+  background: var(--p-blue-08);
+  border-radius: 0.6rem;
+  margin-top: 0.6rem;
+}
+#fl-lens-note {
+  color: var(--p-violet-30b);
+}
+.flubber .fl-tank {
+  justify-content: space-between;
+}
+.flubber #fl-canvas {
+  flex: 0 1 auto;
+  height: clamp(255px, 24vw, 335px);
+}
+.flubber #fl-prob {
+  letter-spacing: -0.045em;
+}
+.fl-inline-moments {
+  padding: 0.8rem 1.3rem 1rem;
+  border-top: 1px solid var(--p-violet-32);
+  background: var(--p-blue-07);
+}
+.flubber .fl-inline-moments h2 {
+  color: var(--p-violet-92);
+  font: 600 0.95rem var(--font-display);
+}
+.fl-inline-moments .fl-dials strong {
+  color: var(--p-violet-74);
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
+}
+.fl-inline-moments .fl-dials > div {
+  border-color: var(--p-violet-39);
+}
+.fl-inline-moments .fl-dials small {
+  color: var(--p-violet-75);
+}
+.fl-inline-moments .fl-actions button {
+  background: transparent;
+  border-color: var(--p-violet-39);
+  color: var(--p-violet-92);
+  font-size: 0.73rem;
+  min-height: 30px;
+}
+.fl-inline-moments .fl-actions button[aria-pressed="true"] {
+  background: var(--p-violet-30);
+  color: var(--p-figure);
+}
+.flubber #fl-microscope {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.flubber #fl-microscope label {
+  font: 640 1.1rem var(--font-display);
+  margin-right: 0.6rem;
+}
