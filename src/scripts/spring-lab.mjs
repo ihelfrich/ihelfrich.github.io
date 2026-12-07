@@ -359,3 +359,53 @@ track.onpointercancel = () => {
   pull = null;
   render();
 };
+
+// The worked example keeps its exact solution when a free-play preset changes.
+const moments = [...document.querySelectorAll("[data-q9-event]")];
+let exampleTime = 0;
+for (const moment of moments) {
+  moment.onclick = () => {
+    const {
+      time: instant,
+      cursor,
+      position,
+      velocity,
+      positionY,
+      velocityY,
+      note,
+    } = moment.dataset;
+    exampleTime = Number(instant);
+    moments.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button === moment)),
+    );
+    const plots = document.querySelectorAll(".q9-plots svg");
+    plots.forEach((plot, i) => {
+      const line = plot.querySelector("[data-q9-cursor]");
+      line.setAttribute("x1", cursor);
+      line.setAttribute("x2", cursor);
+      const marker = plot.querySelector("circle");
+      marker.setAttribute("cx", cursor);
+      marker.setAttribute("cy", i === 0 ? positionY : velocityY);
+    });
+    const reading = document.createElement("strong");
+    reading.textContent =
+      exampleTime.toFixed(3) +
+      " s · x = " +
+      fixed(Number(position)) +
+      " m · x′ = " +
+      fixed(Number(velocity)) +
+      " m/s. ";
+    document.getElementById("q9-status").replaceChildren(reading, note);
+  };
+}
+document.getElementById("q9-sim").onclick = () => {
+  model = { ...presets[0] };
+  el("view").value = "x";
+  configure();
+  time = exampleTime;
+  render();
+  el("play").focus({ preventScroll: true });
+  document
+    .getElementById("spring-experiments")
+    .scrollIntoView({ block: "start" });
+};

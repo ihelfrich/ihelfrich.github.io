@@ -216,3 +216,97 @@
 .spring-stage #sl-track:active {
   cursor: grabbing;
 }
+.q9 {
+  border: 1px solid var(--line);
+  background: var(--p-figure);
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1.5rem;
+}
+#question-9,
+#spring-experiments {
+  scroll-margin-top: 7rem;
+}
+.q9 h3 {
+  margin: 1.8rem 0 0.4rem;
+  font:
+    600 1.35rem Georgia,
+    serif;
+}
+.q9-equation,
+.q9-answer {
+  padding: 0.45rem 0;
+  overflow-x: auto;
+}
+.q9-equation .katex,
+.q9-answer .katex {
+  font-size: clamp(0.98rem, 2.1vw, 1.4rem);
+}
+.q9-answer {
+  border-left: 4px solid var(--teal);
+  background: var(--p-paper);
+  padding: 0.65rem;
+}
+.q9 .spring-map {
+  max-width: 42rem;
+}
+.q9 .spring-map > div {
+  background: var(--p-paper);
+}
+.q9-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.q9 figure {
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.q9 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.q9 svg line {
+  stroke: var(--line);
+}
+.q9 svg text {
+  font: 15px system-ui;
+  fill: var(--ink);
+}
+.q9 svg polyline {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2.7;
+}
+.q9 svg [data-q9-cursor] {
+  stroke: var(--p-oxide);
+  stroke-dasharray: 4 3;
+}
+.q9 svg circle {
+  fill: var(--p-oxide);
+}
+.q9 figcaption {
+  font-weight: 650;
+}
+.q9 figcaption small {
+  font-weight: 400;
+}
+.spring-presets a {
+  color: var(--teal);
+  margin-inline-end: 0.85rem;
+}
+@media (max-width: 760px) {
+  .q9-plots {
+    grid-template-columns: 1fr;
+  }
+  .q9 figure {
+    padding: 0.4rem;
+  }
+  .q9 svg text {
+    font-size: 18px;
+  }
+}

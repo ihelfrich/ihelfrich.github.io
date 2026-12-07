@@ -1,0 +1,228 @@
+---
+import katex from "katex";
+import "katex/dist/katex.min.css";
+const math = (tex: string) =>
+  katex.renderToString(tex, { output: "htmlAndMathml", throwOnError: true });
+const firstTurn = Math.atan(2) / 2;
+const thirdTurn = firstTurn + Math.PI;
+const duration = 4;
+const position = (t: number) => 0.5 * Math.exp(-t) * Math.sin(2 * t);
+const velocity = (t: number) =>
+  Math.exp(-t) * (Math.cos(2 * t) - 0.5 * Math.sin(2 * t));
+const events = [
+  {
+    t: 0,
+    label: "Start",
+    note: "At equilibrium the velocity is +1 m/s. The mass begins by stretching the spring.",
+  },
+  {
+    t: firstTurn,
+    label: "First turn",
+    note: "The mass reaches maximum stretch. Velocity crosses from positive to negative, so the mass starts moving back.",
+  },
+  {
+    t: Math.PI / 2,
+    label: "Cross equilibrium",
+    note: "Position is zero and velocity is negative. The mass passes through the middle and keeps moving toward compression.",
+  },
+  {
+    t: firstTurn + Math.PI / 2,
+    label: "Second turn",
+    note: "The mass reaches maximum compression on this swing. Velocity crosses from negative to positive.",
+  },
+  {
+    t: thirdTurn,
+    label: "Third turn",
+    note: "The mass turns back from a smaller positive peak. Damping has reduced the distance it travels.",
+  },
+];
+const plots = [
+  { label: "Position x(t)", unit: "m", fn: position, limit: 0.3 },
+  { label: "Velocity x′(t)", unit: "m/s", fn: velocity, limit: 1.05 },
+];
+const X = (t: number) => 62 + (438 * t) / duration;
+const Y = (value: number, limit: number) => 62 - (47 * value) / limit;
+---
+
+<section id="question-9" class="q9" aria-labelledby="q9-heading">
+  <h2 id="q9-heading">Question 9 · The damped spring</h2>
+  <p>
+    A mass starts at equilibrium moving at 1 m/s in the direction that stretches
+    the spring. Find its position for every <i>t</i> ≥ 0 and every time it reverses
+    direction.
+  </p>
+  <div
+    class="q9-equation"
+    set:html={math(String.raw`x''+2x'+5x=0,\qquad x(0)=0,\quad x'(0)=1.`)}
+  />
+
+  <h3>(a) Find the position</h3>
+  <p>
+    Try <span set:html={math("x=e^{rt}")} />. The chain rule brings down one
+    factor of <i>r</i> each time we differentiate. Match each term in the spring
+    equation to the expression directly beneath it.
+  </p>
+  <div class="spring-map">
+    {
+      [
+        [String.raw`x''`, String.raw`r^2 e^{rt}`],
+        [String.raw`2x'`, String.raw`2r e^{rt}`],
+        [String.raw`5x`, String.raw`5e^{rt}`],
+      ].map(([term, replacement]) => (
+        <div>
+          <>
+            <strong set:html={math(term)} />
+            <span aria-hidden="true">↓</span>
+            <strong set:html={math(replacement)} />
+          </>
+        </div>
+      ))
+    }
+  </div>
+  <p>
+    Add the three terms and set their sum equal to zero. Each contains the same
+    exponential, which is always nonzero. Dividing by it leaves the
+    characteristic equation.
+  </p>
+  <div
+    class="q9-equation"
+    set:html={math(
+      String.raw`e^{rt}(r^2+2r+5)=0\quad\Rightarrow\quad (r+1)^2=-4.`,
+    )}
+  />
+  <p>
+    The roots are <span set:html={math(String.raw`-1\pm2i`)} />. The real part
+    gives the decaying factor, and the imaginary part sets the angular
+    frequency. Combining the two oscillatory solutions gives
+  </p>
+  <div
+    class="q9-equation"
+    set:html={math(String.raw`x(t)=e^{-t}\big(A\cos(2t)+B\sin(2t)\big).`)}
+  />
+  <p>
+    At <i>t</i> = 0, cosine is 1 and sine is 0. Thus <i>x</i>(0) = <i>A</i> = 0.
+    Differentiate the remaining sine term using the product rule and apply the initial
+    velocity.
+  </p>
+  <div
+    class="q9-equation"
+    set:html={math(String.raw`x'(t)=Be^{-t}\big(2\cos(2t)-\sin(2t)\big).`)}
+  />
+  <p>
+    At zero this gives <span
+      set:html={math(String.raw`1=2B\Rightarrow B=\tfrac12`)}
+    />. The position for the entire motion is
+  </p>
+  <div
+    class="q9-answer"
+    set:html={math(String.raw`x(t)=\tfrac12 e^{-t}\sin(2t),\qquad t\ge0.`)}
+  />
+
+  <h3>(b) Find every change of direction</h3>
+  <p>
+    Velocity tells us which way the mass is moving. At a reversal it changes
+    sign. The exponential stays positive, so only the trigonometric factor can
+    switch the sign of the velocity.
+  </p>
+  <div
+    class="q9-equation"
+    set:html={math(
+      String.raw`x'(t)=0\quad\Rightarrow\quad 2\cos(2t)=\sin(2t)\quad\Rightarrow\quad \tan(2t)=2.`,
+    )}
+  />
+  <p>
+    The first angle is arctan(2). Tangent repeats after π, so add <i>n</i>π to
+    the angle <i>2t</i> before dividing by two.
+  </p>
+  <div
+    class="q9-answer"
+    set:html={math(
+      String.raw`t_n=\frac{\arctan(2)+n\pi}{2},\qquad n=0,1,2,\ldots`,
+    )}
+  />
+  <p>
+    The first three turns occur at 0.554, 2.124 and 3.695 seconds. At each turn <i
+      >x</i
+    >′ = 0, so the original equation gives <i>x</i>″ = −5<i>x</i>. At a positive
+    peak the acceleration points back toward the middle. At a negative trough it
+    points the other way.
+  </p>
+  <h3>Follow a turn on both graphs</h3>
+  <p>
+    Choose <strong>First turn</strong> to see the position peak line up with a zero
+    of velocity. Then choose <strong>Cross equilibrium</strong> and check which quantity
+    is zero this time.
+  </p>
+  <div class="spring-steps" aria-label="Question 9 moments" role="group">
+    {
+      events.map((e, i) => (
+        <button
+          type="button"
+          data-q9-event={i}
+          data-time={e.t}
+          data-cursor={X(e.t)}
+          data-position={position(e.t)}
+          data-velocity={velocity(e.t)}
+          data-position-y={Y(position(e.t), plots[0].limit)}
+          data-velocity-y={Y(velocity(e.t), plots[1].limit)}
+          data-note={e.note}
+          aria-pressed={i === 0}
+        >
+          {e.label}
+        </button>
+      ))
+    }
+  </div>
+  <div class="q9-plots">
+    {
+      plots.map(({ label, unit, fn, limit }) => (
+        <figure>
+          <>
+            <figcaption>
+              {label} <small>({unit})</small>
+            </figcaption>
+            <svg
+              viewBox="0 0 530 144"
+              role="img"
+              aria-label={label + " over the first four seconds"}
+              data-limit={limit}
+            >
+              <>
+                <line x1="62" y1="12" x2="62" y2="112" />
+                <line x1="62" y1="62" x2="500" y2="62" />
+              </>
+              {[-1, 0, 1].map((sign) => (
+                <text x="55" y={Y(sign * limit, limit) + 4} text-anchor="end">
+                  {sign === 0 ? "0" : (sign * limit).toString()}
+                </text>
+              ))}
+              {[0, 1, 2, 3, 4].map((t) => (
+                <text x={X(t)} y="133" text-anchor="middle">
+                  {t} s
+                </text>
+              ))}
+              <polyline
+                points={Array.from(
+                  { length: 401 },
+                  (_, i) =>
+                    X(i / 100).toFixed(2) +
+                    "," +
+                    Y(fn(i / 100), limit).toFixed(2),
+                ).join(" ")}
+              />
+              <>
+                <line data-q9-cursor x1={X(0)} x2={X(0)} y1="9" y2="115" />
+                <circle cx={X(0)} cy={Y(fn(0), limit)} r="5" />
+              </>
+            </svg>
+          </>
+        </figure>
+      ))
+    }
+  </div>
+  <p id="q9-status" aria-live="polite">
+    <strong>0.000 s · x = 0.000 m · x′ = 1.000 m/s.</strong>
+    {events[0].note}
+  </p>
+  <button id="q9-sim" type="button">Show this instant in the simulator</button>
+</section>

@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import SpringQuestionNine from "../../components/SpringQuestionNine.astro";
 import "../../styles/spring-lab.css";
 const controls = [
   ["b", "Damping", "b", 0, 8, 0.25, 2],
@@ -23,7 +24,12 @@ const controls = [
         selected initial velocity.
       </p>
     </header>
-    <nav class="spring-presets" aria-label="Experiments">
+    <nav class="spring-presets" aria-label="Spring lab sections">
+      <a href="#question-9">Question 9 · Worked solution</a>
+      <a href="#spring-experiments">Open simulator</a>
+    </nav>
+    <SpringQuestionNine />
+    <nav id="spring-experiments" class="spring-presets" aria-label="Experiments">
       {
         [
           "Damped spring",
