@@ -199,12 +199,41 @@ test("a two-finger stretch widens a bell; a connected paint stroke changes its m
     await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, at),
     "fl-drop",
   );
+  await p.evaluate(() => {
+    window.flubberTouchTrace = [];
+    for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
+      document.addEventListener(
+        type,
+        (e) =>
+          window.flubberTouchTrace.push([
+            e.type,
+            e.target.id,
+            e.clientX,
+            e.clientY,
+          ]),
+        true,
+      );
+    }
+  });
   await touch("touchStart", [at]);
   await touch("touchEnd", []);
-  await p
-    .locator("#fl-count")
-    .filter({ hasText: "of 50" })
-    .waitFor({ timeout: 5000 });
+  try {
+    await p
+      .locator("#fl-count")
+      .filter({ hasText: "of 50" })
+      .waitFor({ timeout: 3000 });
+  } catch (error) {
+    const info = await p.evaluate(() => ({
+      events: window.flubberTouchTrace,
+      scale: visualViewport.scale,
+      offset: [visualViewport.offsetLeft, visualViewport.offsetTop],
+      count: document.querySelector("#fl-count").textContent,
+    }));
+    throw new Error(
+      "Touch sample control: " + JSON.stringify({ at, ...info }),
+      { cause: error },
+    );
+  }
   await p.locator("#fl-export[href^='blob:']").waitFor();
 });
 

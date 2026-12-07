@@ -338,7 +338,40 @@ root.querySelectorAll("[data-side]").forEach(
     }),
 );
 el("cut").oninput = (e) => setCut(Number(e.target.value));
-el("drop").onclick = () => drop(50);
+// Some touch browsers suppress the compatibility click after a drag. Accept a
+// deliberate finger release directly, and count its following click only once.
+const dropButton = el("drop");
+let press = null,
+  lastTouchDrop = -Infinity;
+dropButton.addEventListener("pointerdown", (e) => {
+  press =
+    e.pointerType === "touch"
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY }
+      : null;
+});
+dropButton.addEventListener("pointercancel", () => {
+  press = null;
+});
+dropButton.addEventListener("pointerup", (e) => {
+  if (
+    press?.id === e.pointerId &&
+    Math.hypot(e.clientX - press.x, e.clientY - press.y) < 12 &&
+    dropButton.contains(document.elementFromPoint(e.clientX, e.clientY))
+  ) {
+    lastTouchDrop = performance.now();
+    drop(50);
+  }
+  press = null;
+});
+dropButton.onclick = (e) => {
+  if (
+    e.detail > 0 &&
+    e.pointerType !== "mouse" &&
+    performance.now() - lastTouchDrop < 800
+  )
+    return;
+  drop(50);
+};
 el("rain").onclick = () => {
   if (timer) {
     stopRain();
