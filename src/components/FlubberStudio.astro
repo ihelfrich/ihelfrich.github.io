@@ -181,39 +181,39 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     color: var(--p-violet-39b);
   }
   .js-instrument {
-    background: #101e36;
-    color: #f1f8fc;
-    border: 1px solid #37495e;
+    background: var(--p-blue-12);
+    color: var(--p-neutral-97);
+    border: 1px solid var(--p-blue-31);
     border-radius: 1.4rem;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 #68819160;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--p-blue-54) 38%, transparent);
   }
   .js-titlebar {
     padding: 1rem 1.3rem 0.4rem;
   }
   .js-titlebar span {
     font: 520 0.78rem var(--font-data);
-    color: #b2d2dc;
+    color: var(--p-blue-82b);
   }
   .flubber .js-titlebar h3 {
     font: 600 clamp(1.5rem, 3.5vw, 2.2rem) / 1.08 var(--font-display);
     letter-spacing: -0.045em;
-    color: #fff;
+    color: var(--p-figure);
     margin: 0.23rem 0;
   }
   .flubber .js-instrument button {
-    background: #22324a;
-    color: #eaf6f4;
-    border-color: #526777;
+    background: var(--p-blue-17b);
+    color: var(--p-neutral-96c);
+    border-color: var(--p-blue-41);
   }
   .flubber .js-instrument button:hover {
-    background: #334965;
+    background: var(--p-blue-31);
   }
   .js-surface {
     margin: 0.25rem 0.75rem 0;
     border-radius: 1rem;
     overflow: hidden;
-    background: #0b182b;
+    background: var(--p-blue-07b);
   }
   #js-canvas {
     width: 100%;
@@ -227,7 +227,7 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     gap: 0.4rem 1rem;
     flex-wrap: wrap;
     padding: 0.45rem 1.3rem 0.25rem;
-    color: #d8e3ec;
+    color: var(--p-neutral-90b);
     font: 500 0.77rem var(--font-display);
   }
   .js-legend span {
@@ -239,7 +239,7 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 50%;
-    box-shadow: inset 0 1px 1px #ffffffaa;
+    box-shadow: inset 0 1px 1px color-mix(in srgb, var(--p-figure) 67%, transparent);
   }
   .js-controls {
     display: grid;
@@ -252,18 +252,18 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     grid-template-columns: 1fr auto;
     gap: 0.2rem 0.5rem;
     align-items: center;
-    color: #eff9fa;
+    color: var(--p-neutral-97);
     font: 550 0.88rem var(--font-display);
   }
   .js-controls input {
     grid-column: 1/-1;
     width: 100%;
     margin: 0;
-    accent-color: #97f19c;
+    accent-color: var(--p-green-78b);
   }
   .js-controls output {
     font: 0.9rem var(--font-data);
-    color: #b8ffa7;
+    color: var(--p-green-86);
   }
   .js-command {
     padding: 0.5rem 1.3rem 0.85rem;
@@ -275,7 +275,7 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
   }
   .js-command span {
     font: 0.8rem/1.35 var(--font-display);
-    color: #bbd2df;
+    color: var(--p-blue-82b);
   }
   .js-reading {
     align-items: start;
@@ -436,7 +436,7 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
   .js-peg-bar label,
   .js-peg-bar output {
     font: 0.8rem var(--font-display);
-    color: #dbedec;
+    color: var(--p-neutral-91);
   }
   .js-trail {
     display: flex;
@@ -477,20 +477,20 @@ import { labs, wings } from "../lib/flubber-labs/index.mjs";
     flex-wrap: wrap;
     gap: 0.3rem 0.7rem;
     padding: 0.35rem 1rem;
-    color: #c6dbdf;
+    color: var(--p-neutral-86b);
     font: 0.8rem var(--font-display);
   }
   .js-pocket select {
     font: inherit;
-    color: #ecf9ef;
-    background: #263f50;
+    color: var(--p-neutral-96c);
+    background: var(--p-teal-24);
     border-radius: 0.4rem;
     padding: 0.2rem 0.35rem;
   }
   .flubber .js-instrument button[aria-pressed="true"] {
-    background: #4a614d;
-    border-color: #b1ed99;
-    color: #f1ffe6;
+    background: var(--p-teal-36);
+    border-color: var(--p-green-86);
+    color: var(--p-neutral-95);
   }
   #js-canvas.is-plucking {
     cursor: grab;
