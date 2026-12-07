@@ -9,22 +9,29 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
     <header class="fl-head">
       <div><a class="fl-kicker" href="/teaching/distributions/">↖ Distribution Lab</a>
       <h1>Probability <em>Flubber</em></h1></div>
-      <p>Grab a handful of probability. How much can you squeeze past the cutoff?</p>
+      <div class="fl-entry"><button id="fl-play" type="button">▶ Play the shape arcade</button>
+      <div class="fl-quick"><a href="#fl-machine">Mean machine ↓</a><a href="#fl-balance">Outlier seesaw ↓</a></div></div>
     </header>
     <div class="fl-families" role="group" aria-label="Distribution">
-      {families.map(([key,name]) => <button type="button" data-family={key} aria-pressed={key==="normal"}>{name}</button>)}
+      {families.map(([key,name]) => <button type="button" data-family={key} aria-pressed={key==="normal"}><canvas class="fl-glyph" width="70" height="32" aria-hidden="true"></canvas>{name}</button>)}
     </div>
+    <section id="fl-arcade" class="fl-arcade" aria-label="Shape arcade" hidden>
+      <div class="fl-game-h"><span id="fl-round-count"></span><h2 id="fl-round-title"></h2><button id="fl-exit">Return to free play</button></div>
+      <p id="fl-round-prompt"></p><div class="fl-actions"><button id="fl-fire">Release 100 drops</button><button id="fl-advance">Skip round</button><button id="fl-retry" hidden>Try again</button></div>
+      <p id="fl-round-result" role="status"></p>
+    </section>
     <div class="fl-instrument">
       <section class="fl-tank" aria-label="Interactive probability plot">
-        <div class="fl-tank-head"><div><span class="fl-caption">Probability in violet</span><strong id="fl-prob">15.87%</strong></div>
-          <div class="fl-equation" id="fl-equation">P(X ≥ 1)</div></div>
+        <div class="fl-tank-head"><div><span class="fl-caption" id="fl-prob-label">Probability in violet</span><strong id="fl-prob">15.87%</strong></div>
+          <div class="fl-tank-tools"><div class="fl-equation" id="fl-equation">P(X ≥ 1)</div>
+          <label>Gel feel <select id="fl-material"><option value="jelly">Jelly</option><option value="taffy">Taffy</option><option value="spring">Superball</option></select></label></div></div>
         <canvas id="fl-canvas" aria-label="Elastic distribution with a dashed model curve, violet tail and draggable cutoff. All settings are also available in the controls."></canvas>
         <div class="fl-stage-foot"><span id="fl-gesture">Drag the gel sideways to shift its mean. Pull up to narrow it.</span>
-          <button id="fl-jiggle" type="button">∿ Jiggle</button></div>
+          <div class="fl-toys"><button id="fl-pluck" aria-pressed="false">Pluck</button><button id="fl-jiggle" type="button">∿ Jiggle</button></div></div>
         <FlubberMusic />
         <div class="fl-inline-moments">
       <div class="fl-mhead"><h2 id="fl-mode-label">Model moments</h2><div class="fl-actions"><button id="fl-source" aria-pressed="false">Show sample moments</button><button id="fl-pin" aria-pressed="false">Pin model</button></div></div>
-      <div class="fl-dials">{[["mean","Mean"],["sd","Standard deviation"],["skew","Skewness"],["kurt","Kurtosis"]].map(([key,name])=><div><span>{name}</span><strong id={"fl-"+key}>…</strong><small id={"fl-ref-"+key}></small></div>)}</div>
+      <div class="fl-dials">{[["mean","Mean"],["sd","Standard deviation"],["skew","Skewness"],["kurt","Kurtosis"]].map(([key,name])=><button class="fl-moment-key" data-moment={key} aria-label={"Inspect "+name.toLowerCase()}><span>{name}</span><strong id={"fl-"+key}>…</strong><small id={"fl-ref-"+key}></small></button>)}</div>
         </div>
       </section>
       <section class="fl-controls" aria-label="Distribution controls">
@@ -39,8 +46,9 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
           <div id="fl-blobs" role="group" aria-label="Select a blob"></div>
           <div class="fl-actions"><button id="fl-add">Add blob</button><button id="fl-remove">Remove blob</button></div>
         </div><div id="fl-parameters"></div>
-        <label class="fl-range"><span>Cutoff <output id="fl-cval" for="fl-cut"></output></span><input type="range" id="fl-cut" /></label>
-        <div class="fl-sides" role="group" aria-label="Probability region"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="both">Both tails</button></div>
+        <label class="fl-range"><span><span id="fl-cut-label">Cutoff</span> <output id="fl-cval" for="fl-cut"></output></span><input type="range" id="fl-cut" /></label>
+        <label class="fl-range" id="fl-upper-wrap" hidden><span>Upper endpoint <output id="fl-uval" for="fl-upper"></output></span><input id="fl-upper" type="range"/></label>
+        <div class="fl-sides" role="group" aria-label="Probability region"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="both">Both tails</button><button data-side="interval">Interval</button></div>
         <div class="fl-drops"><h2>Sample drops</h2><div class="fl-actions"><button id="fl-drop">Drop 50</button><button id="fl-rain" aria-pressed="false">Rain</button><button id="fl-clear">Clear</button><a id="fl-export" aria-disabled="true" download>Save CSV</a></div>
         <p id="fl-count" aria-live="polite">Drop a batch to count how many land in violet.</p></div>
         <div class="fl-utility"><button class="fl-reset" id="fl-reset">↺ Reset experiment</button><button class="fl-reset" id="fl-share">Copy setup link</button></div><span id="fl-share-state" role="status"></span>
@@ -53,9 +61,25 @@ const families = [["normal","Normal"],["t","Student’s t"],["chisq","Chi-square
         <p id="fl-lens-note" hidden></p></div>
       <p id="fl-moment-note"></p><p id="fl-pinned" hidden></p>
     </section>
-    <section class="fl-lesson"><div><h2 id="fl-task-title">Catch one drop in twenty</h2><p id="fl-task"></p></div><button id="fl-check">Check my setting</button><p id="fl-feedback" role="status"></p></section>
+    <section class="fl-lesson" id="fl-practice"><div><h2 id="fl-task-title">Catch one drop in twenty</h2><p id="fl-task"></p></div><button id="fl-check">Check my setting</button><p id="fl-feedback" role="status"></p></section>
+    <div class="fl-benches" role="group" aria-label="Tabletop experiments"><button data-bench="machine" aria-pressed="true">Mean machine</button><button data-bench="balance" aria-pressed="false">Outlier seesaw</button></div>
+    <section class="fl-machine" id="fl-machine" aria-labelledby="fl-machine-title">
+      <div class="fl-machine-head"><div><h2 id="fl-machine-title">The mean machine</h2><p>Draw a handful from the gel above. Watch the drops come together at their average, then repeat to see where the averages land.</p></div>
+      <label>Drops per handful <select id="fl-group-size"><option>1</option><option selected>4</option><option>16</option><option>64</option></select></label></div>
+      <canvas id="fl-machine-canvas" aria-label="One group of draws, its mean, and a histogram of repeated group means on the same horizontal scale"></canvas>
+      <div class="fl-machine-bar"><div class="fl-actions"><button id="fl-group-one">Press one handful</button><button id="fl-group-many">Run 200 handfuls</button><button id="fl-group-clear">Empty tray</button></div>
+      <p id="fl-machine-readout" role="status"></p></div>
+      <p id="fl-machine-note"></p>
+    </section>
+    <section class="fl-machine" id="fl-balance" aria-labelledby="fl-balance-title" hidden>
+      <div class="fl-machine-head"><div><h2 id="fl-balance-title">The outlier seesaw</h2><p>Seven beads stay put. Drag or fling the violet eighth bead and watch where the board balances. The amber diamond marks the median.</p></div></div>
+      <canvas id="fl-board" aria-label="Eight equally weighted observations on a seesaw with the mean as its fulcrum and the median marked in amber"></canvas>
+      <label class="fl-range"><span>Violet bead position <output id="fl-wild-value" for="fl-wild">0</output></span><input type="range" id="fl-wild" min="-8" max="8" step=".05" value="0"/></label>
+      <div class="fl-machine-bar"><div class="fl-actions"><button id="fl-launch">Launch right</button><button id="fl-center">Return to zero</button></div><p id="fl-balance-readout"></p></div>
+      <p id="fl-balance-note"></p>
+    </section>
     <details class="fl-details"><summary>How to read the tank</summary>
-      <p id="fl-model"></p><p>The dashed line follows the model while the gel wobbles around it. The violet readout includes the entire selected tail, even beyond the edge of the tank. Each falling bead marks an independent draw. The pale bars along the floor show the counts for draws within the visible range. The horizontal bracket spans one standard deviation on each side of the mean whenever both moments exist. A pinned model appears as a dashed amber outline on the same axes.</p>
+      <label><input id="fl-eyes" type="checkbox" checked/> Give the gel eyes</label><p id="fl-model"></p><p>The dashed line follows the model while the gel wobbles around it. The violet readout includes the entire selected tail, even beyond the edge of the tank. Each falling bead marks an independent draw. The pale bars along the floor show the counts for draws within the visible range. The horizontal bracket spans one standard deviation on each side of the mean whenever both moments exist. A pinned model appears as a dashed amber outline on the same axes.</p>
     </details>
     <noscript>Enable JavaScript to manipulate the gel and draw samples.</noscript>
   </article>

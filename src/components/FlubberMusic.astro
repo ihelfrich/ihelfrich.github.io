@@ -2,6 +2,7 @@
   <button id="fl-music-toggle" type="button" aria-expanded="false" aria-controls="fl-music-panel">♫ Play Jiggle Jiggle</button>
   <div id="fl-music-panel" hidden>
     <div id="fl-music-slot"></div>
+    <div class="fl-beat"><button id="fl-beat-tap" type="button">Tap the beat</button><button id="fl-beat-stop" type="button" hidden>Stop bouncing</button><output id="fl-beat-rate" aria-live="polite"></output></div>
     <p>Duke &amp; Jones × Louis Theroux · <a href="https://www.youtube.com/watch?v=5zl5vs_T8ec" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>
   </div>
 </div>
@@ -24,6 +25,7 @@
     }else{
       // Removing the player also stops playback when the browser is in the background.
       slot.replaceChildren();
+      document.dispatchEvent(new Event("flubber-music-off"));
     }
     panel.hidden=!opening;
     button.setAttribute("aria-expanded",String(opening));
@@ -34,6 +36,7 @@
 .fl-music{margin:0 1.25rem .75rem}
 .fl-music button{font:550 .8rem var(--font-display);border-radius:1rem;padding:.35rem .7rem;background:var(--p-violet-23);border:1px solid var(--p-violet-39);color:var(--p-violet-92);cursor:pointer}
 .fl-music button:hover,.fl-music button[aria-expanded=true]{color:var(--p-figure);background:var(--p-violet-30)}
+.fl-beat{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.fl-beat output{font:.75rem var(--font-data);color:var(--p-violet-92)}
 #fl-music-slot{max-width:480px;margin:.65rem 0 .3rem}
 #fl-music-slot :global(iframe){width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:.65rem;display:block}
 .fl-music p,.fl-music a{font:.8rem/1.4 var(--font-display);color:var(--p-violet-92);margin:.3rem 0}

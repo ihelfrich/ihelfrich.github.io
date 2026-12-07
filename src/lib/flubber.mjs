@@ -49,13 +49,16 @@ export const experiments = {
     cutoff: 60,
     ticks: [10, 30, 50, 70, 90],
     step: 1,
-    controls: [["n", "People per poll", 20, 200, 10, 50]],
+    controls: [
+      ["n", "People per poll", 20, 200, 10, 50],
+      ["support", "Population support (%)", 10, 90, 1, 50],
+    ],
     title: "Make a poll twice as precise",
-    task: "A poll of 50 independent voters has a standard error of 7.07 percentage points at a tie. Change the number of voters until that standard error is half as large.",
+    task: "A poll of 50 independent voters has a standard error of 7.07 percentage points at a tie. Keep support at 50% and change the number of voters until the standard error is half as large.",
     gesture:
       "Pull right to interview more people per poll. Each drop is one entire poll.",
     model:
-      "In this invented election each voter independently supports the candidate with probability ½. Each column is one possible sample percentage. Its height gives the exact binomial probability of that outcome. Standard error in percentage points is 100 × √(0.5 × 0.5 / n).",
+      "In this invented election each voter independently supports the candidate with the probability p set by the population slider. Each column is one possible sample percentage. Its height gives the exact binomial probability of that outcome. Standard error in percentage points is 100 × √(p × (1 − p) / n).",
   },
 };
 
@@ -73,42 +76,53 @@ export function initialState(family) {
     side: "right",
   };
 }
-export function makeModel(state) {
-  if (state.family === "mix" || state.family === "paint") return mixture(state);
-  const { family, params, cut, side } = state;
-  const discrete = family === "poll";
-  const dist = DISTRIBUTIONS[discrete ? "binomial" : family];
-  const args = discrete ? { n: params.n, p: 0.5 } : params;
-  const center = discrete ? 50 : (params.mu ?? 0);
+function region(state, center, cdf, survival) {
+  const { side, cut } = state;
   const radius = Math.abs(cut - center);
   const low = side === "both" ? center - radius : cut;
-  const high = side === "both" ? center + radius : cut;
-  const count = (x) => (x * args.n) / 100;
-  const left = (x) =>
-    dist.cdf(discrete ? Math.floor(count(x) + 1e-10) : x, args);
-  const right = (x) =>
-    1 - dist.cdf(discrete ? Math.ceil(count(x) - 1e-10) - 1 : x, args);
-  const probability =
-    side === "left"
-      ? left(cut)
-      : side === "right"
-        ? right(cut)
-        : radius === 0
-          ? 1
-          : left(low) + right(high);
+  const high =
+    side === "both"
+      ? center + radius
+      : side === "interval"
+        ? Math.max(cut, state.upper ?? cut)
+        : cut;
+  let probability;
+  if (side === "interval") probability = cdf(high) + survival(low) - 1;
+  else if (side === "both")
+    probability = radius === 0 ? 1 : cdf(low) + survival(high);
+  else probability = side === "left" ? cdf(cut) : survival(cut);
   return {
-    discrete,
-    n: params.n,
     center,
     low,
     high,
+    cdf,
     probability: clamp(probability, 0, 1),
     contains(x) {
+      if (side === "interval") return x >= low - 1e-10 && x <= high + 1e-10;
       return (
         (side !== "right" && x <= low + 1e-10) ||
         (side !== "left" && x >= high - 1e-10)
       );
     },
+  };
+}
+export function makeModel(state) {
+  if (state.family === "mix" || state.family === "paint") return mixture(state);
+  const { family, params } = state;
+  const discrete = family === "poll";
+  const dist = DISTRIBUTIONS[discrete ? "binomial" : family];
+  const support = params.support ?? 50;
+  const args = discrete ? { n: params.n, p: support / 100 } : params;
+  const center = discrete ? support : (params.mu ?? 0);
+  const count = (x) => (x * args.n) / 100;
+  const left = (x) =>
+    dist.cdf(discrete ? Math.floor(count(x) + 1e-10) : x, args);
+  const right = (x) =>
+    1 - dist.cdf(discrete ? Math.ceil(count(x) - 1e-10) - 1 : x, args);
+  return {
+    discrete,
+    n: params.n,
+    ...region(state, center, left, right),
     sample(rng) {
       const v = dist.sample(rng, args);
       return discrete ? (100 * v) / args.n : v;
@@ -163,8 +177,16 @@ experiments.mix = {
 export function moments(state) {
   const { family, params: p } = state;
   if (family === "normal") return { mean: p.mu, sd: p.sigma, skew: 0, kurt: 3 };
-  if (family === "poll")
-    return { mean: 50, sd: 50 / Math.sqrt(p.n), skew: 0, kurt: 3 - 2 / p.n };
+  if (family === "poll") {
+    const share = (p.support ?? 50) / 100,
+      pq = share * (1 - share);
+    return {
+      mean: share * 100,
+      sd: 100 * Math.sqrt(pq / p.n),
+      skew: (1 - 2 * share) / Math.sqrt(p.n * pq),
+      kurt: 3 + (1 - 6 * pq) / (p.n * pq),
+    };
+  }
   if (family === "chisq")
     return {
       mean: p.k,
@@ -204,28 +226,16 @@ export function moments(state) {
   };
 }
 function mixture(state) {
-  const { blobs, cut, side } = state,
+  const { blobs } = state,
     center = moments(state).mean;
   const total = blobs.reduce((acc, b) => acc + b.mass, 0),
     norm = DISTRIBUTIONS.normal;
   const avg = (fn) =>
     blobs.reduce((acc, b) => acc + (b.mass * fn(b)) / total, 0);
   const cdf = (x) => avg((b) => norm.cdf(x, b));
-  const delta = Math.abs(cut - center),
-    low = side === "both" ? center - delta : cut,
-    high = side === "both" ? center + delta : cut;
   return {
     discrete: false,
-    center,
-    low,
-    high,
-    probability: clamp(
-      (side !== "right" ? cdf(low) : 0) + (side !== "left" ? 1 - cdf(high) : 0),
-      0,
-      1,
-    ),
-    contains: (x) =>
-      (side !== "right" && x <= low) || (side !== "left" && x >= high),
+    ...region(state, center, cdf, (x) => 1 - cdf(x)),
     height: (x) => avg((b) => norm.pdf(x, b)),
     sample(rng) {
       let u = rng.next() * total;
@@ -280,10 +290,12 @@ export function setupLinkState(s) {
     Number.isFinite(v) ? clamp(v, lo, hi) : fallback;
   state.cut = bounded(s.cut, ...config.domain, config.cutoff);
   if (
-    ["left", "right", "both"].includes(s.side) &&
+    ["left", "right", "both", "interval"].includes(s.side) &&
     !(s.family === "chisq" && s.side === "both")
   )
     state.side = s.side;
+  if (state.side === "interval")
+    state.upper = bounded(s.upper, state.cut, config.domain[1], state.cut);
   for (const [key, , lo, hi, step, def] of config.controls) {
     state.params[key] = Number(
       (
@@ -328,6 +340,7 @@ export function packState(state) {
     family: "paint",
     cut: state.cut,
     side: state.side,
+    upper: state.upper,
     weights: state.blobs.map((b) => Number((b.mass / total).toFixed(10))),
   };
 }

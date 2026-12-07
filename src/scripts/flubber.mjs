@@ -1,3 +1,6 @@
+import { createSeesaw } from "./flubber-seesaw.mjs";
+import { createArcade } from "./flubber-arcade.mjs";
+import { createMeanMachine } from "./flubber-machine.mjs";
 import { renderLens } from "./flubber-lens.mjs";
 import {
   experiments,
@@ -41,11 +44,17 @@ const display = (x) =>
       ? "∞"
       : x.toFixed(2).replace(/^-0\.00$/, "0.00");
 const fmtCut = (x) => number(x) + (state.family === "poll" ? "%" : "");
-const percent = (x) => (100 * x).toFixed(2) + "%";
+const percent = (x) =>
+  x > 0 && x < 0.00005
+    ? "<0.01%"
+    : x < 1 && x > 0.99995
+      ? ">99.99%"
+      : (100 * x).toFixed(2) + "%";
 const inputs = new Map();
+let plucking = false;
 const scene = createScene(el("canvas"), {
-  cut(x) {
-    setCut(x);
+  cut(x, upper) {
+    setCut(x, upper);
   },
   paint(x) {
     applyBrush(x);
@@ -65,6 +74,7 @@ const scene = createScene(el("canvas"), {
     refresh(true);
   },
   stretch(sigma) {
+    if (arcade.lockControls()) return;
     edit({ sigma });
   },
   pick(x) {
@@ -77,6 +87,7 @@ const scene = createScene(el("canvas"), {
     selectBlob(nearest);
   },
   shape(dx, dy, start) {
+    if (arcade.lockControls()) return;
     const { family } = state;
     if (family === "normal" || family === "mix") {
       edit({
@@ -87,6 +98,24 @@ const scene = createScene(el("canvas"), {
       const [key, , min, max] = config().controls[0];
       edit({ [key]: start[key] + dx * (max - min) * 1.5 });
     }
+  },
+});
+const machine = createMeanMachine(
+  el,
+  makeRng(crypto.getRandomValues(new Uint32Array(1))[0]),
+);
+const arcade = createArcade(el, {
+  state: () => state,
+  load: loadExperiment,
+  target: (m) => scene.target(m),
+  jiggle: () => scene.jiggle(),
+  refresh: () => refresh(false),
+  clearDraws: resetDraws,
+  rain() {
+    stopRain();
+    resetDraws();
+    drop(100);
+    return draws.reduce((n, x) => n + Number(model.contains(x)), 0);
   },
 });
 function snap(v, min, max, step) {
@@ -105,6 +134,7 @@ function edit(changes) {
       }
     }
   if (changed) {
+    arcade.changed();
     resetDraws();
     refresh(true);
   }
@@ -122,9 +152,21 @@ function resetDraws() {
   sampleStats = null;
   scene.clear();
 }
-function setCut(x) {
+function setCut(x, upper = false) {
   const [a, b] = config().domain;
-  state.cut = snap(x, a, b, config().step);
+  if (upper) {
+    state.upper = Math.max(state.cut, snap(x, a, b, config().step));
+    refresh(false);
+    return;
+  }
+  const next = snap(
+    x,
+    a,
+    state.side === "interval" ? state.upper : b,
+    config().step,
+  );
+  if (next !== state.cut) arcade.changed();
+  state.cut = next;
   refresh(false);
 }
 function showBlobs() {
@@ -266,6 +308,17 @@ function refresh(reshape) {
     input.value = params()[key];
     out.textContent = number(params()[key]);
   }
+  const interval = state.side === "interval";
+  el("upper-wrap").hidden = !interval;
+  el("cut-label").textContent = interval ? "Lower endpoint" : "Cutoff";
+  if (interval) {
+    el("upper").min = state.cut;
+    el("upper").max = config().domain[1];
+    el("upper").step = config().step;
+    el("upper").value = state.upper;
+    el("uval").textContent = fmtCut(state.upper);
+  }
+  el("cut").max = interval ? state.upper : config().domain[1];
   el("cut").value = state.cut;
   el("cval").textContent = fmtCut(state.cut);
   root
@@ -274,15 +327,33 @@ function refresh(reshape) {
       b.setAttribute("aria-pressed", String(b.dataset.side === state.side)),
     );
   const v = state.family === "poll" ? "p̂" : "X";
-  el("equation").textContent =
-    state.side === "both"
+  el("equation").textContent = interval
+    ? "P(" + fmtCut(state.cut) + " ≤ " + v + " ≤ " + fmtCut(state.upper) + ")"
+    : state.side === "both"
       ? v + " ≤ " + fmtCut(model.low) + " or " + v + " ≥ " + fmtCut(model.high)
       : "P(" +
         v +
         (state.side === "left" ? " ≤ " : " ≥ ") +
         fmtCut(state.cut) +
         ")";
-  el("prob").textContent = percent(model.probability);
+  const blind = arcade.mask(),
+    locked = arcade.lockControls();
+  el("prob").textContent = blind ? "Your guess" : percent(model.probability);
+  el("prob-label").textContent = blind
+    ? "Set the gate before the rain"
+    : "Probability in violet";
+  for (const { input } of inputs.values()) input.disabled = locked;
+  root.querySelectorAll("[data-side]").forEach((b) => (b.disabled = locked));
+  el("practice").hidden = arcade.active;
+  el("reset").textContent = arcade.active
+    ? "Return to free play"
+    : "↺ Reset experiment";
+  el("pluck").disabled = locked;
+  if (locked)
+    el("gesture").textContent =
+      "Slide the gate to make your prediction. Release a batch to see what it catches.";
+  scene.blind(blind, locked);
+  if (reshape) machine.modelChanged(state, model);
   renderLens(el("lens-chart"), el("lens-note"), el("lens").value, state, model);
   el("feedback").textContent = "";
   scene.update(state, model, reshape);
@@ -320,10 +391,17 @@ function unpin() {
   el("pinned").hidden = true;
 }
 function start(family) {
+  if (arcade.active) arcade.leave(false);
+  loadExperiment(initialState(family));
+}
+function loadExperiment(next) {
   stopRain();
   unpin();
   resetDraws();
-  state = initialState(family);
+  state = next;
+  plucking = false;
+  scene.pluck(false);
+  el("pluck").setAttribute("aria-pressed", "false");
   controls();
   refresh(true);
 }
@@ -333,10 +411,26 @@ root
 root.querySelectorAll("[data-side]").forEach(
   (b) =>
     (b.onclick = () => {
+      if (b.dataset.side === "interval" && state.side !== "interval") {
+        const half =
+          Math.abs(state.cut - model.center) ||
+          (config().domain[1] - config().domain[0]) * 0.1;
+        state.cut = snap(
+          model.center - half,
+          ...config().domain,
+          config().step,
+        );
+        state.upper = snap(
+          model.center + half,
+          ...config().domain,
+          config().step,
+        );
+      }
       state.side = b.dataset.side;
       refresh(false);
     }),
 );
+el("upper").oninput = (e) => setCut(Number(e.target.value), true);
 el("cut").oninput = (e) => setCut(Number(e.target.value));
 // Some touch browsers suppress the compatibility click after a drag. Accept a
 // deliberate finger release directly, and count its following click only once.
@@ -388,6 +482,24 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopRain();
 });
 el("jiggle").onclick = () => scene.jiggle();
+el("material").onchange = (e) => scene.material(e.target.value);
+el("pluck").onclick = () => {
+  plucking = !plucking;
+  scene.pluck(plucking);
+  el("pluck").setAttribute("aria-pressed", String(plucking));
+  el("gesture").textContent = plucking
+    ? "Pull the skin and let go. The dashed line stays on the model."
+    : config().gesture;
+};
+root.querySelectorAll("[data-moment]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      el("lens").value = b.dataset.moment;
+      drawLens();
+      el("microscope").scrollIntoView({ block: "center", behavior: "instant" });
+      el("lens").focus({ preventScroll: true });
+    }),
+);
 function releaseExport() {
   if (exportUrl) URL.revokeObjectURL(exportUrl);
   exportUrl = null;
@@ -418,7 +530,10 @@ el("clear").onclick = () => {
   countDraws();
   updateMoments();
 };
-el("reset").onclick = () => start(state.family);
+el("reset").onclick = () => {
+  if (arcade.active) arcade.leave();
+  else start(state.family);
+};
 el("source").onclick = () => {
   sampleView = !sampleView;
   el("source").textContent = sampleView
@@ -442,6 +557,7 @@ el("pin").onclick = () => {
   updateMoments();
 };
 function rebuildMixture() {
+  arcade.changed();
   resetDraws();
   showBlobs();
   refresh(true);
@@ -484,9 +600,11 @@ el("check").onclick = () => {
     why =
       "A few distant draws on the right pull the third central moment above zero.";
   } else if (family === "poll") {
-    ok = p.n === 200;
+    ok = p.n === 200 && p.support === 50;
     hint =
-      "The square root of the sample size is in the denominator. How much must n grow to double its square root?";
+      p.support !== 50
+        ? "Return population support to 50% for the tied election."
+        : "The square root of the sample size is in the denominator. How much must n grow to double its square root?";
     why =
       "Four times as many people halves the standard error, from 7.07 to 3.54 percentage points.";
   } else {
@@ -544,12 +662,21 @@ el("position").oninput = (e) => {
 };
 el("stamp").onclick = () => applyBrush(Number(el("position").value));
 function drawLens() {
+  root
+    .querySelectorAll("[data-moment]")
+    .forEach((b) =>
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.moment === el("lens").value),
+      ),
+    );
   renderLens(el("lens-chart"), el("lens-note"), el("lens").value, state, model);
 }
 el("lens").onchange = drawLens;
 new ResizeObserver(drawLens).observe(el("microscope"));
 el("share").onclick = async () => {
   const link = new URL(location.href);
+  link.searchParams.delete("play");
   link.searchParams.set("mode", state.family);
   if (el("lens").value !== "off")
     link.searchParams.set("lens", el("lens").value);
@@ -579,6 +706,7 @@ function sharedSetup() {
 window.addEventListener("hashchange", () => {
   const shared = sharedSetup();
   if (shared) {
+    if (arcade.active) arcade.leave(false);
     stopRain();
     unpin();
     resetDraws();
@@ -597,3 +725,105 @@ state =
 if (keys.includes(options.get("lens"))) el("lens").value = options.get("lens");
 controls();
 refresh(true);
+if (options.get("play") === "arcade") arcade.start();
+if (location.hash === "#fl-machine")
+  el("machine").scrollIntoView({ block: "start", behavior: "instant" });
+for (const button of root.querySelectorAll("[data-family]")) {
+  const key = button.dataset.family,
+    initial = initialState(key),
+    m = makeModel(initial),
+    canvas = button.querySelector("canvas");
+  const ctx = canvas.getContext("2d"),
+    [lo, hi] = experiments[key].domain;
+  const ys = Array.from({ length: 55 }, (_, i) =>
+    m.height(lo + ((hi - lo) * i) / 54, (hi - lo) / 54),
+  );
+  const peak = Math.max(...ys);
+  ctx.fillStyle = "#936ae9";
+  ctx.strokeStyle = "#bc9df4";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(1, 29);
+  for (let i = 0; i < 55; i++) {
+    const x = 1 + (i * 68) / 54,
+      y = 29 - (25 * ys[i]) / peak;
+    if (key === "poll" && i % 3 === 0) ctx.fillRect(x, y, 2, 29 - y);
+    ctx.lineTo(x, y);
+  }
+  if (key !== "poll") {
+    ctx.lineTo(69, 29);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+const seesaw = createSeesaw(el);
+function showBench(key) {
+  for (const b of root.querySelectorAll("[data-bench]"))
+    b.setAttribute("aria-pressed", String(b.dataset.bench === key));
+  el("balance").hidden = key !== "balance";
+  el("machine").hidden = key !== "machine";
+  if (key === "balance") seesaw.draw();
+  else seesaw.stop();
+}
+root
+  .querySelectorAll("[data-bench]")
+  .forEach((b) => (b.onclick = () => showBench(b.dataset.bench)));
+root
+  .querySelector('a[href="#fl-balance"]')
+  .addEventListener("click", () => showBench("balance"));
+root
+  .querySelector('a[href="#fl-machine"]')
+  .addEventListener("click", () => showBench("machine"));
+if (location.hash === "#fl-balance") {
+  showBench("balance");
+  el("balance").scrollIntoView({ block: "start", behavior: "instant" });
+}
+el("eyes").onchange = (e) => scene.eyes(e.target.checked);
+
+// Taps provide the tempo. The cross-origin player does not expose its audio stream.
+{
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let beat = 0,
+    last = 0,
+    intervals = [];
+  function stopBeat() {
+    clearInterval(beat);
+    beat = last = 0;
+    intervals = [];
+    el("beat-stop").hidden = true;
+    el("beat-rate").textContent = "";
+  }
+  el("beat-tap").onclick = () => {
+    const now = performance.now(),
+      delta = last ? now - last : Infinity;
+    last = now;
+    clearInterval(beat);
+    beat = 0;
+    scene.jiggle();
+    if (reduce.matches) {
+      el("beat-rate").textContent = "Reduced motion is on.";
+      return;
+    }
+    if (delta < 260 || delta > 1450) {
+      intervals = [];
+      el("beat-rate").textContent = "Tap again to set the tempo.";
+      el("beat-stop").hidden = true;
+      return;
+    }
+    intervals.push(delta);
+    if (intervals.length > 5) intervals.shift();
+    const sorted = [...intervals].sort((a, b) => a - b),
+      period = sorted[Math.floor(sorted.length / 2)];
+    el("beat-rate").textContent = Math.round(60000 / period) + " BPM";
+    beat = window.setInterval(() => scene.jiggle(), period);
+    el("beat-stop").hidden = false;
+  };
+  el("beat-stop").onclick = stopBeat;
+  document.addEventListener("flubber-music-off", stopBeat);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopBeat();
+  });
+  reduce.addEventListener("change", stopBeat);
+}

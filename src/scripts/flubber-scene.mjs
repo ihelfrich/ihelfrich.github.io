@@ -2,10 +2,29 @@
 // The reference contour and samples are always calculated from the statistical model.
 import { clamp, experiments, moments } from "../lib/flubber.mjs";
 
+import { createGlass } from "./flubber-material.mjs";
+
 export function createScene(canvas, gestures) {
   const ctx = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const coat = createGlass();
   const N = 185;
+  const materials = {
+    jelly: [0.38, 0.052, 0.075],
+    taffy: [0.18, 0.034, 0.17],
+    spring: [0.55, 0.071, 0.048],
+  };
+  let material = materials.jelly,
+    pluck = false,
+    tether = null,
+    target = null,
+    targetProfile = [],
+    showTarget = false;
+  let cursor = null,
+    blind = false,
+    gateOnly = false,
+    eyes = true;
+  const splash = [];
   const displacement = new Float64Array(N),
     velocity = new Float64Array(N);
   let pourTimer = null,
@@ -47,7 +66,7 @@ export function createScene(canvas, gestures) {
     const [a, b] = domain();
     return a + ((px - left) / width()) * (b - a);
   }
-  const rangeY = () => h * 0.77;
+  const rangeY = () => h * 0.82;
 
   function profilePoints() {
     if (!state || !w) return;
@@ -72,12 +91,18 @@ export function createScene(canvas, gestures) {
     const pinHeights = pinModel
       ? pinXs.map((x) => pinModel.height(x, step))
       : [];
+    const targetHeights = target ? xs.map((x) => target.height(x, step)) : [];
     const peak = Math.max(
-      state.family === "normal" ? 0.66 : 0,
+      state.family === "normal" ? 0.48 : 0,
       ...ys,
       ...pinHeights,
+      ...targetHeights,
     );
     scale = rangeY() / peak;
+    targetProfile = targetHeights.map((y, i) => ({
+      x: screen(xs[i]),
+      y: floor() - y * scale,
+    }));
     pinProfile = pinHeights.map((y, i) => ({
       x: screen(pinXs[i]),
       y: floor() - y * scale,
@@ -187,27 +212,7 @@ export function createScene(canvas, gestures) {
     ctx.save();
     outline(profile, true);
     ctx.clip();
-    ctx.fillStyle = paint;
-    ctx.fillRect(left, 0, width(), floor());
-    ctx.fillStyle = dye;
-    if (state.side !== "right")
-      ctx.fillRect(left, 0, screen(model.low) - left, floor());
-    if (state.side !== "left")
-      ctx.fillRect(screen(model.high), 0, w - screen(model.high), floor());
-    // A broad softbox and a dark lower rim give the material depth across both dyes.
-    const light = ctx.createRadialGradient(
-      w * 0.42,
-      floor() - 0.42 * rangeY(),
-      0,
-      w * 0.42,
-      floor() - 0.42 * rangeY(),
-      w * 0.31,
-    );
-    light.addColorStop(0, "rgba(255,255,212,.32)");
-    light.addColorStop(0.58, "rgba(231,251,120,.04)");
-    light.addColorStop(1, "rgba(17,44,32,.18)");
-    ctx.fillStyle = light;
-    ctx.fillRect(left, 0, width(), floor());
+    coat(ctx, profile, heights, floor(), model.contains);
     // Small trapped bubbles and curved reflections give the gel a translucent surface.
     for (const bubble of bubbles) {
       const px = left + width() * bubble.anchor + bubble.dx;
@@ -225,52 +230,65 @@ export function createScene(canvas, gestures) {
       ctx.fillStyle = "rgba(255,255,245,.65)";
       ctx.fill();
     }
-    for (const [fraction, alpha, thickness] of [
-      [0.92, 0.28, 3],
-      [0.79, 0.12, 2],
-      [0.12, 0.15, 4],
-    ]) {
-      ctx.beginPath();
-      profile.forEach((p, i) => {
-        const y =
-          floor() - heights(p) * (fraction + 0.018 * Math.sin(i * 0.065));
-        if (i) ctx.lineTo(p.px, y);
-        else ctx.moveTo(p.px, y);
-      });
-      ctx.strokeStyle = "rgba(255,255,240," + alpha + ")";
-      ctx.lineWidth = thickness;
-      ctx.stroke();
-    }
-    // Reflections follow the stretched surface normal and fade toward the glass edge.
-    for (const [start, end] of [
-      [0.3, 0.49],
-      [0.52, 0.565],
-    ]) {
-      const gloss = ctx.createLinearGradient(
-        left + start * width(),
-        0,
-        left + end * width(),
-        0,
-      );
-      gloss.addColorStop(0, "rgba(255,255,252,0)");
-      gloss.addColorStop(0.5, "rgba(255,255,245,.82)");
-      gloss.addColorStop(1, "rgba(255,255,252,0)");
-      ctx.beginPath();
-      let begun = false;
-      for (const p of profile) {
-        const f = (p.px - left) / width();
-        if (f < start || f > end) continue;
-        const y = floor() - heights(p) * 0.945;
-        if (!begun) {
-          ctx.moveTo(p.px, y);
-          begun = true;
-        } else ctx.lineTo(p.px, y);
+    if (eyes) {
+      const peak = profile.reduce((a, b) => (a.y > b.y ? a : b));
+      const anchor =
+        state.family === "mix"
+          ? screen(state.blobs[state.selected].mu)
+          : peak.px;
+      const cx = clamp(anchor, left + 18, w - right - 18),
+        body = surfaceAt(value(cx));
+      const r = Math.min(7.5, body * 0.1, width() * 0.014);
+      if (r > 2.7) {
+        const cy = floor() - body * 0.58,
+          look = cursor ?? { x: screen(state.cut), y: cy };
+        const dx = clamp((look.x - cx) / 60, -1, 1),
+          dy = clamp((look.y - cy) / 60, -1, 1);
+        const squish =
+          1 -
+          clamp(Math.abs(velocity[clamp(peak.i, 0, N - 1)]) * 0.045, 0, 0.58);
+        for (const dir of [-1, 1]) {
+          const ex = cx + dir * r * 1.23;
+          ctx.fillStyle = "rgba(30,41,25,.27)";
+          ctx.beginPath();
+          ctx.ellipse(
+            ex + 0.6,
+            cy + 1.6,
+            r,
+            r * 1.25 * squish,
+            0,
+            0,
+            2 * Math.PI,
+          );
+          ctx.fill();
+          ctx.fillStyle = "#fbffdd";
+          ctx.beginPath();
+          ctx.ellipse(ex, cy, r, r * 1.22 * squish, 0, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.fillStyle = "#253228";
+          ctx.beginPath();
+          ctx.ellipse(
+            ex + dx * r * 0.32,
+            cy + dy * r * 0.35,
+            r * 0.56,
+            r * 0.7 * squish,
+            0,
+            0,
+            2 * Math.PI,
+          );
+          ctx.fill();
+          ctx.fillStyle = "#f6ffe8";
+          ctx.beginPath();
+          ctx.arc(
+            ex + dx * r * 0.32 - r * 0.18,
+            cy + dy * r * 0.35 - r * 0.28,
+            r * 0.16,
+            0,
+            2 * Math.PI,
+          );
+          ctx.fill();
+        }
       }
-      ctx.strokeStyle = gloss;
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.stroke();
-      ctx.lineCap = "butt";
     }
     ctx.restore();
     outline(profile);
@@ -346,6 +364,26 @@ export function createScene(canvas, gestures) {
       ctx.arc(screen(bead.x), bead.y, 3.3, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (showTarget && targetProfile.length) {
+      ctx.beginPath();
+      targetProfile.forEach((p, i) => {
+        if (i) ctx.lineTo(p.x, p.y);
+        else ctx.moveTo(p.x, p.y);
+      });
+      ctx.setLineDash([10, 5]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffcb78";
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const s of splash) {
+      ctx.globalAlpha = Math.max(0, s.life / 22);
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y, s.r, s.r * 1.4, 0.25, 0, 2 * Math.PI);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     if (pinProfile.length) {
       ctx.beginPath();
       pinProfile.forEach((p, i) => {
@@ -388,8 +426,15 @@ export function createScene(canvas, gestures) {
       ctx.fill();
     }
     ctx.restore();
+    const glow = ctx.createLinearGradient(0, base, 0, base + 8);
+    glow.addColorStop(0, "rgba(166,220,144,.24)");
+    glow.addColorStop(1, "rgba(166,220,144,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(left, base, width(), 8);
     line(left, base, w - right, base, "#b3a9c6");
-    const gates = state.side === "both" ? [model.low, model.high] : [state.cut];
+    const gates = ["interval", "both"].includes(state.side)
+      ? [model.low, model.high]
+      : [state.cut];
     for (const g of new Set(gates)) {
       const x = screen(g);
       if (x < left - 0.5 || x > w - right + 0.5) continue;
@@ -398,6 +443,31 @@ export function createScene(canvas, gestures) {
       ctx.arc(x, base, 6, 0, Math.PI * 2);
       ctx.fillStyle = "#d7bdff";
       ctx.fill();
+      ctx.fillStyle = "#33204f";
+      ctx.fillRect(x - 2.6, base - 0.8, 5.2, 1.6);
+    }
+    if (cursor && !blind) {
+      const px = clamp(cursor.x, left, w - right),
+        x = value(px);
+      const label =
+        (model.discrete ? "Support " : "x ") +
+        x.toFixed(model.discrete ? 1 : 2) +
+        (model.discrete ? "%" : "") +
+        "   ·   " +
+        (100 * model.cdf(x)).toFixed(1) +
+        "% at or below";
+      ctx.font = "11px ui-monospace, monospace";
+      const bw = ctx.measureText(label).width + 18;
+      const bx = clamp(px - bw / 2, left, w - right - bw),
+        by = 22;
+      ctx.fillStyle = "rgba(19,22,39,.94)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 23, 8);
+      ctx.fill();
+      ctx.fillStyle = "#f0eafa";
+      ctx.textAlign = "left";
+      ctx.fillText(label, bx + 9, by + 15);
+      line(px, by + 25, px, base, "rgba(232,236,255,.38)");
     }
   }
   function frame(now) {
@@ -407,10 +477,21 @@ export function createScene(canvas, gestures) {
     let moving = false;
     for (let s = 0; s < 2; s++) {
       for (let i = 0; i < N; i++) {
+        if (tether && !motion.matches) {
+          const dist = (i - tether.index) / 8;
+          velocity[i] +=
+            0.15 *
+            (tether.pull - displacement[i]) *
+            Math.exp(-dist * dist) *
+            dt *
+            0.5;
+        }
         const d = displacement[i],
           lap = (displacement[i - 1] ?? d) + (displacement[i + 1] ?? d) - 2 * d;
         velocity[i] +=
-          (0.32 * lap - 0.047 * d - 0.082 * velocity[i]) * dt * 0.5;
+          (material[0] * lap - material[1] * d - material[2] * velocity[i]) *
+          dt *
+          0.5;
       }
       for (let i = 0; i < N; i++) {
         displacement[i] = clamp(
@@ -439,6 +520,21 @@ export function createScene(canvas, gestures) {
       b.y += b.v * dt;
       if (!b.hit && b.y >= base - surfaceAt(b.x)) {
         b.hit = true;
+        if (splash.length < 65) {
+          const x = screen(b.x),
+            y = base - surfaceAt(b.x),
+            color = model.contains(b.x) ? "#dcc7ff" : "#dcff99";
+          for (const sign of [-1, 1])
+            splash.push({
+              x,
+              y,
+              vx: sign * (1 + Math.random()),
+              vy: -1.8 - Math.random() * 1.5,
+              r: 1.6,
+              life: 22,
+              color,
+            });
+        }
         ripple(screen(b.x), -1.5);
       }
       if (b.y >= base && b.bounced) return false;
@@ -449,8 +545,19 @@ export function createScene(canvas, gestures) {
       }
       return true;
     });
+    for (let i = splash.length - 1; i >= 0; i--) {
+      const p = splash[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        splash.splice(i, 1);
+        continue;
+      }
+      p.x += dt * p.vx;
+      p.y += dt * p.vy;
+      p.vy += 0.19 * dt;
+    }
     draw();
-    if (moving || beads.length) wake();
+    if (moving || beads.length || splash.length) wake();
   }
   function wake() {
     if (!raf) raf = requestAnimationFrame(frame);
@@ -484,6 +591,7 @@ export function createScene(canvas, gestures) {
   }
   function clear() {
     beads = [];
+    splash.length = 0;
     bins = [];
     wake();
   }
@@ -492,7 +600,21 @@ export function createScene(canvas, gestures) {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   canvas.addEventListener("pointerdown", (e) => {
+    if (pluck && e.isPrimary) {
+      const p = pos(e);
+      tether = {
+        id: e.pointerId,
+        index: clamp(((p.x - left) / width()) * (N - 1), 0, N - 1),
+        start: p.y,
+        pull: 15,
+      };
+      canvas.setPointerCapture(e.pointerId);
+      ripple(p.x, 5);
+      wake();
+      return;
+    }
     if (
+      !gateOnly &&
       e.pointerType === "touch" &&
       (state.family === "mix" || state.family === "normal")
     ) {
@@ -513,9 +635,13 @@ export function createScene(canvas, gestures) {
     }
     if (drag || !e.isPrimary) return;
     const p = pos(e);
-    const gates = state.side === "both" ? [model.low, model.high] : [state.cut];
+    const gates = ["interval", "both"].includes(state.side)
+      ? [model.low, model.high]
+      : [state.cut];
     const gate =
-      gates.some((g) => Math.abs(screen(g) - p.x) < 13) || p.y >= floor() - 1;
+      gateOnly ||
+      gates.some((g) => Math.abs(screen(g) - p.x) < 13) ||
+      p.y >= floor() - 1;
     if (!gate && state.family === "mix") gestures.pick(value(p.x));
     const params =
       state.family === "mix" ? state.blobs[state.selected] : state.params;
@@ -523,11 +649,14 @@ export function createScene(canvas, gestures) {
       ...p,
       prevY: p.y,
       cut: gate,
+      upper:
+        state.side === "interval" &&
+        Math.abs(p.x - screen(model.high)) < Math.abs(p.x - screen(model.low)),
       params: { ...params },
       id: e.pointerId,
     };
     canvas.setPointerCapture(e.pointerId);
-    if (gate) gestures.cut(value(p.x));
+    if (gate) gestures.cut(value(p.x), drag.upper);
     else if (state.family === "paint") {
       drag.brushX = p.x;
       gestures.paint(value(p.x));
@@ -541,6 +670,17 @@ export function createScene(canvas, gestures) {
     } else ripple(p.x, -5);
   });
   canvas.addEventListener("pointermove", (e) => {
+    if (tether?.id === e.pointerId) {
+      const p = pos(e);
+      tether.pull = clamp(tether.start - p.y, -60, 85);
+      tether.index = clamp(((p.x - left) / width()) * (N - 1), 0, N - 1);
+      wake();
+      return;
+    }
+    if (!drag && !pinch && e.pointerType === "mouse") {
+      cursor = pos(e);
+      wake();
+    }
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, pos(e));
     if (pinch && fingers.size === 2) {
       const [a, b] = [...fingers.values()];
@@ -551,7 +691,7 @@ export function createScene(canvas, gestures) {
     }
     if (!drag || drag.id !== e.pointerId) return;
     const p = pos(e);
-    if (drag.cut) gestures.cut(value(p.x));
+    if (drag.cut) gestures.cut(value(p.x), drag.upper);
     else if (state.family === "paint") {
       const from = value(drag.brushX),
         to = value(p.x);
@@ -570,7 +710,15 @@ export function createScene(canvas, gestures) {
     }
     drag.prevY = p.y;
   });
+  canvas.addEventListener("pointerleave", () => {
+    cursor = null;
+    wake();
+  });
   function finishGesture(e) {
+    if (tether?.id === e.pointerId) {
+      tether = null;
+      wake();
+    }
     fingers.delete(e.pointerId);
     pinch = null;
     clearInterval(pourTimer);
@@ -594,6 +742,30 @@ export function createScene(canvas, gestures) {
     update,
     addSamples,
     clear,
+    eyes(on) {
+      eyes = on;
+      wake();
+    },
+    blind(value, gate) {
+      blind = value;
+      gateOnly = gate;
+    },
+    material(name) {
+      material = materials[name] ?? materials.jelly;
+      this.jiggle();
+    },
+    pluck(active) {
+      pluck = active;
+      tether = null;
+      cursor = null;
+      wake();
+    },
+    target(m) {
+      target = m;
+      showTarget = Boolean(m);
+      profilePoints();
+      wake();
+    },
     pin(m) {
       pinModel = m;
       profilePoints();

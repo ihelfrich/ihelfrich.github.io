@@ -469,3 +469,241 @@
 html:has(.flubber-page) {
   scroll-behavior: auto;
 }
+.flubber .fl-head h1 em {
+  color: var(--p-violet-39b);
+  text-shadow:
+    0 0.025em 0 var(--p-violet-74),
+    0 0.05em 0 var(--p-violet-88);
+}
+.fl-entry {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+}
+.flubber #fl-play,
+.flubber #fl-fire,
+.flubber #fl-group-one {
+  background: var(--p-lime-vivid);
+  color: var(--p-ink);
+  border: 1px solid var(--p-ink);
+  box-shadow: 0 2px 0 var(--p-ink);
+}
+.fl-entry a {
+  font: 550 0.8rem var(--font-display);
+  color: var(--p-violet-30b);
+}
+.fl-families {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.flubber .fl-families button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.42rem;
+  border-radius: 0.8rem;
+  min-height: 45px;
+}
+.fl-glyph {
+  width: 35px;
+  height: 19px;
+  flex: none;
+}
+.fl-tank {
+  background:
+    radial-gradient(ellipse at 39% 62%, var(--p-teal-24) 0, transparent 56%),
+    radial-gradient(ellipse at 92% 30%, var(--p-violet-23), transparent 56%),
+    var(--p-blue-08);
+}
+.fl-tank-tools {
+  display: flex;
+  gap: 0.45rem;
+  align-items: end;
+  flex-direction: column;
+}
+.fl-tank-tools label {
+  font: 500 0.72rem var(--font-data);
+  color: var(--quiet);
+}
+.fl-tank-tools select {
+  font: inherit;
+  background: var(--p-blue-08);
+  color: var(--p-violet-92);
+  border: 1px solid var(--p-violet-39);
+  border-radius: 0.5rem;
+  padding: 0.15rem 0.3rem;
+}
+.fl-toys {
+  display: flex;
+  gap: 0.35rem;
+}
+.flubber .fl-toys [aria-pressed="true"] {
+  background: var(--p-violet-30);
+  color: var(--p-figure);
+}
+.flubber .fl-dials .fl-moment-key {
+  width: 100%;
+  border: 0;
+  border-left: 2px solid var(--p-violet-39);
+  border-radius: 0;
+  text-align: left;
+  color: var(--p-violet-92);
+  padding: 0.15rem 0.7rem;
+  background: transparent;
+}
+.flubber .fl-dials .fl-moment-key:hover,
+.flubber .fl-dials .fl-moment-key[aria-pressed="true"] {
+  background: var(--p-violet-23);
+}
+.fl-arcade,
+.fl-machine {
+  padding: 1rem 1.25rem;
+  margin: 0 0 0.8rem;
+  border-radius: 1rem;
+  border: 1px solid var(--p-violet-75);
+  background: var(--p-violet-92);
+}
+.fl-game-h,
+.fl-machine-head,
+.fl-machine-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.fl-game-h span {
+  font: 600 0.77rem var(--font-data);
+  color: var(--p-violet-30b);
+}
+.flubber .fl-game-h h2,
+.flubber .fl-machine h2 {
+  margin: 0;
+  font: 650 1.4rem/1.12 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.fl-game-h h2 {
+  flex: 1;
+}
+.flubber .fl-arcade p,
+.flubber .fl-machine p {
+  font: 0.89rem/1.45 var(--font-display);
+  margin: 0.55rem 0;
+}
+.flubber #fl-round-result:empty {
+  display: none;
+}
+.flubber #fl-round-result {
+  font-weight: 570;
+}
+.fl-arcade .fl-actions {
+  align-items: center;
+}
+.fl-machine {
+  margin: 0.85rem 0;
+  background: var(--p-figure);
+  scroll-margin-top: 6rem;
+}
+.fl-machine-head > div {
+  max-width: 64ch;
+}
+.fl-machine-head label {
+  font: 550 0.82rem var(--font-display);
+}
+.fl-machine select {
+  font: inherit;
+}
+#fl-machine-canvas {
+  display: block;
+  width: 100%;
+  height: 230px;
+  background: linear-gradient(135deg, var(--p-blue-08), var(--p-violet-15));
+  border-radius: 0.85rem;
+  margin: 0.6rem 0 0.8rem;
+}
+.flubber #fl-machine-readout {
+  font: 0.8rem var(--font-data);
+}
+.flubber .fl-entry button:active,
+.flubber #fl-fire:active,
+.flubber #fl-group-one:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .fl-entry {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.9rem;
+  }
+  .fl-families {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fl-glyph {
+    width: 26px;
+  }
+  .flubber .fl-families button {
+    padding: 0.35rem 0.2rem;
+    gap: 0.24rem;
+  }
+  .fl-stage-foot {
+    flex-wrap: wrap;
+  }
+  .flubber .fl-game-h h2 {
+    flex-basis: 52%;
+  }
+  .flubber .fl-machine,
+  .fl-arcade {
+    padding: 0.8rem;
+  }
+  .fl-tank-tools {
+    gap: 0.3rem;
+  }
+  .fl-game-h button {
+    font-size: 0.75rem;
+  }
+}
+.fl-benches {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem 0.15rem 0.45rem;
+}
+.fl-benches button[aria-pressed="true"] {
+  background: var(--p-blue-08);
+  color: var(--p-figure);
+}
+#fl-board {
+  display: block;
+  width: 100%;
+  height: 215px;
+  border-radius: 0.85rem;
+  margin: 0.7rem 0;
+  background: linear-gradient(135deg, var(--p-blue-08), var(--p-violet-15));
+  touch-action: none;
+  cursor: grab;
+}
+#fl-board:active {
+  cursor: grabbing;
+}
+.fl-machine .fl-range {
+  max-width: 650px;
+}
+.fl-arcade {
+  scroll-margin-top: 5rem;
+}
+.fl-quick {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .fl-entry {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.8rem;
+  }
+  .fl-quick {
+    gap: 0.5rem;
+  }
+}

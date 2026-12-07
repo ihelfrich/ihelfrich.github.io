@@ -101,3 +101,82 @@ test("shared links reject unknown models and bound invalid shape inputs", () => 
   assert.equal(s.cut, 90);
   assert.equal(s.side, "right");
 });
+
+import {
+  rounds,
+  roundState,
+  binMasses,
+  overlap,
+  evaluateRound,
+  drawGroup,
+  meanReference,
+  seesaw,
+} from "../../src/lib/flubber-play.mjs";
+test("arcade grades probability rather than random catches, and both target molds are attainable", () => {
+  for (const r of rounds) {
+    const s = roundState(r);
+    if (r.kind === "mold") {
+      const target = roundState(r, true),
+        bins = binMasses(makeModel(target));
+      near(
+        bins.reduce((a, b) => a + b),
+        1,
+      );
+      near(overlap(bins, bins), 1);
+      assert.equal(evaluateRound(r, s, bins).won, false);
+      assert.equal(evaluateRound(r, target, bins).won, true);
+    } else {
+      assert.equal(evaluateRound(r, s, null).won, false);
+      s.cut = { normal: 0.67, t: 2.13, chisq: 3.84 }[s.family];
+      assert.equal(evaluateRound(r, s, null).won, true);
+    }
+  }
+});
+test("interval includes both endpoints, including a binomial atom when the gates coincide", () => {
+  const norm = initialState("normal");
+  Object.assign(norm, { side: "interval", cut: -1, upper: 1 });
+  near(makeModel(norm).probability, 0.682689492);
+  norm.cut = 1;
+  near(makeModel(norm).probability, 0);
+  const poll = initialState("poll");
+  Object.assign(poll, { side: "interval", cut: 50, upper: 50 });
+  poll.params.n = 20;
+  near(makeModel(poll).probability, 184756 / 1048576);
+  assert.equal(makeModel(poll).contains(50), true);
+  poll.params.support = 30;
+  const m = moments(poll);
+  near(m.mean, 30);
+  near(m.sd, 100 * Math.sqrt(0.21 / 20));
+  near(m.skew, 0.4 / Math.sqrt(4.2));
+  const restored = setupLinkState(packState(poll));
+  near(makeModel(restored).probability, makeModel(poll).probability);
+});
+test("averaging shrinks the SD of independent groups; infinite variance gets no finite SE", () => {
+  const state = initialState("mix"),
+    m = makeModel(state),
+    rng = makeRng(517),
+    n = 16;
+  const ref = meanReference(state, n);
+  near(ref.se, moments(state).sd / 4);
+  const means = Array.from({ length: 5000 }, () => drawGroup(m, n, rng).mean);
+  const variance =
+    means.reduce((s, x) => s + (x - ref.mean) ** 2, 0) / means.length;
+  near(Math.sqrt(variance), ref.se, 0.015);
+  const t = initialState("t");
+  t.params.df = 1;
+  assert.ok(Number.isNaN(meanReference(t, 64).se));
+});
+test("the outlier seesaw balances the entire eight-point distribution", () => {
+  const zero = seesaw(0),
+    right = seesaw(8),
+    left = seesaw(-8);
+  near(zero.mean, 0);
+  near(zero.median, 0);
+  near(right.mean, 1);
+  near(right.median, 0.25);
+  near(left.mean, -1);
+  near(left.median, -0.25);
+  near(left.kurt, right.kurt);
+  near(left.skew, -right.skew);
+  near(right.sd, Math.sqrt(63 / 8));
+});

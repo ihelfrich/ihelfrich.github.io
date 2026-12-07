@@ -259,3 +259,106 @@ test("a phone can download the generated sample from a painted distribution", as
   for await (const chunk of stream) csv += chunk;
   assert.equal(csv.split("\n").length, 51);
 });
+
+test("arcade masks predictions, scores all five rounds once, and restores a custom free-play shape", async (t) => {
+  const p = await visit(t);
+  await setRange(p, "#fl-param-mu", -0.75);
+  await p.locator("#fl-play").click();
+  for (let i = 0; i < 5; i++) {
+    assert.equal(
+      await p.locator("#fl-round-count").innerText(),
+      "Round " + (i + 1) + " / 5",
+    );
+    if ([0, 2, 4].includes(i)) {
+      assert.equal(await p.locator("#fl-prob").innerText(), "Your guess");
+      if (i === 0) {
+        await p.locator("#fl-fire").click();
+        assert.match(
+          await p.locator("#fl-round-result").innerText(),
+          /Too much/,
+        );
+        await p.locator("#fl-retry").click();
+      }
+      await setRange(p, "#fl-cut", i === 0 ? 0.67 : i === 2 ? 2.13 : 3.84);
+    } else {
+      await setRange(p, "#fl-param-mu", i === 1 ? 2 : 3);
+      await setRange(p, "#fl-param-sigma", i === 1 ? 0.65 : 0.8);
+      if (i === 3) await setRange(p, "#fl-param-mass", 0.5);
+    }
+    await p.locator("#fl-fire").click();
+    assert.equal(await p.locator("#fl-retry").isVisible(), false);
+    await p.locator("#fl-advance").click();
+  }
+  assert.equal(await p.locator("#fl-round-count").innerText(), "5 / 5 solved");
+  await p.locator("#fl-exit").click();
+  assert.equal(await p.locator("#fl-param-mu").inputValue(), "-0.75");
+});
+test("mean machine, interval gates, moment keys and outlier seesaw work in a reduced-motion phone viewport", async (t) => {
+  const p = await visit(t, {
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  await p.locator('[data-side="interval"]').tap();
+  assert.equal(await p.locator("#fl-prob").innerText(), "68.27%");
+  await setRange(p, "#fl-upper", 2);
+  assert.equal(await p.locator("#fl-prob").innerText(), "81.86%");
+  await p.locator('[data-moment="kurt"]').tap();
+  assert.equal(await p.locator("#fl-lens").inputValue(), "kurt");
+  await p.locator("#fl-group-size").selectOption("16");
+  await p.locator("#fl-group-many").tap();
+  assert.match(
+    await p.locator("#fl-machine-readout").innerText(),
+    /200 handfuls/,
+  );
+  assert.match(await p.locator("#fl-machine-note").innerText(), /SE = 0.25/);
+  await setRange(p, "#fl-param-sigma", 1.5);
+  assert.equal(
+    await p.locator("#fl-machine-readout").innerText(),
+    "Tray empty",
+  );
+  await p.locator('[data-bench="balance"]').tap();
+  await p.locator("#fl-launch").tap();
+  assert.match(
+    await p.locator("#fl-balance-readout").innerText(),
+    /Mean 1.00.*Median 0.25/,
+  );
+  await p.locator("#fl-center").tap();
+  assert.match(await p.locator("#fl-balance-readout").innerText(), /Mean 0.00/);
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+});
+test("plucking deforms the drawn gel while model moments stay fixed; music only loads on request", async (t) => {
+  const p = await visit(t);
+  const canvas = p.locator("#fl-canvas");
+  await p.locator("#fl-pluck").click();
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  const x = box.x + box.width * 0.5,
+    y = box.y + box.height * 0.55;
+  const image = await canvas.evaluate((c) => c.toDataURL());
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + 4, y - 45, { steps: 6 });
+  await p.waitForFunction(
+    (before) => document.querySelector("#fl-canvas").toDataURL() !== before,
+    image,
+  );
+  await p.mouse.up();
+  assert.equal(await p.locator("#fl-mean").innerText(), "0.00");
+  assert.equal(await p.locator("#fl-sd").innerText(), "1.00");
+  await p.locator("#fl-material").selectOption("taffy");
+  await p.locator("#fl-jiggle").click();
+  assert.equal(await p.locator("#fl-music-slot iframe").count(), 0);
+  await p.locator("#fl-music-toggle").click();
+  assert.match(
+    await p.locator("#fl-music-slot iframe").getAttribute("src"),
+    /5zl5vs_T8ec/,
+  );
+  await p.locator("#fl-music-toggle").click();
+  assert.equal(await p.locator("#fl-music-slot iframe").count(), 0);
+});
