@@ -5,7 +5,7 @@ import "../../styles/spring-lab.css";
 const controls = [
   ["b", "Damping", "b", 0, 8, 0.25, 2],
   ["k", "Stiffness", "k", 1, 25, 0.25, 5],
-  ["x0", "Initial position", "x₀", -2, 2, 0.05, 0],
+  ["x0", "Initial position", "x₀", -2, 2, 0.001, 0],
   ["v0", "Initial velocity", "v₀", -4, 4, 0.1, 1],
   ["F", "Driving force", "F", 0, 4, 0.25, 0],
   ["w", "Driving frequency", "ω", 0.25, 6, 0.25, 2],
@@ -26,6 +26,7 @@ const controls = [
     </header>
     <nav class="spring-presets" aria-label="Spring lab sections">
       <a href="#question-9">Question 9 · Worked solution</a>
+      <a href="#phase-studio">Animated trig circle</a>
       <a href="#spring-experiments">Open simulator</a>
     </nav>
     <SpringQuestionNine />
@@ -94,7 +95,7 @@ const controls = [
           role="status"></span>
       </section><aside>
         <h2>Set the experiment</h2><p class="spring-equation" id="sl-eq"></p><p>
-          Mass = 1 kg. Positive displacement stretches the spring.
+          Mass = 1 kg. Positive displacement stretches the spring. Changing a slider recomputes the motion from its initial conditions.
         </p>
         {
           controls.map(([id, title, sym, min, max, step, value]) => (

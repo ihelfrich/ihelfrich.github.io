@@ -1,0 +1,194 @@
+---
+const cx = 156,
+  cy = 138,
+  radius = 87;
+const point = (t: number) => [
+  cx + radius * Math.exp(-t) * Math.cos(2 * t),
+  cy - radius * Math.exp(-t) * Math.sin(2 * t),
+];
+const trail = Array.from({ length: 321 }, (_, i) =>
+  point(i / 80)
+    .map((n) => n.toFixed(2))
+    .join(","),
+).join(" ");
+---
+
+<div id="phase-studio" class="phase-studio" aria-labelledby="phase-heading">
+  <div class="phase-title">
+    <h3 id="phase-heading">From a circle to a spring</h3><output id="phase-read"
+      >θ = 0.0° · t = 0.000 s</output
+    >
+  </div>
+  <svg
+    class="phase-scene"
+    viewBox="0 0 620 276"
+    role="img"
+    aria-label="Rotating unit vector, shrinking spiral, and a spring coupled to the vertical projection of the spiral"
+  >
+    <defs>
+      <pattern
+        id="phase-grid"
+        width="18"
+        height="18"
+        patternUnits="userSpaceOnUse"
+        ><circle cx="1" cy="1" r=".8" fill="#afdfdc" opacity=".19"
+        ></circle></pattern
+      >
+      <linearGradient
+        id="phase-metal"
+        x2="1"
+        y2="1"
+        gradientUnits="objectBoundingBox"
+        ><stop stop-color="#f9c298"></stop><stop
+          offset=".46"
+          stop-color="#ed946c"></stop><stop offset="1" stop-color="#b75e43"
+        ></stop></linearGradient
+      >
+    </defs>
+    <rect width="620" height="276" rx="12" fill="#102735"></rect><rect
+      width="620"
+      height="276"
+      rx="12"
+      fill="url(#phase-grid)"></rect>
+    <g stroke="#69848d" stroke-width="1"
+      ><path d="M45 138H300 M156 35V242"></path><path
+        d="M350 138H580"
+        stroke-dasharray="4 5"></path></g
+    >
+    <g fill="#bbcccf" font-size="13" text-anchor="middle"
+      ><text x="156" y="32">π/2</text><text x="264" y="143">0</text><text
+        x="52"
+        y="144">π</text
+      ><text x="156" y="254">3π/2</text><text x="523" y="160">equilibrium</text
+      ></g
+    >
+    <circle
+      cx="156"
+      cy="138"
+      r="87"
+      fill="none"
+      stroke="#76d7c9"
+      stroke-width="2"></circle>
+    <g stroke="#76d7c9"
+      >{
+        Array.from({ length: 48 }, (_, i) => (
+          <path
+            d={i % 4 === 0 ? "M238 138h5" : "M240 138h3"}
+            transform={"rotate(" + i * 7.5 + " 156 138)"}
+          />
+        ))
+      }</g
+    >
+    <polyline
+      points={trail}
+      fill="none"
+      stroke="#ffb18a"
+      stroke-width="1.8"
+      opacity=".45"></polyline>
+    <circle
+      id="phase-envelope"
+      cx="156"
+      cy="138"
+      r="87"
+      fill="none"
+      stroke="#ffb18a"
+      stroke-dasharray="2 5"
+      opacity=".6"></circle>
+    <line
+      id="phase-hand"
+      x1="156"
+      y1="138"
+      x2="243"
+      y2="138"
+      stroke="#79ddcf"
+      stroke-width="2"></line>
+    <circle id="phase-unit" cx="243" cy="138" r="4.5" fill="#89eddf"></circle>
+    <path id="phase-angle" fill="none" stroke="#89eddf" stroke-width="2.5"
+    ></path>
+    <path
+      id="phase-guide"
+      d="M243 138H424"
+      fill="none"
+      stroke="#fcb08c"
+      stroke-width="1.8"
+      stroke-dasharray="4 4"></path>
+    <circle
+      id="phase-dial"
+      cx="156"
+      cy="138"
+      r="102"
+      fill="transparent"
+      style="touch-action:none;cursor:grab"></circle>
+    <circle
+      pointer-events="none"
+      id="phase-tip"
+      cx="243"
+      cy="138"
+      r="5.5"
+      fill="#ffb18a"
+      stroke="#102735"
+      stroke-width="2"></circle>
+    <path
+      id="phase-coil"
+      fill="none"
+      stroke="#9ae3d5"
+      stroke-width="2.7"
+      stroke-linejoin="round"></path>
+    <g id="phase-mass"
+      ><rect
+        x="419"
+        y="125"
+        width="64"
+        height="26"
+        rx="5"
+        fill="url(#phase-metal)"
+        stroke="#ffe3c7"></rect><path
+        d="M426 131h49"
+        stroke="#ffddbe"
+        opacity=".8"></path></g
+    >
+    <path
+      d="M423 247H479m-52 0-6 7m18-7-6 7m18-7-6 7m18-7-6 7m18-7-6 7"
+      stroke="#a4bac0"
+      stroke-width="2"></path>
+  </svg>
+  <div class="phase-key">
+    <span><i></i>Unit circle · angle 2t</span><span
+      ><i></i>Damped radius · e<sup>−t</sup></span
+    >
+  </div>
+
+  <div class="phase-values">
+    <span><b>sin(2t)</b><output id="phase-sine">0.000</output></span>
+    <span><b>e<sup>−t</sup></b><output id="phase-decay">1.000</output></span>
+    <span
+      ><b>½ e<sup>−t</sup> sin(2t)</b><output id="phase-pos">0.000 m</output
+      ></span
+    >
+  </div>
+  <div class="phase-controls">
+    <button type="button" id="phase-play">Play motion</button><label
+      >Speed <select id="phase-speed"
+        ><option value="0.25">¼×</option><option value="0.5" selected>½×</option
+        ><option value="1">1×</option></select
+      ></label
+    ><label
+      >Time <input
+        aria-label="Question 9 animation time"
+        type="range"
+        id="phase-time"
+        min="0"
+        max="4"
+        step=".001"
+        value="0"
+      /></label
+    >
+  </div>
+  <p>
+    Drag around the circle to set the angle. The mint point turns at 2 radians
+    per second. The copper point follows the same angle as its radius shrinks.
+    Half its vertical coordinate is the spring’s displacement. At the first turn
+    the copper point has reached its greatest height while the mint point is
+    still climbing.
+  </p>
+</div>

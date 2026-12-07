@@ -1,4 +1,5 @@
 ---
+import SpringPhaseStage from "./SpringPhaseStage.astro";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 const math = (tex: string) =>
@@ -19,6 +20,11 @@ const events = [
     t: firstTurn,
     label: "First turn",
     note: "The mass reaches maximum stretch. Velocity crosses from positive to negative, so the mass starts moving back.",
+  },
+  {
+    t: Math.PI / 4,
+    label: "Sine crest",
+    note: "At 90°, sine reaches 1. The mass has already turned and its velocity is negative because the amplitude is shrinking.",
   },
   {
     t: Math.PI / 2,
@@ -56,6 +62,92 @@ const Y = (value: number, limit: number) => 62 - (47 * value) / limit;
     set:html={math(String.raw`x''+2x'+5x=0,\qquad x(0)=0,\quad x'(0)=1.`)}
   />
 
+  <SpringPhaseStage />
+  <h3>Follow a turn on both graphs</h3>
+  <p>
+    Choose <strong>First turn</strong> to see the position peak line up with a zero
+    of velocity. Then choose <strong>Cross equilibrium</strong> and check which quantity
+    is zero this time.
+  </p>
+  <div class="spring-steps" aria-label="Question 9 moments" role="group">
+    {
+      events.map((e, i) => (
+        <button
+          type="button"
+          data-q9-event={i}
+          data-time={e.t}
+          data-note={e.note}
+          aria-pressed={i === 0}
+        >
+          {e.label}
+        </button>
+      ))
+    }
+  </div>
+  <div class="q9-plots">
+    {
+      plots.map(({ label, unit, fn, limit }, i) => (
+        <figure>
+          <>
+            <figcaption>
+              {label} <small>({unit})</small>
+            </figcaption>
+            <svg
+              viewBox="0 0 530 144"
+              role="img"
+              aria-label={label + " over the first four seconds"}
+              data-limit={limit}
+            >
+              <>
+                <line x1="62" y1="12" x2="62" y2="112" />
+                <line x1="62" y1="62" x2="500" y2="62" />
+              </>
+              {[-1, 0, 1].map((sign) => (
+                <text x="55" y={Y(sign * limit, limit) + 4} text-anchor="end">
+                  {sign === 0 ? "0" : (sign * limit).toString()}
+                </text>
+              ))}
+              {[0, 1, 2, 3, 4].map((t) => (
+                <text x={X(t)} y="133" text-anchor="middle">
+                  {t} s
+                </text>
+              ))}
+              <defs>
+                <clipPath id={"q9-trace-" + i}>
+                  <rect data-trace-width x="62" y="0" width="0" height="144" />
+                </clipPath>
+              <polyline
+                id={"q9-curve-" + i}
+                points={Array.from(
+                  { length: 401 },
+                  (_, i) =>
+                    X(i / 100).toFixed(2) +
+                    "," +
+                    Y(fn(i / 100), limit).toFixed(2),
+                ).join(" ")}
+              />
+              </defs>
+              <use href={"#q9-curve-"+i} opacity=".28" />
+              <use
+                href={"#q9-curve-" + i}
+                clip-path={"url(#q9-trace-" + i + ")"}
+                class="phase-trace"
+              />
+              <>
+                <line data-q9-cursor x1={X(0)} x2={X(0)} y1="9" y2="115" />
+                <circle cx={X(0)} cy={Y(fn(0), limit)} r="5" />
+              </>
+            </svg>
+          </>
+        </figure>
+      ))
+    }
+  </div>
+  <p id="q9-status" aria-live="polite">
+    <strong>0.000 s · x = 0.000 m · x′ = 1.000 m/s.</strong>
+    {events[0].note}
+  </p>
+  <button id="q9-sim" type="button">Show this instant in the simulator</button>
   <h3>(a) Find the position</h3>
   <p>
     Try <span set:html={math("x=e^{rt}")} />. The chain rule brings down one
@@ -147,82 +239,4 @@ const Y = (value: number, limit: number) => 62 - (47 * value) / limit;
     peak the acceleration points back toward the middle. At a negative trough it
     points the other way.
   </p>
-  <h3>Follow a turn on both graphs</h3>
-  <p>
-    Choose <strong>First turn</strong> to see the position peak line up with a zero
-    of velocity. Then choose <strong>Cross equilibrium</strong> and check which quantity
-    is zero this time.
-  </p>
-  <div class="spring-steps" aria-label="Question 9 moments" role="group">
-    {
-      events.map((e, i) => (
-        <button
-          type="button"
-          data-q9-event={i}
-          data-time={e.t}
-          data-cursor={X(e.t)}
-          data-position={position(e.t)}
-          data-velocity={velocity(e.t)}
-          data-position-y={Y(position(e.t), plots[0].limit)}
-          data-velocity-y={Y(velocity(e.t), plots[1].limit)}
-          data-note={e.note}
-          aria-pressed={i === 0}
-        >
-          {e.label}
-        </button>
-      ))
-    }
-  </div>
-  <div class="q9-plots">
-    {
-      plots.map(({ label, unit, fn, limit }) => (
-        <figure>
-          <>
-            <figcaption>
-              {label} <small>({unit})</small>
-            </figcaption>
-            <svg
-              viewBox="0 0 530 144"
-              role="img"
-              aria-label={label + " over the first four seconds"}
-              data-limit={limit}
-            >
-              <>
-                <line x1="62" y1="12" x2="62" y2="112" />
-                <line x1="62" y1="62" x2="500" y2="62" />
-              </>
-              {[-1, 0, 1].map((sign) => (
-                <text x="55" y={Y(sign * limit, limit) + 4} text-anchor="end">
-                  {sign === 0 ? "0" : (sign * limit).toString()}
-                </text>
-              ))}
-              {[0, 1, 2, 3, 4].map((t) => (
-                <text x={X(t)} y="133" text-anchor="middle">
-                  {t} s
-                </text>
-              ))}
-              <polyline
-                points={Array.from(
-                  { length: 401 },
-                  (_, i) =>
-                    X(i / 100).toFixed(2) +
-                    "," +
-                    Y(fn(i / 100), limit).toFixed(2),
-                ).join(" ")}
-              />
-              <>
-                <line data-q9-cursor x1={X(0)} x2={X(0)} y1="9" y2="115" />
-                <circle cx={X(0)} cy={Y(fn(0), limit)} r="5" />
-              </>
-            </svg>
-          </>
-        </figure>
-      ))
-    }
-  </div>
-  <p id="q9-status" aria-live="polite">
-    <strong>0.000 s · x = 0.000 m · x′ = 1.000 m/s.</strong>
-    {events[0].note}
-  </p>
-  <button id="q9-sim" type="button">Show this instant in the simulator</button>
 </section>

@@ -265,28 +265,28 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.q9 svg {
+.q9-plots svg {
   display: block;
   width: 100%;
   height: auto;
 }
-.q9 svg line {
+.q9-plots svg line {
   stroke: var(--line);
 }
-.q9 svg text {
+.q9-plots svg text {
   font: 15px system-ui;
   fill: var(--ink);
 }
-.q9 svg polyline {
+.q9-plots svg polyline {
   fill: none;
   stroke: var(--teal);
   stroke-width: 2.7;
 }
-.q9 svg [data-q9-cursor] {
+.q9-plots svg [data-q9-cursor] {
   stroke: var(--p-oxide);
   stroke-dasharray: 4 3;
 }
-.q9 svg circle {
+.q9-plots svg circle {
   fill: var(--p-oxide);
 }
 .q9 figcaption {
@@ -306,7 +306,136 @@
   .q9 figure {
     padding: 0.4rem;
   }
-  .q9 svg text {
+  .q9-plots svg text {
     font-size: 18px;
+  }
+}
+.phase-studio {
+  background: var(--p-blue-16);
+  color: var(--p-figure);
+  border-radius: 14px;
+  padding: clamp(0.75rem, 2vw, 1.45rem);
+  margin: 1rem 0;
+}
+.phase-title,
+.phase-key,
+.phase-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.phase-title {
+  justify-content: space-between;
+}
+.phase-title h3 {
+  margin: 0;
+  color: inherit;
+}
+.phase-title output {
+  font:
+    0.9rem ui-monospace,
+    monospace;
+}
+.phase-studio .phase-scene {
+  width: 100%;
+  max-height: 340px;
+  display: block;
+  margin: 0.4rem auto;
+}
+.q9 .phase-scene text {
+  fill: var(--p-neutral-87c);
+  font: 14px system-ui;
+}
+.phase-key {
+  font-size: 0.86rem;
+}
+.phase-key i {
+  display: inline-block;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 50%;
+  background: var(--p-paper);
+  margin-inline-end: 0.3rem;
+}
+.phase-key span:first-child i {
+  background: var(--p-teal-86);
+}
+.phase-key span:last-child i {
+  background: var(--p-red-78);
+}
+.phase-studio p {
+  color: inherit;
+  margin: 0.7rem 0;
+}
+.phase-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.phase-controls label:last-child {
+  flex: 1;
+}
+.phase-controls input {
+  width: 100%;
+  min-width: 4rem;
+}
+
+.phase-values {
+  display: flex;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  margin: 0.65rem 0 1rem;
+}
+.phase-values span {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+.phase-values output {
+  font:
+    600 1rem ui-monospace,
+    monospace;
+}
+.q9-plots .phase-trace {
+  stroke: var(--teal);
+  stroke-width: 3;
+  fill: none;
+}
+.phase-studio #phase-dial:active {
+  cursor: grabbing;
+}
+#phase-studio {
+  scroll-margin-top: 6rem;
+}
+
+.phase-values b {
+  font-weight: 400;
+}
+.phase-values span {
+  align-content: end;
+}
+.phase-studio .phase-controls button {
+  min-width: 7.2rem;
+}
+.phase-studio .phase-title output {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .q9 .phase-scene text {
+    font-size: 21px;
+  }
+  .phase-studio {
+    margin-inline: -0.7rem;
+  }
+  .phase-controls {
+    gap: 0.45rem;
+  }
+  .phase-controls label:last-child {
+    flex-basis: 100%;
+  }
+  .phase-controls label:last-child input {
+    flex: 1;
   }
 }
