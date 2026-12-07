@@ -570,12 +570,15 @@ export function createScene(canvas, gestures) {
     }
     drag.prevY = p.y;
   });
-  canvas.addEventListener("lostpointercapture", (e) => {
+  function finishGesture(e) {
     fingers.delete(e.pointerId);
     pinch = null;
     clearInterval(pourTimer);
     drag = null;
-  });
+  }
+  canvas.addEventListener("pointerup", finishGesture);
+  canvas.addEventListener("pointercancel", finishGesture);
+  canvas.addEventListener("lostpointercapture", finishGesture);
   new ResizeObserver(() => {
     const r = canvas.getBoundingClientRect();
     w = r.width;

@@ -181,6 +181,42 @@ test("a two-finger stretch widens a bell; a connected paint stroke changes its m
   await touch("touchEnd", []);
   assert.ok(Number(await p.locator("#fl-mean").textContent()) > 0);
   assert.ok(await p.locator("#fl-lens-chart").isVisible());
+  // Bring the controls fully into the viewport before switching from a raw two-finger
+  // CDP gesture sequence to a tap. Check the actual hit target on a mobile viewport.
+  const dropControl = p.locator("#fl-drop");
+  await dropControl.evaluate((button) =>
+    button.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await p.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  const dropBox = await dropControl.boundingBox();
+  const at = [dropBox.x + dropBox.width / 2, dropBox.y + dropBox.height / 2, 1];
+  assert.equal(
+    await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, at),
+    "fl-drop",
+  );
+  await touch("touchStart", [at]);
+  await touch("touchEnd", []);
+  await p
+    .locator("#fl-count")
+    .filter({ hasText: "of 50" })
+    .waitFor({ timeout: 5000 });
+  await p.locator("#fl-export[href^='blob:']").waitFor();
+});
+
+test("a phone can download the generated sample from a painted distribution", async (t) => {
+  const p = await visit(t, {
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await p.locator('[data-family="paint"]').tap();
+  await setRange(p, "#fl-position", 4);
+  await p.locator("#fl-stamp").tap();
   await p.locator("#fl-drop").tap();
   await p.locator("#fl-export[href^='blob:']").waitFor();
   assert.match(await p.locator("#fl-count").innerText(), /of 50/);

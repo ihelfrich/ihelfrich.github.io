@@ -464,3 +464,8 @@
 .flubber #fl-export {
   touch-action: manipulation;
 }
+
+/* Keep keyboard focus and touch targets aligned as short and tall experiments swap. */
+html:has(.flubber-page) {
+  scroll-behavior: auto;
+}
