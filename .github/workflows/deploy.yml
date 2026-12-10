@@ -38,9 +38,20 @@ jobs:
           ref: ${{ steps.stata.outputs.commit }}
           path: .sources/stataverse
           persist-credentials: false
-      - name: Build browser-only STATAverse package
+      - name: Build and package the pinned STATAverse release
         working-directory: .sources/stataverse
-        run: npm ci && npm run package:site
+        run: |
+          npm ci
+          npm run build
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          const allowed = new Set(["assets/js/legacy-vendor.js", "assets/js/site.js"]);
+          const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+          const unexpected = changed.filter(path => !allowed.has(path));
+          if (unexpected.length) throw new Error("Unexpected STATAverse build changes: " + unexpected.join(", "));
+          NODE
+          git restore -- assets/js/legacy-vendor.js assets/js/site.js
+          node tools/package-site.mjs
       - run: npm ci
       - name: Refresh reading aggregator
         run: python3 scripts/fetch_reading.py
@@ -54,6 +65,7 @@ jobs:
           npm run check:fieldbook
           npm run check:navigation
           npm run check:stataverse
+          npm run check:causal-practice
           npm run check:tokens
           npm run check:components
           npm run check:macroeconomics

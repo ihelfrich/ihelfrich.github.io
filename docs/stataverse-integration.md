@@ -2,7 +2,7 @@
 
 STATAverse is mounted at `/learn/stata/` as part of this website's static build. The teaching engine, curriculum and references remain owned by `ihelfrich/STATAverse`. This integration adds shared navigation, typography, canonical links and public discovery without an iframe or runtime backend.
 
-`config/stataverse.json` pins the exact source commit. GitHub Actions checks out that commit under `.sources/stataverse`, installs its pinned dependencies and runs `npm run package:site`. The website's prebuild step verifies all package hashes and mounts only its student-facing files. The generated `public/learn/stata/` directory is ignored by git. Pagefind indexes it as part of the website; it is retained in the Pages artifact, unlike separately published indexing-only spokes.
+`config/stataverse.json` pins the exact source commit. GitHub Actions checks out that commit under `.sources/stataverse`, installs its pinned dependencies, builds it, and packages the committed student-facing files. The build gate permits only known regeneration of `assets/js/legacy-vendor.js` and `assets/js/site.js`; it restores those generated outputs to the pinned commit before packaging, then rejects any dirty package. The public package therefore contains the reviewed commit’s bundles and keeps its source identity clean. The website's prebuild step verifies all package hashes and mounts only its student-facing files. The generated `public/learn/stata/` directory is ignored by git. Pagefind indexes it as part of the website; it is retained in the Pages artifact, unlike separately published indexing-only spokes.
 
 For local development, build a clean checkout of the pinned source, then run:
 

@@ -1,0 +1,20 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student handout · randomized assignment" description="Printable worksheet on intention-to-treat effects, incomplete compliance, and the Wald ratio." noindex section="practice">
+  <article class="ea-worksheet ea-prose">
+    <p class="ea-kicker">Causal inference practice · Set 02 · Student copy</p><h1>An offer is randomized. Take-up is not.</h1>
+    <p class="ea-lead">A job-training program assigns offers by lottery. Some selected workers do not enroll, and take-up depends partly on ability.</p>
+    <div class="worksheet-meta"><span>Name: ________________________</span><span>Date: ________________________</span><span>Course: _______________________</span></div>
+    <p><strong>Data:</strong> 300 original synthetic observations, seed 20919, CC0-1.0. Download <a href="/data/causal-practice/rct-incomplete-takeup-v1.csv">the CSV</a>; the <a href="/data/causal-practice/rct-incomplete-takeup-v1.json">manifest</a> records its generator and checksum.</p>
+    <p>Let <code>Z</code> denote randomized offer assignment and <code>D</code> treatment receipt. The outcome is generated as <code>Y = 10 + 4D + 2A + ε</code>. A person takes up the offer only if assigned and their latent compliance condition is met: <code>D = Z × C</code>, with <code>C = 1&#123;0.9A + η &gt; 0&#125;</code>. Offer assignment is independent of ability, η, ε, and potential outcomes. The CSV does not reveal <code>C</code> for controls.</p>
+    <h2>1. Identify the randomized contrast</h2><ol><li>Draw arrows among offer assignment, treatment received, ability, and outcome. Mark which variable was randomized and which can be selected.<div class="answer-space tall"></div></li><li>Define the intention-to-treat effect in words. What causal effect does it measure in this trial?<div class="answer-space"></div></li></ol>
+    <h2>2. Estimate offer, take-up, and outcome contrasts</h2><p>Open <a href="/learn/stata/Console/">browser STATAverse</a>, add the CSV, and run:</p><pre><code>regress outcome assigned
+regress received assigned
+regress outcome received</code></pre><table><thead><tr><th>Regression</th><th>Coefficient</th><th>Standard error</th></tr></thead><tbody><tr><th>Outcome on assigned</th><td></td><td></td></tr><tr><th>Received on assigned</th><td></td><td></td></tr><tr><th>Outcome on received</th><td></td><td></td></tr></tbody></table><ol><li>Compute the Wald ratio by dividing the assignment effect on the outcome by the assignment effect on treatment receipt. What does it estimate under the IV assumptions?<div class="answer-space"></div></li><li>Compare the randomized-offer estimate with the received-versus-not estimate. Explain which causal path makes the as-treated comparison misleading in this data-generating process.<div class="answer-space tall"></div></li></ol>
+    <h2>3. State the assumptions and target</h2><ol><li>Explain relevance, independence, exclusion, and monotonicity for this lottery. Identify which conditions are guaranteed by the random assignment and which concern how the offer changes outcomes and take-up.<div class="answer-space tall"></div></li><li>Why does the Wald ratio target compliers here, and how does that differ from the average effect for everyone eligible?<div class="answer-space"></div></li></ol>
+    <p class="smallprint">The Oregon Health Insurance Experiment is an applied randomized-lottery case. Its public-use data archive has terms that prohibit commercial use and require participant privacy protections; this exercise uses the original synthetic data instead. See the <a href="/data/causal-practice/rct-incomplete-takeup-v1.json">data manifest</a> and the <a href="/econometrics/practice/rct/">interactive set</a>.</p>
+    <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/rct/">Open interactive exercise</a> <a class="ea-button secondary" href="/data/causal-practice/rct-student-v1.pdf" download>Download student PDF</a></p>
+  </article>
+</Econometrics>

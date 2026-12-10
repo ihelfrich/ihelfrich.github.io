@@ -1,0 +1,83 @@
+{
+  "id": "did-parallel-trends-v1",
+  "title": "Two-period difference-in-differences: known-truth synthetic panel",
+  "class": "Original synthetic teaching data",
+  "license": "CC0-1.0",
+  "source": "scripts/causal-practice/build-did-data.mjs",
+  "generator": "outcome=10+2*unit_trait+post+treated*post*(tau+violation)+independent_error",
+  "parameters": {
+    "units": 160,
+    "tau": 2,
+    "violation": 0,
+    "seed": 1994
+  },
+  "identification": {
+    "estimand": "average treatment effect on treated in this synthetic two-period population",
+    "parallelTrends": true,
+    "anticipation": false,
+    "spillovers": false,
+    "compositionStable": true
+  },
+  "truth": {
+    "causalEffect": 2,
+    "parallelTrendViolation": 0,
+    "did": 2
+  },
+  "sampleSummary": {
+    "means": [
+      10.073915519900188,
+      11.09971078926463,
+      9.873228573591154,
+      12.988434119986731
+    ],
+    "did": 2.089410277031135,
+    "controlChange": 1.0257952693644423,
+    "treatedChange": 3.1152055463955772
+  },
+  "retrievalDate": "2026-12-10",
+  "observations": 640,
+  "variables": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "Synthetic unit identifier; each unit appears in both periods."
+    },
+    {
+      "name": "treated",
+      "type": "binary",
+      "description": "Treatment-group indicator, fixed at the unit level."
+    },
+    {
+      "name": "post",
+      "type": "binary",
+      "description": "Post-period indicator."
+    },
+    {
+      "name": "treated_post",
+      "type": "binary",
+      "description": "Interaction treated × post."
+    },
+    {
+      "name": "outcome",
+      "type": "continuous",
+      "description": "Synthetic outcome with group and time components plus independent error."
+    }
+  ],
+  "sha256": "c7332aebbb622174f2b5df09b6dcb9e8e83cb769a58d05c7a498f13aae6e416b",
+  "csv": "/data/causal-practice/did-parallel-trends-v1.csv",
+  "runtimeVerification": {
+    "product": "STATAverse browser Console preview",
+    "sourceCommit": "7f342244131c4d5f54834953e59dde8bf9bab70f",
+    "date": "2026-12-10",
+    "commands": [
+      "regress outcome treated post treated_post"
+    ],
+    "results": [
+      {
+        "coefficient": 2.08941,
+        "standardError": 0.3491763,
+        "observations": 640
+      }
+    ]
+  }
+}

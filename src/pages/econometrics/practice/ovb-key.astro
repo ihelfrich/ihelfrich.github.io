@@ -1,0 +1,29 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · omitted-variable bias" description="Instructor solution and derivation for the omitted-variable bias practice set." noindex section="practice">
+  <article class="ea-worksheet ea-prose">
+    <p class="ea-kicker">Causal inference practice · Set 01 · Worked key</p>
+    <h1>Omitted-variable bias: solution</h1>
+    <p class="ea-lead">The regression that omits ability combines the causal effect of training with the association between training and ability.</p>
+    <div class="worksheet-meta"><span>Population effect: τ = 2</span><span>Omitted-cause effect: γ = 2</span><span>Correlation: ρ = 0.60</span></div>
+    <h2>1. Causal graph and estimand</h2>
+    <p>The graph has ability pointing to training, ability pointing to output, and training pointing to output. Omitting ability leaves the backdoor path training ← ability → output open. Under the stated generator, controlling for ability blocks that path, and the training coefficient targets the structural causal effect τ = 2.</p>
+    <h2>2. Derive the omitted-regression slope</h2>
+    <p>The outcome equation is <code>Y = τX + γU + ε</code>. In the population linear projection of Y on an intercept and X, the slope is <code>Cov(X,Y)/Var(X)</code>. Substituting the outcome equation gives <code>τ + γ Cov(X,U)/Var(X) + Cov(X,ε)/Var(X)</code>. The final term is zero because ε is independent of X. Here X = ρU + √(1 − ρ²)v, with U and v independent standard normals. Thus <code>Var(X) = ρ² + (1 − ρ²) = 1</code> and <code>Cov(X,U) = ρ</code>. The omitted-regression population slope is therefore <code>τ + γρ = 2 + 2(0.60) = 3.20</code>; the population bias is 1.20.</p>
+    <h2>3. Baseline sample check</h2>
+    <p>With the fixed seed and 180 generated observations, the baseline CSV yields these values up to the eight-decimal precision in the file:</p>
+    <table><thead><tr><th>Model</th><th>Training slope</th><th>Conventional SE</th><th>Approx. 95% interval</th></tr></thead><tbody><tr><th>Omit ability</th><td>3.0254</td><td>0.1282</td><td>[2.7742, 3.2766]</td></tr><tr><th>Control for ability</th><td>1.9663</td><td>0.0863</td><td>[1.7971, 2.1355]</td></tr></tbody></table>
+    <p>The sample omitted slope is below its population value 3.20 because this sample's covariances differ from their population values. The adjusted slope is close to 2; its remaining difference is finite-sample estimation error. These two mechanisms should not be merged: population omitted-variable bias persists as sample size grows, while sampling error shrinks under regularity conditions.</p>
+    <h2>4. Sign and failure cases</h2>
+    <p>The population bias has the sign of γρ. If ability raises output (γ &gt; 0) and more able workers are more likely to receive training (ρ &gt; 0), the omitted slope is too high. Reversing either relationship makes the bias negative; reversing both makes it positive. Setting either ingredient to zero eliminates this particular population bias, though a finite-sample slope can still differ from τ.</p>
+    <p>The adjusted result relies on a correctly measured pre-treatment confounder and the model's conditional exogeneity. A noisy proxy may leave residual confounding. A mediator can block part of the total effect, while conditioning on a collider can create an association; which controls are appropriate depends on the estimand and causal structure.</p>
+    <p>This experiment does not model reverse causality, treatment measurement error, endogenous selection, treatment-effect heterogeneity, or clustered errors. It does not establish that adding controls solves endogeneity in an empirical application.</p>
+    <h2>5. Stata commands</h2>
+    <pre><code>regress outcome treatment
+regress outcome treatment ability</code></pre>
+    <p class="smallprint">The displayed 95% intervals use 1.96 times the conventional homoskedastic OLS standard error. The exact small-sample t critical value differs slightly. This generator has constant-variance independent errors; empirical applications may require a different variance estimator and design-specific inference.</p>
+    <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/ovb/">Return to interactive exercise</a> <a class="ea-button secondary" href="/data/causal-practice/ovb-key-v1.pdf" download>Download instructor key PDF</a></p>
+  </article>
+</Econometrics>
