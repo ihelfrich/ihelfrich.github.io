@@ -115,6 +115,14 @@ export const STANDALONE_ROUTES = Object.freeze([
   "/econometrics/teach/",
   "/econometrics/edition/",
   "/econometrics/measurement/",
+  // Causal Practice: short, indexable investigations beside the theory chapters.
+  "/econometrics/practice/",
+  "/econometrics/practice/ovb/",
+  "/econometrics/practice/rct/",
+  "/econometrics/practice/did/",
+  "/econometrics/practice/rdd/",
+  "/econometrics/practice/dpep-india/",
+  "/econometrics/practice/reverse/",
   // Time-Series Econometrics: the landing page and its static companions. The fifteen chapters and
   // fifteen lecture summaries are added from their sources in src/pages/sitemap.xml.js.
   "/time-series/",

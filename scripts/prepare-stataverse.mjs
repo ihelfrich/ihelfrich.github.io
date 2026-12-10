@@ -86,7 +86,7 @@ export function integrateHtml(html, relative, entries = []) {
     const target = experiments[relative], key = ["first","identification"].includes(target) ? "trail" : "lab";
     html = html.replace("</main>", `<p class="sv-directory"><a href="/teaching/flubber/?${key}=${target}#fl-studio">Try this in Probability Flubber →</a></p></main>`);
   }
-  if (relative === "Console/index.html") html = html.replace("</body>", `<script type="module" src="${release.base}assets/js/flubber-import.js"></script></body>`);
+  if (relative === "Console/index.html") html = html.replace("</body>", `<script type="module" src="${release.base}assets/js/flubber-import.js"></script><script type="module" src="/causal-practice-import.js"></script></body>`);
   return html;
 }
 export async function validatePackage({ packageDir, allowDirty = false } = {}) {

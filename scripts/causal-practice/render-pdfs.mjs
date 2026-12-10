@@ -1,0 +1,36 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const base = process.env.CAUSAL_PRACTICE_PREVIEW || 'http://127.0.0.1:4321';
+const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const browser = await chromium.launch({ executablePath, headless: true });
+try {
+  for (const [route, name] of [
+    ['/econometrics/practice/ovb-handout/', 'ovb-student-v1.pdf'],
+    ['/econometrics/practice/ovb-key/', 'ovb-key-v1.pdf'],
+    ['/econometrics/practice/rct-handout/', 'rct-student-v1.pdf'],
+    ['/econometrics/practice/rct-key/', 'rct-key-v1.pdf'],
+    ['/econometrics/practice/did-handout/', 'did-student-v1.pdf'],
+    ['/econometrics/practice/did-key/', 'did-key-v1.pdf'],
+    ['/econometrics/practice/rdd-handout/', 'rdd-student-v1.pdf'],
+    ['/econometrics/practice/rdd-key/', 'rdd-key-v1.pdf'],
+    ['/econometrics/practice/dpep-handout/', 'dpep-student-v1.pdf'],
+    ['/econometrics/practice/dpep-key/', 'dpep-key-v1.pdf'],
+    ['/econometrics/practice/reverse-handout/', 'reverse-student-v1.pdf'],
+    ['/econometrics/practice/reverse-key/', 'reverse-key-v1.pdf'],
+  ]) {
+    const page = await browser.newPage();
+    await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
+    await page.emulateMedia({ media: 'print' });
+    const target = path.join(root, 'public/data/causal-practice', name);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await page.pdf({ path: target, format: 'Letter', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false });
+    console.log(`${route} -> ${target}`);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,41 @@
+{
+  "id": "reverse-causality-v1",
+  "title": "Simultaneous causality and instrumental variables: known-truth sample",
+  "version": "1.0",
+  "authors": [
+    "Ian Helfrich"
+  ],
+  "license": "CC0-1.0",
+  "source": "Original synthetic teaching data with a fully specified simultaneous structural system.",
+  "parameters": {
+    "n": 240,
+    "tau": 1.5,
+    "rho": 0.3,
+    "lambda": 0.8,
+    "seed": 77421
+  },
+  "population": {
+    "denominator": 0.55,
+    "structuralEffect": 1.5,
+    "reducedFormSlope": 2.181818181818182,
+    "firstStageSlope": 1.4545454545454546,
+    "waldRatio": 1.5
+  },
+  "samplePreview": {
+    "observations": 240,
+    "ols": 1.647322536437467,
+    "reducedForm": 2.0784479377438223,
+    "firstStage": 1.3305489538908304,
+    "wald": 1.5620980585990194
+  },
+  "variables": {
+    "id": "Synthetic row identifier",
+    "instrument": "Exogenous randomized instrument, independent of structural shocks",
+    "treatment": "Endogenous equilibrium treatment",
+    "outcome": "Equilibrium outcome"
+  },
+  "csv": "/data/causal-practice/reverse-causality-v1.csv",
+  "sha256": "1191cf8f0dbd50c28b326526c25c0f780f80187a1833d048548dc635263f3391",
+  "generator": "/src/lib/causal-practice/reverse.mjs",
+  "generated": "2026-12-10"
+}

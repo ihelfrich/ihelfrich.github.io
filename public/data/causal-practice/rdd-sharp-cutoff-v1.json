@@ -1,0 +1,89 @@
+{
+  "id": "rdd-sharp-cutoff-v1",
+  "title": "Sharp regression discontinuity: known-truth synthetic sample",
+  "class": "Original synthetic teaching data",
+  "license": "CC0-1.0",
+  "source": "scripts/causal-practice/build-rdd-data.mjs",
+  "generator": "running~Uniform(-1,1); treated=1[running>=0]; outcome=5+1.5*running+tau*treated+slopeChange*treated*running+independent_error",
+  "parameters": {
+    "n": 500,
+    "tau": 3,
+    "slopeChange": 0,
+    "seed": 2008
+  },
+  "identification": {
+    "estimand": "treatment effect at the cutoff",
+    "continuity": true,
+    "noPreciseManipulation": true,
+    "sharpAssignment": true,
+    "noSpillovers": true
+  },
+  "truth": {
+    "cutoffEffect": 3,
+    "slopeChange": 0
+  },
+  "sampleSummary": {
+    "n": 500,
+    "below": 273,
+    "above": 227,
+    "globalJump": 2.8816426805157462,
+    "localJump": 2.6489545059042934,
+    "leftSlope": 1.713263327198695,
+    "rightSlope": 1.4162836294615693
+  },
+  "retrievalDate": "2026-12-10",
+  "observations": 500,
+  "variables": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "Synthetic observation number."
+    },
+    {
+      "name": "running",
+      "type": "continuous",
+      "description": "Running variable centered at assignment cutoff zero."
+    },
+    {
+      "name": "treated",
+      "type": "binary",
+      "description": "Sharp assignment indicator 1[running >= 0]."
+    },
+    {
+      "name": "treated_running",
+      "type": "continuous",
+      "description": "Interaction of treatment indicator and running variable."
+    },
+    {
+      "name": "outcome",
+      "type": "continuous",
+      "description": "Synthetic outcome with a discontinuity at the cutoff."
+    }
+  ],
+  "sha256": "5b2f9dfb13cfc69f55e47d45f6e0ec4e3af4244b01ee9d8224acae92c8b79930",
+  "csv": "/data/causal-practice/rdd-sharp-cutoff-v1.csv",
+  "runtimeVerification": {
+    "product": "STATAverse browser Console preview",
+    "sourceCommit": "7f342244131c4d5f54834953e59dde8bf9bab70f",
+    "date": "2026-12-10",
+    "commands": [
+      "regress outcome treated running treated_running",
+      "regress outcome treated running treated_running if abs(running) <= 0.25"
+    ],
+    "results": [
+      {
+        "model": "global linear interaction",
+        "cutoffEffect": 2.881643,
+        "standardError": 0.1772204,
+        "interactionSlopeChange": -0.2969797
+      },
+      {
+        "model": "local linear within |running| <= 0.25",
+        "cutoffEffect": 2.648955,
+        "standardError": 0.3574529,
+        "interactionSlopeChange": 2.252508,
+        "interactionStandardError": 2.415019
+      }
+    ]
+  }
+}

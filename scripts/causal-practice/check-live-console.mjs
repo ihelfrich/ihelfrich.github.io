@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { DEFAULT_OVB, csvForOvb, generateOvbData, stataDoFile as ovbDoFile } from '../../src/lib/causal-practice/ovb.mjs';
+import { DEFAULT_RCT, csvForRct, generateRctData, stataDoFile as rctDoFile } from '../../src/lib/causal-practice/rct.mjs';
+import { DEFAULT_DID, csvForDid, generateDidData, stataDoFile as didDoFile } from '../../src/lib/causal-practice/did.mjs';
+import { DEFAULT_RDD, csvForRdd, generateRddData, stataDoFile as rddDoFile } from '../../src/lib/causal-practice/rdd.mjs';
+import { DEFAULT_REVERSE, csvForReverse, generateReverseData, stataDoFile as reverseDoFile } from '../../src/lib/causal-practice/reverse.mjs';
+
+const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
+const browser = await chromium.launch({ executablePath, headless: true });
+const results = [];
+try {
+  const dpepText = await (await import('node:fs/promises')).readFile('public/data/causal-practice/dpep-india-district-v1.csv', 'utf8');
+  const [dpepHeader, ...dpepLines] = dpepText.trim().split('\n');
+  const dpepKeys = dpepHeader.split(',');
+  const dpepRaw = dpepLines.map(line => Object.fromEntries(line.split(',').map((v,i) => [dpepKeys[i], v === '' ? NaN : Number(v)])));
+  const cutoff = 129752482 / 330286606, bandwidth = 0.089;
+  const dpepSample = dpepRaw.filter(r => Number.isFinite(r.school_young_unweighted_mean) && Math.abs(r.running-cutoff) <= bandwidth);
+  const dpepCsv = ['id,running_centered,eligible,eligible_running,dpep,outcome,analysis_weight', ...dpepSample.map(r => { const x=r.running-cutoff, z=+(r.running<cutoff), w=r.school_young_weight*Math.max(0,1-Math.abs(x)/bandwidth); return [r.district_id,x.toFixed(8),z,(z*x).toFixed(8),r.dpep,r.school_young_mean.toFixed(8),w.toFixed(8)].join(','); })].join('\n')+'\n';
+  const dpepDo = `regress outcome eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\nregress dpep eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\n`;
+  const cases = [
+    { id: 'ovb', parameters: DEFAULT_OVB, rows: generateOvbData(), csv: csvForOvb(generateOvbData()), doFile: ovbDoFile(DEFAULT_OVB), commands: 2, expected: [/treatment\s+\|\s+3\.025407\s+\.1281573/, /treatment\s+\|\s+1\.966271\s+\.0863365/] },
+    { id: 'rct', parameters: DEFAULT_RCT, rows: generateRctData(), csv: csvForRct(generateRctData()), doFile: rctDoFile(DEFAULT_RCT), commands: 3, expected: [/assigned\s+\|\s+2\.169306\s+\.3505228/, /assigned\s+\|\s+\.5185185\s+\.0390286/, /received\s+\|\s+5\.57686\s+\.2957561/] },
+    { id: 'did', parameters: DEFAULT_DID, rows: generateDidData(), csv: csvForDid(generateDidData()), doFile: didDoFile(DEFAULT_DID), commands: 1, expected: [/treated_post\s+\|\s+2\.08941\s+\.3491763/] },
+    { id: 'rdd', parameters: DEFAULT_RDD, rows: generateRddData(), csv: csvForRdd(generateRddData()), doFile: rddDoFile(DEFAULT_RDD), commands: 2, expected: [/treated_ru~g\s+\|\s+2\.252508/] },
+    { id: 'dpep', parameters: { cutoff, bandwidth }, rows: dpepSample, csv: dpepCsv, doFile: dpepDo, commands: 2, expected: [/eligible\s+\|\s+\.0793945/, /eligible\s+\|\s+\.0803625/] },
+    { id: 'reverse', parameters: DEFAULT_REVERSE, rows: generateReverseData(), csv: csvForReverse(generateReverseData()), doFile: reverseDoFile(DEFAULT_REVERSE), commands: 3, expected: [/treatment\s+\|\s+1\.647323/, /instrument\s+\|\s+2\.078448/, /instrument\s+\|\s+1\.330549/] },
+  ];
+  for (const item of cases) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const transfer = { id: item.id, csvName: `${item.id}-practice.csv`, csv: item.csv, doName: `${item.id}-practice.do`, doFile: item.doFile, parameters: item.parameters };
+    await page.goto(consoleUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
+    const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
+    await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    await page.addScriptTag({ path: 'public/causal-practice-import.js' });
+    await page.getByRole('button', { name: 'Load this sample and do-file' }).click();
+    try { await page.waitForFunction(name => document.querySelector('#console-status')?.textContent?.includes(name), `${item.id}-practice.csv`, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
+    const memory = await page.locator('#console-memory').innerText();
+    assert.match(memory, new RegExp(`${item.rows.length} observations,`));
+    await page.locator('#console-run').click();
+    try { await page.waitForFunction(count => document.querySelector('#console-status')?.textContent?.includes(count===1?'Ran 1 command':`Ran ${count} commands`), item.commands, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failedRun: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), output: (await page.locator('#console-output').innerText().catch(() => 'missing')).slice(-800), errors })); throw error; }
+    const output = await page.locator('#console-output').innerText();
+    for (const pattern of item.expected) assert.match(output, pattern);
+    assert.deepEqual(errors, []);
+    results.push({ id: item.id, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
+    await context.close();
+  }
+  console.log(JSON.stringify({ result: 'passed', console: consoleUrl, cases: results }, null, 2));
+} finally {
+  await browser.close();
+}
