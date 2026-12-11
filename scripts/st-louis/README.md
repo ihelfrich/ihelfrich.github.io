@@ -2,6 +2,10 @@
 
 The secondary `/st-louis` route keeps open source geometry, optional captured imagery, observed weather and user-entered property scenarios distinguishable. `docs/st-louis-model-register.md` defines units, assumptions, missing-data behavior and non-claims. Official City parcel, zoning and public available-inventory snapshots have their own source and refresh contracts below; OSM footprints and authored facade detail do not replace them.
 
+## Static map tile transport
+
+The checked-in snapshots under `public/st-louis/**/tiles/*.json` remain ordinary JSON, with their source manifests and hashes unchanged. `npm run build:fast` compresses those built assets to `.json.gz`, rewrites manifest tile URLs, and checks the final site tree against GitHub Pages' 1 GB published-site limit. The City page's fetch adapter decodes same-origin `.json.gz` responses before existing readers parse them. Manifest `bytes` and `sha256` values continue to describe the decoded JSON payload; the compressed files are a transport optimization, not a new data vintage or schema. Keep the raw JSON snapshots for review and reproducible builds.
+
 ## Local photographic connection
 
 `npm run dev` copies the pinned Cesium static runtime and prebundles its lazy module. Open Explore → Photographic city and enter an authorized browser token in the masked field. Enable Google Photorealistic 3D Tiles in the ion account, grant `assets:read` and the selected asset, and include the exact preview origin when using allowed-URL restrictions. A custom asset must be a georeferenced, ready, textured 3D Tiles capture; its reset view uses the asset bounds.

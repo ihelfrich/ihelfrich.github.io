@@ -10,7 +10,7 @@ const normalized=x=>typeof x==='string'?x.normalize('NFKC').toLowerCase().trim()
 const validBounds=b=>Array.isArray(b)&&b.length===4&&b.every(finite)&&b[0]<b[2]&&b[1]<b[3]&&b[0]>=-180&&b[2]<=180&&b[1]>=-90&&b[3]<=90;
 const intersects=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
 const inside=(r,b)=>r.longitude>=b[0]&&r.longitude<=b[2]&&r.latitude>=b[1]&&r.latitude<=b[3];
-const path=p=>typeof p==='string'&&/^\/st-louis\/utilities\/[\w/.-]+\.json$/.test(p)&&!p.includes('..');
+const path=p=>typeof p==='string'&&/^\/st-louis\/utilities\/[\w/.-]+\.json(?:\.gz)?$/.test(p)&&!p.includes('..');
 const https=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}};
 const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(d)&&Number.isFinite(Date.parse(d));
 const aborted=signal=>{if(signal?.aborted)throw new DOMException('Aborted','AbortError');};

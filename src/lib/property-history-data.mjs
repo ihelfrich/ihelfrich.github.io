@@ -5,7 +5,7 @@ const located=r=>Number.isFinite(r.longitude)&&Number.isFinite(r.latitude);
 const day=value=>typeof value==='string'?value.slice(0,10):'';
 const validObservationTime=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(day(value)+'T00:00:00Z').toISOString().slice(0,10)===day(value);
 const inside=(r,b)=>!located(r)||r.longitude>=b[0]&&r.longitude<=b[2]&&r.latitude>=b[1]&&r.latitude<=b[3];
-const localURL=url=>typeof url==='string'&&/^\/st-louis\/(history|entities)\/[\w./-]+\.json$/.test(url)&&!url.includes('..');
+const localURL=url=>typeof url==='string'&&/^\/st-louis\/(history|entities)\/[\w./-]+\.json(?:\.gz)?$/.test(url)&&!url.includes('..');
 
 /** A bounded browser reader of immutable observation deltas. A baseline is
  * deliberately never downloaded here and never converted into acquisitions. */

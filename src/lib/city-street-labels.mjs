@@ -133,7 +133,7 @@ export function createStreetLabelLoader({ fetchImpl = globalThis.fetch, timeoutM
             try {
               let value = cache.get(tile.id);
               if (value) cache.delete(tile.id);
-              else value = normalizeLabels(await read(`${BASE}/tiles/${tile.id}.json`, signal));
+              else value = normalizeLabels(await read(`${BASE}/tiles/${tile.id}.json.gz`, signal));
               cache.set(tile.id, value);
               while (cache.size > cacheLimit) cache.delete(cache.keys().next().value);
               rows[index] = value;

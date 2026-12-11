@@ -1,3 +1,5 @@
+import { installCompressedCityJsonFetch } from "./compressed-json-fetch.mjs";
+installCompressedCityJsonFetch(window);
 import { createResidentPanel } from "./city-resident-panel.mjs";
 import { createProFormaPanel } from "./city-proforma-panel.mjs";
 import { createHomeSearchPanel } from "./city-home-search-panel.mjs";

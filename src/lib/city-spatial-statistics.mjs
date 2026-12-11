@@ -40,7 +40,7 @@ export function selectNeighborhoodTiles(manifest,{point,radiusMeters=250,maxTile
   const urls=new Set();
   const tiles=manifest.tiles.filter(tile=>{
     if (!validBounds(tile?.bounds)||typeof tile.url!=='string') throw new Error('Parcel manifest tile bounds are incomplete.');
-    if (!/^\/st-louis\/parcels\/tiles\/[A-Za-z0-9_-]+\.json$/.test(tile.url)) throw new Error('Only same-origin parcel geometry tiles are allowed.');
+    if (!/^\/st-louis\/parcels\/tiles\/[A-Za-z0-9_-]+\.json(?:\.gz)?$/.test(tile.url)) throw new Error('Only same-origin parcel geometry tiles are allowed.');
     if (urls.has(tile.url)) throw new Error('Duplicate tile identity in source manifest.'); urls.add(tile.url);
     return boundsIntersect(tile.bounds,point,radiusMeters);
   }).sort((a,b)=>order(a.url,b.url));
