@@ -1,0 +1,119 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
+---
+<Econometrics title="Quarter of birth, schooling, and weak instruments" description="Practice instrumental variables with Angrist and Krueger’s 1980 Census quarter-of-birth sample, a focused Table V replication, and weak-instrument diagnostics." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 13 · instrumental variables</p>
+    <h1>When does an instrument carry too little signal?</h1>
+    <p class="ea-lead">Angrist and Krueger used quarter of birth to study the return to schooling. In this 1980 Census sample, three common quarter indicators produce a first-stage F of 32.27, while quarter-by-birth-year instruments with age controls produce 1.61. The same large sample can therefore support very different first-stage strength under different instrument sets and controls.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/ak91-qob-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/econometrics/practice/ak91-qob-key/">Worked key</a>
+      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+    </div>
+    <p><a href={AK91_QOB_CSV} download>Download the 329,509-person sample</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Data provenance and codebook</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do" download>Anderson–Rubin candidate do-file</a></p>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The causal question</p>
+        <h2>What is the return to schooling?</h2>
+        <p>People who complete more schooling differ from people who leave sooner. Ability, family resources, health, and expected earnings can affect both schooling and wages, so an OLS comparison need not isolate the effect of another year of education.</p>
+        <div class="ea-equation">
+          <code>log weekly wageᵢ = α + β educationᵢ + birth-year effects + age controls + uᵢ</code>
+          <code>educationᵢ = birth-year effects + quarter-of-birth × birth-year instruments + age controls + vᵢ</code>
+          <small>In words: predict schooling from quarter-of-birth variation within birth-year groups, then relate wages to that predicted schooling while holding the specified controls fixed. β has a causal interpretation only under relevance, independence, exclusion, and the treatment-response assumptions appropriate to this multiple-instrument design.</small>
+        </div>
+        <p>Compulsory-schooling laws give the instrument its proposed mechanism: school-entry dates and minimum legal leaving ages can make quarter of birth affect how much school a person completes. First-stage strength depends on the instrument set and controls: the three common quarter indicators are much stronger than the quarter-by-birth-year directions in the age-adjusted specification. Quarter of birth is not a randomized assignment to education, and the exclusion argument must address seasonal birth patterns, family background, and other paths from birth timing to adult wages.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab ak91-lab" data-ak91-lab>
+        <header class="ea-lab-heading">
+          <div><h2>Follow the first stage across birth cohorts</h2><p>Each point is a mean calculated from the original individual-level sample.</p></div>
+          <span class="ea-live">1980 Census · 329,509 men</span>
+        </header>
+        <label class="ea-control ak91-year-control">Birth year highlighted in the plot <output data-ak-year>1930</output>
+          <input data-ak-year-slider type="range" min="30" max="39" step="1" value="30" aria-label="Birth year highlighted in the plot">
+        </label>
+        <figure class="ea-figure ak91-figure"><div data-ak-plot></div><figcaption>Average years of education by quarter of birth and birth year. The quarter-specific differences are the variation the proposed instruments use; the size and pattern of that variation can change across cohorts.</figcaption></figure>
+
+        <h3>Change the instrument specification</h3>
+        <div class="ea-actions ak91-model-controls" role="group" aria-label="Instrument specifications">
+          <button class="ea-button secondary" type="button" data-ak-model="common_quarter" aria-pressed="true">Three common quarter indicators</button>
+          <button class="ea-button secondary" type="button" data-ak-model="quarter_by_year" aria-pressed="false">Quarter × birth year</button>
+          <button class="ea-button secondary" type="button" data-ak-model="table_v_age_adjusted" aria-pressed="false">Table V age-adjusted model</button>
+        </div>
+        <p class="ea-small" data-ak-model-description aria-live="polite"></p>
+        <div class="ea-lab-readouts ak91-readouts">
+          <div>First-stage partial F<strong data-ak-f>…</strong><span data-ak-f-df>Excluded-instrument test</span></div>
+          <div>First-stage partial R²<strong data-ak-r2>…</strong><span>Added instrument variation after controls</span></div>
+          <div>Independent excluded directions<strong data-ak-instruments>…</strong><span>After collinearity with included controls</span></div>
+          <div>2SLS schooling coefficient<strong data-ak-iv>…</strong><span data-ak-iv-se>Conventional standard error</span></div>
+          <div>OLS schooling coefficient<strong data-ak-ols>…</strong><span data-ak-ols-se>Same outcome and included controls</span></div>
+        </div>
+        <p class="ea-ovb-feedback" data-ak-feedback role="status"></p>
+        <div class="ea-actions">
+          <button class="ea-button" type="button" data-ak-console>Load the full sample and commands in browser Stata ↗</button>
+        </div>
+        <label class="ak91-beta-control">Candidate return to schooling β₀ <output data-ak-beta>0.080</output>
+          <input data-ak-beta-slider type="range" min="-0.100" max="0.200" step="0.005" value="0.080" aria-label="Candidate return to schooling">
+        </label>
+        <button class="ea-button secondary" type="button" data-ak-ar-console>Load this candidate’s robust Anderson–Rubin test in browser Stata ↗</button>
+        <p class="ea-small" data-ak-status role="status">Preparing the 40 cohort-by-quarter summaries…</p>
+        <details>
+          <summary>What the Console commands estimate</summary>
+          <pre><code>generate ageqsq = ageq^2&#10;ivregress 2sls lwklywge i.yob c.ageq c.ageqsq (educ = ibn.yob#ib4.qob)&#10;estat firststage</code></pre>
+          <p>The 30 quarter-by-birth-year indicators are excluded instruments; birth-year and age terms are included exogenous regressors. The factor notation omits quarter 4 as the comparison category. The age-adjusted command reproduces the 1930–39 2SLS specification in the authors’ Table V program. Stata drops collinear instrument directions, so the effective excluded rank is smaller than the 30 written interactions.</p>
+          <p>The second Console handoff tests a candidate schooling coefficient with a heteroskedasticity-robust Anderson–Rubin procedure: regress <code>log wage − candidate × education</code> on the included controls and excluded instruments, then jointly test the excluded instruments. It remains informative when the first stage is weak, provided the instruments are valid. Repeat it at different candidate coefficients to trace a confidence set.</p>
+        </details>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Why weak instruments change the inference</h2>
+        <p>The first stage asks whether the excluded instruments explain education after the included controls have been removed. A small partial R² can matter even in a large sample. Here, adding cohort-specific quarter directions raises partial R² slightly but also increases the number of tested restrictions; with age controls, the effective first-stage F falls to 1.61. Weak first stages can pull 2SLS toward OLS in finite samples, while conventional Wald intervals may have poor size.</p>
+        <p>The first-stage F statistic is a diagnostic, not a universal pass/fail rule. Its interpretation depends on the number of excluded instruments, the covariance assumptions, the estimator, and which bias or test-size criterion matters. Read the weak-instrument critical values in <code>estat firststage</code> for the stated model, then compare with weak-instrument-robust inference. A robust variance estimator handles heteroskedasticity; it does not repair a weak first stage or an invalid instrument.</p>
+        <p>The interactive Anderson–Rubin task uses a robust joint test on the transformed outcome. It is weak-instrument robust under the null and instrument validity, but it cannot protect against a direct effect of birth quarter on wages or dependence between the instruments and structural wage determinants. The separate <a href="/learn/stata/Labs/IV/">STATAverse IV lab</a> uses synthetic known-truth data to show disconnected Anderson–Rubin sets and instrument-invalidity failures; those simulations are not estimates from the Census sample.</p>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Describe both stages</h2><p>Explain why education is endogenous, what quarter of birth predicts, and why the 2SLS coefficient can differ from the OLS coefficient.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Diagnose the first stage</h2><p>Compare the partial F and partial R² as the instrument set and age controls change. State what the sample size does and does not tell you about instrument strength.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Defend the estimand and inference</h2><p>Assess exclusion, treatment-effect heterogeneity, the consequences of many weak instruments, the overidentification test, and the robust Anderson–Rubin confidence set.</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Data and papers</h2>
+        <p>The hosted file is a focused derivative of <a href="https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive">Joshua Angrist’s MIT data archive</a>, which permits teaching and research use with attribution. The sample contains 329,509 men born in 1930–1939. The age variable is reconstructed from birth year and quarter and checked against the larger QOB archive for all 40 cells. The data manifest records both source and output checksums.</p>
+        <p>The exercise reproduces one age-adjusted 1930–39 specification from Angrist and Krueger’s Table V program; it is not a reproduction of the full article or all its tables. Compare the original <a href="https://doi.org/10.2307/2937954">Angrist and Krueger (1991)</a> with <a href="https://doi.org/10.1080/01621459.1995.10476536">Bound, Jaeger, and Baker (1995)</a>, who examined weak-instrument problems in this research tradition, and <a href="https://doi.org/10.2307/2171753">Staiger and Stock (1997)</a> on weak-IV asymptotics.</p>
+        <p><a href="/data/causal-practice/ak91-qob-1930-39-v1.csv" download>CSV</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Manifest</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/ak91-qob-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/ak91-qob-key-v1.pdf" download>Instructor key PDF</a></p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside">
+      <strong>13 / Weak instruments</strong>
+      <p>Unit: individual man</p><p>Outcome: log usual weekly wage</p><p>Endogenous regressor: education</p><p>Instrument: quarter of birth, interacted with birth year</p>
+      <p><a href="/econometrics/practice/ak91-qob-handout/">Open the worksheet</a></p>
+      <p><a href="/econometrics/practice/ak91-qob-key/">Open the worked key</a></p>
+      <p><a href="/learn/stata/Labs/IV/">Explore weak-IV and Anderson–Rubin simulations</a></p>
+    </aside>
+  </section>
+</Econometrics>
+
+<style>
+  .ak91-year-control{max-width:34rem;margin:1.25rem 0}
+  .ak91-year-control input{display:block;width:100%;margin-top:.5rem}
+  .ak91-beta-control{display:block;max-width:34rem;margin:1rem 0;font-weight:600}
+  .ak91-beta-control output{margin-left:.4rem;font-variant-numeric:tabular-nums}
+  .ak91-beta-control input{display:block;width:100%;margin-top:.5rem}
+  .ak91-figure [data-ak-plot]{width:100%;overflow-x:auto}
+  .ak91-figure svg{display:block;width:100%;min-width:34rem;height:auto}
+  .ak91-model-controls{margin:1.2rem 0;flex-wrap:wrap}
+  .ak91-readouts{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}
+</style>
+
+<script>
+  import { initAk91Qob } from '../../../scripts/causal-practice/ak91-qob.mjs';
+  initAk91Qob();
+</script>

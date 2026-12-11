@@ -1,0 +1,73 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · quarter of birth and weak instruments" description="A student worksheet on Angrist and Krueger’s quarter-of-birth IV design, first-stage strength, and weak-instrument-robust inference." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 13</p>
+  <h1>Student worksheet: when does the instrument have enough signal?</h1>
+  <p class="ea-lead">Use a 1980 Census sample of men born in 1930–1939 to study quarter of birth as an instrument for education in a wage equation.</p>
+  <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 329,509 men</span><span>Time: 45–60 minutes</span></div>
+  <p class="smallprint">Open the <a href="/econometrics/practice/ak91-qob/">interactive practice set</a>, then load its data and commands in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a> documents the MIT archive source and the age-variable reconstruction. The CSV and do-file can also be downloaded for native Stata.</p>
+
+  <h2>Write the model in words</h2>
+  <pre><code>log weekly wageᵢ = α + β educationᵢ + birth-year effects + age controls + uᵢ
+educationᵢ = birth-year effects + quarter-of-birth × birth-year instruments + age controls + vᵢ</code></pre>
+  <p>The outcome is the natural log of usual weekly wages. Education is completed years of schooling. The excluded instruments are indicators for quarter of birth 1–3 interacted with year of birth 1930–1939; quarter 4 is the comparison quarter. The age-adjusted specification also includes age in quarter-years and its square.</p>
+  <ol>
+    <li>In plain language, what part of schooling variation does the first stage use after the controls are held fixed?</li>
+    <li>Why might quarter of birth change completed schooling under compulsory-schooling laws?</li>
+    <li>What causal claim would β support if instrument relevance, independence, exclusion, and the treatment-response assumptions held?</li>
+    <li>Name two plausible paths from quarter of birth to adult wages that would violate exclusion.</li>
+  </ol><div class="answer-space"></div>
+
+  <h2>Compare three first stages</h2>
+  <p>Run each specification in the interactive set. Record the number of effective excluded-instrument directions, the first-stage partial F, and partial R². In the third model, include the age controls used in the authors’ Table V program.</p>
+  <table><thead><tr><th>Instrument specification</th><th>Excluded directions</th><th>Partial F</th><th>Partial R²</th><th>What variation identifies education?</th></tr></thead><tbody><tr><td>Three common quarter indicators</td><td></td><td></td><td></td><td></td></tr><tr><td>Quarter × birth year</td><td></td><td></td><td></td><td></td></tr><tr><td>Quarter × birth year with age controls</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <ol>
+    <li>Why can the partial F be small even though the dataset contains hundreds of thousands of men?</li>
+    <li>Why can adding more instruments reduce the partial F statistic?</li>
+    <li>How does the age-adjusted model change the first stage? Explain the relationship among age, birth year, and quarter of birth in this sample.</li>
+    <li>Why should the rule “F greater than 10” not be treated as a universal validity test?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Compare OLS and 2SLS</h2>
+  <p>For the age-adjusted model, report the OLS and 2SLS coefficients on education, their standard errors, and the conventional 95% confidence intervals.</p>
+  <table><thead><tr><th>Estimator</th><th>Education coefficient</th><th>Standard error</th><th>95% interval</th><th>What assumptions support its causal interpretation?</th></tr></thead><tbody><tr><td>OLS</td><td></td><td></td><td></td><td></td></tr><tr><td>2SLS</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <ol>
+    <li>Interpret the 2SLS coefficient in log points and approximate percent terms.</li>
+    <li>Does the difference between OLS and 2SLS prove that OLS is biased? Explain.</li>
+    <li>Does a large sample make a weak instrument strong? Separate sample size from the conditional variation in education supplied by the excluded instruments.</li>
+    <li>What could the 2SLS estimand represent if the effect of education varies across people and the instruments shift schooling for different groups?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Examine the identifying assumptions</h2>
+  <ol>
+    <li><strong>Relevance:</strong> What empirical evidence shows that quarter of birth predicts schooling conditional on the included controls?</li>
+    <li><strong>Independence:</strong> What must be true about quarter of birth and unobserved determinants of wages, conditional on the controls?</li>
+    <li><strong>Exclusion:</strong> Why must quarter of birth affect wages only through completed education?</li>
+    <li><strong>Overidentification:</strong> If <code>estat overid</code> rejects, what does that say about the maintained restrictions? If it does not reject, what does it leave unresolved?</li>
+    <li>Why does a heteroskedasticity-robust standard error not solve weak-instrument bias or invalid exclusion?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Graduate and PhD extension: Anderson–Rubin inference</h2>
+  <p>Test a candidate return of 0.08 log points per year of education. The procedure transforms the outcome by subtracting the candidate coefficient times education, then tests whether the excluded instruments jointly predict that transformed outcome after the controls.</p>
+  <pre><code>generate double ageq_centered = ageq - 45
+generate double ageq_centered_sq = ageq_centered^2
+generate double y_beta_0_08 = lwklywge - (0.08)*educ
+regress y_beta_0_08 i.yob c.ageq_centered c.ageq_centered_sq ibn.yob#ib4.qob, vce(robust)
+testparm ibn.yob#ib4.qob</code></pre>
+  <p>Centering age at 45 preserves the age and age-squared control space while improving numerical conditioning.</p>
+  <ol>
+    <li>Record the joint-test statistic and p-value. Does the test reject the candidate coefficient at 5%?</li>
+    <li>Repeat for two other candidate coefficients. Sketch the set of values not rejected.</li>
+    <li>Why is this test robust to weak identification? Which validity assumptions does it still need?</li>
+    <li>Compare this confidence set with the conventional 2SLS Wald interval. What information does each use?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Research sources and files</h2>
+  <p>The dataset is a focused derivative of the <a href="https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive">Angrist Data Archive</a> and reproduces one age-adjusted 1930–39 specification from the authors’ Table V program. It does not reproduce the full paper. Read <a href="https://doi.org/10.2307/2937954">Angrist and Krueger (1991)</a>, <a href="https://doi.org/10.1080/01621459.1995.10476536">Bound, Jaeger, and Baker (1995)</a>, and <a href="https://doi.org/10.2307/2171753">Staiger and Stock (1997)</a>.</p>
+  <p>Download the <a href="/data/causal-practice/ak91-qob-1930-39-v1.csv">CSV</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.do">Stata do-file</a>, <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do">Anderson–Rubin candidate do-file</a>, or <a href="/data/causal-practice/ak91-qob-student-v1.pdf">worksheet PDF</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/ak91-qob/">Interactive set</a></p>
+</article>
+</Econometrics>

@@ -1,0 +1,66 @@
+{
+  "n": 329509,
+  "sample": "1980 Census men born 1930–1939",
+  "ageq_definition": "80 - yob - 0.25 * (qob - 1)",
+  "source": {
+    "archive_url": "https://economics.mit.edu/sites/default/files/publications/asciiqob.zip",
+    "archive_sha256": "0b6c505e52fd6c9f6194c356c91688acf2f8937b5023a84e754e942c9a2f2dcc",
+    "extracted_text_sha256": "20f89ff7b9c368a91c7b1924e4ac3fdea337d85a7040394d33362e3f2467610a"
+  },
+  "models": {
+    "common_quarter": {
+      "label": "Three common quarter-of-birth indicators; birth-year effects",
+      "excluded_instruments": 3,
+      "first_stage": {
+        "F": 32.269176784216825,
+        "partial_r2": 0.00029371857680400186,
+        "excluded_df": 3,
+        "denominator_df": 329496
+      },
+      "iv": {
+        "estimate": 0.10525237815430323,
+        "se": 0.020083400708168525
+      },
+      "ols": {
+        "estimate": 0.071081045828951805,
+        "se": 0.00033900670357151375
+      }
+    },
+    "quarter_by_year": {
+      "label": "Thirty quarter-by-birth-year interactions; birth-year effects",
+      "excluded_instruments": 30,
+      "first_stage": {
+        "F": 4.9070689025295664,
+        "partial_r2": 0.00044661658524833053,
+        "excluded_df": 30,
+        "denominator_df": 329469
+      },
+      "iv": {
+        "estimate": 0.089115456349865424,
+        "se": 0.016110087903954025
+      },
+      "ols": {
+        "estimate": 0.071081045828951805,
+        "se": 0.00033900670357151375
+      }
+    },
+    "table_v_age_adjusted": {
+      "label": "AK Table V age-adjusted 1930–39 specification",
+      "excluded_instruments": 30,
+      "first_stage": {
+        "F": 1.6135322839781707,
+        "partial_r2": 0.00013710761734643832,
+        "excluded_df": 28,
+        "denominator_df": 329469
+      },
+      "iv": {
+        "estimate": 0.075999581417130688,
+        "se": 0.02896561189643386
+      },
+      "ols": {
+        "estimate": 0.071073663236613627,
+        "se": 0.00033905827377338292
+      }
+    }
+  }
+}

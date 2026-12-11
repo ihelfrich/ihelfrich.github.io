@@ -1,0 +1,51 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · quarter-of-birth IV" description="Instructor key for the Angrist–Krueger quarter-of-birth weak-instrument exercise." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 13 · instructor key</p>
+  <h1>Worked key: quarter of birth and weak instruments</h1>
+  <p class="ea-lead">This exercise uses 329,509 men from the 1980 Census extract and reproduces one age-adjusted 1930–39 2SLS specification in the authors’ Table V program. The focused reproduction is not a replication of the full paper.</p>
+
+  <h2>Model and estimand</h2>
+  <pre><code>log weekly wageᵢ = α + β educationᵢ + birth-year effects + age controls + uᵢ
+educationᵢ = birth-year effects + quarter × birth-year instruments + age controls + vᵢ</code></pre>
+  <p>The instrument proposal uses compulsory-schooling rules: school-entry timing and legal minimum leaving ages may make quarter of birth shift completed schooling. The 2SLS coefficient is identified by schooling variation predicted by quarter-of-birth interactions after the included controls are partialled out. Under heterogeneous returns and multiple instruments, the estimand depends on the instrument-induced variation and weighting; it should not be labeled a generic population return or a single-instrument LATE without further assumptions.</p>
+  <p>Relevance is empirically weak in the age-adjusted specification. Independence requires birth quarter to be unrelated to unobserved wage determinants conditional on the controls. Exclusion requires birth quarter to affect adult wages through schooling alone. Seasonality in birth timing, family background, health, and other life-cycle pathways make those design assumptions substantive. A strong first stage would not establish independence or exclusion.</p>
+
+  <h2>First-stage results</h2>
+  <table><thead><tr><th>Excluded instruments and controls</th><th>Effective excluded df</th><th>Partial F</th><th>Partial R²</th><th>2SLS estimate (SE)</th></tr></thead><tbody>
+    <tr><td>Three common quarter indicators; birth-year effects</td><td>3</td><td>32.269</td><td>0.000294</td><td>0.10525 (0.02008)</td></tr>
+    <tr><td>Quarter × birth year; birth-year effects</td><td>30</td><td>4.907</td><td>0.000447</td><td>0.08912 (0.01611)</td></tr>
+    <tr><td>Quarter × birth year; birth-year effects, age, and age²</td><td>28</td><td>1.614</td><td>0.000137</td><td>0.07600 (0.02897)</td></tr>
+  </tbody></table>
+  <p>The last specification writes 30 quarter-by-birth-year interactions, but two excluded directions are collinear with the included controls in this sample, leaving 28 effective restrictions. The age-adjusted row matches the reported Table V 1930–39 estimate to the stated precision. The F statistic is a diagnostic for this first-stage design; “greater than 10” is not a universal test of instrument validity, bias, or confidence-interval coverage.</p>
+  <p>The sample size does not guarantee a strong first stage. The partial R² is the small share of residual schooling variation explained by the excluded instruments after controls. Adding many weak directions can raise the joint-test numerator degrees of freedom faster than the predictive signal, so the F statistic may fall even when partial R² changes only slightly.</p>
+
+  <h2>OLS and 2SLS comparison</h2>
+  <table><thead><tr><th>Estimator</th><th>Education coefficient</th><th>SE</th><th>Conventional 95% interval</th></tr></thead><tbody>
+    <tr><td>OLS</td><td>0.07107</td><td>0.000339</td><td>[0.07041, 0.07174]</td></tr>
+    <tr><td>2SLS</td><td>0.07600</td><td>0.02897</td><td>[0.01923, 0.13277]</td></tr>
+  </tbody></table>
+  <p>Because the outcome is log wages, a coefficient of 0.076 corresponds to about a 7.6% wage difference for one additional year using the log-point approximation; the exact exponential conversion is about 7.9%. This interpretation is causal only under the IV assumptions. The OLS and 2SLS point estimates differ by about 0.0049, but that difference alone does not establish that OLS is biased: sampling variation, weak-instrument behavior, distinct IV weighting, and violations of the identifying assumptions all matter.</p>
+
+  <h2>Anderson–Rubin test</h2>
+  <p>For a candidate return β₀, form <code>log wage − β₀ × education</code>, regress it on the included controls and excluded instruments, and jointly test the excluded-instrument coefficients. Under the null that β = β₀, instrument validity implies that the excluded instruments should not predict this transformed outcome conditional on the controls. This test remains valid under weak identification, with the stated covariance procedure and instrument validity.</p>
+  <pre><code>generate double ageq_centered = ageq - 45
+generate double ageq_centered_sq = ageq_centered^2
+generate double y_beta_0_08 = lwklywge - (0.08)*educ
+regress y_beta_0_08 i.yob c.ageq_centered c.ageq_centered_sq ibn.yob#ib4.qob, vce(robust)
+testparm ibn.yob#ib4.qob</code></pre>
+  <p>Centering age at 45 preserves the age and age-squared control space while improving numerical conditioning. In the browser Stata run, the 28-restriction test gives F(28, 329469) = 0.80 and p = 0.7606. At the 5% level this candidate is not rejected; that does not prove it is correct. Repeating the test over candidate values gives a weak-IV-robust confidence set, which can be wide, disconnected, or unbounded. Robust standard errors address heteroskedasticity in the test’s covariance estimate; they do not make invalid instruments valid.</p>
+
+  <h2>Overidentification and design critique</h2>
+  <p>An overidentification test assesses whether the instrument restrictions are jointly compatible with the maintained structural model under its assumptions. Rejection is evidence against at least one restriction or another maintained component. Nonrejection does not establish validity: instruments can share the same violation, and the test may have low power, especially with weak instruments.</p>
+  <p>The paper’s compulsory-schooling design asks whether quarter-of-birth differences in schooling arise from school-entry and minimum-leaving-age rules. A careful application should inspect cohort-specific first stages, the institutional rules in force, birth-season patterns, balance in predetermined characteristics, alternative age and cohort controls, and sensitivity to instrument sets. The individual records do not randomize birth quarter. Relevance is only one part of the causal argument.</p>
+
+  <h2>Sources and files</h2>
+  <p>The data are a documented derivative of the <a href="https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive">Angrist Data Archive</a>, which permits teaching and research use with attribution. The build script checks the official archive hash and the reconstructed age measure. Read <a href="https://doi.org/10.2307/2937954">Angrist and Krueger (1991)</a>, <a href="https://doi.org/10.1080/01621459.1995.10476536">Bound, Jaeger, and Baker (1995)</a>, and <a href="https://doi.org/10.2307/2171753">Staiger and Stock (1997)</a>. The manifest records exact file hashes and the scope of the focused reproduction.</p>
+  <p><a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Dataset manifest</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do" download>Anderson–Rubin candidate do-file</a> · <a href="/data/causal-practice/ak91-qob-key-v1.pdf" download>Instructor key PDF</a></p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/ak91-qob-handout/">Student worksheet</a> <a class="ea-button secondary" href="/econometrics/practice/ak91-qob/">Interactive set</a></p>
+</article>
+</Econometrics>

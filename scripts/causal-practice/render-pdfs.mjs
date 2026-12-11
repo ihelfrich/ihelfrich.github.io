@@ -31,6 +31,8 @@ const pdfs = [
   ['/econometrics/practice/dlr-minwage-key/', 'dlr-minwage-key-v1.pdf'],
   ['/econometrics/practice/bdm-inference-handout/', 'bdm-inference-student-v1.pdf'],
   ['/econometrics/practice/bdm-inference-key/', 'bdm-inference-key-v1.pdf'],
+  ['/econometrics/practice/ak91-qob-handout/', 'ak91-qob-student-v1.pdf'],
+  ['/econometrics/practice/ak91-qob-key/', 'ak91-qob-key-v1.pdf'],
 ];
 const selectedPdfs = requestedRoutes ? pdfs.filter(([route]) => requestedRoutes.includes(route)) : pdfs;
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
