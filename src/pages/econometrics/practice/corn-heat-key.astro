@@ -1,0 +1,48 @@
+---
+import '../../../styles/causal-practice.css';
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Worked key · corn heat panel" description="Worked estimates and causal interpretation for the ACDC corn-yield panel exercise." noindex section="practice">
+<article class="ea-worksheet ea-prose compact-worksheet">
+  <p class="ea-kicker">Causal inference practice · Set 22 · instructor key</p>
+  <h1>Did U.S. corn yields become less sensitive to extreme heat?</h1>
+  <p class="ea-lead">This key reports the full-source-data estimates, explains the county-panel estimand, and separates evidence about heat response from claims about adaptation.</p>
+  <h2>1. Data and pre-specified model</h2>
+  <p>The source extract contains 70,721 reported corn county-years from 1981–2015, 2,644 counties, and 41 states. The 501 reported zero yields are retained in the level-outcome analysis. The 4,768-row browser panel samples 180 counties reproducibly; county fixed effects drop five singleton counties in the interactive panel, leaving 4,763 observations for the browser-panel estimate.</p>
+  <p>The primary estimating equation is:</p>
+  <p><code>Yield<sub>ct</sub> = α<sub>c</sub> + λ<sub>t</sub> + β<sub>H</sub>H<sub>ct</sub> + β<sub>W</sub>W<sub>ct</sub> + γ<sub>1</sub>P<sub>ct</sub> + γ<sub>2</sub>P<sub>ct</sub><sup>2</sup> + δ<sub>H</sub>(H<sub>ct</sub> × Late<sub>t</sub>) + δ<sub>W</sub>(W<sub>ct</sub> × Late<sub>t</sub>) + ε<sub>ct</sub></code></p>
+  <p>The outcome is bushels per acre. H is estimated April–October exposure time at or above 29.5°C; W is exposure from 20.5°C to 29.5°C; P is precipitation in 100 mm units; and Late equals one in 1998–2015. County and year indicators are included. Standard errors are clustered by state. The main period split is the fixed midpoint of the 1981–2015 source period, not a date selected after searching for the largest change.</p>
+  <h2>2. Primary result</h2>
+  <table><thead><tr><th>Term</th><th>Estimate</th><th>State-clustered SE</th><th>Interpretation</th></tr></thead><tbody>
+    <tr><td>Hot exposure, 1981–1997</td><td>−0.9910</td><td>0.0873</td><td>Bushels per acre per added exposure day, relative to omitted cooler exposure</td></tr>
+    <tr><td>Change in hot slope, 1998–2015</td><td>−0.0310</td><td>0.0978</td><td>Difference between late and early slopes</td></tr>
+    <tr><td>Hot exposure, 1998–2015</td><td>−1.0219</td><td>0.0924</td><td>Sum of early slope and period interaction</td></tr>
+    <tr><td>Moderate exposure, 1981–1997</td><td>0.5433</td><td>0.0996</td><td>Bushels per acre per added exposure day in the 20.5–29.5°C range</td></tr>
+  </tbody></table>
+  <p>The period-interaction estimate has an approximate 95% state-clustered interval of [−0.223, 0.161]. It includes zero. The appropriate reading is that this specification does not detect a clear change in the high-heat slope at the chosen split. It does not show that heat is harmless, and it does not establish that farmers did or did not adapt.</p>
+  <p>Ten additional high-heat exposure days correspond to an estimated −9.91 bushels per acre in the early period and −10.22 in the later period. These are model-based changes over the observed support, holding the other regressors fixed. They are not automatically causal treatment effects. Since total bin exposure is about 213–214 days, the included hot and moderate days are interpreted relative to the omitted exposure below 20.5°C.</p>
+  <h2>3. Boundary sensitivity</h2>
+  <table><thead><tr><th>Hot boundary</th><th>Early hot slope</th><th>Change after 1998</th><th>Clustered SE of change</th><th>Reading</th></tr></thead><tbody>
+    <tr><td>28.5°C and above</td><td>−0.8096</td><td>−0.0113</td><td>0.0903</td><td>Negative slope; no clear period difference</td></tr>
+    <tr><td>29.5°C and above</td><td>−0.9910</td><td>−0.0310</td><td>0.0978</td><td>Primary specification; no clear period difference</td></tr>
+    <tr><td>30.5°C and above</td><td>−1.1478</td><td>−0.0613</td><td>0.1076</td><td>More extreme bin has a more negative slope; no clear period difference</td></tr>
+  </tbody></table>
+  <p>The negative high-heat slope persists across the nearby bins, but its magnitude depends on the boundary. The one-degree interval and the ACDC temperature-exposure construction do not identify an exact biological threshold. The boundary sensitivity is part of the result rather than a nuisance to suppress.</p>
+  <h2>4. Why the fixed effects matter</h2>
+  <p>County effects remove stable yield differences such as persistent soil, climate, and location. Year effects remove national shocks common to corn counties in each year, including broad changes in technology and output prices. The coefficient is identified by county-level changes in heat exposure relative to the same year’s common conditions. With no county effect, permanently warmer and cooler counties also identify the coefficient, so the regression answers a different question.</p>
+  <p>Year indicators make the main effect of Late collinear with the time effects. The interaction remains identified because the coefficient on heat exposure is allowed to differ across periods. The late slope is β<sub>H</sub> + δ<sub>H</sub>; δ<sub>H</sub> itself is not the late slope.</p>
+  <h2>5. Causal and inference limits</h2>
+  <p>Conditional weather-shock exogeneity would require that residual within-county variation in hot and moderate exposure be independent of unobserved yield determinants after the fixed effects and included precipitation terms. The dataset does not measure every relevant local weather condition or management decision. Precipitation adjustment does not control humidity, pests, irrigation, soil moisture, or county-specific shocks. Heat exposure is an estimated county-area average, and county crop reporting changes over time.</p>
+  <p>The primary full-sample regression has 41 state clusters. Cluster-robust inference can be sensitive to a limited number of clusters; a p-value does not resolve design uncertainty. The 1998 interaction is a period contrast, not a treatment assignment. Changes may reflect seed technology, irrigation, crop composition, reporting, climate variance, or other factors. A stronger adaptation study would measure management or technology and distinguish a change in the response function from changes in the distribution of weather.</p>
+  <h2>6. Positive-yield log sensitivity</h2>
+  <p>Restricting to positive reported yields and using log yield retains 70,149 observations after fixed-effect singleton removal. The early high-heat coefficient is −0.01154 log points per exposure day; its period interaction is 0.00088 (state-clustered SE 0.00097). This specification drops zero yields and changes the scale. It is a sensitivity check, not a substitute for the level-outcome result.</p>
+  <h2>References and files</h2>
+  <p>Yun, Seong Do, and Benjamin M. Gramig. 2017. <em>Agro-Climatic Data by County, 1981–2015</em>. Purdue University Research Repository, DOI <a href="https://doi.org/10.4231/R72F7KK2">10.4231/R72F7KK2</a>. Yun, Gramig, and Albrecht. 2019. “Agro-Climatic Data by County: A Spatially and Temporally Consistent U.S. Dataset for Agricultural Yields, Weather and Soils.” <em>Data</em> 4(2): 66. DOI <a href="https://doi.org/10.3390/data4020066">10.3390/data4020066</a>. Schlenker and Roberts. 2009. “Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change.” <em>PNAS</em> 106(37): 15594–15598. DOI <a href="https://doi.org/10.1073/pnas.0906865106">10.1073/pnas.0906865106</a>.</p>
+  <p><a href="/data/causal-practice/acdc-corn-heat-v1.csv">Browser panel CSV</a> · <a href="/data/causal-practice/acdc-corn-heat-full-v1.csv">Full source-derived extract</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.do">Stata do-file</a>.</p>
+</article>
+<style>
+  table { width:100%; border-collapse:collapse; margin-block:1rem; }
+  th,td { border:1px solid currentColor; padding:.45rem; text-align:left; }
+  @media print { .ea-worksheet { font-size:9pt; line-height:1.22; } .ea-worksheet p,.ea-worksheet li { orphans:3; widows:3; } .ea-worksheet h2 { break-after:avoid; } }
+</style>
+</Econometrics>

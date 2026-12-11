@@ -22,11 +22,11 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains twenty-one short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains twenty-two short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
-| Regression threats and adjustment | 01, 06, 07, 08 | Omitted-variable bias, simultaneous treatment, bad controls, and measurement error |
+| Regression threats and adjustment | 01, 06, 07, 08, 22 | Omitted-variable bias, simultaneous treatment, bad controls, measurement error, and nonlinear panel response |
 | Experiments and selection | 02, 09, 16, 18, 21 | Assignment versus take-up, attrition bounds, matching, few-cluster inference, and wage-sample selection |
 | DiD, timing, and policy panels | 03, 10, 11, 12, 19, 20 | Two-period DiD, staggered adoption, minimum-wage comparisons, serial-correlation inference, and absolute and relative trend sensitivity |
 | Threshold designs | 04, 05, 14 | Sharp/fuzzy RDD, bandwidth, real applications, and validity challenges |
@@ -43,14 +43,15 @@ Set 20, **How large could the post-treatment trend break be?**, uses an original
 
 Set 21, **Who is missing from the wage regression?**, uses an original teaching extract from the 2020–2024 ACS five-year Minnesota person PUMS. Students compare selected-worker OLS with Heckman’s two-step estimator and weighted full-information maximum likelihood, then vary age and challenge marriage as an exclusion from the wage equation. The data are cross-sectional survey microdata, not an experiment: the education coefficients describe conditional wage differences and do not identify causal returns to education. The supplied person weights combine ACS person weights with the browser subsample expansion factor; ACS replicate weights are not included, so reported uncertainty is not design-based ACS inference. The public Census catalog does not specify a separate data license, and the release makes no stronger license claim. Independent likelihood checks also find distinct converged modes for the weighted selection model, so the numerical maximum is sensitive to initialization and must be treated as a model-diagnostic result rather than a uniquely settled correction.
 
-## Next modules to research
+Set 22, **Did U.S. corn yields become less sensitive to extreme heat?**, is an original applied county-panel analysis of Yun and Gramig’s ACDC version 1.0. Its 70,721 county-years retain the source’s reported zeros and use one-degree April–October temperature-exposure bins, precipitation, county and year effects, and state-clustered inference. The pre-specified comparison allows the hot- and moderate-exposure slopes to differ after 1998. Across 28.5°C, 29.5°C, and 30.5°C boundaries, the high-heat slope is negative; the period interaction is imprecise and close to zero. The result does not identify farmer adaptation separately from technology, crop composition, or reporting. The browser panel is a deterministic 180-county teaching sample, and its estimates are not presented as national estimates. PURR and its bundled README state CC BY 3.0. This is a related empirical exercise, not a replication of Schlenker and Roberts (2009), whose weather construction and sample period differ.
 
-These are candidates, not findings or promises. Choose the next release only after checking the actual source data, target population, identification problem, and whether the browser Stata engine supports the required commands.
+## Future modules to research
 
-1. **A new applied study.** Select an original question only after an open-data audit. Separate descriptive evidence from identification, prerecord the analysis decisions in the release notes, report diagnostics and sensitivity analyses, and publish reproducible code and a claim-limited conclusion.
-2. **Deeper trend-sensitivity methods.** Extend Set 20 only when the event-study design has enough pre-periods and a reviewed implementation of the intended restriction and inference procedure; pair it with an applied case whose data rights permit redistribution or a reproducible remote load.
+Set 22 completes one source-data, rights, research-design, and Console-capability audit for an original applied study. Future releases still need their own audit of source data, target population, identification problem, reuse terms, and browser Stata commands; the candidates below are possibilities, not findings or promises.
 
-Other candidates include nonlinear functional form and extrapolation, unequal cluster sizes and few treated clusters in quasi-experiments, multiple testing, treatment-effect heterogeneity, and post-selection inference. They should enter the sequence when the existing course map reveals a real instructional gap and a suitable, teachable dataset is available.
+1. **Deeper trend-sensitivity methods.** Extend Set 20 only when the event-study design has enough pre-periods and a reviewed implementation of the intended restriction and inference procedure; pair it with an applied case whose data rights permit redistribution or a reproducible remote load.
+
+Other candidates include unequal cluster sizes and few treated clusters in quasi-experiments, multiple testing, treatment-effect heterogeneity, and post-selection inference. They should enter the sequence when the existing course map reveals a real instructional gap and a suitable, teachable dataset is available.
 
 ## Course paths
 

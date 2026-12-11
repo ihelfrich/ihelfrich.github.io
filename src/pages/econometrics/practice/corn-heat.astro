@@ -1,0 +1,87 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Did U.S. corn yields become less sensitive to extreme heat?" description="Use real county-year crop and weather data to study nonlinear heat responses, county and year fixed effects, period interactions, and the limits of an adaptation claim." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 22 · functional form and panel models</p>
+    <h1>Did U.S. corn yields become less sensitive to extreme heat?</h1>
+    <p class="ea-lead">A famous study found that corn yields respond nonlinearly to temperature. Here we use a different public county panel to ask whether the within-county relationship with very hot growing-season exposure changed after 1998.</p>
+    <p><a href="https://doi.org/10.1073/pnas.0906865106">Schlenker and Roberts (2009)</a> provide the research benchmark; this is an original teaching analysis of ACDC data, not a replication. About 45 minutes.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/corn-heat-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/acdc-corn-heat-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/corn-heat-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/acdc-corn-heat-key-v1.pdf" download>Download instructor key PDF</a>
+    </div>
+  </header>
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">Question, population, and estimand</p>
+        <h2>What happens to corn yields when exposure shifts into the hottest part of the season?</h2>
+        <p>Among U.S. counties with reported corn yields from 1981 through 2015, how is annual county yield related to growing-season exposure above 29.5°C, and did that relationship differ between 1981–1997 and 1998–2015? The outcome is reported bushels per acre. Exposure is an area-weighted county estimate from the April–October PRISM temperature distribution, not a thermometer reading on a single farm.</p>
+        <div class="ea-equation">
+          <code>Yield<sub>ct</sub> = α<sub>c</sub> + λ<sub>t</sub> + β<sub>H</sub>H<sub>ct</sub> + β<sub>W</sub>W<sub>ct</sub> + γ<sub>1</sub>P<sub>ct</sub> + γ<sub>2</sub>P<sub>ct</sub><sup>2</sup> + δ<sub>H</sub>(H<sub>ct</sub> × Late<sub>t</sub>) + δ<sub>W</sub>(W<sub>ct</sub> × Late<sub>t</sub>) + ε<sub>ct</sub></code>
+          <small>Here c is a county and t is a year. H is estimated exposure time at or above the selected heat boundary; W is exposure time from 20.5°C up to that boundary; P is April–October precipitation; and Late equals one from 1998 onward. County effects absorb permanent differences between counties. Year effects absorb shocks shared across counties in a year. The omitted temperature category is exposure below 20.5°C. Because the temperature-bin exposure totals are close to the same April–October season length, the heat coefficients describe shifts from that omitted cooler exposure category, conditional on the other included exposure and controls.</small>
+        </div>
+        <p>In words: start with each county’s usual yield and each year’s common conditions. Then allow moderate and very hot exposure, precipitation, and a curved precipitation relationship to move yield. The interaction asks whether the estimated hot-exposure slope changed in the later half of the sample.</p>
+        <p>A causal weather-shock reading requires that, after county and year effects and precipitation controls, remaining within-county heat deviations are unrelated to other yield shocks. That is an assumption, not a consequence of fixed effects. Heat may travel with humidity, pests, soil moisture, or local shocks. A period interaction describes a change in the reduced-form relationship; it cannot isolate farmer adaptation from technology, crop composition, or reporting changes.</p>
+      </section>
+      <section class="ea-lab ea-acdc-heat" data-acdc-corn-heat>
+        <header class="ea-lab-heading"><div><h2>Move the heat boundary and compare the panel models</h2><p>The ACDC heat intervals are one degree wide. The primary 29.5°C boundary groups intervals centered at 29.5°C and above, close to the approximately 29°C corn threshold reported by Schlenker and Roberts; neighboring boundaries show how bin definitions affect the estimated relationship.</p></div><span class="ea-live">Real county data · 1981–2015</span></header>
+        <div class="ea-controls">
+          <label class="ea-control">Boundary for the “hot” category
+            <select data-acdc-threshold><option value="28.5">28.5°C and above</option><option value="29.5" selected>29.5°C and above · primary</option><option value="30.5">30.5°C and above</option></select>
+          </label>
+          <label class="ea-control ea-acdc-toggle"><input type="checkbox" data-acdc-county-fe checked> Include county fixed effects</label>
+        </div>
+        <div class="ea-lab-readouts">
+          <div>County-years in this browser sample<strong data-acdc-n>Loading…</strong><span>State clusters: <span data-acdc-clusters>—</span></span></div>
+          <div>Hot-exposure slope, 1981–1997<strong data-acdc-early>Loading…</strong><span>Bushels per acre for one additional exposure day</span></div>
+          <div>Change in hot-exposure slope after 1998<strong data-acdc-change>Loading…</strong><span>Period interaction; a difference in slopes</span></div>
+          <div>Hot-exposure slope, 1998–2015<strong data-acdc-late>Loading…</strong><span>Early slope plus the period interaction</span></div>
+          <div>Moderate-exposure slope<strong data-acdc-warm>Loading…</strong><span>Early and later period estimates</span></div>
+        </div>
+        <figure class="ea-figure ea-acdc-figure"><div data-acdc-heat-chart><p>Loading county-year data…</p></div><figcaption>Raw mean yield by decile of high-heat exposure in the browser sample. These averages do not adjust for county or year effects; compare them with the regression readouts.</figcaption></figure>
+        <p class="ea-ovb-feedback" data-acdc-interpretation role="status"></p>
+        <p class="ea-small" data-acdc-model-note role="status"></p>
+        <p class="ea-acs-error" data-acdc-error role="status"></p>
+        <div class="ea-actions">
+          <button class="ea-button secondary" type="button" data-acdc-csv>Download browser panel CSV</button>
+          <button class="ea-button secondary" type="button" data-acdc-do>Download matching Stata do-file</button>
+          <button class="ea-button" type="button" data-acdc-console>Open this panel in browser Stata ↗</button>
+        </div>
+        <details>
+          <summary>Data, specification, commands, and limits</summary>
+          <p>The source is Yun and Gramig’s <a href="https://purr.purdue.edu/publications/2730/1">Agro-Climatic Data by County (ACDC), version 1.0</a>, distributed by Purdue University under <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>. We retain every county-year with a reported corn yield and complete April–October weather: 70,721 rows, 2,644 counties, and 41 states over 1981–2015. The 501 reported zero yields remain in the level-outcome analysis. A deterministic stratified sample of 180 counties (4,768 rows) is supplied to make the browser Console handoff fast; it is for practice and is not a probability-weighted national estimate.</p>
+          <pre><code>import delimited using "acdc-corn-heat-v1.csv", clear asdouble<br />isid county_fips year<br />generate hot_days = heat_29p5_30p5_days + heat_ge30p5_days<br />generate warm_days = heat_20p5_28p5_days + heat_28p5_29p5_days<br />generate precip_100 = precip_mm / 100<br />generate precip_100_sq = precip_100^2<br />areg corn_yield_bu_acre c.hot_days c.warm_days precip_100 precip_100_sq c.hot_days#i.late_period c.warm_days#i.late_period i.year, absorb(county_fips) vce(cluster state_fips)</code></pre>
+          <p>The source variables split estimated temperature exposure into one-degree intervals. The displayed boundary choices use bins centered at 29°C and 30°C to approximate adjacent thresholds; they do not reveal a precise biological breakpoint. The county sample has been selected by a reproducible county-level hash, with allocations approximately proportional to the source number of corn counties by state. Its estimates will differ from the full-source estimates.</p>
+          <p>The primary original analysis is pre-specified in the manifest: level yield, a fixed 1998 period split, county and year effects, hot and moderate exposure, quadratic precipitation controls, and state-clustered standard errors. In the full extract, the 29.5°C estimate for 1981–1997 is about −0.99 bushels per acre per added hot-exposure day; the estimated change after 1998 is about −0.03 (state-clustered SE about 0.10). The data do not show a clear attenuation at that split. This comparison does not identify adaptation as a separate mechanism.</p>
+          <p>Downloads: <a href="/data/causal-practice/acdc-corn-heat-v1.csv" download>4,768-row browser panel</a> · <a href="/data/causal-practice/acdc-corn-heat-full-v1.csv" download>full 70,721-row extract</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.do" download>default Stata do-file</a>.</p>
+          <p>Research references: <a href="https://doi.org/10.4231/R72F7KK2">Yun and Gramig (2017), ACDC data record</a>; <a href="https://doi.org/10.3390/data4020066">Yun, Gramig, and Albrecht (2019), dataset methods</a>; and <a href="https://doi.org/10.1073/pnas.0906865106">Schlenker and Roberts (2009), nonlinear U.S. crop-yield response</a>. The latter uses different years and a different fine-scale weather construction; this set does not claim to reproduce its estimates.</p>
+        </details>
+      </section>
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Translate the coefficient</h2><p>In plain language, what changes when the hot-exposure coefficient moves from one boundary to another? Why is the raw decile graph not the same as the county-fixed-effects estimate? Explain the 1998 interaction without calling it an adaptation effect.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Work through the panel model</h2><p>Derive the within-county identifying variation and interpret β<sub>H</sub> and δ<sub>H</sub>. Show how the omitted temperature-exposure category enters the interpretation when exposure-bin totals approximately sum to the growing-season length. Explain why year effects absorb the late-period main effect.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Audit the research design</h2><p>Assess conditional weather-shock exogeneity, the 41 state clusters, the bin approximation, changing corn-county composition, exposure measurement, and period-specific technology. Design a pre-specified robustness analysis that separates evidence about heat response from evidence about adaptation.</p></article>
+      </section>
+      <section class="ea-band ea-prose">
+        <h2>What the panel can say</h2>
+        <p>The original analysis estimates how county corn yields move with within-county changes in the distribution of growing-season heat, net of common year effects and precipitation controls. The main hot-bin estimate is negative across the three nearby threshold choices. The period interaction is close to zero relative to its uncertainty. This is evidence about a conditional historical relationship; it is not a forecast of future yields or an estimate of the causal effect of a farmer adaptation program.</p>
+        <p>Schlenker and Roberts (2009) use a longer historical panel and a different fine-scale weather construction to show a nonlinear crop-temperature relationship. ACDC’s public county dataset lets students inspect a related question with a reproducible, licensed extract, but the sample, temperature construction, and model here differ. Matching the broad shape does not validate either design by itself.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>22 / Functional form and panel models</strong><p>Population: contiguous U.S. counties reporting corn yields, 1981–2015</p><p>Outcome: annual corn yield, bushels per acre</p><p>Exposure: April–October county heat-distribution bins and precipitation</p><p>Contrast: within-county hot-exposure slope before and after 1998</p><p>Data: original applied analysis of CC BY 3.0 ACDC data</p><a href="/econometrics/practice/did-rm-sensitivity/">Compare period sensitivity with Set 20</a><a href="/econometrics/practice/measurement-error/">Consider exposure measurement in Set 08</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/acdc-corn-heat.mjs';</script>
+<style>
+  .ea-acdc-toggle { display:flex; align-items:center; gap:.6rem; }
+  .ea-acdc-toggle input { width:1.15rem; height:1.15rem; accent-color:var(--positive); }
+  .ea-acdc-figure svg { display:block; width:min(100%,44rem); height:auto; margin-inline:auto; }
+  .ea-acdc-figure circle { transition:cx .35s ease, cy .35s ease; }
+  .ea-acdc-heat .ea-lab-readouts { grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); }
+  .ea-acdc-heat [data-acdc-error] { color:var(--caution); font-weight:600; }
+</style>

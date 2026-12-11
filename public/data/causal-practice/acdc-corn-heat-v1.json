@@ -1,0 +1,340 @@
+{
+  "id": "acdc-corn-heat-v1",
+  "title": "Did U.S. corn yields become less sensitive to extreme heat?",
+  "version": "1.0.0",
+  "created": "2026-12-11",
+  "classification": "Original applied teaching analysis of public county-level data; not a replication.",
+  "source": {
+    "authors": [
+      "Seong Do Yun",
+      "Benjamin M. Gramig"
+    ],
+    "title": "Agro-Climatic Data by County, 1981-2015",
+    "publisher": "Purdue University Research Repository",
+    "doi": "10.4231/R72F7KK2",
+    "record": "https://purr.purdue.edu/publications/2730/1",
+    "archive_url": "https://purr.purdue.edu/publications/2730/serve/1?render=archive",
+    "archive_bytes": 92818398,
+    "archive_sha256": "3dd06ea6a68103f973e0243fcc871704d812a6837428900733616c8cbada3068",
+    "source_version": "1.0 / archived 2018-08-07",
+    "source_members_used": [
+      "Agro-Climatic Data by County/yielddata.csv",
+      "Agro-Climatic Data by County/gddAprOct.csv",
+      "Agro-Climatic Data by County/pptAprOct.csv"
+    ],
+    "source_members_available": [
+      "Agro-Climatic Data by County/gddAprOct.csv",
+      "Agro-Climatic Data by County/cntymap.zip",
+      "Agro-Climatic Data by County/gddMarAug.csv",
+      "Agro-Climatic Data by County/Manual_ACDCv1_20170814.pdf",
+      "Agro-Climatic Data by County/gridInfo.csv",
+      "Agro-Climatic Data by County/pptAprOct.csv",
+      "Agro-Climatic Data by County/pptMarAug.csv",
+      "Agro-Climatic Data by County/soil1992.csv",
+      "Agro-Climatic Data by County/soil2001.csv",
+      "Agro-Climatic Data by County/soil2006.csv",
+      "Agro-Climatic Data by County/soil2011.csv",
+      "Agro-Climatic Data by County/yielddata.csv"
+    ],
+    "retrieved": "2026-12-11",
+    "license": "Creative Commons Attribution 3.0 Unported (CC BY 3.0), confirmed on the PURR record and the bundled README. Attribute Yun and Gramig (2017) and DOI 10.4231/R72F7KK2.",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "related_data_paper": "Yun, Gramig, and Albrecht (2019), DOI 10.3390/data4020066. Its journal page was not directly fetchable by Spider; the archived full text and the official data repository were checked."
+  },
+  "population": "County-years in the contiguous United States with a reported corn yield and complete April-October ACDC weather variables, 1981-2015.",
+  "source_extract": {
+    "observations": 70721,
+    "counties": 2644,
+    "states": 41,
+    "years": [
+      1981,
+      2015
+    ],
+    "zero_yield_observations_retained": 501,
+    "log_yield_sensitivity_positive_yield_only": 70220,
+    "output": {
+      "file": "acdc-corn-heat-full-v1.csv",
+      "bytes": 8929364,
+      "sha256": "377e6406e5a3f43881b42f95ae30f328510aa44bccbec1a257077e8d6990d7dc"
+    }
+  },
+  "console_sample": {
+    "sampling": "Deterministic county-panel sample of 180 counties, allocated approximately proportional to the source number of corn-producing counties by state; every available year for selected counties is retained. County IDs are ranked by SHA-256('acdc-county-panel-v1:' + county FIPS).",
+    "counties": 180,
+    "observations": 4768,
+    "states": 41,
+    "output": {
+      "file": "acdc-corn-heat-v1.csv",
+      "bytes": 602141,
+      "sha256": "5cb24763c802b7db795602ac0643702c318d0d312d36f943983ff61ba7b9f3c2"
+    }
+  },
+  "source_row_accounting": {
+    "reported_zero_corn_yield_retained": 501,
+    "missing_corn_yield": 36599
+  },
+  "temperature_exposure_duration_diagnostic_days": {
+    "min": 212.7744764098259,
+    "max": 214.01079400042153,
+    "outside_200_to_230_days": 0,
+    "rule": "Diagnostic only; no otherwise complete county-year observation is dropped because of exposure duration."
+  },
+  "analysis": {
+    "question": "Did the within-county association between very hot growing-season exposure and corn yield differ between 1981-1997 and 1998-2015?",
+    "status": "Original applied analysis; estimates describe a conditional panel relationship. The period split does not identify adaptation separately.",
+    "outcome": "Annual corn yield in bushels per acre; reported zeros are retained.",
+    "primary_estimand": "Within-county change in reported corn yield associated with an additional ACDC estimated exposure day in the selected high-temperature interval, relative to omitted exposure below 20.5 C, conditional on moderate exposure, precipitation, county effects, and year effects.",
+    "period_contrast": "The high-heat slope difference between 1998-2015 and 1981-1997; the 1998 split was chosen as the midpoint boundary before fitting the full-sample analysis model. This is not an externally registered pre-analysis plan.",
+    "primary_formula": "Yield_ct = alpha_c + lambda_t + beta_H H_ct + beta_W W_ct + gamma_1 P_ct + gamma_2 P_ct^2 + delta_H (H_ct x Late_t) + delta_W (W_ct x Late_t) + epsilon_ct",
+    "primary_heat_definition": "H is the sum of exposure bins centered at 30 C or above, approximating exposure at or above 29.5 C. W sums bins centered at 21 C through 29 C (20.5-29.5 C). Adjacent sensitivity boundaries use bins centered at 29 C and 31 C. Bins are estimated exposure times, not station temperatures.",
+    "controls": "April-October precipitation divided by 100 and its square.",
+    "fixed_effects": [
+      "county",
+      "year"
+    ],
+    "inference": "Standard errors clustered by state (41 clusters) in R fixest and Stata browser Console. Finite-cluster inference remains a concern; the browser's interactive readout uses CR0 without finite-sample correction.",
+    "pre_estimation_note": "The outcome, heat bins, controls, fixed effects, 1998 split, and nearby cutoff sensitivities were fixed in the analysis code before the full-sample response regressions were run. No external registry preregistration was performed.",
+    "identification_assumption": "A causal weather-shock reading requires residual within-county heat deviations to be independent of other yield determinants conditional on county effects, year effects, and precipitation. Heat can covary with humidity, pests, irrigation, soil moisture, and local shocks; those are not all observed.",
+    "limitations": [
+      "The county panel is observational and the causal interpretation requires conditional weather-shock exogeneity.",
+      "Period interaction cannot separate adaptation from technology, crop composition, reporting, or other changing conditions.",
+      "Temperature is county-level area-weighted estimated exposure, not farm-level observed temperature.",
+      "Boundary cutoffs approximate the one-degree bins and do not establish a biological threshold.",
+      "The browser county-panel sample is deterministic and designed for Console performance; its estimates are not national probability-sample estimates.",
+      "Only 41 states contribute corn yields; conventional cluster-robust inference may be unreliable with a limited cluster count.",
+      "No weather-yield table is redistributed beyond the source-derived CSV; the original source bundle is linked and hashed."
+    ],
+    "full_sample_estimates": [
+      {
+        "specification": "primary_295",
+        "outcome": "corn_yield_bu_acre",
+        "n": 70654,
+        "counties": 2577,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -0.991,
+        "hot_se_1981_1997": 0.0873,
+        "hot_slope_change_1998_2015": -0.031,
+        "hot_change_se": 0.0978,
+        "hot_slope_1998_2015": -1.0219,
+        "hot_se_1998_2015": 0.0924,
+        "warm_slope_1981_1997": 0.5433,
+        "warm_slope_change_1998_2015": 0.0913,
+        "_row": "primary_295"
+      },
+      {
+        "specification": "lower_cut_285",
+        "outcome": "corn_yield_bu_acre",
+        "n": 70654,
+        "counties": 2577,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -0.8096,
+        "hot_se_1981_1997": 0.0699,
+        "hot_slope_change_1998_2015": -0.0113,
+        "hot_change_se": 0.0903,
+        "hot_slope_1998_2015": -0.8208,
+        "hot_se_1998_2015": 0.0852,
+        "warm_slope_1981_1997": 0.7499,
+        "warm_slope_change_1998_2015": 0.0911,
+        "_row": "lower_cut_285"
+      },
+      {
+        "specification": "upper_cut_305",
+        "outcome": "corn_yield_bu_acre",
+        "n": 70654,
+        "counties": 2577,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -1.1478,
+        "hot_se_1981_1997": 0.1112,
+        "hot_slope_change_1998_2015": -0.0613,
+        "hot_change_se": 0.1076,
+        "hot_slope_1998_2015": -1.2092,
+        "hot_se_1998_2015": 0.1069,
+        "warm_slope_1981_1997": 0.358,
+        "warm_slope_change_1998_2015": 0.0866,
+        "_row": "upper_cut_305"
+      },
+      {
+        "specification": "positive_yield_log",
+        "outcome": "ln_corn_yield",
+        "n": 70149,
+        "counties": 2556,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -0.0115,
+        "hot_se_1981_1997": 0.0011,
+        "hot_slope_change_1998_2015": 0.0009,
+        "hot_change_se": 0.001,
+        "hot_slope_1998_2015": -0.0107,
+        "hot_se_1998_2015": 0.0012,
+        "warm_slope_1981_1997": 0.0076,
+        "warm_slope_change_1998_2015": -0.0003,
+        "_row": "positive_yield_log"
+      },
+      {
+        "specification": "console_sample",
+        "outcome": "corn_yield_bu_acre",
+        "n": 4763,
+        "counties": 175,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -1.0001,
+        "hot_se_1981_1997": 0.1254,
+        "hot_slope_change_1998_2015": 0.0474,
+        "hot_change_se": 0.1569,
+        "hot_slope_1998_2015": -0.9527,
+        "hot_se_1998_2015": 0.1571,
+        "warm_slope_1981_1997": 0.6513,
+        "warm_slope_change_1998_2015": -0.0155,
+        "_row": "console_sample"
+      },
+      {
+        "specification": "balanced_counties",
+        "outcome": "corn_yield_bu_acre",
+        "n": 30520,
+        "counties": 872,
+        "state_clusters": 41,
+        "hot_slope_1981_1997": -1.2324,
+        "hot_se_1981_1997": 0.1111,
+        "hot_slope_change_1998_2015": -0.0988,
+        "hot_change_se": 0.1006,
+        "hot_slope_1998_2015": -1.3312,
+        "hot_se_1998_2015": 0.1099,
+        "warm_slope_1981_1997": 0.6788,
+        "warm_slope_change_1998_2015": -0.0694,
+        "_row": "balanced_counties"
+      }
+    ],
+    "model_fit_note": "R fixest drops 67 singleton county observations in the two-way fixed-effects regression; the primary model uses 70,654 of the 70,721 source-derived rows."
+  },
+  "transformations": [
+    "Join yielddata.csv, gddAprOct.csv, and pptAprOct.csv by source stco and year.",
+    "Drop source rows with missing year, missing corn yield, or missing April-October weather; retain reported zero corn yields.",
+    "Map source stco to county_fips and derive state_fips as integer(stco) // 1000.",
+    "Sum April-October heat exposure bins centered at 21-28 C, 29 C, 30 C, and 31-60 C into the four disclosed interval variables; retain the source exposure units (estimated exposure days).",
+    "Set late_period = 1 for 1998-2015 and 0 for 1981-1997.",
+    "Build a deterministic 180-county panel by SHA-256 county ranking and state-stratified allocations approximately proportional to the source corn-county counts; retain every eligible year in selected counties."
+  ],
+  "variables": [
+    {
+      "name": "county_fips",
+      "type": "integer",
+      "definition": "Source ACDC stco: state FIPS followed by county FIPS."
+    },
+    {
+      "name": "state_fips",
+      "type": "integer",
+      "definition": "First two FIPS digits, derived as floor(county_fips / 1000). Used for clustered inference."
+    },
+    {
+      "name": "year",
+      "type": "integer",
+      "definition": "Calendar year from 1981 through 2015."
+    },
+    {
+      "name": "corn_yield_bu_acre",
+      "type": "numeric",
+      "definition": "Reported USDA-NASS county corn yield in bushels per acre. The 501 source zero values are retained."
+    },
+    {
+      "name": "ln_corn_yield",
+      "type": "numeric or blank",
+      "definition": "Natural log of corn yield, defined only for positive-yield sensitivity models."
+    },
+    {
+      "name": "heat_20p5_28p5_days",
+      "type": "numeric",
+      "definition": "Sum of ACDC gddAprOct bins centered at 21 C through 28 C, approximately 20.5-28.5 C exposure."
+    },
+    {
+      "name": "heat_28p5_29p5_days",
+      "type": "numeric",
+      "definition": "ACDC gddAprOct bin centered at 29 C, approximately 28.5-29.5 C exposure."
+    },
+    {
+      "name": "heat_29p5_30p5_days",
+      "type": "numeric",
+      "definition": "ACDC gddAprOct bin centered at 30 C, approximately 29.5-30.5 C exposure."
+    },
+    {
+      "name": "heat_ge30p5_days",
+      "type": "numeric",
+      "definition": "Sum of ACDC bins centered at 31-60 C, approximately 30.5 C and higher."
+    },
+    {
+      "name": "precip_mm",
+      "type": "numeric",
+      "definition": "April-October total precipitation in millimeters."
+    },
+    {
+      "name": "late_period",
+      "type": "binary",
+      "definition": "1 for 1998-2015; 0 for 1981-1997."
+    }
+  ],
+  "files": {
+    "browser_csv": {
+      "path": "/public/data/causal-practice/acdc-corn-heat-v1.csv",
+      "bytes": 602141,
+      "sha256": "5cb24763c802b7db795602ac0643702c318d0d312d36f943983ff61ba7b9f3c2"
+    },
+    "full_csv": {
+      "path": "/public/data/causal-practice/acdc-corn-heat-full-v1.csv",
+      "bytes": 8929364,
+      "sha256": "377e6406e5a3f43881b42f95ae30f328510aa44bccbec1a257077e8d6990d7dc"
+    },
+    "stata_do_file": {
+      "path": "/public/data/causal-practice/acdc-corn-heat-v1.do",
+      "bytes": 1321,
+      "sha256": "a0d3d085ce01e74c99dc30651e3e32a899e5f31f16766432ced2a65cb5e19b66"
+    },
+    "extraction_script": {
+      "path": "/scripts/causal-practice/build-acdc-corn-heat-data.py",
+      "bytes": 10304,
+      "sha256": "b12b9abfd1b5ade9a93c1832a58f5317ca6fbd011f54c8b32cbe601d90a6cd0f"
+    },
+    "analysis_script": {
+      "path": "/scripts/causal-practice/analyze-acdc-corn-heat.R",
+      "bytes": 5859,
+      "sha256": "3f87fe7024453c0de53ff6b9694e642cb8869ee7e9b902bc9a60906bde59b3ee"
+    },
+    "manifest_script": {
+      "path": "/scripts/causal-practice/build-acdc-corn-heat-manifest.py",
+      "bytes": 13029,
+      "sha256": "59a3167fafa9ed3373c82b9f3abcdee86d7d9123180c30bec20463b8cd7d59cf"
+    },
+    "practice_set": "/econometrics/practice/corn-heat/",
+    "student_worksheet": "/econometrics/practice/corn-heat-handout/",
+    "worked_key": "/econometrics/practice/corn-heat-key/",
+    "student_pdf": "/data/causal-practice/acdc-corn-heat-student-v1.pdf",
+    "key_pdf": "/data/causal-practice/acdc-corn-heat-key-v1.pdf"
+  },
+  "reproducible_commands": [
+    "uv run --offline python scripts/causal-practice/build-acdc-corn-heat-data.py",
+    "Rscript scripts/causal-practice/analyze-acdc-corn-heat.R",
+    "uv run --offline python scripts/causal-practice/build-acdc-corn-heat-manifest.py"
+  ],
+  "runtime_verification": {
+    "status": "Executed in the built site preview; imported the hosted sample, ran the supplied do-file, and inspected the Stata output.",
+    "product": "STATAverse browser Console, pinned release 7f342244131c4d5f54834953e59dde8bf9bab70f",
+    "date": "2026-12-11",
+    "target_observations": 4768,
+    "commands": [
+      "import delimited using \"acdc-corn-heat-current.csv\", clear asdouble",
+      "isid county_fips year",
+      "areg corn_yield_bu_acre c.hot_days c.warm_days precip_100 precip_100_sq c.hot_days#i.late_period c.warm_days#i.late_period i.year, absorb(county_fips) vce(cluster state_fips)"
+    ],
+    "results": {
+      "observations": 4768,
+      "county_effects": 180,
+      "state_clusters": 41,
+      "hot_days_1981_1997": {
+        "estimate": -1.000103,
+        "clustered_se_cr1": 0.1278807
+      },
+      "hot_days_period_change": {
+        "estimate": 0.0473765,
+        "clustered_se_cr1": 0.159925
+      },
+      "interpretation": "The estimated hot-exposure slope is negative before 1998; the period interaction is imprecise. This comparison does not isolate farmer adaptation."
+    },
+    "cross_check": "The browser interaction's CR0 estimates on the same sample were -1.000 and 0.047; its state-cluster CR0 standard errors were 0.123 and 0.154. Stata's CR1 standard errors are slightly larger because of its finite-sample correction."
+  }
+}
