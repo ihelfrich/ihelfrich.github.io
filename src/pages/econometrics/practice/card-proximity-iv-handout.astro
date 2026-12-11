@@ -1,0 +1,74 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/card-proximity.css';
+---
+<Econometrics title="Student worksheet · Card college-proximity IV" description="Student questions on Card’s college-proximity instrument, the first stage, IV assumptions, local effects, and the published 2SLS specification." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 17</p>
+  <h1>Student worksheet: what does college proximity identify?</h1>
+  <p class="ea-lead">Use David Card’s author-hosted National Longitudinal Survey of Young Men extract to reconstruct a published return-to-schooling estimate and evaluate its design.</p>
+  <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 3,613 source rows; 3,010 wage-observed</span><span>Time: 45–60 minutes</span></div>
+  <p class="smallprint">Open the <a href="/econometrics/practice/card-proximity-iv/">interactive practice set</a>, then load the CSV and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/card-proximity-v1.json">manifest</a> records sample construction, source hashes, the author-readme citation discrepancy, and data-reuse limits. Use the separate <a href="/econometrics/practice/card-proximity-iv-key/">worked key</a> after attempting the questions.</p>
+
+  <h2>1. Name the variables and write the equation in words</h2>
+  <p>The outcome is <code>lwage76</code>, the author-file log of hourly wage in 1976. The endogenous regressor is <code>ed76</code>, completed schooling by 1976. The excluded instrument is <code>nearc4</code>, an indicator for growing up near an accredited four-year college in 1966.</p>
+  <pre><code>log hourly wage in 1976 = constant + return × schooling + experience terms + geography, demographic, and family controls + unobserved determinants of wages
+schooling = proximity-induced schooling variation + the same included controls + unobserved determinants of schooling</code></pre>
+  <ol><li>Write the single-endogenous-regressor IV estimate in words: which outcome shift is divided by which treatment shift?</li><li>Identify the units of the 2SLS coefficient. What units does the first-stage coefficient use? What units does the reduced-form coefficient use?</li><li>Why does estimating the wage equation by OLS not automatically identify a causal return to schooling?</li></ol>
+  <div class="answer-space"></div>
+
+  <h2>2. Audit the sample before estimating</h2>
+  <pre><code>import delimited using "card-proximity-v1.csv", clear asdouble
+count
+count if !missing(lwage76)
+summarize ed76 lwage76 nearc4 if !missing(lwage76)
+tabulate nearc4 if !missing(lwage76)</code></pre>
+  <ol><li>How many rows are in the author’s source file? How many have nonmissing 1976 log wages?</li><li>Why should the analysis sample be stated as a separate number from the full source-file count?</li><li>The source includes mean-imputed parental education and imputation indicators. Why does that matter for reproducing Card’s family-background controls?</li><li>Should the analysis automatically apply the NLS sampling weight? Find what the source and published specification say, then defend your choice.</li></ol>
+  <div class="answer-space"></div>
+
+  <h2>3. Estimate the first stage and reduced form</h2>
+  <p>Construct the conventional experience terms and family-background category indicators. The geography and demographic controls are <code>black smsa76r reg76r smsa66r reg662-reg669</code>. The extended family controls are <code>daded momed nodaded nomomed f1-f8 momdad14 sinmom14</code>, with family-education category 9 omitted.</p>
+  <pre><code>generate double exp76 = age76 - ed76 - 6
+generate double exp762 = exp76^2
+forvalues j = 1/8 &#123;
+    generate byte f`j' = famed == `j'
+&#125;
+local geography black smsa76r reg76r smsa66r reg662-reg669
+local family daded momed nodaded nomomed f1-f8 momdad14 sinmom14
+regress ed76 nearc4 exp76 exp762 `geography' `family' if !missing(lwage76)
+test nearc4
+regress lwage76 nearc4 exp76 exp762 `geography' `family' if !missing(lwage76)</code></pre>
+  <table><thead><tr><th>Regression</th><th>Coefficient on nearc4</th><th>Standard error</th><th>95% interval</th><th>Interpret in words</th></tr></thead><tbody><tr><td>First stage: outcome is ed76</td><td></td><td></td><td></td><td></td></tr><tr><td>Reduced form: outcome is lwage76</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <ol><li>Does nearc4 predict schooling after adjustment? Report the excluded-instrument test and explain what it does and does not establish.</li><li>Does nearc4 predict log wages after the same adjustment?</li><li>Divide the reduced-form coefficient by the first-stage coefficient. What estimate do you obtain? Show the arithmetic with units.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>4. Compare OLS, single-instrument 2SLS, and Card’s specification</h2>
+  <pre><code>regress lwage76 ed76 exp76 exp762 `geography' `family'
+ivregress 2sls lwage76 (ed76 = nearc4) exp76 exp762 `geography' `family'
+generate double age762 = age76^2
+ivregress 2sls lwage76 (ed76 exp76 exp762 = nearc4 age76 age762) `geography' `family'</code></pre>
+  <table><thead><tr><th>Estimator</th><th>Schooling coefficient</th><th>Standard error</th><th>95% interval</th><th>What variation identifies it?</th></tr></thead><tbody><tr><td>OLS</td><td></td><td></td><td></td><td></td></tr><tr><td>Panel A: one endogenous regressor</td><td></td><td></td><td></td><td></td></tr><tr><td>Card baseline: education and experience endogenous</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <ol><li>Which terms are endogenous in each IV model? Which variables serve as excluded instruments?</li><li>Why is experience mechanically linked to education in <code>exp76 = age76 - ed76 - 6</code>? What measurement-error concern follows?</li><li>Why does the Card baseline coefficient differ from the simple nearc4 Wald ratio?</li><li>Compare the standard errors and confidence intervals. Does the gap between OLS and 2SLS by itself prove that OLS is statistically distinguishable from IV?</li><li>Translate the Card baseline log-wage coefficient into an exact percentage change under its log-linear model. State why this remains an IV-dependent interpretation.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>5. Separate relevance from validity</h2>
+  <ol><li><strong>Relevance:</strong> What first-stage result supports it? Why is a strong first stage not a test of independence or exclusion?</li><li><strong>Independence:</strong> State the claim about potential schooling and wage outcomes that must hold conditional on the listed controls.</li><li><strong>Exclusion:</strong> Name at least three ways growing up near a college could affect adult wages without operating through completed schooling.</li><li><strong>Timing and sorting:</strong> Respondents were age 14–24 in 1966. Why could proximity be endogenous for some of them? What changes when the sample is restricted to ages 14–19, and what does that check leave unresolved?</li><li><strong>Selection:</strong> What assumption would be needed to generalize from the 3,010 respondents with observed wages to all original-cohort men?</li><li>Why does adding controls change the estimand and identifying variation as well as the standard error?</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>6. State the local-effect interpretation carefully</h2>
+  <p>Set the Card model beside a randomized encouragement experiment where assignment and take-up are both binary.</p>
+  <pre><code>Binary encouragement LATE = assignment effect on the outcome ÷ assignment effect on treatment take-up</code></pre>
+  <ol><li>List the conditions under which that Wald ratio identifies the average treatment effect for compliers.</li><li>Which part of Card’s design resembles encouragement? Since Card did not randomize proximity, what evidence would help defend the remaining IV assumptions?</li><li>Why does continuous years of schooling prevent you from repeating “this is the average effect for compliers” without further assumptions?</li><li>Describe what “local” should refer to in Card’s setting: population, schooling margin, and source of identifying variation.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Graduate and PhD extension</h2>
+  <ol><li>Derive the covariate-adjusted Wald ratio using the Frisch–Waugh–Lovell residualization of <code>nearc4</code>, schooling, and log wages.</li><li>Explain how the instrument-induced schooling margins may weight heterogeneous returns. What assumptions would support a weighted-average-response interpretation for continuous treatment?</li><li>Develop an exclusion diagnostic based on Card’s family-background heterogeneity argument. Which interaction could serve as an additional source of variation, and what new exclusion restriction does that require?</li><li>Construct a sensitivity analysis for a direct effect of proximity on log wages. State what quantity you vary and how the IV estimate changes when the exclusion restriction is relaxed.</li><li>Distinguish the local return in the historical male NLS cohort from an average return for all contemporary students. Which target-population bridge is absent?</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Research sources and files</h2>
+  <p>David Card, “Using Geographic Variation in College Proximity to Estimate the Return to Schooling,” NBER Working Paper 4483 (1993), published in 1995 in <i>Aspects of Labor Market Behaviour</i>. Card’s author data page and readme are linked in the <a href="/data/causal-practice/card-proximity-v1.json">manifest</a>. The readme identifies NBER Working Paper 4832; NBER’s catalogue shows 4832 is a different Card paper. The data page states no separate data-reuse license.</p>
+  <p>Download the <a href="/data/causal-practice/card-proximity-v1.csv">CSV</a>, <a href="/data/causal-practice/card-proximity-v1.json">manifest and codebook</a>, <a href="/data/causal-practice/card-proximity-v1.do">Stata do-file</a>, or <a href="/data/causal-practice/card-proximity-key-v1.pdf">worked key</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/card-proximity-iv/">Interactive practice set</a></p>
+</article>
+</Econometrics>

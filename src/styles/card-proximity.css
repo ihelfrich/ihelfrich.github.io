@@ -1,0 +1,36 @@
+.card-iv-equation { margin-block: 1.2rem; }
+.card-iv-lab { display: grid; gap: 1rem; }
+.card-iv-lab .ea-controls { padding: 1rem 1.5rem 0; }
+.card-iv-controls-note { margin: 0; color: var(--muted); font-size: .92rem; }
+.card-iv-readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card-iv-readouts > div { min-width: 0; }
+.card-iv-readouts strong { font-variant-numeric: tabular-nums; }
+.card-iv-readouts span { display: block; }
+.card-iv-missing { margin: 0 1.5rem; font-size: .9rem; }
+.card-iv-figure { margin: 0; }
+.card-iv-figure svg { display: block; width: 100%; height: auto; color: var(--ink); overflow: visible; }
+.card-iv-figure svg circle { transform-box: fill-box; transform-origin: center; animation: card-iv-point-enter .28s ease-out both; }
+.card-iv-figure svg text { fill: currentColor; font: 12px system-ui, sans-serif; }
+.card-iv-group-table { overflow-x: auto; }
+.card-iv-group-table table { width: 100%; border-collapse: collapse; }
+.card-iv-group-table caption { text-align: left; font-weight: 650; padding: .4rem 0; }
+.card-iv-group-table th, .card-iv-group-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); text-align: left; }
+.card-iv-group-table td { font-variant-numeric: tabular-nums; }
+.card-iv-logic { align-items: start; }
+.card-iv-logic { grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: 3%; }
+.card-iv-logic .ea-practice-main { display: grid; gap: 1.2rem; }
+.card-iv-logic figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.card-iv-logic figure svg text { fill: currentColor; font: 14px system-ui, sans-serif; }
+.card-iv-logic figure svg text[fill="var(--blue)"] { fill: var(--blue); }
+.card-iv-logic .ea-practice-aside { padding: 1rem; border-inline-start: 3px solid var(--p-neutral-85); }
+.card-iv-sources { margin-block: 1.25rem; }
+@keyframes card-iv-point-enter { from { opacity: .12; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 760px) {
+  .card-iv-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-iv-logic figure svg text { font-size: 11px; }
+}
+@media (max-width: 460px) {
+  .card-iv-readouts { grid-template-columns: 1fr; }
+  .card-iv-logic figure svg text { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .card-iv-figure svg circle { animation: none; } }

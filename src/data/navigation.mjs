@@ -133,6 +133,7 @@ export const STANDALONE_ROUTES = Object.freeze([
   "/econometrics/practice/lee08-close-elections/",
   "/econometrics/practice/prop99-synthetic-control/",
   "/econometrics/practice/nsw-matching/",
+  "/econometrics/practice/card-proximity-iv/",
   // Time-Series Econometrics: the landing page and its static companions. The fifteen chapters and
   // fifteen lecture summaries are added from their sources in src/pages/sitemap.xml.js.
   "/time-series/",
