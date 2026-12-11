@@ -96,7 +96,7 @@ export function createPropertyActivityData({ fetchImpl=(...args)=>fetch(...args)
   };
   function read(url) {
     if (disposed) return Promise.reject(new DOMException('Aborted','AbortError'));
-    if (!/^\/st-louis\/[a-zA-Z0-9_./-]+\.(?:json|geojson)$/.test(url) || url.includes('..')) return Promise.reject(Error('Activity source path is invalid.'));
+    if (!/^\/st-louis\/[a-zA-Z0-9_./-]+\.(?:json|geojson)(?:\.gz)?$/.test(url) || url.includes('..')) return Promise.reject(Error('Activity source path is invalid.'));
     if (cache.has(url)) {const value=cache.get(url);cache.delete(url);cache.set(url,value);return value.promise;}
     const controller=new AbortController();controllers.add(controller);let timer;
     const entry={bytes:0,promise:null};
@@ -172,7 +172,7 @@ export function createPropertyActivityData({ fetchImpl=(...args)=>fetch(...args)
   }
   async function ownership(manifest,options){
     const id='ownership-signals',sourceId='st-louis-county-business-name-indicators';
-    if(manifest.schema!=='ownership-signals-v1'||manifest.source?.id!==sourceId||!Array.isArray(manifest.tiles)||manifest.tiles.some(tile=>!validBounds(tile.bounds)||!Number.isSafeInteger(tile.count)||tile.count<0||!/^\/st-louis\/ownership-signals\/tiles\/[\w-]+\.json$/.test(tile.url)))throw Error('Ownership indicator source cannot be verified.');
+    if(manifest.schema!=='ownership-signals-v1'||manifest.source?.id!==sourceId||!Array.isArray(manifest.tiles)||manifest.tiles.some(tile=>!validBounds(tile.bounds)||!Number.isSafeInteger(tile.count)||tile.count<0||!/^\/st-louis\/ownership-signals\/tiles\/[\w-]+\.json(?:\.gz)?$/.test(tile.url)))throw Error('Ownership indicator source cannot be verified.');
     const tiles=manifest.tiles.filter(tile=>intersects(tile.bounds,options.bounds)),sourceCount=tiles.reduce((n,tile)=>n+tile.count,0),source=sourceInfo(manifest.source,manifest.retrievedAt);
     const sourceUnmappedCount=Number.isSafeInteger(manifest.unlocatedCount)?manifest.unlocatedCount:0;
     const coverage=getPropertyLayer(id).coverage+(sourceUnmappedCount?` ${sourceUnmappedCount.toLocaleString()} additional source records have no mapped coordinates and are outside these map counts.`:'');

@@ -93,8 +93,8 @@ export function createCountyPropertyRecords({fetchImpl=(...args)=>fetch(...args)
   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
   const [live,bills,history,examples,historyManifest,transfers,transferManifest]=await abortable(Promise.allSettled([
    json(countyRecordQuery(id),signal).then(payload=>normalizeCountyRecord(payload,{parcelId:id,retrievedAt:now()})),
-   shared('/st-louis/county-bills/index.json'),shared(`/st-louis/county-history/tiles/${id.slice(-2).toLowerCase()}.json`),shared('/st-louis/county-assessment-history/index.json'),shared('/st-louis/county-history/manifest.json'),
-   shared(`/st-louis/county-transfers-2025/tiles/${id.slice(-2).toLowerCase()}.json`),shared('/st-louis/county-transfers-2025/manifest.json')
+   shared('/st-louis/county-bills/index.json'),shared(`/st-louis/county-history/tiles/${id.slice(-2).toLowerCase()}.json.gz`),shared('/st-louis/county-assessment-history/index.json'),shared('/st-louis/county-history/manifest.json'),
+   shared(`/st-louis/county-transfers-2025/tiles/${id.slice(-2).toLowerCase()}.json.gz`),shared('/st-louis/county-transfers-2025/manifest.json')
   ]),signal);
   let bill=null,billStatus=bills.status==='rejected'?'unavailable':'not-imported';
   const billIndex=bills.status==='fulfilled'&&bills.value?.schema==='county-tax-bills-v1'?bills.value:null;

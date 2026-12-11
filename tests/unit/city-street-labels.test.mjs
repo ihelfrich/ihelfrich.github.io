@@ -42,13 +42,13 @@ test("detail requests contain no building payload and cached tiles avoid repeate
   assert.equal(result.status, "ready"); assert.equal(result.labels.length, 1);
   assert.equal(result.source.snapshot, "2026-09-07T20:21:20Z");
   await loader.load([1, 1, 1999, 1999]);
-  assert.deepEqual(urls, ["/st-louis/street-labels/manifest.json", "/st-louis/street-labels/tiles/0_0.json"]);
+  assert.deepEqual(urls, ["/st-louis/street-labels/manifest.json", "/st-louis/street-labels/tiles/0_0.json.gz"]);
 });
 
 test("tile failures preserve the independent successful labels with a partial status", async t => {
   const loader = createStreetLabelLoader({ fetchImpl: async url => {
     if (url.endsWith("manifest.json")) return json(manifest());
-    if (url.endsWith("1_0.json")) return new Response("unavailable", { status: 503 });
+    if (url.endsWith("1_0.json.gz")) return new Response("unavailable", { status: 503 });
     return json({ version: 1, labels: [anchor("good", 500, 500)] });
   } }); t.after(() => loader.dispose());
   const result = await loader.load([1, 1, 3999, 1999]);
@@ -98,7 +98,7 @@ test("cache admission evicts older tiles and limits network concurrency to four"
   } }); t.after(() => loader.dispose());
   await loader.load([1, 1, 11999, 1999]); assert.ok(maximum <= 4);
   await loader.load([1, 1, 1999, 1999]);
-  assert.equal(requests.filter(url => url.endsWith("0_0.json")).length, 2);
+  assert.equal(requests.filter(url => url.endsWith("0_0.json.gz")).length, 2);
 });
 
 function runtimeFixture(t, load) {

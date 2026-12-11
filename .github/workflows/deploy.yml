@@ -129,6 +129,8 @@ jobs:
         run: rm -rf dist/american-policy-atlas
       - name: Verify public discovery surfaces
         run: npm run check:discovery
+      - name: Enforce GitHub Pages published-site limit
+        run: node scripts/check-pages-size.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
