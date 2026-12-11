@@ -1,0 +1,91 @@
+{
+  "id": "attrition-lee-known-truth-v1",
+  "title": "Randomized assignment with outcome attrition",
+  "class": "Original synthetic teaching data",
+  "license": "CC0-1.0",
+  "generatedBy": "scripts/causal-practice/build-attrition-data.mjs",
+  "parameters": {
+    "n": 800,
+    "effect": 1,
+    "responseShift": 0.9,
+    "selection": 0.8,
+    "seed": 99117
+  },
+  "observations": 800,
+  "variables": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "Synthetic randomized-unit identifier."
+    },
+    {
+      "name": "assigned",
+      "type": "binary",
+      "description": "Random assignment; 1 means treatment assignment."
+    },
+    {
+      "name": "responded",
+      "type": "binary",
+      "description": "Outcome response indicator."
+    },
+    {
+      "name": "baseline_x",
+      "type": "continuous",
+      "description": "Observed pre-assignment covariate."
+    },
+    {
+      "name": "outcome",
+      "type": "continuous or missing",
+      "description": "Observed outcome; blank for nonresponders."
+    },
+    {
+      "name": "lee_lower_weight",
+      "type": "fractional",
+      "description": "Analysis weight for the lower Lee bound; design-specific exact fractional trimming weight."
+    },
+    {
+      "name": "lee_upper_weight",
+      "type": "fractional",
+      "description": "Analysis weight for the upper Lee bound; design-specific exact fractional trimming weight."
+    }
+  ],
+  "omittedFromCsv": [
+    "potential_outcomes",
+    "potential_response_indicators",
+    "response_propensities",
+    "random_number"
+  ],
+  "equations": {
+    "outcome0": "Y(0)=0.5X+epsilon",
+    "outcome1": "Y(1)=Y(0)+tau+0.35X",
+    "response0": "S(0)=1[U<logit^-1(0.3+lambda*Y(0))]",
+    "response1": "S(1)=1[U<logit^-1(0.3+delta+lambda*Y(0))]",
+    "assignment": "Z randomized independently of X, epsilon, and U"
+  },
+  "sensitivityModes": {
+    "balancedTurnover": "The browser sensitivity mode draws S(0) and S(1) independently with the same response probability conditional on Y(0). Aggregate response probabilities match, but individual-level monotonicity fails; Lee bounds are withheld."
+  },
+  "estimand": "Lee (2009) trimming bounds on the treatment effect for the always-observed principal stratum, under random assignment and monotone treatment effects on response. This is not the population ATE.",
+  "assumptions": [
+    "Random assignment",
+    "Outcome is observed only when responded=1",
+    "Monotonicity: assignment changes response in the same direction for every unit",
+    "The direction of monotonicity must be justified; a sample response-rate difference does not prove it"
+  ],
+  "baselineSample": {
+    "responseControl": 0.5644768856447688,
+    "responseTreatment": 0.7275064267352185,
+    "completerDifference": 0.8589422145924028,
+    "leeLower": 0.3895928172274857,
+    "leeUpper": 1.3092891392882497,
+    "knownSampleEffectAmongAlwaysObserved": 1.0515791671206822,
+    "stataDoFile": "* Attrition and Lee (2009) bounds; weights in this file implement exact fractional trimming\n* They are design-specific to this dataset and recompute when you download a new interactive draw.\ncount if assigned==0\ncount if assigned==1\ncount if assigned==0 & responded==1\ncount if assigned==1 & responded==1\nsummarize outcome if assigned==0 & responded==1\nsummarize outcome if assigned==1 & responded==1\nregress outcome assigned if responded==1, vce(robust)\n\nregress outcome assigned [aw=lee_lower_weight] if responded==1 & lee_lower_weight>0, vce(robust)\nregress outcome assigned [aw=lee_upper_weight] if responded==1 & lee_upper_weight>0, vce(robust)\n* These regression standard errors condition on the calculated weights.\n* Valid Lee-bound inference must account for estimated response rates and data-dependent trimming.\n"
+  },
+  "paperReading": {
+    "citation": "Lee (2009), Training, Wages, and Sample Selection: Estimating Sharp Bounds on Treatment Effects, Review of Economic Studies 76(3), 1071–1102",
+    "doi": "10.1111/j.1467-937x.2009.00536.x",
+    "note": "Design-reading exercise; the synthetic dataset does not reproduce the Job Corps analysis or its estimates."
+  },
+  "sha256": "87dd8a1d22e49512967f3de32525a6c348afc34698cc2af20abc5309a50e52be",
+  "csv": "/data/causal-practice/attrition-lee-known-truth-v1.csv"
+}
