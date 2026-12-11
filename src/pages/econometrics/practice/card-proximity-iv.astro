@@ -1,0 +1,74 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/card-proximity.css';
+---
+<Econometrics title="College proximity, schooling, and IV · Card" description="Reconstruct Card’s OLS and instrumental-variables estimates from the author-hosted NLS Young Men data. Distinguish a continuous-schooling IV response from binary-treatment LATE." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">17 / Instrumental variables · local effects · browser Stata</p>
+    <h1>What return does college proximity reveal?</h1>
+    <p class="ea-lead">People who complete more schooling also differ in family background, ability, location, and expected earnings. Card uses whether a young man grew up near a four-year college as a source of schooling variation, then asks how much the wage results change when that variation replaces the self-selected schooling comparison.</p>
+    <p><a href="https://www.nber.org/papers/w4483">Card, NBER Working Paper 4483</a> · published 1995 in <i>Aspects of Labor Market Behaviour</i> · 3,613 source records · 3,010 with 1976 log wages</p>
+    <div class="ea-actions"><a class="ea-button" href="/econometrics/practice/card-proximity-iv-handout/">Student worksheet</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-student-v1.pdf" download>Download worksheet PDF</a><a class="ea-button secondary" href="/econometrics/practice/card-proximity-iv-key/">Worked key</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-key-v1.pdf" download>Download key PDF</a></div>
+  </header>
+
+  <section class="ea-shell ea-practice-model card-iv-equation">
+    <p class="ea-kicker">The model, first in words</p>
+    <h2>Use the wage shift caused by proximity to isolate the schooling shift it produced</h2>
+    <div class="ea-equation">
+      <code>Wald return per schooling year = adjusted change in log wages for men who grew up near a four-year college ÷ adjusted change in schooling for those same men</code>
+      <code>In words: divide the earnings difference associated with growing up near a four-year college by the extra schooling associated with that proximity.</code>
+      <small>That ratio is the just-identified IV coefficient when schooling is the only endogenous regressor. It needs relevance, conditional independence, exclusion, and a defensible treatment-response interpretation. Proximity is a historical instrument, not a randomized assignment.</small>
+    </div>
+    <p>Card’s published baseline also treats experience and experience squared as endogenous because both are calculated using education. It instruments those terms with age and age squared. That larger 2SLS model is not the same as dividing one wage coefficient by one schooling coefficient; the interactive output shows both models.</p>
+  </section>
+
+  <section class="ea-shell ea-lab card-iv-lab" data-card-proximity-lab>
+    <header class="ea-lab-heading"><div><h2>Change the adjustment set</h2><p>Every estimate below is recomputed from the author’s CSV. The wage analysis uses the 3,010 respondents with nonmissing 1976 log wages.</p></div><span class="ea-live">Historical survey records · no random assignment</span></header>
+    <div class="ea-controls"><label class="ea-control" for="card-family-controls"><span>Included family-background controls</span><select id="card-family-controls" data-card-family><option value="yes" selected>Parental education, imputation flags, and family structure</option><option value="no">Geography and demographics only</option></select></label></div>
+    <p class="card-iv-controls-note" data-card-value="controls">Geography, demographics, and family background</p>
+
+    <div class="ea-lab-readouts card-iv-readouts">
+      <div>OLS<strong data-card-value="ols">Loading…</strong><span>Schooling coefficient (conventional SE)</span></div>
+      <div>Panel A: single-instrument IV<strong data-card-value="wald">Loading…</strong><span>Experience and its square treated as controls</span></div>
+      <div>Card’s published basic IV<strong data-card-value="card">Loading…</strong><span>Experience and its square also instrumented</span></div>
+      <div>First stage<strong data-card-value="first">Loading…</strong><span>Adjusted effect of nearc4 on years of schooling</span></div>
+      <div>Reduced form<strong data-card-value="reduced">Loading…</strong><span>Adjusted effect of nearc4 on 1976 log wages</span></div>
+      <div>Panel A Wald ratio<strong data-card-value="ratio">Loading…</strong><span>Reduced form divided by first stage</span></div>
+    </div>
+    <p class="card-iv-missing" data-card-status role="status" aria-live="polite">Loading the author-source data.</p>
+    <figure class="ea-figure card-iv-figure"><div data-card-coefficient-plot></div><figcaption>Conventional homoskedastic 95% confidence intervals. OLS, single-instrument Panel A, and Card’s published specification use different identifying variation when experience is endogenous. These intervals do not test the exclusion restriction.</figcaption></figure>
+    <div class="card-iv-group-table" data-card-groups></div>
+    <div class="ea-lab-foot"><p><b>Interpretation:</b> Card’s baseline coefficient is <span data-card-value="card">loading</span> log points per additional schooling year, about <span data-card-value="percent">loading</span> under the log-linear model. That is a local response to the schooling variation induced by proximity under the IV assumptions. The treatment is continuous years of schooling, so do not call this the textbook binary-treatment complier LATE.</p><button class="ea-button" type="button" data-card-console>Load the data and do-file in browser Stata ↗</button></div>
+    <div class="ea-actions"><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.csv" download>Download all 3,613 rows</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.do" download>Download Stata do-file</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.json">Manifest and codebook</a></div>
+  </section>
+
+  <section class="ea-shell ea-practice-grid card-iv-logic">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The causal structure</p><h2>Proximity must shift schooling without independently shifting wages</h2>
+        <figure class="ea-figure"><svg viewBox="0 0 680 190" role="img" aria-label="Causal diagram: college proximity affects schooling which affects wages; an unobserved factor affects schooling and wages; a possible direct path from proximity to wages threatens exclusion."><title>College proximity as an instrument</title><defs><marker id="card-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--ink)"/></marker><marker id="card-arrow-risk" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--blue)"/></marker></defs><rect x="24" y="70" width="175" height="54" rx="8" fill="var(--p-neutral-96c)" stroke="var(--ink)"/><text x="111" y="93" text-anchor="middle">Near a 4-year</text><text x="111" y="112" text-anchor="middle">college in 1966 (Z)</text><rect x="256" y="70" width="150" height="54" rx="8" fill="var(--p-neutral-96c)" stroke="var(--ink)"/><text x="331" y="103" text-anchor="middle">Schooling (D)</text><rect x="483" y="70" width="172" height="54" rx="8" fill="var(--p-neutral-96c)" stroke="var(--ink)"/><text x="569" y="103" text-anchor="middle">Log wage (Y)</text><path d="M200 97 L253 97" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#card-arrow)"/><path d="M407 97 L480 97" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#card-arrow)"/><path d="M198 140 C310 185, 470 185, 536 128" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#card-arrow-risk)"/><text x="370" y="177" text-anchor="middle" fill="var(--blue)">Possible direct geographic path: exclusion threat</text><ellipse cx="331" cy="28" rx="105" ry="22" fill="var(--p-neutral-96c)" stroke="var(--muted)"/><text x="331" y="33" text-anchor="middle">Ability, family, expectations (U)</text><path d="M305 50 L326 68" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#card-arrow)"/><path d="M368 50 L535 68" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#card-arrow)"/></svg><figcaption>Controls can address measured family and geographic differences. They do not prove that no unmeasured geographic channel remains.</figcaption></figure>
+        <p>Card argues that college access lowers the cost of schooling and that the schooling gain is larger among men with less-educated parents. He also discusses competing paths: family residential choices, local school quality, and geographic wage premiums. Those are assumptions to examine, not boxes that a first-stage regression can check away.</p>
+      </section>
+      <section class="ea-practice-model"><p class="ea-kicker">Keep the RCT comparison straight</p><h2>Binary encouragement designs yield a different LATE statement</h2><div class="ea-equation"><code>For a binary treatment: LATE = effect of random assignment on the outcome ÷ effect of random assignment on take-up</code><small>If assignment is randomized, affects the outcome only through take-up, changes take-up in one direction for everyone, and moves take-up for some people, the Wald ratio identifies the average treatment effect for compliers. Card’s treatment is years of education, not binary college attendance, so that slogan does not transfer unchanged.</small></div></section>
+    </div>
+    <aside class="ea-practice-aside"><p class="ea-kicker">Validity checklist</p><ol><li><b>Relevance:</b> does proximity predict schooling after the chosen controls?</li><li><b>Independence:</b> are potential schooling and wage outcomes independent of proximity conditional on those controls?</li><li><b>Exclusion:</b> can growing up near college affect wages through local wages, school quality, family location, networks, or migration?</li><li><b>Interpretation:</b> which schooling margins does proximity move, and whose returns receive weight?</li></ol><p>Card’s proximity measure is observed in 1966 when respondents were ages 14–24. He examines ages 14–19 as a sensitivity analysis; narrowing age does not establish the exclusion restriction.</p></aside>
+  </section>
+
+  <section class="ea-shell ea-practice-levels">
+    <article><p class="ea-kicker">Undergraduate</p><h2>Read the ratio</h2><p>State the first stage and reduced form in words, calculate their ratio, and interpret the coefficient in log-wage points per additional year of schooling. Why is the ratio not the causal effect for every person?</p></article>
+    <article><p class="ea-kicker">Graduate</p><h2>Defend the instrument</h2><p>Write the conditional independence and exclusion assumptions. Compare Panel A’s single-endogenous-regressor Wald ratio with Card’s specification that also instruments experience and its square. Explain why the point estimates differ.</p></article>
+    <article><p class="ea-kicker">PhD</p><h2>Audit external validity</h2><p>Explain why the binary-complier LATE theorem does not directly describe this continuous-schooling coefficient. Discuss heterogeneous returns, the schooling margins shifted by college access, wage-observation selection, and the age-restricted sensitivity sample.</p></article>
+  </section>
+
+  <section class="ea-shell ea-band ea-prose card-iv-sources">
+    <h2>Source, reproduction, and limits</h2>
+    <p>The hosted file preserves Card’s author-provided NLS extract: 3,613 rows and 52 variables. A row-level audit established that its 3,010 nonmissing 1976 log-wage rows match the documented Wooldridge <code>card</code> teaching extract by respondent ID, order, and shared analysis fields. This release uses the original author file because it retains the full sample and the parental-education imputation flags. The set reproduces the 1976 basic OLS estimate and the published Table 4 baseline IV estimate to rounding; it does not reproduce every paper table.</p>
+    <p>The author readme points to NBER Working Paper 4832, but NBER identifies that number as a different Card paper. The proximity paper is NBER Working Paper 4483 (1993), later published in 1995. The manifest documents this citation mismatch and the input/output checksums. Card’s data page does not state a separate data-reuse license; the package license for a teaching extract is not treated as a data license.</p>
+    <p><a href="https://davidcard.berkeley.edu/data_sets.html">Card’s data page</a> · <a href="https://davidcard.berkeley.edu/readme/proximity-readme.txt">Author data readme</a> · <a href="https://www.nber.org/papers/w4483">NBER Working Paper 4483</a> · <a href="https://www.nber.org/papers/w4832">NBER Working Paper 4832</a> · <a href="https://cran.r-project.org/web/packages/wooldridge/refman/wooldridge.html">Wooldridge data documentation</a> · <a href="/data/causal-practice/card-proximity-v1.json">Full data and model manifest</a></p>
+  </section>
+  <script>
+    import { mountCardProximityLab } from '../../../lib/causal-practice/card-proximity.mjs';
+    mountCardProximityLab(document.querySelector('[data-card-proximity-lab]'));
+  </script>
+</Econometrics>
