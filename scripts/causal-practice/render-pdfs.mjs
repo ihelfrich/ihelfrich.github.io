@@ -23,6 +23,8 @@ try {
     ['/econometrics/practice/reverse-key/', 'reverse-key-v1.pdf'],
     ['/econometrics/practice/bad-controls-handout/', 'bad-controls-student-v1.pdf'],
     ['/econometrics/practice/bad-controls-key/', 'bad-controls-key-v1.pdf'],
+    ['/econometrics/practice/measurement-error-handout/', 'measurement-error-student-v1.pdf'],
+    ['/econometrics/practice/measurement-error-key/', 'measurement-error-key-v1.pdf'],
   ]) {
     const page = await browser.newPage();
     await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });

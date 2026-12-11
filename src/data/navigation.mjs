@@ -124,6 +124,7 @@ export const STANDALONE_ROUTES = Object.freeze([
   "/econometrics/practice/dpep-india/",
   "/econometrics/practice/reverse/",
   "/econometrics/practice/bad-controls/",
+  "/econometrics/practice/measurement-error/",
   // Time-Series Econometrics: the landing page and its static companions. The fifteen chapters and
   // fifteen lecture summaries are added from their sources in src/pages/sitemap.xml.js.
   "/time-series/",
