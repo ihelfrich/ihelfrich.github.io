@@ -1,0 +1,100 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/small-cluster-rct.css';
+---
+<Econometrics title="Few clusters, many students: which inference?" description="Compare IID, heteroskedasticity-robust, cluster-robust, and exact randomization inference in a known-truth cluster-randomized trial." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 18 · small-cluster inference</p>
+    <h1>Eight schools. One assignment lottery. How much evidence?</h1>
+    <p class="ea-lead">A school-level lottery assigns treatment to only three schools, even though the file has 160 students. The outcomes are synthetic, fixed before assignment, and contain no treatment effect. Compare what each standard error says with the exact distribution implied by the lottery.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/small-cluster-rct-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/small-cluster-rct-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/small-cluster-rct-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/small-cluster-rct-key-v1.pdf" download>Download instructor key PDF</a>
+      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+    </div>
+    <p><a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv" download>Download the 160-row synthetic sample</a> · <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/small-cluster-rct-v1.do" download>Stata do-file</a></p>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The design and target</p>
+        <h2>The school, not the student, receives the lottery</h2>
+        <div class="ea-equation">
+          <code>Y<sub>ig</sub> = α + τ Z<sub>g</sub> + u<sub>g</sub> + ε<sub>ig</sub>, &nbsp; Σ<sub>g=1</sub><sup>8</sup> Z<sub>g</sub> = 3</code>
+          <code>τ = average effect of assignment across these 160 students</code>
+          <small>Here τ = 0 for every student by construction. The eight school shocks are shared within schools; treatment is assigned to schools. The row count is 160, but the assignment lottery has eight units.</small>
+        </div>
+        <p>With equal school sizes, the coefficient on <code>treated</code> is the difference in average outcomes across the assigned and comparison schools. The assignment mechanism chooses a fixed number of schools uniformly, so the sharp null of no effect has a finite, enumerable reference distribution.</p>
+      </section>
+
+      <section class="ea-lab sc-lab" data-small-cluster>
+        <header class="ea-lab-heading"><div><h2>Reassign schools and inspect all allowable lotteries</h2><p>Outcomes stay fixed. Only the school assignment changes. The opening assignment is an illustrative allocation chosen from the complete-randomization support.</p></div><span class="ea-live">Synthetic · 8 schools · 160 students</span></header>
+        <p data-small-cluster-loading role="status">Loading the hosted synthetic sample…</p>
+        <div data-small-cluster-controls hidden>
+          <div class="ea-controls sc-controls">
+            <label class="ea-control">Schools assigned treatment
+              <select data-small-cluster-treated-count>
+                <option value="1">1 of 8</option><option value="2">2 of 8</option><option value="3" selected>3 of 8</option><option value="4">4 of 8</option><option value="5">5 of 8</option><option value="6">6 of 8</option><option value="7">7 of 8</option>
+              </select>
+            </label>
+            <label class="ea-control">Assignment seed
+              <input data-small-cluster-seed type="number" min="0" max="4294967294" step="1" value="11" inputmode="numeric">
+            </label>
+            <div class="ea-actions">
+              <button class="ea-button secondary" type="button" data-small-cluster-draw>Draw a valid school assignment</button>
+              <button class="ea-button" type="button" data-small-cluster-load-console>Load this assignment and do-file in browser Stata ↗</button>
+              <button class="ea-button secondary" type="button" data-small-cluster-current-assignment-csv>Download this assignment CSV</button>
+            </div>
+          </div>
+        </div>
+        <p class="ea-small" data-small-cluster-status role="status" aria-live="polite"></p>
+        <div data-small-cluster-results hidden>
+          <div class="sc-assignment"><span>Selected schools</span><strong data-small-cluster-assignment></strong><span data-small-cluster-treated-g></span><small data-small-cluster-assignment-count></small></div>
+          <div class="ea-lab-readouts sc-readouts">
+            <div>Estimated effect<strong data-small-cluster-estimate>…</strong><span data-small-cluster-estimate-note></span></div>
+            <div>IID standard error<strong data-small-cluster-iid>…</strong><span data-small-cluster-iid-note></span></div>
+            <div>HC1 robust standard error<strong data-small-cluster-hc1>…</strong><span data-small-cluster-hc1-note></span></div>
+            <div>School-clustered CR1<strong data-small-cluster-cluster>…</strong><span data-small-cluster-cluster-note></span></div>
+            <div>Exact randomization p<strong data-small-cluster-ri>…</strong><span data-small-cluster-ri-note></span></div>
+          </div>
+          <p class="sc-warning" data-small-cluster-result-note></p>
+          <figure class="ea-figure sc-figure"><div data-small-cluster-cluster-plot></div><figcaption>Each dot is one school’s mean outcome. Treatment is randomized at this level. Outcomes were fixed before assignment and have zero treatment effect by construction.</figcaption></figure>
+          <figure class="ea-figure sc-figure"><div data-small-cluster-histogram></div><figcaption>The exact randomization distribution contains every assignment with the selected treated-school count. The rust line marks the current estimate; the dashed line is zero.</figcaption></figure>
+          <section class="sc-size-check"><h3>Rejection frequency across this lottery’s support</h3><p>Because every eligible assignment can be enumerated, we can apply each test to every possible lottery for these fixed outcomes.</p><div class="sc-rate-grid"><div>Cluster-robust t test<strong data-small-cluster-cr1-rate>…</strong></div><div>Exact Fisher randomization test<strong data-small-cluster-ri-rate>…</strong></div></div><p class="ea-small">This is conditional on one generated outcome panel and its stated assignment mechanism. It demonstrates a finite-sample failure mode; it is not a universal test-size estimate.</p></section>
+        </div>
+        <details>
+          <summary>What the browser Stata commands estimate</summary>
+          <pre><code>regress outcome treated
+regress outcome treated, vce(robust)
+regress outcome treated, vce(cluster school_id)</code></pre>
+        <p>All three regressions estimate the same coefficient. The default model treats rows as independent; <code>vce(robust)</code> allows heteroskedasticity; <code>vce(cluster school_id)</code> allows arbitrary dependence within each school and uses a t reference with seven degrees of freedom, as described in <a href="https://www.stata.com/manuals/rregress.pdf">Stata’s regression manual</a>. That correction does not make eight clusters behave like a large-cluster sample. For the exact p-value, the interactive enumerates every assignment; the browser Console does not run this test.</p>
+        </details>
+      </section>
+
+      <section class="ea-band ea-prose sc-assumptions">
+        <h2>What the exact test establishes and what it does not establish</h2>
+        <p>Under this lottery, exactly three of eight schools are assigned treatment, yielding <strong>56 allowable assignments</strong>. Under the sharp null that treatment changes no student’s outcome, the observed outcomes would be the same under every assignment. Comparing the selected estimate with all 56 estimates gives an exact, design-based p-value for that sharp null.</p>
+        <p>With equal school sizes, the coefficient targets the finite-sample average effect. Fisher’s exact test instead tests the stronger sharp null of zero effect for every student. With heterogeneous effects, its p-value is not automatically an exact test of the weaker null that the average effect is zero. Cluster-robust t inference approximates the coefficient’s sampling distribution; seven reference degrees of freedom do not by themselves establish nominal size with so few assignment units.</p>
+        <p>MacKinnon and Webb show that conventional cluster-robust t tests and common wild-cluster-bootstrap procedures can fail when there are very few treated clusters; no bootstrap is run here, and no procedure is presented as a universal repair. Compare <a href="/econometrics/practice/bdm-inference/">Set 12 on serial correlation in DiD</a> for a different dependence problem.</p>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Count the independent assignments</h2><p>Why do 160 student rows not create 160 independent treatment draws? Compare the p-values for one selected allocation.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Derive the design-based test</h2><p>Write the two-sided randomization p-value using the 56 allocations. State why its validity depends on the lottery and the sharp null.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Separate sharp and weak nulls</h2><p>Explain why a Fisher test of no effect for every student is not automatically a test of zero average effect under heterogeneity. What assumptions or procedures would justify inference on the average-effect null?</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Readings and scope</h2>
+        <p>Cameron and Miller’s <a href="https://doi.org/10.3368/jhr.50.2.317">practitioner’s guide to cluster-robust inference</a> sets out the dependence and design issues behind the clustering choice. MacKinnon and Webb’s <a href="https://doi.org/10.1111/ectj.12107">study of the wild bootstrap with few treated clusters</a> shows why small treated counts can defeat methods that work better in other clustered settings. Young’s <a href="https://doi.org/10.1093/qje/qjy029">randomization-inference analysis of published experiments</a> is a useful applied companion. These papers motivate the problem; this synthetic exercise does not reproduce their simulations or empirical examples.</p>
+        <p>The hosted data are new synthetic teaching data, not records from real schools and not a replication. The generator sets every treatment effect to zero and assigns three of eight schools uniformly. The <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a> records the random seed, generator, hashes, codebook, commands, and claim limits.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>18 / Few clusters</strong><p>Assignment unit: school</p><p>Students: 160</p><p>Independent assignment units: 8</p><p>Treated schools: 3 of 8</p><p>Known sharp effect: zero</p><p>Exact support: 56 allocations</p><a href="/econometrics/practice/bdm-inference/">Compare with Set 12: serial correlation in DiD</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/small-cluster-rct.mjs';</script>

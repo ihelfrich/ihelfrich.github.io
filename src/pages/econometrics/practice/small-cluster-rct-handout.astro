@@ -1,0 +1,57 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · few clusters" description="Student worksheet on cluster-randomized assignment, CR1 inference, and exact randomization tests with eight clusters." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 18 · student worksheet</p>
+  <h1>Worksheet: eight schools, three treatment slots</h1>
+  <p class="ea-lead">Use the hosted synthetic data and browser Stata to compare regression variance estimates with every allocation allowed by the experiment’s lottery. The data have a known zero effect; there are no real students or schools in the file.</p>
+  <div class="worksheet-meta"><span>Levels: undergraduate, graduate, PhD</span><span>Data: 160 rows in 8 equal-size clusters</span><span>Time: 35–50 minutes</span></div>
+  <p class="smallprint">Open the <a href="/econometrics/practice/small-cluster-rct/">interactive set</a>, then load its current assignment and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a> records the generator, assignment mechanism, hashes, and inferential limits. Keep the separate <a href="/econometrics/practice/small-cluster-rct-key/">worked key</a> closed until you finish.</p>
+
+  <h2>1. Start with the assignment mechanism</h2>
+  <p>The experiment assigns exactly three of eight schools uniformly at random. Every student in a school receives the same assignment. Each school contributes 20 observations.</p>
+  <pre><code>Y_ig = alpha + tau * Z_g + u_g + e_ig
+sum_g Z_g = 3
+Estimand: mean_i [Y_i(1) - Y_i(0)] among these 160 synthetic students</code></pre>
+  <ol><li>Identify the outcome, treatment, assignment unit, analysis unit, and estimand. State the units for each quantity.</li><li>How many independent treatment assignments are there? How many treatment allocations are possible? Show the combinatorial calculation.</li><li>What is known about the treatment effect from the data-generating process? Why is that useful for learning but unavailable in an ordinary experiment?</li><li>Why is school assignment not equivalent to independently assigning 160 students?</li></ol>
+  <div class="answer-space"></div>
+
+  <h2>2. Audit the data and predict the output</h2>
+  <pre><code>import delimited using "small-cluster-rct-assignment.csv", clear asdouble
+count
+tabulate school_id
+tabulate treated</code></pre>
+  <ol><li>Confirm the observation count and number of schools. How many students are in each school?</li><li>Predict which coefficient should be identical across the three regression commands in the do-file. Which output should change?</li><li>On the interactive, select three treated schools and record the allocation. Which schools have the highest and lowest average outcomes?</li></ol>
+  <div class="answer-space"></div>
+
+  <h2>3. Compare the regression inference</h2>
+  <pre><code>regress outcome treated
+regress outcome treated, vce(robust)
+regress outcome treated, vce(cluster school_id)</code></pre>
+  <table><thead><tr><th>Model</th><th>Estimate</th><th>SE</th><th>Reference df</th><th>p-value</th></tr></thead><tbody><tr><td>Default OLS</td><td></td><td></td><td></td><td></td></tr><tr><td>HC1 robust</td><td></td><td></td><td></td><td></td></tr><tr><td>School-clustered CR1</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <ol><li>Verify that the point estimate does not depend on the variance estimator. Explain why.</li><li>Which dependence does HC1 allow? Which dependence does school clustering allow?</li><li>The model has 160 observations but eight schools. What degrees of freedom does browser Stata report for the cluster test? What do they mean?</li><li>Does a t reference with seven degrees of freedom guarantee 5% size with eight clusters? Explain what it corrects and what it does not prove.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>4. Enumerate the exact design-based test</h2>
+  <p>Let <em>A</em> be the set of all three-school allocations. For each allocation <em>a</em>, compute the difference in average outcomes between treated and comparison students. The two-sided Fisher randomization p-value is</p>
+  <pre><code>p_F = (1 / |A|) * sum over a in A of 1&#123; |T(a)| &gt;= |T(a_observed)| &#125;</code></pre>
+  <ol><li>Run the interactive’s exact enumeration. Report the number of allocations and the p-value for the selected assignment.</li><li>State the null that makes this exact test valid. Why can the test hold observed outcomes fixed under that null?</li><li>Compare the exact p-value with the OLS, HC1, and cluster-robust p-values. Do the procedures agree at 5%?</li><li>Record each procedure’s rejection count across all allowable assignments for this fixed outcome panel. Why is that conditional frequency not a universal test-size estimate?</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>5. Change the number of treatment schools</h2>
+  <p>In the interactive, assign one, then two, then four schools. Draw new assignments and record the support size.</p>
+  <table><thead><tr><th>Treated schools</th><th>Possible assignments</th><th>Exact p-value</th><th>Can the exact test reject at 5%?</th></tr></thead><tbody><tr><td>1 of 8</td><td></td><td></td><td></td></tr><tr><td>2 of 8</td><td></td><td></td><td></td></tr><tr><td>4 of 8</td><td></td><td></td><td></td></tr></tbody></table>
+  <ol><li>What limits p-value resolution when only one school is treated?</li><li>How does the number of treated clusters affect inference, separately from the total number of clusters and the number of students per cluster?</li></ol>
+  <div class="answer-space"></div>
+
+  <h2>Graduate and PhD extension</h2>
+  <ol><li>Derive the OLS coefficient as a difference in means. Write the CR1 sandwich variance for the treatment coefficient and identify the cluster score being summed.</li><li>Distinguish the finite-sample average effect from Fisher’s sharp null. Why does the sharp-null test not automatically test zero average effect under heterogeneous effects?</li><li>Would school fixed effects belong in this cross-section model? Explain their collinearity with the treatment assignment.</li><li>For a real study with few treated clusters and heterogeneous effects, what assumptions, design information, or procedures would you investigate? Discuss CR2/Bell–McCaffrey corrections, wild-cluster methods, and design-based inference without asserting one works universally.</li><li>Transfer the logic to DiD with one treated state. Which parts of the cluster-RCT randomization distribution fail if policy adoption was not randomized?</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Sources and files</h2>
+  <p>See <a href="https://doi.org/10.3368/jhr.50.2.317">Cameron and Miller’s guide to cluster-robust inference</a>, <a href="https://doi.org/10.1111/ectj.12107">MacKinnon and Webb on wild bootstrap with few treated clusters</a>, and <a href="https://doi.org/10.1093/qje/qjy029">Young’s randomization-inference analysis of published experiments</a>. This exercise uses synthetic outcomes and does not reproduce those papers. Download the <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv">CSV</a>, <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a>, and <a href="/data/causal-practice/small-cluster-rct-v1.do">Stata do-file</a>.</p>
+  <p class="smallprint">The exact p-value tests the sharp null of no effect on any student under the stated uniform allocation. It is not automatically an exact test of zero average effect under heterogeneous effects. Rejection frequencies condition on one fixed outcome panel.</p>
+</article>
+</Econometrics>

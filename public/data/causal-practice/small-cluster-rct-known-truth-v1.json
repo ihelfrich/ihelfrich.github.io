@@ -1,0 +1,170 @@
+{
+  "id": "small-cluster-rct-known-truth-v1",
+  "title": "Few clusters in a cluster-randomized experiment",
+  "version": "1.0.0",
+  "dataClass": "Original synthetic teaching data; no observed trial participants",
+  "license": "CC0-1.0",
+  "generated": "2026-12-11",
+  "source": "Generated deterministically by scripts/causal-practice/build-small-cluster-data.mjs from src/lib/causal-practice/small-cluster-rct.mjs.",
+  "dataGeneratingProcess": {
+    "outcome": "outcome_ig = 50 + school_shock_g + student_shock_ig; the treatment effect is exactly zero for every student and school.",
+    "assignment": "Complete randomization: choose exactly 3 of 8 schools uniformly; every student in a school shares that school assignment.",
+    "schoolShockStandardDeviation": 1.5,
+    "studentShockStandardDeviation": 4,
+    "randomSeed": 4,
+    "referenceAssignment": [
+      1,
+      4,
+      5
+    ]
+  },
+  "researchQuestion": "How should uncertainty be assessed when a cluster-randomized experiment has only a few independent assignment units?",
+  "estimand": "Finite-sample average treatment effect across the 160 students; zero by construction.",
+  "inferentialTargets": {
+    "exactRandomization": "Fisher sharp null that treatment changes no student outcome, under the stated uniform complete-randomization mechanism.",
+    "clusterRobustRegression": "Large-number-of-clusters approximation for the average treatment effect; the t(G-1) reference used by the browser Stata Console does not guarantee accurate few-cluster size."
+  },
+  "sample": {
+    "observations": 160,
+    "clusters": 8,
+    "studentsPerCluster": 20,
+    "treatedClusters": 3,
+    "outcomeMean": 49.27576574307932,
+    "outcomeSd": 4.61819723716205,
+    "clusterMeans": [
+      {
+        "school_id": 1,
+        "n": 20,
+        "outcomeMean": 47.619608561804526
+      },
+      {
+        "school_id": 2,
+        "n": 20,
+        "outcomeMean": 50.32848084698226
+      },
+      {
+        "school_id": 3,
+        "n": 20,
+        "outcomeMean": 51.3934052394341
+      },
+      {
+        "school_id": 4,
+        "n": 20,
+        "outcomeMean": 47.53877880091411
+      },
+      {
+        "school_id": 5,
+        "n": 20,
+        "outcomeMean": 47.37212912355212
+      },
+      {
+        "school_id": 6,
+        "n": 20,
+        "outcomeMean": 46.552112964035445
+      },
+      {
+        "school_id": 7,
+        "n": 20,
+        "outcomeMean": 50.851012523539325
+      },
+      {
+        "school_id": 8,
+        "n": 20,
+        "outcomeMean": 52.55059788437252
+      }
+    ]
+  },
+  "observations": 160,
+  "variables": [
+    {
+      "name": "student_id",
+      "type": "integer",
+      "description": "Synthetic student identifier."
+    },
+    {
+      "name": "school_id",
+      "type": "integer",
+      "description": "Synthetic school; the cluster-randomized assignment unit."
+    },
+    {
+      "name": "treated",
+      "type": "binary",
+      "description": "Assigned treatment indicator, constant within school; 3 of 8 schools in the reference assignment."
+    },
+    {
+      "name": "outcome",
+      "type": "numeric",
+      "units": "arbitrary score units",
+      "description": "Synthetic outcome under a sharp zero-effect null, with shared school shocks and student-level noise."
+    }
+  ],
+  "csv": "/data/causal-practice/small-cluster-rct-known-truth-v1.csv",
+  "doFile": "/data/causal-practice/small-cluster-rct-v1.do",
+  "randomizationSupport": {
+    "assignmentUnit": "school_id",
+    "scheme": "complete randomization with fixed treated-cluster count",
+    "treatedClusters": 3,
+    "assignmentCount": 56,
+    "assignmentProbability": 0.017857142857142856
+  },
+  "extractionScript": "https://github.com/ihelfrich/ihelfrich.github.io/blob/main/scripts/causal-practice/build-small-cluster-data.mjs",
+  "generator": "https://github.com/ihelfrich/ihelfrich.github.io/blob/main/src/lib/causal-practice/small-cluster-rct.mjs",
+  "sha256": {
+    "csv": "fc5080b65d57b6092872d49894e9d6ee46fc43dc8fe186385010ba505c15cefc",
+    "doFile": "7058f50ba26875db8f2118e09f7f02b9db435d64e904a55c86e46bc10542c540",
+    "generator": "edf93e53e5b1b3ef93d270e7db6eed2468c4dd2c57ea73dc5a8e05b6fd6c57d5",
+    "extractionScript": "29360c284b2d5822c7ee93d9583b3e5cba4db783145fa34698c9fa341d23b74c"
+  },
+  "methodsReferences": [
+    {
+      "citation": "MacKinnon and Webb (2018), The wild bootstrap for few (treated) clusters, The Econometrics Journal 21(2), 114–135.",
+      "doi": "10.1111/ectj.12107"
+    },
+    {
+      "citation": "Young (2019), Channeling Fisher: Randomization Tests and the Statistical Insignificance of Seemingly Significant Experimental Results, Quarterly Journal of Economics 134(2), 557–598.",
+      "doi": "10.1093/qje/qjy029"
+    }
+  ],
+  "console": {
+    "route": "/learn/stata/Console/",
+    "transferId": "small-cluster-rct",
+    "commands": [
+      "regress outcome treated",
+      "regress outcome treated, vce(robust)",
+      "regress outcome treated, vce(cluster school_id)"
+    ]
+  },
+  "runtimeVerification": {
+    "date": "2026-12-11",
+    "environment": "STATAverse browser Console preview at /learn/stata/Console/ in the built site preview.",
+    "transferId": "small-cluster-rct",
+    "status": "passed",
+    "run": "Loaded the selected assignment CSV and do-file through the practice-page handoff; ran import, count, school tabulation, IID OLS, HC1, and school-clustered CR1.",
+    "observations": 160,
+    "clusters": 8,
+    "treatedSchools": [
+      1,
+      4,
+      5
+    ],
+    "coefficient": -2.82495,
+    "standardErrors": {
+      "iid": 0.7223787,
+      "hc1": 0.7140603,
+      "schoolClusterCR1": 0.975707
+    },
+    "regressionPValuesDisplayed": {
+      "iid": "<0.001 (Console display rounded to 0.000)",
+      "hc1": "<0.001 (Console display rounded to 0.000)"
+    },
+    "clusterReference": "F(1, 7)",
+    "clusterPValue": 0.0231,
+    "limitation": "The Console reports rounded regression output and is a browser teaching interpreter; exact randomization inference is calculated by the interactive, not by the Console."
+  },
+  "limitations": [
+    "Synthetic outcomes illustrate one declared design; they are not evidence about an actual school program.",
+    "Exact randomization inference tests the Fisher sharp null here. It is not automatically an exact test of a weak zero-average-effect null under heterogeneous effects.",
+    "The CR1 rejection frequency shown by the interactive is conditional on this fixed outcome panel and assignment mechanism, not a universal estimate of test size.",
+    "Wild cluster bootstrap and other few-treated-cluster methods are discussed in the readings but are not executed by this set."
+  ]
+}
