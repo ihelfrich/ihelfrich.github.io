@@ -1,0 +1,102 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="When DiD standard errors miss serial correlation" description="A CPS-based placebo-law exercise comparing conventional, heteroskedasticity-robust, state-clustered, and randomization inference in difference-in-differences." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 12 · inference</p>
+    <h1>When does DiD overstate its certainty?</h1>
+    <p class="ea-lead">A difference-in-differences coefficient can stay fixed while its uncertainty changes sharply. Here, the outcomes are real state-year CPS wage data; the policy is a hypothetical law with zero effect, assigned to states by a declared randomization scheme.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/bdm-inference-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/econometrics/practice/bdm-inference-key/">Worked key</a>
+      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+    </div>
+    <p><a href="/data/causal-practice/bdm-cps-state-year-v1.csv" download>Download the 1,050-row panel</a> · <a href="/data/causal-practice/bdm-cps-state-year-v1.json">Data manifest and codebook</a></p>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The two-way fixed-effects model</p>
+        <h2>One state-year outcome, three sources of variation</h2>
+        <div class="ea-equation">
+          <code>y<sub>st</sub> = α<sub>s</sub> + λ<sub>t</sub> + β (treated<sub>s</sub> × post<sub>t</sub>) + ε<sub>st</sub></code>
+          <code>β = the additional change in the assigned states after the hypothetical law begins</code>
+          <small>State effects absorb stable differences between states. Year effects absorb shocks shared across states. The placebo law has no effect on outcomes by construction, so β should fluctuate around zero across assignments.</small>
+        </div>
+        <p>The outcome is the unweighted state-year mean of individual log usual weekly earnings after a pooled age-quartic adjustment. A state can have a run of unusually good or bad wage years. If those shocks persist, treating each state-year as independent makes the regression act as though it has more independent policy variation than it really does.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab bdm-lab" data-bdm-lab>
+        <header class="ea-lab-heading">
+          <div><h2>Assign a placebo law and compare inference</h2><p>Each draw assigns the law to a set of states and a common adoption year. The outcome histories stay fixed.</p></div>
+          <span class="ea-live">CPS MORG · 1979–1999</span>
+        </header>
+        <p data-bdm-loading role="status">Loading the hosted state-year panel…</p>
+        <div class="ea-controls" data-bdm-controls hidden>
+          <label class="ea-control">Treated states
+            <select data-bdm-treated>
+              <option value="10">10 of 50</option><option value="15">15 of 50</option><option value="20">20 of 50</option><option value="25" selected>25 of 50</option><option value="30">30 of 50</option><option value="35">35 of 50</option><option value="40">40 of 50</option>
+            </select>
+          </label>
+          <label class="ea-control">Placebo assignments
+            <select data-bdm-reps><option value="100">100</option><option value="500" selected>500</option><option value="2000">2,000</option></select>
+          </label>
+          <div class="ea-actions">
+            <button class="ea-button secondary" type="button" data-bdm-new-law>Draw another assignment</button>
+            <button class="ea-button" type="button" data-bdm-console>Load this sample and do-file in browser Stata ↗</button>
+            <button class="ea-button secondary" type="button" data-bdm-download-csv>Download assigned CSV</button>
+            <button class="ea-button secondary" type="button" data-bdm-download-do>Download Stata do-file</button>
+          </div>
+        </div>
+        <p class="ea-small" data-bdm-status role="status"></p>
+        <div data-bdm-results hidden>
+          <p class="bdm-law-line">Selected hypothetical law: <strong data-bdm-law></strong></p>
+          <figure class="ea-figure bdm-figure"><div data-bdm-wage-plot></div><figcaption>Thin lines show state outcome histories; thick lines show the assigned and comparison group means. The dashed vertical line marks the hypothetical adoption year. The policy did not generate these outcomes.</figcaption></figure>
+          <div class="ea-lab-readouts bdm-readouts">
+            <div>Placebo DiD estimate<strong data-bdm-beta>…</strong><span>State and year fixed effects</span></div>
+            <div>Conventional IID<strong data-bdm-iid>…</strong><span>Standard error · two-sided p-value</span></div>
+            <div>HC1 robust<strong data-bdm-hc1>…</strong><span>Allows heteroskedasticity</span></div>
+            <div>State clustered<strong data-bdm-cluster>…</strong><span>CR1 standard error · t reference with 49 degrees of freedom</span></div>
+            <div>Randomization inference<strong data-bdm-ri>…</strong><span>Monte Carlo p-value under the stated assignment and sharp null</span></div>
+          </div>
+          <p class="ea-ovb-feedback" data-bdm-feedback role="status"></p>
+          <figure class="ea-figure bdm-figure"><div data-bdm-histogram></div><figcaption data-bdm-histogram-note></figcaption></figure>
+          <h3>How often does each test reject zero?</h3>
+          <p>These are rejection frequencies across the displayed random law assignments, using the same observed outcomes each time. The thin intervals show Wilson 95% Monte Carlo intervals for each frequency.</p>
+          <div class="bdm-rates" data-bdm-rejection-rates aria-live="polite"></div>
+          <p class="ea-small">A rejection frequency in this fixed-outcome randomization exercise is not a universal test-size guarantee. It depends on this outcome panel, the assignment mechanism, the test statistic, and the number of simulated assignments.</p>
+        </div>
+        <details>
+          <summary>What the browser Stata commands estimate</summary>
+          <p>The data sent to the Console add the current <code>law_post</code> assignment to the hosted panel. The do-file runs the same fixed-effects model three times, changing only the variance estimator.</p>
+          <pre><code>areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state)
+areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state) vce(robust)
+areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state) vce(cluster state)</code></pre>
+          <p>HC1 changes the variance estimate for heteroskedasticity; it does not allow arbitrary serial correlation within state. State clustering allows that dependence. Neither variance estimator repairs a failure of parallel trends or makes a real policy assignment exogenous.</p>
+        </details>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>What Bertrand, Duflo, and Mullainathan showed</h2>
+        <p>Their 2004 paper studied how serial correlation can make conventional DiD inference too optimistic when treatment is assigned at a higher level and persists over time. In the CPS minimum-wage illustration in Table II, they report 67.5% rejection for a micro-level IID specification, 44.0% for state-year clustering, and 43.5% for aggregated state-year OLS in the displayed placebo exercise. The comparison makes the inferential problem visible; it does not mean that every clustered estimate or every real DiD design has a 44% false-rejection rate.</p>
+        <p>This exercise uses a pinned, publicly available prepared MORG sample to build a transparent age-quartic-adjusted state-year panel. That extract has no education controls or CPS earnings weights, so the exercise is an adaptation and does not reproduce Table II. Its hypothetical law assignment also differs from the historical minimum-wage assignment process.</p>
+        <p>Read <a href="https://doi.org/10.1162/003355304772839588">Bertrand, Duflo, and Mullainathan (2004)</a> alongside the <a href="https://www.nber.org/research/data/current-population-survey-cps-data-nber">NBER CPS MORG documentation</a> and the pinned <a href="https://github.com/andreasolden/simulate_triple_difference/tree/3803fef98c1355c0e1d5402ffbbd8b4df86216a9">upstream prepared-data archive</a>.</p>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Read the three standard errors</h2><p>Does the placebo coefficient change when you cluster by state? Which standard error changes most, and why might state-year rows share shocks?</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>State the assignment unit</h2><p>Write the treatment indicator and explain why the state is the independent assignment unit even though the panel contains 1,050 state-year observations.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Separate inference from identification</h2><p>Explain what state clustering changes and what it leaves untouched. Then state the randomization mechanism under which the displayed permutation p-value is valid.</p></article>
+      </section>
+    </div>
+    <aside class="ea-practice-aside">
+      <strong>12 / Serial correlation</strong>
+      <p>Unit: state-year</p><p>Outcome: age-adjusted log weekly earnings</p><p>Assignment: 25 of 50 states, common adoption year</p><p>Target: zero effect under the placebo law</p>
+      <a href="/econometrics/practice/staggered-did/">Compare with staggered DiD</a>
+      <a href="/econometrics/practice/dlr-minwage/">Open the minimum-wage replication</a>
+    </aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/bdm-inference.mjs';</script>

@@ -9,6 +9,7 @@ import { DEFAULT_REVERSE, csvForReverse, generateReverseData, stataDoFile as rev
 import { DEFAULT_BAD_CONTROLS, csvForBadControls, generateBadControlsData, summarizeBadControls, stataDoFile as badControlsDoFile } from '../../src/lib/causal-practice/bad-controls.mjs';
 import { DEFAULT_MEASUREMENT_ERROR, csvForMeasurementError, generateMeasurementErrorData, summarizeMeasurementError, stataDoFile as measurementErrorDoFile } from '../../src/lib/causal-practice/measurement-error.mjs';
 import { STAGGERED_DEFAULTS, csvForStaggeredDid, generateStaggeredDidData, summarizeStaggeredDid, staggeredDidDoFile } from '../../src/lib/causal-practice/staggered-did.mjs';
+import { csvForBdmPlacebo, stataDoFile as bdmDoFile } from '../../src/lib/causal-practice/bdm-inference.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -25,6 +26,11 @@ try {
   const dpepDo = `regress outcome eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\nregress dpep eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\n`;
   const dlrManifest = JSON.parse(await fs.readFile('public/data/causal-practice/dlr-minwage-qcew-v1.json', 'utf8'));
   const dlrRows = dlrManifest.rows;
+  const bdmText = await fs.readFile('public/data/causal-practice/bdm-cps-state-year-v1.csv', 'utf8');
+  const [bdmHeader, ...bdmLines] = bdmText.trim().split('\n');
+  const bdmKeys = bdmHeader.split(',').map(value => value.replace(/^"|"$/g, ''));
+  const bdmRows = bdmLines.map(line => Object.fromEntries(line.split(',').map((value, i) => [bdmKeys[i], i === 1 ? value.replace(/^"|"$/g, '') : Number(value)])));
+  const bdmCsv = csvForBdmPlacebo(bdmRows, { treatedStates: 25, firstYear: 1985, lastYear: 1995, seed: 1 });
   const cases = [
     { id: 'ovb', parameters: DEFAULT_OVB, rows: generateOvbData(), csv: csvForOvb(generateOvbData()), doFile: ovbDoFile(DEFAULT_OVB), commands: 2, expected: [/treatment\s+\|\s+3\.025407\s+\.1281573/, /treatment\s+\|\s+1\.966271\s+\.0863365/] },
     { id: 'rct', parameters: DEFAULT_RCT, rows: generateRctData(), csv: csvForRct(generateRctData()), doFile: rctDoFile(DEFAULT_RCT), commands: 3, expected: [/assigned\s+\|\s+2\.169306\s+\.3505228/, /assigned\s+\|\s+\.5185185\s+\.0390286/, /received\s+\|\s+5\.57686\s+\.2957561/] },
@@ -36,6 +42,7 @@ try {
     (() => { const rows=generateMeasurementErrorData(DEFAULT_MEASUREMENT_ERROR),s=summarizeMeasurementError(rows,DEFAULT_MEASUREMENT_ERROR),p=value=>{const sign=value<0?'-':'',digits=Math.abs(value).toFixed(5).replace(/0+$/,'').replace(/\.$/,'');return sign+(digits.startsWith('0.')?'(?:0)?\\.'+digits.slice(2):digits.replace('.','\\.'))+'\\d*'}; return {id:'measurement-error',parameters:DEFAULT_MEASUREMENT_ERROR,rows,csv:csvForMeasurementError(rows),doFile:measurementErrorDoFile(DEFAULT_MEASUREMENT_ERROR),commands:3,expected:[new RegExp('measurement1\\s+\\|\\s+'+p(s.ols.estimate)+'\\s+'),new RegExp('measurement1\\s+\\|\\s+'+p(s.iv.estimate)+'\\s+(?:0)?\\.145281')]}; })(),
     (() => { const parameters={...STAGGERED_DEFAULTS,heterogeneity:2},rows=generateStaggeredDidData(parameters),s=summarizeStaggeredDid(rows,parameters.heterogeneity),p=value=>value.toFixed(5).replace(/0+$/,'').replace(/\.$/,'').replace('.','\\.'); return {id:'staggered-did',parameters,rows,csv:csvForStaggeredDid(rows),doFile:staggeredDidDoFile(),commands:11,expected:[/treated\s+\|\s+-\.2465753\s+\.9145466/]}; })(),
     { id: 'dlr-minwage', parameters: {}, rows: { length: dlrRows }, csvUrl: '/data/causal-practice/dlr-minwage-qcew-v1.csv', csvName: 'dlr-minwage-practice.csv', doFile: 'import delimited using "dlr-minwage-practice.csv", clear case(preserve) asdouble\nareg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)\n', commands: 2, expected: [/13\s+vars,\s+91,080\s+obs/, /lnMW\s+\|\s+-\.2109127\s+\.0962937/] },
+    { id: 'bdm-inference', parameters: { treatedStates: 25, reps: 500, firstYear: 1985, lastYear: 1995, seed: 1 }, rows: { length: bdmRows.length }, csv: bdmCsv, doFile: bdmDoFile('bdm-inference-practice.csv'), commands: 4, expected: [/7\s+vars,\s+1,050\s+obs/, /law_post\s+\|\s+-\.0366965\s+\.008135/, /law_post\s+\|\s+-\.0366965\s+\.00815/, /law_post\s+\|\s+-\.0366965\s+\.0184521/] },
   ];
   const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
   const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;
@@ -71,7 +78,10 @@ try {
     await page.locator('#console-run').click();
     try { await page.waitForFunction(count => document.querySelector('#console-status')?.textContent?.includes(count===1?'Ran 1 command':`Ran ${count} commands`), item.commands, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failedRun: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), output: (await page.locator('#console-output').innerText().catch(() => 'missing')).slice(-800), errors })); throw error; }
     const output = await page.locator('#console-output').innerText();
-    for (const pattern of item.expected) assert.match(output, pattern);
+    for (const pattern of item.expected) {
+      if (!pattern.test(output)) console.error(JSON.stringify({ mismatch: caseId, pattern: String(pattern), relevantOutput: output.split('\n').filter(line => /law_post\s+\|/.test(line)) }));
+      assert.match(output, pattern);
+    }
     assert.deepEqual(errors, []);
     results.push({ id: item.id, mode: item.mode, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
     await context.close();

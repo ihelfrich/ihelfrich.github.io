@@ -1,0 +1,70 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · DiD serial-correlation inference" description="Student worksheet for the CPS-based placebo-law exercise comparing standard-error and randomization-inference methods." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 12</p>
+  <h1>Student worksheet: serial correlation in DiD</h1>
+  <p class="ea-lead">A difference-in-differences coefficient can look precise when the data contain far fewer independent policy assignments than rows. Use a real state-year CPS panel to examine that gap.</p>
+  <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 50 states × 21 years</span><span>Time: 35–50 minutes</span></div>
+  <p class="smallprint">Download the <a href="/data/causal-practice/bdm-cps-state-year-v1.csv">state-year panel</a> and <a href="/data/causal-practice/bdm-cps-state-year-v1.json">manifest</a>. Open the <a href="/econometrics/practice/bdm-inference/">interactive set</a> to create a placebo assignment and send it with the commands to <a href="/learn/stata/Console/">browser Stata</a>. The policy assignment is hypothetical; it did not generate the observed CPS outcomes.</p>
+
+  <h2>Model and target</h2>
+  <pre><code>y_st = α_s + λ_t + β (treated_s × post_t) + ε_st</code></pre>
+  <p><code>y_st</code> is the state-year mean of age-adjusted log usual weekly earnings. <code>treated_s</code> marks a state randomly assigned the hypothetical law; <code>post_t</code> marks the adoption year and later years. <code>α_s</code> and <code>λ_t</code> are state and year fixed effects.</p>
+  <ol>
+    <li>In one sentence, say what β compares after the state and year effects are removed.</li>
+    <li>Why is the causal effect of this placebo law zero by construction?</li>
+    <li>Does β target the effect of actual minimum-wage laws in this sample? Explain.</li>
+  </ol><div class="answer-space"></div>
+
+  <h2>Run the same regression three ways</h2>
+  <p>Use 25 treated states and the default adoption window. Load the assigned CSV and run:</p>
+  <pre><code>areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state)
+areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state) vce(robust)
+areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state) vce(cluster state)</code></pre>
+  <ol>
+    <li>Record β̂, its standard error, test statistic, and p-value for each command.</li>
+    <li>Which variance estimator changes the point estimate? Should any of them?</li>
+    <li>What does the HC1 robust option allow that conventional OLS does not?</li>
+    <li>What dependence does state clustering allow? Why do year effects not remove serial correlation within a state?</li>
+    <li>Explain why 1,050 state-year rows do not amount to 1,050 independently assigned policies.</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Repeat the placebo assignment</h2>
+  <p>Run at least 500 assignments on the fixed outcome panel. For each one, the program randomly selects states and one common adoption year. Record the fraction of assignments for which each test rejects β = 0 at 5%.</p>
+  <table><thead><tr><th>Inference procedure</th><th>Rejection frequency</th><th>Why might it behave this way?</th></tr></thead><tbody><tr><td>Conventional IID</td><td></td><td></td></tr><tr><td>HC1 robust</td><td></td><td></td></tr><tr><td>Clustered by state</td><td></td><td></td></tr></tbody></table>
+  <ol>
+    <li>How does the rejection frequency change when standard errors allow serial dependence within a state?</li>
+    <li>Why does the Monte Carlo interval widen when you use fewer simulated assignments?</li>
+    <li>What features of the fixed panel and randomization scheme limit generalization from these rejection rates?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Randomization inference</h2>
+  <p>The interactive set also reports a two-sided Monte Carlo randomization p-value. It redraws the treatment assignment according to the declared hypothetical mechanism and compares each absolute placebo estimate with the selected estimate.</p>
+  <ol>
+    <li>State the assignment mechanism precisely. Which parts are held fixed when the law is redrawn?</li>
+    <li>What sharp null makes the observed outcome panel valid under every re-assignment?</li>
+    <li>Would this randomization p-value automatically be valid for real minimum-wage laws? Why or why not?</li>
+    <li>How do the randomization and state-clustered p-values answer different questions or rely on different justifications?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Read the paper</h2>
+  <p>Bertrand, Duflo, and Mullainathan (2004) report high rejection rates in placebo-law exercises when serially correlated state outcomes are treated as independent. Compare their Table II design with this adaptation.</p>
+  <ol>
+    <li>What did the original paper include that the prepared extract used here does not?</li>
+    <li>Why is “replication” too strong a description for this exercise?</li>
+    <li>Name one design problem that clustering standard errors cannot fix.</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Analysis by level</h2>
+  <p><strong>Undergraduate.</strong> Explain the difference between heteroskedasticity-robust and state-clustered standard errors using the state-year panel.</p>
+  <p><strong>Graduate.</strong> Derive the two-way within transformation for the treatment indicator and explain why its identifying variation is a state-level treatment change net of common year shocks.</p>
+  <p><strong>PhD.</strong> Evaluate the Monte Carlo design as an inference experiment. Separate the sharp-null randomization test, the empirical rejection frequencies of conventional tests, and identification under a real policy assignment process.</p>
+  <div class="answer-space tall"></div>
+
+  <p>Sources: <a href="https://doi.org/10.1162/003355304772839588">Bertrand, Duflo, and Mullainathan (2004)</a>; <a href="https://www.nber.org/research/data/current-population-survey-cps-data-nber">NBER CPS MORG</a>; pinned <a href="https://github.com/andreasolden/simulate_triple_difference/tree/3803fef98c1355c0e1d5402ffbbd8b4df86216a9">prepared-data source</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/bdm-inference-student-v1.pdf" download>Download PDF</a> <a class="ea-button secondary" href="/econometrics/practice/bdm-inference-key/">Worked key</a></p>
+</article>
+</Econometrics>
