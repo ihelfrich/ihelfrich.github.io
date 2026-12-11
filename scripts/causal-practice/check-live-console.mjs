@@ -5,6 +5,7 @@ import { DEFAULT_RCT, csvForRct, generateRctData, stataDoFile as rctDoFile } fro
 import { DEFAULT_DID, csvForDid, generateDidData, stataDoFile as didDoFile } from '../../src/lib/causal-practice/did.mjs';
 import { DEFAULT_RDD, csvForRdd, generateRddData, stataDoFile as rddDoFile } from '../../src/lib/causal-practice/rdd.mjs';
 import { DEFAULT_REVERSE, csvForReverse, generateReverseData, stataDoFile as reverseDoFile } from '../../src/lib/causal-practice/reverse.mjs';
+import { DEFAULT_BAD_CONTROLS, csvForBadControls, generateBadControlsData, summarizeBadControls, stataDoFile as badControlsDoFile } from '../../src/lib/causal-practice/bad-controls.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -26,19 +27,21 @@ try {
     { id: 'rdd', parameters: DEFAULT_RDD, rows: generateRddData(), csv: csvForRdd(generateRddData()), doFile: rddDoFile(DEFAULT_RDD), commands: 2, expected: [/treated_ru~g\s+\|\s+2\.252508/] },
     { id: 'dpep', parameters: { cutoff, bandwidth }, rows: dpepSample, csv: dpepCsv, doFile: dpepDo, commands: 2, expected: [/eligible\s+\|\s+\.0793945/, /eligible\s+\|\s+\.0803625/] },
     { id: 'reverse', parameters: DEFAULT_REVERSE, rows: generateReverseData(), csv: csvForReverse(generateReverseData()), doFile: reverseDoFile(DEFAULT_REVERSE), commands: 3, expected: [/treatment\s+\|\s+1\.647323/, /instrument\s+\|\s+2\.078448/, /instrument\s+\|\s+1\.330549/] },
+    ...['confounder','mediator','collider'].map(mode => { const rows=generateBadControlsData(mode,DEFAULT_BAD_CONTROLS),s=summarizeBadControls(rows,mode,DEFAULT_BAD_CONTROLS); return {id:'bad-controls',caseId:`bad-controls-${mode}`,mode,parameters:{...DEFAULT_BAD_CONTROLS,mode},rows,csv:csvForBadControls(rows,mode),doFile:badControlsDoFile(mode,DEFAULT_BAD_CONTROLS),commands:2,expected:s.fits.map(f=>new RegExp('treatment\\s+\\|\\s+'+f.estimate.toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', '\\.')+'\\s+'))}; }),
   ];
   for (const item of cases) {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const transfer = { id: item.id, csvName: `${item.id}-practice.csv`, csv: item.csv, doName: `${item.id}-practice.do`, doFile: item.doFile, parameters: item.parameters };
+    const caseId = item.caseId || item.id;
+    const transfer = { id: item.id, csvName: `${caseId}-practice.csv`, csv: item.csv, doName: `${caseId}-practice.do`, doFile: item.doFile, parameters: item.parameters };
     await page.goto(consoleUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
     await page.getByRole('button', { name: 'Load this sample and do-file' }).click();
-    try { await page.waitForFunction(name => document.querySelector('#console-status')?.textContent?.includes(name), `${item.id}-practice.csv`, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
+    try { await page.waitForFunction(name => document.querySelector('#console-status')?.textContent?.includes(name), `${caseId}-practice.csv`, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
     const memory = await page.locator('#console-memory').innerText();
     assert.match(memory, new RegExp(`${item.rows.length} observations,`));
     await page.locator('#console-run').click();
@@ -46,7 +49,7 @@ try {
     const output = await page.locator('#console-output').innerText();
     for (const pattern of item.expected) assert.match(output, pattern);
     assert.deepEqual(errors, []);
-    results.push({ id: item.id, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
+    results.push({ id: item.id, mode: item.mode, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
     await context.close();
   }
   console.log(JSON.stringify({ result: 'passed', console: consoleUrl, cases: results }, null, 2));
