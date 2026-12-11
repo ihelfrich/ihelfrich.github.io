@@ -9,6 +9,7 @@ const returnPaths = {
   reverse: '/econometrics/practice/reverse/',
   'bad-controls': '/econometrics/practice/bad-controls/',
   'measurement-error': '/econometrics/practice/measurement-error/',
+  attrition: '/econometrics/practice/attrition/',
 };
 let transfer;
 try { transfer = JSON.parse(sessionStorage.getItem('causal-practice.console.transfer')); } catch {}
@@ -19,7 +20,7 @@ if (returnPaths[id] && nav && transfer?.id === id && typeof transfer.csv === 'st
   bar.setAttribute('aria-label', 'Causal practice exercise');
   const back = document.createElement('a');
   back.href = returnPaths[id];
-  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice' })[id];
+  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds' })[id];
   const load = document.createElement('button');
   load.type = 'button';
   load.textContent = 'Load this sample and do-file';
