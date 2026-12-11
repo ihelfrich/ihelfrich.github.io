@@ -1,0 +1,14 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student handout · Bad controls and colliders" description="Student worksheet · Diagnose confounder adjustment, mediator adjustment, and collider conditioning." noindex section="practice"><article class="ea-worksheet ea-prose"><p class="ea-kicker">Causal inference practice · Set 07</p><h1>Student handout · What should we control for?</h1><p class="ea-lead">Run the same treatment regression in three data-generating worlds. In each world, the added variable has a different causal role.</p><p class="smallprint">Synthetic data generated in the browser. The hosted baseline is the confounder case; select the mediator and collider cases on the interactive page.</p><h2>Start with the interactive dataset</h2><p>Open <a href="/econometrics/practice/bad-controls/">the three-model practice set</a>. For each mode, read the graph first, note the target, then load its current CSV and do-file into the <a href="/learn/stata/Console/">browser Stata Console</a>.</p><h2>Stata commands</h2><pre><code>* Confounder
+regress outcome treatment
+regress outcome treatment baseline
+
+* Mediator
+regress outcome treatment baseline
+regress outcome treatment baseline mediator
+
+* Collider
+regress outcome treatment
+regress outcome treatment hospitalized</code></pre><h2>Undergraduate · explain the graph</h2><ol><li>Label the added variable as a common cause, mediator, or collider in each mode.</li><li>Which regression recovers the treatment effect? Which coefficient changes its target when the mediator enters?</li><li>In collider mode, why does treatment become associated with severity after conditioning on hospitalization?</li></ol><h2>Graduate · derive the estimands</h2><ol><li>Derive the confounder-mode omitted slope from the covariance formula. Evaluate it at τ = 2 and ρ = 0.60.</li><li>With α = 0.60, derive the total and direct effects in mediator mode. State what assumptions let the controlled regression estimate the direct effect.</li><li>Explain why an unbiased randomized treatment coefficient can become biased after adjustment for the collider.</li></ol><h2>PhD · evaluate the conditional projection</h2><p>In collider mode let <em>S = (−κD + 1.1U + η)/σ</em>, <em>σ² = κ² + 2.21</em>, and <em>H = 1[S &gt; c]</em> with <em>c = 0.2/σ</em>. Derive the slope from regression of Y on D and H using truncated-normal conditional covariance. Identify the quantity as a population linear projection and explain why it is not the causal effect.</p><div class="answer-space tall"></div><p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/bad-controls-student-v1.pdf" download>Download student PDF</a> <a class="ea-button secondary" href="/econometrics/practice/">All practice sets</a></p></article></Econometrics>

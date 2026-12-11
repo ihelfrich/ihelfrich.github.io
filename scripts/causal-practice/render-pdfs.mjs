@@ -21,6 +21,8 @@ try {
     ['/econometrics/practice/dpep-key/', 'dpep-key-v1.pdf'],
     ['/econometrics/practice/reverse-handout/', 'reverse-student-v1.pdf'],
     ['/econometrics/practice/reverse-key/', 'reverse-key-v1.pdf'],
+    ['/econometrics/practice/bad-controls-handout/', 'bad-controls-student-v1.pdf'],
+    ['/econometrics/practice/bad-controls-key/', 'bad-controls-key-v1.pdf'],
   ]) {
     const page = await browser.newPage();
     await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });

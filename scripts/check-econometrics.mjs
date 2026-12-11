@@ -49,7 +49,7 @@ async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:tru
 await walk(path.join(dist,'econometrics'));
 const coursePages=pages.filter(p=>!path.relative(path.join(dist,'econometrics'),p).startsWith('practice'+path.sep));
 assert.equal(coursePages.length,22,'12 chapters, 6 course/support routes, and 4 measurement routes');
-for(const route of ['practice/index.html','practice/ovb/index.html','practice/rct/index.html','practice/did/index.html','practice/rdd/index.html','practice/dpep-india/index.html','practice/reverse/index.html'])assert.ok(pages.includes(path.join(dist,'econometrics',route)),`missing causal practice route ${route}`);
+for(const route of ['practice/index.html','practice/ovb/index.html','practice/rct/index.html','practice/did/index.html','practice/rdd/index.html','practice/dpep-india/index.html','practice/reverse/index.html','practice/bad-controls/index.html'])assert.ok(pages.includes(path.join(dist,'econometrics',route)),`missing causal practice route ${route}`);
 const docs=new Map();
 async function documentFor(p){if(!docs.has(p)){const w=new Window();w.document.write(await readFile(p,'utf8'));docs.set(p,w);}return docs.get(p).document;}
 for(const p of pages){
