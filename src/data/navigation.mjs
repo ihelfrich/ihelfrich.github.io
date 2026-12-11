@@ -128,8 +128,6 @@ export const STANDALONE_ROUTES = Object.freeze([
   "/econometrics/practice/attrition/",
   "/econometrics/practice/staggered-did/",
   "/econometrics/practice/dlr-minwage/",
-  "/econometrics/practice/dlr-minwage-handout/",
-  "/econometrics/practice/dlr-minwage-key/",
   // Time-Series Econometrics: the landing page and its static companions. The fifteen chapters and
   // fifteen lecture summaries are added from their sources in src/pages/sitemap.xml.js.
   "/time-series/",
