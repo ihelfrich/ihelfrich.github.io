@@ -172,7 +172,7 @@ export const LABELS = Object.freeze({
   "/econometrics/practice/card-proximity-iv/": "Card IV practice",
   "/econometrics/practice/small-cluster-rct/": "Few-cluster practice",
   "/econometrics/practice/did-sensitivity/": "DiD trend sensitivity practice",
-  "/econometrics/practice/did-rm-sensitivity/": "Relative-magnitude DiD sensitivity practice",
+  "/econometrics/practice/did-rm-sensitivity/": "DiD relative-magnitude sensitivity",
   "/datasets/did-sensitivity-v1/": "DiD sensitivity sample",
   "/datasets/did-rm-sensitivity-v1/": "Relative-magnitude DiD event-study sample",
   "/gis-portfolio/": "LiDAR and 3D GIS",
