@@ -1,0 +1,100 @@
+{
+  "source_archive": "https://purr.purdue.edu/publications/2730/serve/1?render=archive",
+  "source_archive_bytes": 92818398,
+  "source_archive_sha256": "3dd06ea6a68103f973e0243fcc871704d812a6837428900733616c8cbada3068",
+  "source_members": [
+    "Agro-Climatic Data by County/gddAprOct.csv",
+    "Agro-Climatic Data by County/cntymap.zip",
+    "Agro-Climatic Data by County/gddMarAug.csv",
+    "Agro-Climatic Data by County/Manual_ACDCv1_20170814.pdf",
+    "Agro-Climatic Data by County/gridInfo.csv",
+    "Agro-Climatic Data by County/pptAprOct.csv",
+    "Agro-Climatic Data by County/pptMarAug.csv",
+    "Agro-Climatic Data by County/soil1992.csv",
+    "Agro-Climatic Data by County/soil2001.csv",
+    "Agro-Climatic Data by County/soil2006.csv",
+    "Agro-Climatic Data by County/soil2011.csv",
+    "Agro-Climatic Data by County/yielddata.csv"
+  ],
+  "license": "Creative Commons Attribution 3.0 Unported (CC BY 3.0), as stated on PURR record and bundled README.",
+  "population_extract": {
+    "observations": 70721,
+    "counties": 2644,
+    "states": 41,
+    "years": [
+      1981,
+      2015
+    ],
+    "zero_yield_observations_retained": 501,
+    "log_yield_sensitivity_positive_yield_only": 70220,
+    "output": {
+      "file": "acdc-corn-heat-full-v1.csv",
+      "bytes": 8929364,
+      "sha256": "377e6406e5a3f43881b42f95ae30f328510aa44bccbec1a257077e8d6990d7dc"
+    }
+  },
+  "console_sample": {
+    "sampling": "Deterministic county-panel sample of 180 counties, allocated approximately proportional to the source number of corn-producing counties by state; every available year for selected counties is retained. County IDs are ranked by SHA-256('acdc-county-panel-v1:' + county FIPS).",
+    "counties": 180,
+    "observations": 4768,
+    "states": 41,
+    "output": {
+      "file": "acdc-corn-heat-v1.csv",
+      "bytes": 602141,
+      "sha256": "5cb24763c802b7db795602ac0643702c318d0d312d36f943983ff61ba7b9f3c2"
+    }
+  },
+  "source_row_accounting": {
+    "reported_zero_corn_yield_retained": 501,
+    "missing_corn_yield": 36599
+  },
+  "temperature_exposure_duration_diagnostic_days": {
+    "min": 212.7744764098259,
+    "max": 214.01079400042153,
+    "outside_200_to_230_days": 0,
+    "rule": "Diagnostic only; no otherwise complete county-year observation is dropped because of exposure duration."
+  },
+  "analysis_sample_states": [
+    1,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    13,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    24,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51,
+    53,
+    54,
+    55,
+    56
+  ]
+}

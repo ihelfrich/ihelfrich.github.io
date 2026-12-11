@@ -49,6 +49,8 @@ const pdfs = [
   ['/econometrics/practice/did-rm-sensitivity-key/', 'did-rm-sensitivity-key-v1.pdf'],
   ['/econometrics/practice/acs-wage-selection-handout/', 'acs-wage-selection-student-v1.pdf'],
   ['/econometrics/practice/acs-wage-selection-key/', 'acs-wage-selection-key-v1.pdf'],
+  ['/econometrics/practice/corn-heat-handout/', 'acdc-corn-heat-student-v1.pdf'],
+  ['/econometrics/practice/corn-heat-key/', 'acdc-corn-heat-key-v1.pdf'],
 ];
 const selectedPdfs = requestedRoutes ? pdfs.filter(([route]) => requestedRoutes.includes(route)) : pdfs;
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

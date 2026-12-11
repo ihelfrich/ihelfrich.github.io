@@ -1,0 +1,64 @@
+---
+import '../../../styles/causal-practice.css';
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Student worksheet · corn heat panel" description="Student worksheet for a county-panel investigation of corn yields, extreme heat, fixed effects, and changing relationships." noindex section="practice">
+<article class="ea-worksheet ea-prose compact-worksheet">
+  <p class="ea-kicker">Causal inference practice · Set 22 · student worksheet</p>
+  <h1>Did U.S. corn yields become less sensitive to extreme heat?</h1>
+  <p class="ea-lead">Use a real county panel to study temperature bins, fixed effects, and what a change over time can tell us about adaptation.</p>
+  <div class="worksheet-meta"><span>Name: __________________________</span><span>Date: __________________</span><span>Course: __________________________</span></div>
+  <h2>Research question and target</h2>
+  <p>The data combine corn yield, estimated April–October heat exposure, and precipitation for U.S. counties from 1981–2015. The primary outcome is corn yield in bushels per acre. The primary comparison asks whether the within-county association with exposure at or above 29.5°C differed before and after 1998.</p>
+  <ol>
+    <li>Write the target population, outcome, exposure, period split, and contrast in one sentence.</li>
+    <li>What variation remains after county and year fixed effects? Which observations or comparisons identify the hot-exposure slope?</li>
+    <li>What assumption would let you describe the hot-exposure coefficient as a causal response to weather shocks?</li>
+  </ol>
+  <div class="answer-space"></div>
+  <h2>1. Translate the equation</h2>
+  <p><code>Yield<sub>ct</sub> = α<sub>c</sub> + λ<sub>t</sub> + β<sub>H</sub>H<sub>ct</sub> + β<sub>W</sub>W<sub>ct</sub> + γ<sub>1</sub>P<sub>ct</sub> + γ<sub>2</sub>P<sub>ct</sub><sup>2</sup> + δ<sub>H</sub>(H<sub>ct</sub> × Late<sub>t</sub>) + δ<sub>W</sub>(W<sub>ct</sub> × Late<sub>t</sub>) + ε<sub>ct</sub></code></p>
+  <ol>
+    <li>Translate every term into words. Why does the model include both a county effect and a year effect?</li>
+    <li>Why is the late-period main effect absorbed by the year indicators?</li>
+    <li>The exposure bins approximately sum to a season length. Identify the omitted heat category and interpret β<sub>H</sub> as a shift from that category.</li>
+    <li>What does δ<sub>H</sub> estimate? Explain why it does not, by itself, identify farmer adaptation.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+  <h2>2. Inspect the data and run the model</h2>
+  <p>Open the <a href="/econometrics/practice/corn-heat/">interactive set</a>. Download the <a href="/data/causal-practice/acdc-corn-heat-v1.csv">4,768-row browser panel</a>, the <a href="/data/causal-practice/acdc-corn-heat-full-v1.csv">full county extract</a>, and the <a href="/data/causal-practice/acdc-corn-heat-v1.do">default Stata do-file</a>. Change the heat boundary to 28.5°C, 29.5°C, and 30.5°C; then compare the specification with and without county fixed effects. Send the current sample to browser Stata.</p>
+  <ol>
+    <li>Record the hot-exposure slope before 1998, its standard error, and the estimated change after 1998 for all three heat boundaries.</li>
+    <li>Calculate the later-period slope as the early-period slope plus the interaction coefficient.</li>
+    <li>For the primary specification, calculate the predicted yield change associated with ten additional hot-exposure days in each period. State the units and the assumptions behind that calculation.</li>
+    <li>Compare the raw heat-decile graph with the fixed-effects estimate. What confounding could explain the gap?</li>
+  </ol>
+  <table><thead><tr><th>Hot boundary</th><th>Early slope</th><th>Late-period change</th><th>Late slope</th><th>What changed?</th></tr></thead><tbody><tr><td>28.5°C</td><td></td><td></td><td></td><td></td></tr><tr><td>29.5°C</td><td></td><td></td><td></td><td></td></tr><tr><td>30.5°C</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <div class="answer-space tall"></div>
+  <h2>3. Evaluate identification and inference</h2>
+  <ol>
+    <li>Could within-county heat variation still be correlated with local soil moisture, humidity, pests, or other yield shocks? Which controls would help, and which could create new problems?</li>
+    <li>Why cluster by state? How should 41 state clusters affect your confidence in conventional cluster-robust standard errors?</li>
+    <li>Does a smaller late-period slope prove adaptation? Give at least three other mechanisms that could change the estimated relationship.</li>
+    <li>How might changes in the set of counties reporting corn yields affect the period comparison?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+  <h2>Graduate and PhD extensions</h2>
+  <ol>
+    <li>Derive the fixed-effects estimator by partialling out county and year indicators. Explain the identifying variation using the Frisch–Waugh–Lovell theorem.</li>
+    <li>State potential-outcome conditions under which temperature exposure is as-if random conditional on fixed effects and precipitation. Distinguish the consistency claim from the period-comparison claim.</li>
+    <li>Pre-specify a robustness analysis: choose an alternate growing season, a balanced-county sample, or state-specific trends. State what result would change your conclusion.</li>
+    <li>Design a stronger adaptation study with direct farm-management or technology measures. Define an estimand that separates adaptation from changes in the weather distribution.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+  <h2>Interpretation boundary</h2>
+  <p>This original analysis uses public ACDC data and is not a replication of Schlenker and Roberts (2009). The weather exposure is a county area-weighted estimate, the 1998 split is a descriptive comparison, and the exposure coefficients are causal only under a conditional weather-shock exogeneity assumption. Neither fixed effects nor a negative coefficient proves that heat caused the observed yield changes.</p>
+  <p>Source: Yun and Gramig (2017), <a href="https://doi.org/10.4231/R72F7KK2">ACDC dataset, DOI 10.4231/R72F7KK2</a>, distributed under CC BY 3.0.</p>
+</article>
+<style>
+  table { width:100%; border-collapse:collapse; margin-block:1rem; }
+  th,td { border:1px solid currentColor; padding:.45rem; text-align:left; }
+  td { min-width:5rem; height:2rem; }
+  @media print { .ea-worksheet { font-size:9pt; line-height:1.22; } .ea-worksheet p,.ea-worksheet li { orphans:3; widows:3; } .ea-worksheet h2 { break-after:avoid; } }
+</style>
+</Econometrics>
