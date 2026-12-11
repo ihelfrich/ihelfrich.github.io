@@ -1,0 +1,47 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · NSW matching benchmark" description="Instructor key for Set 16 on the LaLonde NSW experiment, propensity-score overlap, matching, and matched difference-in-differences." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 16 · Instructor key</p>
+  <h1>Worked key: can matching recover the experiment?</h1>
+  <p class="ea-lead">The design benchmark and the observational comparison use the same NSW-treated participant records but different controls. Matching can improve similarity on measured characteristics; the experiment tells us whether that particular comparison recovers the benchmark in this sample.</p>
+
+  <h2>1. Data and target</h2>
+  <p>The hosted extract contains 1,059 rows in two alternative analysis samples. The NSW randomized sample has 185 treated participants and 260 randomized controls. The external comparison sample has those same 185 treated participants and 429 CPS-3 controls. The two treatment groups are repeated records of the same sample, not independent treated populations; combining the samples in one regression would count those NSW participants twice and mix two different control assignments.</p>
+  <p>The outcome is <code>re78</code>, 1978 earnings in the source data’s dollar units. The covariates used for adjustment are age, education, Black, Hispanic, married, no high-school degree, and earnings in 1974 and 1975. Both earnings variables precede the NSW program period. The sample is the RE74 subsample used in the Dehejia–Wahba-style comparison.</p>
+  <p>For potential outcomes <code>Y(1)</code> and <code>Y(0)</code>, the target is <code>ATT = E[Y(1) − Y(0) | D=1]</code> for the NSW-treated sample. In the experiment, randomized controls estimate the treated participants’ missing no-program mean in expectation. The observed sample difference is $1,794.34.</p>
+
+  <h2>2. Raw and adjusted estimates</h2>
+  <table><thead><tr><th>Comparison or estimator</th><th>Estimate</th><th>What it compares</th></tr></thead><tbody>
+    <tr><td>Randomized benchmark</td><td>$1,794.34</td><td>185 NSW-treated participants vs. 260 randomized controls</td></tr>
+    <tr><td>Raw CPS-3 difference</td><td>−$635.03</td><td>Same treated participants vs. 429 external CPS-3 controls</td></tr>
+    <tr><td>CPS-3 OLS adjustment</td><td>$1,548.24</td><td>Conditional linear association adjusting for the eight measured pretreatment covariates</td></tr>
+    <tr><td>CPS-3 propensity-score match</td><td>$1,764.06</td><td>Matched difference in 1978 earnings for 177 overlap-eligible treated participants</td></tr>
+    <tr><td>CPS-3 matched change</td><td>$1,667.34</td><td>Matched difference in 1975–1978 earnings changes</td></tr>
+  </tbody></table>
+  <p>The raw CPS-3 comparison is negative because the external controls differ sharply from NSW participants before treatment. Its sign is not a causal effect. OLS and propensity-score matching move the point estimate toward the randomized benchmark in this specification, but the exercise does not prove either method generally removes selection bias.</p>
+
+  <h2>3. Identification by matching</h2>
+  <p>The propensity score is <code>e(X) = Pr(D=1 | X)</code>, estimated here by logit on eight pre-treatment covariates. A standard conditional-exchangeability condition is <code>(Y(0), Y(1)) ⟂ D | X</code>, together with consistency, no interference, and overlap. For the ATT, treated observations also need credible comparison units at their covariate values.</p>
+  <p>The nearest-neighbor ATT estimator is: for each treated participant retained on common support, find the control with the closest estimated logit propensity score, then average the treated-minus-matched-control outcome differences. One control can be used repeatedly, so the estimator remains ATT-oriented and each retained treated participant receives equal weight. The implementation breaks exact ties using the lowest source-row identifier.</p>
+  <p>The common-support rule retains treated observations whose estimated score lies between the minimum and maximum control scores; controls outside the treated score range are also outside the overlap intersection and cannot be chosen. The caliper is a user-selected multiple of the standard deviation of the logit scores among overlap-eligible treated participants and controls. The default is 0.20. Austin (2011) studies this width in simulation; it is a useful convention, not a universal optimal choice for every dataset or estimand.</p>
+  <p>At the default CPS-3 setting, 177 of 185 treated participants remain and 80 distinct controls are reused across 177 matched pairs. The other eight treated participants fall outside common support. The matched estimate therefore targets an overlap-restricted treated group; it is not exactly the same finite-sample estimand as the 185-person randomized benchmark.</p>
+
+  <h2>4. Balance and overlap</h2>
+  <p>The largest absolute standardized mean difference falls from 1.67 before matching to 0.17 after matching. The biggest initial discrepancy is the Black indicator; married status is still the largest residual discrepancy in the matched sample. Most measured covariates move closer, but 0.17 remains above the common 0.10 diagnostic threshold. That threshold is a reporting convention, not an identification theorem.</p>
+  <p>The histogram visualizes overlap in the estimated propensity scores. Common support means treated observations with no plausible controls are excluded; it does not say that the remaining treated and controls are exchangeable. Balance statistics describe the measured variables supplied to the diagnostic and cannot reveal unobserved differences.</p>
+
+  <h2>5. Why the randomized benchmark is useful</h2>
+  <p>LaLonde (1986) asks whether standard nonexperimental estimators recover the result from the National Supported Work randomized evaluation when the comparison group instead comes from an external survey. Dehejia and Wahba (1999) emphasize propensity-score adjustment, overlap, and the assumption that relevant treatment-selection variables are observed. The close default matched estimate here is a useful within-sample benchmark exercise. It cannot tell an analyst in a different setting whether unmeasured variables invalidate selection on observables.</p>
+  <p>Smith and Todd (2005) find matching estimates sensitive to the covariates in the score and the analysis sample; among the estimators they study, difference-in-differences matching performs best. That motivates the <code>re78 − re75</code> comparison. Its identifying story adds conditional parallel trends: absent treatment, the treated and matched controls would have had the same expected earnings change, conditional on the matching variables. Matching does not guarantee that assumption.</p>
+  <p>The page reports no matched confidence interval. The point estimate alone does not characterize uncertainty, and an ordinary robust OLS standard error after matching would not automatically account for estimated scores, the matching procedure, and repeated use of controls. The randomized benchmark is also a sample difference in means, not a reconstructed randomization-inference p-value or the full published paper table.</p>
+
+  <h2>6. Scope and reproduction limits</h2>
+  <p>The dataset is built from the 445-row randomized sample distributed with <code>causaldata</code> 0.1.4 and the 614-row <code>lalonde</code> object in MatchIt 4.8.2. The MatchIt paper’s data note identifies the comparison records as <code>CPS3_CONTROLS.TXT</code>; the current MatchIt help text describes the sample as PSID, a discrepancy preserved in the data manifest. The 429-control sample size and its published summary statistics also match the CPS-3 sample listed in Dehejia and Wahba’s data documentation.</p>
+  <p>This exercise does not reproduce all variants, sample restrictions, matching procedures, or tables in LaLonde (1986), Dehejia and Wahba (1999, 2002), or Smith and Todd (2005). Its result is specific to the bundled sources, eight-covariate logit, overlap rule, greedy match order, and caliper. The package licenses do not establish independent reuse terms for the historical data records; the manifest states that limitation rather than assigning a data license.</p>
+  <p>Read <a href="https://ideas.repec.org/a/aea/aecrev/v76y1986i4p604-20.html">LaLonde (1986)</a>, <a href="https://doi.org/10.1080/01621459.1999.10473858">Dehejia and Wahba (1999)</a>, and <a href="https://doi.org/10.1016/j.jeconom.2004.04.011">Smith and Todd (2005)</a>. Use the <a href="/data/causal-practice/nsw-matching-v1.json">manifest</a> to inspect the source archives, variables, checksum, methods, and limits.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/nsw-matching-handout/">Student worksheet</a> <a class="ea-button secondary" href="/econometrics/practice/nsw-matching/">Interactive set</a></p>
+</article>
+</Econometrics>
