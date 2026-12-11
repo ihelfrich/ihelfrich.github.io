@@ -1,0 +1,67 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Student worksheet · relative-magnitude DiD sensitivity" description="Student worksheet for a synthetic event-study analysis using a relative-magnitude restriction on parallel-trends violations." noindex section="practice">
+<article class="ea-worksheet ea-prose did-rm-worksheet">
+  <p class="ea-kicker">Causal inference practice · Set 20 · student worksheet</p>
+  <h1>How large could the post-treatment trend break be?</h1>
+  <p class="ea-lead">Use an event study to estimate a pre-period trend gap, then ask what causal conclusions survive when the post-period gap is allowed to depart from the pre-period pattern.</p>
+  <div class="worksheet-meta"><span>Name: __________________________</span><span>Date: __________________</span><span>Course: __________________________</span></div>
+
+  <h2>Research question and design</h2>
+  <p>A policy is assigned at the state level. The data contain two changes for each county, each measured relative to an omitted event-time-0 outcome: one change for the pre-treatment event period and one for the post-treatment period. The analysis target is the treatment effect on treated units in the post period. This is synthetic known-truth data, not a study of real states or counties.</p>
+  <p>Estimate the model <code>change_y = α + λ post + β_pre treated + γ(treated × post) + error</code>, clustering standard errors by state. The post event-study coefficient is <code>β_pre + γ</code>.</p>
+  <p>Download the <a href="/data/causal-practice/did-rm-sensitivity-v1.csv">CSV</a>, <a href="/data/causal-practice/did-rm-sensitivity-v1.do">do-file</a>, and <a href="/data/causal-practice/did-rm-sensitivity-v1.json">data manifest</a>. You can also open the <a href="/econometrics/practice/did-rm-sensitivity/">interactive practice set</a> and send the current sample directly to browser Stata.</p>
+
+  <h2>1. Reconstruct the event-study model</h2>
+  <ol>
+    <li>Explain what the <code>treated</code>, <code>post</code>, and <code>treated_post</code> variables identify in the stacked change data.</li>
+    <li>Run the supplied regression. Record the coefficient and clustered standard error on <code>treated</code>, then use <code>lincom treated + treated_post</code> to obtain the post-period coefficient and its standard error.</li>
+    <li>Explain why the pre-period event-study coefficient is evidence about prior trend differences but does not prove the relative-magnitude restriction for the unobserved post-treatment path.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>2. Derive the relative-magnitude identified set</h2>
+  <p>Let <code>δ_pre</code> denote the treated-minus-comparison difference in untreated outcome changes between event time −1 and the omitted event time 0. Let <code>δ_post</code> denote the corresponding untreated gap between event time 0 and +1.</p>
+  <ol>
+    <li>Write the relationship between the pre coefficient and <code>δ_pre</code>, and between the post coefficient, the treatment effect <code>τ</code>, and <code>δ_post</code>.</li>
+    <li>Impose <code>|δ_post| ≤ M̄ |δ_pre|</code>. Derive the plug-in interval for <code>τ</code> as a function of the two estimated event-study coefficients and M̄.</li>
+    <li>Interpret M̄ = 0, 1, and 2 in words. At which value does the true generated trend path satisfy the restriction?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>3. Add sampling uncertainty</h2>
+  <p>The interactive also displays a conservative 95% outer confidence set. It builds 97.5% marginal cluster-t intervals for the pre and post coefficients, uses Bonferroni to obtain at least 95% joint coverage, and projects that rectangle through the relative-magnitude restriction.</p>
+  <ol>
+    <li>At M̄ = 1.5, record the usual post-period 95% confidence interval, the plug-in identified set, and the projected outer set. Why are the latter two different objects?</li>
+    <li>Move M̄ upward until zero first enters the projected outer set. Explain what this tipping value says and what it does not say.</li>
+    <li>Why does the projected set at M̄ = 0 use 97.5% marginal intervals while the conventional interval uses 95%?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>4. Challenge the design</h2>
+  <ol>
+    <li>The sample contains one pre-treatment event coefficient. What can one pre period show, and what can it not show?</li>
+    <li>What economic, institutional, or historical evidence could support M̄ = 1.5 in an applied study? What evidence could make it implausible?</li>
+    <li>Why is a flat or imprecisely estimated pretrend not proof that the post-treatment restriction holds?</li>
+    <li>State the conditions behind the Bonferroni projection’s coverage claim. Which part is an assumption about the event-study coefficients, and which part comes from the analyst’s choice of M̄?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Graduate and PhD extensions</h2>
+  <ol>
+    <li>Prove that if the two marginal intervals jointly contain the true event-study coefficient vector and the relative-magnitude restriction holds, then the projected set contains the true treatment effect.</li>
+    <li>Explain why Bonferroni projection can be conservative and compare it with the conditional/hybrid and fixed-length confidence procedures in Rambachan and Roth.</li>
+    <li>Extend the argument to multiple pre- and post-treatment periods. Which restrictions require several pre-periods, and how would you define the target when treatment effects vary over event time?</li>
+    <li>Design a real application with a named population, treatment, outcome, event time, comparison group, cluster level, estimand, and domain-motivated sensitivity restriction. Distinguish the event-study estimate, the partially identified set, and its confidence set.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Method boundary</h2>
+  <p>The restriction comes from Rambachan and Roth (2023), <a href="https://doi.org/10.1093/restud/rdad018">“A More Credible Approach to Parallel Trends”</a>. This worksheet uses a simple Bonferroni projection to make the logic visible; it does not reproduce the authors’ HonestDiD package output. The package documentation provides a Medicaid-expansion example using insurance measures derived from public ACS data, but the linked teaching extract has no explicit repository license and is not redistributed here.</p>
+  <p>Download the <a href="/data/causal-practice/did-rm-sensitivity-student-v1.pdf">student worksheet PDF</a>. The <a href="/econometrics/practice/did-rm-sensitivity-key/">worked key</a> is separate.</p>
+</article>
+<style>
+  @media print { .did-rm-worksheet .worksheet-meta { grid-template-columns: 1fr; gap: .2rem; } .did-rm-worksheet .worksheet-meta span { display:block; } .did-rm-worksheet p { orphans:3; widows:3; } }
+</style>
+</Econometrics>

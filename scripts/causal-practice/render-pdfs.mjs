@@ -45,6 +45,8 @@ const pdfs = [
   ['/econometrics/practice/small-cluster-rct-key/', 'small-cluster-rct-key-v1.pdf'],
   ['/econometrics/practice/did-sensitivity-handout/', 'did-sensitivity-student-v1.pdf'],
   ['/econometrics/practice/did-sensitivity-key/', 'did-sensitivity-key-v1.pdf'],
+  ['/econometrics/practice/did-rm-sensitivity-handout/', 'did-rm-sensitivity-student-v1.pdf'],
+  ['/econometrics/practice/did-rm-sensitivity-key/', 'did-rm-sensitivity-key-v1.pdf'],
 ];
 const selectedPdfs = requestedRoutes ? pdfs.filter(([route]) => requestedRoutes.includes(route)) : pdfs;
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

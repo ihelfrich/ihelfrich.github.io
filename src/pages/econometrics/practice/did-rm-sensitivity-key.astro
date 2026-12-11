@@ -1,0 +1,40 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Worked key · relative-magnitude DiD sensitivity" description="Worked derivation, clustered event-study estimates, and projected confidence set for the relative-magnitude DiD sensitivity exercise." noindex section="practice">
+<article class="ea-worksheet ea-prose did-rm-key">
+  <p class="ea-kicker">Causal inference practice · Set 20 · instructor key</p>
+  <h1>Worked key: bounding a post-treatment trend departure</h1>
+  <p class="ea-lead">These values are for the deterministic default sample. Changing the seed or the treatment and trend-gap sliders changes the sample estimates.</p>
+
+  <h2>1. Design and estimating equation</h2>
+  <p>The student file has 480 rows: two event-period changes for each of 240 synthetic counties, nested in 48 synthetic states. Twenty states are assigned to treatment. Every outcome change is measured relative to the omitted event-time-0 outcome, so county level effects have already been differenced out.</p>
+  <p>The supplied model is <code>change_y = α + λ post + β_pre treated + γ(treated × post) + error</code>. At post = 0, the treated-control difference in changes is <code>β_pre</code>, the pre event-study coefficient. At post = 1, it is <code>β_pre + γ</code>, the post event-study coefficient. The post coefficient is approximately 1.2246, with state-clustered CR1 SE 0.0935 and t(47) two-sided p-value below 0.001. The pre coefficient is approximately 0.3363, with SE 0.0808.</p>
+
+  <h2>2. Known truth and the restriction</h2>
+  <p>The post coefficient combines the treatment effect and untreated trend gap: 1.224645 ≈ 0.750000 + 0.474645. The pre coefficient equals the sample’s untreated pre-period trend gap, 0.336284. Thus the generated relative magnitude is |0.474645 / 0.336284| = 1.41144.</p>
+  <p>Rambachan and Roth’s one-pre/one-post relative-magnitude restriction is <code>|δ_post| ≤ M̄ |δ_pre|</code>. Given the two event-study coefficients, the plug-in identified set is <code>[β_post − M̄|β_pre|, β_post + M̄|β_pre|]</code>. At M̄ = 0 it collapses to the post coefficient under exact parallel trends. At M̄ = 1 it is about [0.8884, 1.5609], which misses the true effect because 1 is below the generated ratio 1.4114. At M̄ = 1.5 it is about [0.7202, 1.7291], which contains the true effect of 0.75.</p>
+
+  <h2>3. Sampling uncertainty and conservative projection</h2>
+  <p>The usual two-sided t(47) 95% interval for the post coefficient is approximately [1.0365, 1.4128]. The 95% familywise rectangle uses two two-sided 97.5% marginal intervals, each with t critical value about 2.3155. Bonferroni implies that the two intervals jointly cover the coefficient vector with probability at least 95%, if each marginal interval has its stated coverage.</p>
+  <p>For the pre coefficient, the 97.5% marginal interval is approximately [0.1490, 0.5235]. The post coefficient’s 97.5% marginal interval is approximately [1.0081, 1.4412]. Because the pre interval lies above zero, its largest absolute endpoint is 0.5235. At M̄ = 1.5, projecting the rectangle through the restriction gives [1.0081 − 1.5(0.5235), 1.4412 + 1.5(0.5235)] ≈ [0.2229, 2.2264].</p>
+  <p>The plug-in set treats estimated coefficients as if they were the true coefficients. The projected confidence set also accounts for sampling uncertainty in both coefficients. The projection is conservative because it uses a rectangle and lets each coefficient vary independently within that rectangle, even though their estimates are correlated.</p>
+  <p>The projected lower endpoint first reaches zero at M̄ ≈ 1.9258. At M̄ = 2 the outer set is approximately [−0.0388, 2.4881]. That means the zero effect is not ruled out at that restriction level by this conservative confidence procedure. It does not establish that the true effect is zero or that M̄ = 2 is substantively credible.</p>
+
+  <h2>4. Coverage logic and limits</h2>
+  <p>Suppose the true vector (β_pre, β_post) lies in the two marginal intervals jointly. Then |β_pre| cannot exceed the largest absolute endpoint of its interval, and β_post cannot lie outside its own interval. If |δ_post| ≤ M̄|δ_pre| and δ_pre = β_pre, the true treatment effect β_post − δ_post must fall within the post interval expanded by M̄ times that maximum absolute pre endpoint. This is why the projected set contains the true effect on the joint-coverage event.</p>
+  <p>Bonferroni needs no covariance estimate between the two coefficients. The resulting set can be wider than a method that uses their joint distribution more efficiently. Its coverage also relies on valid marginal inference. Here the t(47) cluster-robust reference is an asymptotic teaching approximation; it offers no exact finite-sample guarantee.</p>
+  <p>The relative-magnitude restriction is a researcher-supplied restriction on the unobserved post-treatment path. A pre coefficient can reveal a prior trend gap, but it cannot establish how the counterfactual gap would have evolved after treatment. This set uses one pre period, so it does not implement the paper’s smoothness restrictions, which require additional pre-period information.</p>
+
+  <h2>5. HonestDiD and the applied example</h2>
+  <p>Rambachan and Roth (2023) develop conditional/hybrid and fixed-length confidence procedures for restrictions on a vector of event-study trend violations. This exercise implements the relative-magnitude restriction in its one-pre/one-post form and uses a transparent Bonferroni outer confidence set instead. It is not the HonestDiD software output and is not a replication.</p>
+  <p>The authors’ package documentation illustrates a Medicaid-expansion event study using insurance coverage data derived from the ACS. The linked teaching extract does not list an explicit data license, so this exercise hosts the CC0 synthetic sample. A real-data release needs permission traced to the primary source; a package or repository license alone cannot establish those rights.</p>
+
+  <h2>References and files</h2>
+  <p>Rambachan, Ashesh, and Jonathan Roth. 2023. “A More Credible Approach to Parallel Trends.” <em>Review of Economic Studies</em> 90(5): 2555–2591. <a href="https://doi.org/10.1093/restud/rdad018">doi:10.1093/restud/rdad018</a>. See also the authors’ <a href="https://github.com/asheshrambachan/HonestDiD">HonestDiD package</a>.</p>
+  <p><a href="/data/causal-practice/did-rm-sensitivity-v1.csv">CSV</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.json">manifest</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.do">Stata do-file</a> · <a href="/data/causal-practice/did-rm-sensitivity-key-v1.pdf">worked key PDF</a>.</p>
+</article>
+<style>
+  @media print { .did-rm-key p { break-inside:avoid; orphans:3; widows:3; } }
+</style>
+</Econometrics>
