@@ -1,0 +1,100 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Who is missing from the wage regression?" description="Use Minnesota ACS Public Use Microdata to examine selection into observed wage income, estimate Heckman two-step models, and scrutinize an exclusion restriction." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 21 · selection models</p>
+    <h1>Who is missing from the wage regression?</h1>
+    <p class="ea-lead">A wage equation only contains wages we observe. This exercise uses real ACS microdata to compare a selected-sample wage regression with Heckman’s two-step correction, then asks what assumption makes the correction credible.</p>
+    <p><a href="/teaching/ols-assumptions/">OLS assumptions lab</a> · about 40 minutes · builds on <a href="/econometrics/practice/attrition/">Set 09: attrition and Lee bounds</a> and <a href="/econometrics/practice/ovb/">Set 01: omitted variables</a></p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/acs-wage-selection-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/acs-wage-selection-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/acs-wage-selection-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/acs-wage-selection-key-v1.pdf" download>Download instructor key PDF</a>
+    </div>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">Question, population, and estimand</p>
+        <h2>What does a wage regression describe when wages are missing?</h2>
+        <p>Among Minnesota residents ages 25–54 in the 2020–2024 ACS 5-year Public Use Microdata Sample, how does annual wage-and-salary income differ across education groups after adjusting for age and sex? The primary contrast is the conditional bachelor’s-versus-high-school difference in log annual wage income.</p>
+        <p>This is an associational estimand. Education is not randomized, and the sample does not identify the causal return to college. The wage outcome is observed only for currently employed wage-and-salary workers reporting positive wages. The selection indicator is that outcome-observation rule, not a claim that everyone else has no earnings or no potential wage.</p>
+        <div class="ea-equation">
+          <code>Yᵢ* = Xᵢ′β + εᵢ</code>
+          <code>Sᵢ = 1[Zᵢ′γ + uᵢ &gt; 0]; observe Yᵢ* only when Sᵢ = 1</code>
+          <code>λ(a) = φ(a) / Φ(a)</code>
+          <code>E[εᵢ | Sᵢ = 1, Xᵢ, Zᵢ] = ρσ<sub>ε</sub> λ(Zᵢ′γ)</code>
+          <small>Here Y* is latent log wage; S records whether the wage is observed; X predicts wages; Z predicts observation; φ and Φ are the standard normal density and distribution functions. The conditional-mean formula assumes jointly normal wage and selection errors. In words, each person has a latent wage equation, but we see annual wages only when the person meets the observation rule. If unobserved factors that raise the chance of appearing in the wage sample also raise latent wages, the wage shocks among observed workers will not average to zero.</small>
+        </div>
+        <p>OLS can then describe the selected group while failing to recover the latent wage relationship for the broader population.</p>
+      </section>
+
+      <section class="ea-lab ea-acs-selection" data-acs-selection>
+        <header class="ea-lab-heading"><div><h2>Change the wage-observation sample and selection equation</h2><p>Every estimate below is recomputed from the hosted ACS rows. The interactive uses unweighted OLS and two-step estimates on the reproducible subsample; the Console do-file also compares person-weighted OLS and weighted maximum likelihood.</p></div><span class="ea-live">Real ACS PUMS · observational</span></header>
+        <div class="ea-controls">
+          <label class="ea-control">Age sample
+            <select data-acs-age>
+              <option value="all">All ages, 25–54</option>
+              <option value="25-39">Ages 25–39</option>
+              <option value="40-54">Ages 40–54</option>
+            </select>
+          </label>
+          <label class="ea-control ea-acs-toggle"><input type="checkbox" data-acs-exclusion checked> Include marital status only in the selection equation</label>
+        </div>
+        <div class="ea-lab-readouts">
+          <div>Observed positive wage outcomes<strong data-acs-n>Loading…</strong><span>Selected rows / all sampled rows</span></div>
+          <div>Weighted wage-observation rate<strong data-acs-rate>Loading…</strong><span>Uses the expanded person weight in the sample</span></div>
+          <div>OLS: bachelor’s vs high-school association<strong data-acs-ols>Loading…</strong><span>Observed wages only; unweighted log-point contrast</span></div>
+          <div>Heckman two-step: same contrast<strong data-acs-heckman>Loading…</strong><span>Selection correction under the selected probit specification</span></div>
+          <div>Inverse Mills ratio coefficient<strong data-acs-lambda>Loading…</strong><span>Nonzero values indicate modeled selection–outcome dependence</span></div>
+        </div>
+        <figure class="ea-figure ea-acs-figure"><div data-acs-chart><p>Loading the selected-sample rates…</p></div><figcaption>Weighted share of sampled adults with observed positive wage income by age group. Changing the age sample updates the chart and the estimates from the same rows.</figcaption></figure>
+        <p class="ea-ovb-feedback" data-acs-feedback role="status"></p>
+        <p class="ea-acs-error" data-acs-error role="status"></p>
+        <div class="ea-actions">
+          <button class="ea-button secondary" type="button" data-acs-csv>Download current age sample</button>
+          <button class="ea-button secondary" type="button" data-acs-do>Download matching do-file</button>
+          <button class="ea-button" type="button" data-acs-console>Open current sample in browser Stata ↗</button>
+        </div>
+        <details>
+          <summary>Data, model, commands, and limits</summary>
+          <p>The full Minnesota extract contains 97,714 people ages 25–54. The browser sample is a deterministic, fixed-size 5,000-row simple random subsample without replacement from that extract. Its sample weight multiplies the ACS person weight by the inverse second-stage sampling fraction. The annual wage variable is <code>WAGP × ADJINC</code>, expressed in the source’s adjusted dollars; the dependent variable is its natural logarithm for positive wages.</p>
+          <pre><code>import delimited using "acs-wage-selection-v1.csv", clear asdouble
+generate age_c = (age - 40) / 10
+generate age_c_sq = age_c^2
+regress ln_wage age_c age_c_sq i.education female if selected
+heckman ln_wage age_c age_c_sq i.education female, select(selected = age_c age_c_sq i.education female married) twostep</code></pre>
+        <p>Marriage is used as an illustrative exclusion in one specification. Its direct effects on wages may violate the exclusion restriction. Without an excluded variable, the model relies heavily on its nonlinear functional form and joint-normality assumption. A changed coefficient alone does not show that the correction has solved selection bias.</p>
+          <p>The distributed extract omits the ACS replicate weights, so person-weighted standard errors are not the survey’s design-based standard errors. The Console outputs are teaching-model estimates, not official ACS inference. The model also does not make education causal, resolve all nonresponse, or prove that a latent wage equation extrapolates correctly to nonworkers.</p>
+          <p><a href="/data/causal-practice/acs-wage-selection-v1.csv" download>5,000-row browser CSV</a> · <a href="/data/causal-practice/acs-wage-selection-full-v1.csv" download>full 97,714-row extract</a> · <a href="/data/causal-practice/acs-wage-selection-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acs-wage-selection-v1.do" download>Stata do-file</a></p>
+          <p>Sources: U.S. Census Bureau, <a href="https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/csv_pmn.zip">2020–2024 Minnesota person-level PUMS file</a>, <a href="https://www.census.gov/programs-surveys/acs/microdata/documentation/2024.html">2024 ACS PUMS documentation and data dictionary</a>, and the <a href="https://www2.census.gov/programs-surveys/acs/tech_docs/pums/2020_2024ACS_PUMS_User_Guide.pdf">2020–2024 ACS 5-year PUMS User Guide</a>.</p>
+        </details>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Explain why wages are missing</h2><p>Who has an observed wage in this dataset? Why might OLS among those workers fail to describe latent wages for everyone in the target population? Translate the wage and selection equations into words.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Derive the correction</h2><p>Under jointly normal wage and selection errors, derive the inverse Mills ratio term in the conditional mean of wages among selected people. Explain how an excluded predictor can identify the model and why its exclusion restriction must be defended.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Interrogate identification and inference</h2><p>Compare identification from exclusion restrictions with functional-form identification. Assess sensitivity to joint normality, survey weighting, ACS replicate-weight inference, sample definition, and alternative outcomes. Explain why none of these specifications identifies a causal return to education.</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>What this exercise can and cannot establish</h2>
+        <p>This is an original teaching analysis of public-use data, not a replication of a published estimate. It shows the mechanics of outcome selection and the sensitivity of a Heckman correction to its selection equation. The marriage exclusion is deliberately debatable. A persuasive correction needs an exclusion with a substantive case for shifting wage observation while leaving the latent wage equation unchanged, plus defensible distributional assumptions.</p>
+        <p>The ACS PUMS documentation describes the source records, variable coding, survey weights, and replicate-weight methods. The public catalog marks the data public but does not identify a separate dataset license on the cited metadata page; this release therefore does not label the extract CC0. See the <a href="https://catalog.data.gov/dataset/2024-american-community-survey-5-year-estimates-public-use-microdata-sample">Data.gov PUMS catalog record</a> and Census source documentation for provenance.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>21 / Selection models</strong><p>Population: Minnesota residents ages 25–54, ACS 2020–2024</p><p>Outcome: adjusted annual wage income, observed for positive wage earners</p><p>Contrast: bachelor’s versus high-school wage association</p><p>Model: selected-sample OLS and Heckman selection correction</p><p>Data: real public-use ACS microdata; original teaching analysis</p><a href="/econometrics/practice/attrition/">Compare with Set 09: attrition bounds</a><a href="/econometrics/practice/measurement-error/">Compare with Set 08: measurement error</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/acs-wage-selection.mjs';</script>
+<style>
+  .ea-acs-toggle { display:flex; align-items:center; gap:.6rem; }
+  .ea-acs-toggle input { width:1.15rem; height:1.15rem; accent-color:#216c5b; }
+  .ea-acs-figure svg { display:block; width:min(100%,42rem); height:auto; margin-inline:auto; }
+  .ea-acs-error { color:#8b3025; font-weight:600; }
+  .ea-acs-selection .ea-lab-readouts { grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); }
+</style>

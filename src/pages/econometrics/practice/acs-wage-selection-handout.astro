@@ -1,0 +1,68 @@
+---
+import '../../../styles/causal-practice.css';
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Student worksheet · wage selection" description="Student worksheet for an ACS PUMS wage-selection analysis using Heckman two-step and maximum-likelihood models." noindex section="practice">
+<article class="ea-worksheet ea-prose compact-worksheet acs-selection-worksheet">
+  <p class="ea-kicker">Causal inference practice · Set 21 · student worksheet</p>
+  <h1>Who is missing from the wage regression?</h1>
+  <p class="ea-lead">Use public ACS microdata to study selection into observed wage income. Compare OLS with Heckman’s two-step model, then decide which assumptions deserve the most scrutiny.</p>
+  <div class="worksheet-meta"><span>Name: __________________________</span><span>Date: __________________</span><span>Course: __________________________</span></div>
+
+  <h2>Research question and target</h2>
+  <p>The extract contains Minnesota residents ages 25-54 in the 2020-2024 ACS 5-year Public Use Microdata Sample. The outcome is log annual wage-and-salary income, adjusted using <code>ADJINC</code>. It is observed in this exercise for people currently employed as wage-and-salary workers who report positive wage income. The explanatory variables are age, age squared, education group, and sex.</p>
+  <ol>
+    <li>State the population, observed outcome, selection rule, and bachelor’s-versus-high-school contrast.</li>
+    <li>Is the contrast a causal return to college, a conditional association among observed wage earners, or both? Explain what the data and model do and do not identify.</li>
+    <li>Why is a missing wage not the same thing as a zero wage or zero latent earning capacity?</li>
+  </ol>
+  <div class="answer-space"></div>
+
+  <h2>1. Translate the model into words</h2>
+  <p>Let <code>Y*</code> be latent log wage, <code>S=1</code> indicate that the wage is observed, <code>X</code> be the wage predictors, and <code>Z</code> be the selection predictors. Write the two equations, then explain the inverse Mills ratio correction in words.</p>
+  <ol>
+    <li>What must be true about the wage and selection shocks for selected-sample OLS to recover the latent wage coefficients?</li>
+    <li>When would <code>E[ε | S=1, X]</code> be nonzero? What does the sign of the wage-selection error correlation imply?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>2. Run and compare the models</h2>
+  <p>Download the <a href="/data/causal-practice/acs-wage-selection-v1.csv">5,000-row Console sample</a>, the <a href="/data/causal-practice/acs-wage-selection-full-v1.csv">full 97,714-row extract</a>, the <a href="/data/causal-practice/acs-wage-selection-v1.do">Stata do-file</a>, and the <a href="/data/causal-practice/acs-wage-selection-v1.json">data manifest and codebook</a>. The <a href="/econometrics/practice/acs-wage-selection/">interactive set</a> filters the sample and sends rows to the browser Stata Console.</p>
+  <ol>
+    <li>Run the weighted OLS model on selected rows. Record the bachelor’s coefficient and the high-school coefficient. Calculate their difference in log points.</li>
+    <li>Run the unweighted Heckman two-step model without an excluded predictor. Record the same contrast and the estimate of <code>rho</code>. Which assumption supplies identification?</li>
+    <li>Add <code>married</code> to the selection equation only. Record its selection-equation coefficient and standard error, the inverse Mills ratio coefficient, <code>rho</code>, and the education contrast. Does the model appear numerically stable?</li>
+    <li>Compare the weighted maximum-likelihood results with the two-step results. Why do method and weighting both change at once in the supplied file?</li>
+  </ol>
+  <table><thead><tr><th>Specification</th><th>Bachelor’s minus HS, log points</th><th>Selection evidence / warning</th></tr></thead><tbody><tr><td>Selected-sample OLS</td><td></td><td></td></tr><tr><td>Heckman two-step, no exclusion</td><td></td><td></td></tr><tr><td>Heckman two-step, marriage exclusion</td><td></td><td></td></tr><tr><td>Person-weighted Heckman ML</td><td></td><td></td></tr></tbody></table>
+  <div class="answer-space tall"></div>
+
+  <h2>3. Audit the exclusion restriction</h2>
+  <ol>
+    <li>Does marriage materially predict wage observation in the supplied sample, conditional on the other selection variables?</li>
+    <li>Could marriage affect wages directly through hours, occupation, job location, or household specialization? If so, what assumption fails?</li>
+    <li>Why does adding a weak or invalid exclusion fail to make the model more credible, even when the coefficient changes sharply?</li>
+    <li>Without an exclusion, what role do the nonlinear inverse Mills ratio and the bivariate-normality assumption play?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Graduate and PhD extensions</h2>
+  <ol>
+    <li>Derive <code>E[ε | u &gt; −Z′γ]</code> when wage and selection errors are jointly normal. Identify the inverse Mills ratio and its scale parameter.</li>
+    <li>Explain why selected-sample OLS may consistently estimate a conditional wage equation under an exclusion restriction that is relevant for selection, excluded from wages, and independent of the wage error.</li>
+    <li>Audit how PUMS person weights and replicate weights enter estimation and inference. Why is the weighted standard error in this teaching file not design-based ACS inference?</li>
+    <li>Choose an alternative outcome, population, selection definition, or credible exclusion. Write a pre-analysis note stating the estimand, assumptions, diagnostics, and sensitivity checks before inspecting the result.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Interpretation boundary</h2>
+  <p>This is an original teaching analysis, not a replication and not a causal estimate of the return to education. A Heckman correction is only as credible as its selection equation, exclusion restriction, functional form, and error distribution. The extract omits ACS replicate weights; the supplied person weights support weighted point estimates but do not deliver official design-based standard errors.</p>
+  <p>Source: U.S. Census Bureau, <a href="https://www.census.gov/programs-surveys/acs/microdata/documentation/2024.html">2020-2024 ACS 5-year PUMS documentation</a> and Minnesota person microdata. The source catalog marks the records public but gives no separate dataset license; the release does not claim CC0.</p>
+</article>
+<style>
+  .acs-selection-worksheet table { width:100%; border-collapse:collapse; margin-block:1rem; }
+  .acs-selection-worksheet th,.acs-selection-worksheet td { border:1px solid currentColor; padding:.45rem; text-align:left; }
+  .acs-selection-worksheet td { min-width:7rem; height:2.2rem; }
+  @media print { .acs-selection-worksheet { font-size:9pt; line-height:1.22; } .acs-selection-worksheet p,.acs-selection-worksheet li { orphans:3; widows:3; margin-block:.3rem; } .acs-selection-worksheet h2 { margin-block:.48rem .2rem; } .acs-selection-worksheet .answer-space { height:2rem; } .acs-selection-worksheet .answer-space.tall { height:2rem; } }
+</style>
+</Econometrics>

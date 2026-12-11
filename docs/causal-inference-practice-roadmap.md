@@ -22,12 +22,12 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains twenty short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains twenty-one short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
 | Regression threats and adjustment | 01, 06, 07, 08 | Omitted-variable bias, simultaneous treatment, bad controls, and measurement error |
-| Experiments and selection | 02, 09, 16, 18 | Assignment versus take-up, attrition and partial identification, matching, and few-cluster inference |
+| Experiments and selection | 02, 09, 16, 18, 21 | Assignment versus take-up, attrition bounds, matching, few-cluster inference, and wage-sample selection |
 | DiD, timing, and policy panels | 03, 10, 11, 12, 19, 20 | Two-period DiD, staggered adoption, minimum-wage comparisons, serial-correlation inference, and absolute and relative trend sensitivity |
 | Threshold designs | 04, 05, 14 | Sharp/fuzzy RDD, bandwidth, real applications, and validity challenges |
 | Instrumental variables | 02, 06, 08, 13, 17 | Encouragement, endogeneity, measurement-error IV, QOB, weak instruments, robust inference, and Card’s college-proximity design |
@@ -40,6 +40,8 @@ Set 18, **Few clusters in a cluster-randomized experiment**, uses 160 generated 
 Set 19, **How sensitive is DiD to trend departures?**, uses an original synthetic two-period county panel with a known treatment effect and a known untreated trend gap. Students compare the conventional state-clustered interval with the union over an explicit symmetric bias bound and calculate the tipping point at which zero enters. The worksheet asks what evidence could defend the bound and why two periods cannot validate parallel trends. This transparent bounded-bias exercise is not the formal HonestDiD procedure. Rambachan and Roth’s French VAT application supplies a real-data reading; its Amadeus firm data are not redistributed here. The hosted synthetic CSV, do-file, manifest, student PDF, and key PDF all have an explicit generator and provenance record.
 
 Set 20, **How large could the post-treatment trend break be?**, uses an original synthetic three-period event study represented by two changes from an omitted reference period. It estimates one pre-treatment and one post-treatment event coefficient, imposes Rambachan and Roth’s relative-magnitude restriction, and compares the plug-in identified set with a conservative outer confidence set formed by Bonferroni projection of two marginal, state-clustered t intervals. The confidence display is not the authors’ C-LF, ARP, or FLCI procedure or a full HonestDiD implementation. With only one pre-period coefficient, this exercise does not implement smoothness restrictions that require multiple pre-periods. Its hosted rows are CC0 synthetic data with known treatment and trend-gap paths; the real Medicaid example is linked for reading, not redistributed because the linked teaching extract’s repository has no explicit data license.
+
+Set 21, **Who is missing from the wage regression?**, uses an original teaching extract from the 2020–2024 ACS five-year Minnesota person PUMS. Students compare selected-worker OLS with Heckman’s two-step estimator and weighted full-information maximum likelihood, then vary age and challenge marriage as an exclusion from the wage equation. The data are cross-sectional survey microdata, not an experiment: the education coefficients describe conditional wage differences and do not identify causal returns to education. The supplied person weights combine ACS person weights with the browser subsample expansion factor; ACS replicate weights are not included, so reported uncertainty is not design-based ACS inference. The public Census catalog does not specify a separate data license, and the release makes no stronger license claim. Independent likelihood checks also find distinct converged modes for the weighted selection model, so the numerical maximum is sensitive to initialization and must be treated as a model-diagnostic result rather than a uniquely settled correction.
 
 ## Next modules to research
 
@@ -55,6 +57,7 @@ Other candidates include nonlinear functional form and extrapolation, unequal cl
 - **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error, and 18 when teaching inference at the assignment level.
 - **Applied DiD course:** Sets 03, 10, 11, and 12; add 15 for comparative case construction, 16 for observed-covariate adjustment, and 18 for a cluster-randomized inference contrast.
 - **IV/econometric methods:** Sets 02, 06, 08, 13, and 17; Set 17 connects the binary encouragement LATE theorem to continuous-treatment IV and external validity.
-- **Research-design seminar:** Select cases across 05, 09–18 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
+- **Selection and labor-market applications:** Sets 01, 06–08, and 21; use the ACS set to distinguish selection into observed wages from confounding in the education equation, and to challenge the exclusion restriction and likelihood specification.
+- **Research-design seminar:** Select cases across 05, 09–18 and 21 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
 
 These are suggested routes through a cross-linked library, not requirements that every instructor use one fixed order.
