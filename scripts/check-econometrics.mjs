@@ -49,7 +49,7 @@ async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:tru
 await walk(path.join(dist,'econometrics'));
 const coursePages=pages.filter(p=>!path.relative(path.join(dist,'econometrics'),p).startsWith('practice'+path.sep));
 assert.equal(coursePages.length,22,'12 chapters, 6 course/support routes, and 4 measurement routes');
-for(const route of ['practice/index.html','practice/ovb/index.html','practice/rct/index.html','practice/did/index.html','practice/rdd/index.html','practice/dpep-india/index.html','practice/reverse/index.html','practice/bad-controls/index.html','practice/measurement-error/index.html','practice/attrition/index.html','practice/staggered-did/index.html','practice/staggered-did-handout/index.html','practice/staggered-did-key/index.html'])assert.ok(pages.includes(path.join(dist,'econometrics',route)),`missing causal practice route ${route}`);
+for(const route of ['practice/index.html','practice/ovb/index.html','practice/rct/index.html','practice/did/index.html','practice/rdd/index.html','practice/dpep-india/index.html','practice/reverse/index.html','practice/bad-controls/index.html','practice/measurement-error/index.html','practice/attrition/index.html','practice/staggered-did/index.html','practice/staggered-did-handout/index.html','practice/staggered-did-key/index.html','practice/bdm-inference/index.html','practice/bdm-inference-handout/index.html','practice/bdm-inference-key/index.html'])assert.ok(pages.includes(path.join(dist,'econometrics',route)),`missing causal practice route ${route}`);
 const docs=new Map();
 async function documentFor(p){if(!docs.has(p)){const w=new Window();w.document.write(await readFile(p,'utf8'));docs.set(p,w);}return docs.get(p).document;}
 const attritionLinks=[...(await documentFor(path.join(dist,'econometrics/practice/attrition/index.html'))).querySelectorAll('a[href]')].map(a=>a.getAttribute('href'));
@@ -58,6 +58,7 @@ const staggeredDidDoc=await documentFor(path.join(dist,'econometrics/practice/st
 const staggeredDidLinks=[...staggeredDidDoc.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'));
 assert.ok(staggeredDidLinks.includes('/econometrics/08-panels/'),'staggered DiD practice links to the panel methods chapter');
 for(const file of ['staggered-did-known-truth-v1.csv','staggered-did-known-truth-v1.json','staggered-did-student-v1.pdf','staggered-did-key-v1.pdf'])await stat(path.join(dist,'data/causal-practice',file));
+for(const file of ['bdm-cps-state-year-v1.csv','bdm-cps-state-year-v1.json','bdm-inference-student-v1.pdf','bdm-inference-key-v1.pdf'])await stat(path.join(dist,'data/causal-practice',file));
 for(const p of pages){
   const doc=await documentFor(p);
   assert.equal(doc.querySelectorAll('.katex-error').length,0,`${p}: math render`);
