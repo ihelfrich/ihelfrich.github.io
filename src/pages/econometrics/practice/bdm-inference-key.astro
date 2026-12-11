@@ -20,7 +20,7 @@ import '../../../styles/causal-practice.css';
     <tr><td>HC1 robust</td><td>−0.036697</td><td>0.008159</td><td>979</td><td>0.000008</td></tr>
     <tr><td>State-clustered CR1</td><td>−0.036697</td><td>0.018452</td><td>49</td><td>0.052329</td></tr>
   </tbody></table>
-  <p>The coefficient is unchanged because all three specifications estimate the same regression. The IID and HC1 tests reject at 5%; the state-clustered test narrowly does not. HC1 handles heteroskedasticity but does not account for serial correlation within a state. Clustering increases the standard error and uses the number of independent state clusters, rather than the number of state-year rows, for its reference degrees of freedom.</p>
+  <p>The coefficient is unchanged because all three specifications estimate the same regression. The IID and HC1 tests reject at 5%; the state-clustered test narrowly does not. HC1 handles heteroskedasticity but does not account for serial correlation within a state. Clustering increases the standard error. With 50 independent state clusters, the reference degrees of freedom are 49.</p>
 
   <h2>Independent check</h2>
   <p>An independent R <code>lm</code> with state and year indicators returns β̂ = −0.03669652 and the conventional SE = 0.008134952. R <code>sandwich::vcovCL</code> with state clusters and HC1 gives 0.0184521, matching the browser calculation to the shown precision. These checks validate the arithmetic for this balanced panel; they do not establish the validity of a real policy design.</p>
