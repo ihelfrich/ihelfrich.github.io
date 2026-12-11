@@ -15,7 +15,7 @@ import '../../../styles/causal-practice.css';
     <li>In potential-outcomes notation, define the ATT for NSW participants assigned to the training program.</li>
     <li>In one sentence, explain why the randomized sample’s difference in mean <code>re78</code> estimates a causal assignment effect for this experimental subsample.</li>
     <li>Identify the treated group, randomized controls, external survey controls, outcome, observation unit, and pre-treatment covariates.</li>
-    <li>Why are the NSW RCT and NSW-CPS3 samples alternatives rather than two groups to stack into one regression?</li>
+      <li>Why should the NSW RCT and NSW-CPS3 samples remain separate in a regression?</li>
   </ol>
 
   <h2>2. Reconstruct the comparison</h2>
@@ -57,12 +57,12 @@ import '../../../styles/causal-practice.css';
     <li>Read LaLonde (1986). What experimental benchmark does he use, and what is the role of the external comparison samples?</li>
     <li>Read Dehejia and Wahba (1999). What role do overlap and observed predictors play in their argument?</li>
     <li>Read Smith and Todd (2005). Which parts of a matching analysis do they find sensitive, and how does matching combined with DiD perform in their study?</li>
-    <li>Explain why this interactive is a transparent teaching adaptation rather than a full reproduction of any one paper’s reported estimator or table.</li>
+      <li>Identify what this interactive adapts from each paper and which reported estimates or tables it does not reproduce.</li>
   </ol>
 
   <h2>Extension prompts</h2>
   <p><b>Graduate:</b> Derive the ATT identification formula under conditional exchangeability and positivity. Explain how trimming support changes the target from the full treated population to the overlap-eligible treated population.</p>
-  <p><b>PhD:</b> Vary the propensity-score specification, add nonlinear terms or interactions, and report balance and the retained target population for each. Explain why selecting the specification that best reproduces the experimental point estimate is a benchmark exercise rather than a generally available identification test.</p>
+    <p><b>PhD:</b> Vary the propensity-score specification, add nonlinear terms or interactions, and report balance and the retained target population for each. Describe specification search as a benchmark exercise; it does not provide a generally available identification test.</p>
   <p><b>Inference:</b> Propose a variance estimator appropriate for 1:1 matching with replacement and a data-dependent propensity score. State whether a naive heteroskedasticity-robust OLS standard error after matching accounts for score estimation, matching, and repeated use of controls.</p>
 
   <h2>Stata starting commands</h2>
