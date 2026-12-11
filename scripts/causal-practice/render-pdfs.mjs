@@ -5,29 +5,35 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const base = process.env.CAUSAL_PRACTICE_PREVIEW || 'http://127.0.0.1:4321';
+const requestedRoutes = process.env.CAUSAL_PRACTICE_PDF_ROUTES?.split(',').map(value => value.trim()).filter(Boolean);
+const pdfs = [
+  ['/econometrics/practice/ovb-handout/', 'ovb-student-v1.pdf'],
+  ['/econometrics/practice/ovb-key/', 'ovb-key-v1.pdf'],
+  ['/econometrics/practice/rct-handout/', 'rct-student-v1.pdf'],
+  ['/econometrics/practice/rct-key/', 'rct-key-v1.pdf'],
+  ['/econometrics/practice/did-handout/', 'did-student-v1.pdf'],
+  ['/econometrics/practice/did-key/', 'did-key-v1.pdf'],
+  ['/econometrics/practice/rdd-handout/', 'rdd-student-v1.pdf'],
+  ['/econometrics/practice/rdd-key/', 'rdd-key-v1.pdf'],
+  ['/econometrics/practice/dpep-handout/', 'dpep-student-v1.pdf'],
+  ['/econometrics/practice/dpep-key/', 'dpep-key-v1.pdf'],
+  ['/econometrics/practice/reverse-handout/', 'reverse-student-v1.pdf'],
+  ['/econometrics/practice/reverse-key/', 'reverse-key-v1.pdf'],
+  ['/econometrics/practice/bad-controls-handout/', 'bad-controls-student-v1.pdf'],
+  ['/econometrics/practice/bad-controls-key/', 'bad-controls-key-v1.pdf'],
+  ['/econometrics/practice/measurement-error-handout/', 'measurement-error-student-v1.pdf'],
+  ['/econometrics/practice/measurement-error-key/', 'measurement-error-key-v1.pdf'],
+  ['/econometrics/practice/attrition-handout/', 'attrition-lee-student-v1.pdf'],
+  ['/econometrics/practice/attrition-key/', 'attrition-lee-key-v1.pdf'],
+  ['/econometrics/practice/staggered-did-handout/', 'staggered-did-student-v1.pdf'],
+  ['/econometrics/practice/staggered-did-key/', 'staggered-did-key-v1.pdf'],
+];
+const selectedPdfs = requestedRoutes ? pdfs.filter(([route]) => requestedRoutes.includes(route)) : pdfs;
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({ executablePath, headless: true });
 try {
-  for (const [route, name] of [
-    ['/econometrics/practice/ovb-handout/', 'ovb-student-v1.pdf'],
-    ['/econometrics/practice/ovb-key/', 'ovb-key-v1.pdf'],
-    ['/econometrics/practice/rct-handout/', 'rct-student-v1.pdf'],
-    ['/econometrics/practice/rct-key/', 'rct-key-v1.pdf'],
-    ['/econometrics/practice/did-handout/', 'did-student-v1.pdf'],
-    ['/econometrics/practice/did-key/', 'did-key-v1.pdf'],
-    ['/econometrics/practice/rdd-handout/', 'rdd-student-v1.pdf'],
-    ['/econometrics/practice/rdd-key/', 'rdd-key-v1.pdf'],
-    ['/econometrics/practice/dpep-handout/', 'dpep-student-v1.pdf'],
-    ['/econometrics/practice/dpep-key/', 'dpep-key-v1.pdf'],
-    ['/econometrics/practice/reverse-handout/', 'reverse-student-v1.pdf'],
-    ['/econometrics/practice/reverse-key/', 'reverse-key-v1.pdf'],
-    ['/econometrics/practice/bad-controls-handout/', 'bad-controls-student-v1.pdf'],
-    ['/econometrics/practice/bad-controls-key/', 'bad-controls-key-v1.pdf'],
-    ['/econometrics/practice/measurement-error-handout/', 'measurement-error-student-v1.pdf'],
-    ['/econometrics/practice/measurement-error-key/', 'measurement-error-key-v1.pdf'],
-    ['/econometrics/practice/attrition-handout/', 'attrition-lee-student-v1.pdf'],
-    ['/econometrics/practice/attrition-key/', 'attrition-lee-key-v1.pdf'],
-  ]) {
+  if (requestedRoutes && selectedPdfs.length !== requestedRoutes.length) throw new Error(`Unknown requested practice PDF route: ${requestedRoutes.find(route => !pdfs.some(([candidate]) => candidate === route))}`);
+  for (const [route, name] of selectedPdfs) {
     const page = await browser.newPage();
     await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print' });

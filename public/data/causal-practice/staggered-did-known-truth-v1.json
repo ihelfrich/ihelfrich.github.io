@@ -1,0 +1,174 @@
+{
+  "id": "staggered-did-known-truth-v1",
+  "title": "Staggered adoption with heterogeneous treatment effects",
+  "class": "Original synthetic teaching data",
+  "license": "CC0-1.0",
+  "citation": "Helfrich, Ian. Staggered adoption with heterogeneous treatment effects, v1.0 (2026).",
+  "generator": "src/lib/causal-practice/staggered-did.mjs",
+  "parameters": {
+    "heterogeneity": 1,
+    "unitsPerCluster": 12
+  },
+  "observations": 3024,
+  "clusters": 36,
+  "units": 432,
+  "years": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "cohortDesign": [
+    {
+      "cohort": "early",
+      "adoptionYear": 1,
+      "clusters": 8,
+      "units": 96,
+      "effects": [
+        2,
+        2,
+        2,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "cohort": "middle",
+      "adoptionYear": 3,
+      "clusters": 8,
+      "units": 96,
+      "effects": [
+        2.5,
+        3,
+        3.5,
+        4
+      ]
+    },
+    {
+      "cohort": "late",
+      "adoptionYear": 5,
+      "clusters": 16,
+      "units": 192,
+      "effects": [
+        3,
+        4
+      ]
+    },
+    {
+      "cohort": "never",
+      "adoptionYear": 99,
+      "clusters": 4,
+      "units": 48,
+      "effects": []
+    }
+  ],
+  "variables": [
+    {
+      "name": "unit",
+      "type": "integer",
+      "description": "Stable synthetic panel-unit identifier."
+    },
+    {
+      "name": "cluster",
+      "type": "integer",
+      "description": "Treatment adoption is assigned at this cluster level; cluster robust inference must use this identifier."
+    },
+    {
+      "name": "cohort_code",
+      "type": "integer",
+      "description": "1 early, 2 middle, 3 late, 4 never-treated adoption cohort."
+    },
+    {
+      "name": "adoption_year",
+      "type": "integer",
+      "description": "First treatment year; 99 denotes never-treated."
+    },
+    {
+      "name": "year",
+      "type": "integer",
+      "description": "Calendar-period index from 0 through 6."
+    },
+    {
+      "name": "treated",
+      "type": "binary",
+      "description": "Absorbing treatment indicator, one from adoption year onward."
+    },
+    {
+      "name": "event_time",
+      "type": "integer",
+      "description": "Year relative to adoption; 99 denotes never-treated."
+    },
+    {
+      "name": "outcome",
+      "type": "continuous",
+      "description": "Observed outcome; potential outcomes and true effects are omitted."
+    }
+  ],
+  "omittedFromCsv": [
+    "unit_potential_outcomes",
+    "cohort_time_treatment_effects",
+    "twfe_residualized_treatment",
+    "twfe_weights"
+  ],
+  "identification": {
+    "estimand": "Average treatment effect over treated unit-periods (ATT)",
+    "assumptions": [
+      "No anticipation",
+      "Cohort-level parallel untreated trends",
+      "No spillovers across clusters",
+      "Stable sample composition",
+      "Treatment is absorbing"
+    ],
+    "assignment": "Adoption cohort is assigned at cluster level; the synthetic untreated cohort means share the same linear time trend by construction."
+  },
+  "truth": {
+    "averageAtt": 4.071428571428571,
+    "notYetTreatedGroupTimeAtt": 4.071428571428571,
+    "twfeCoefficient": 1.3767123287671241,
+    "twfeTreatmentWeightSum": 0.9999999999999998,
+    "minimumTwfeTreatmentWeight": -0.1301369863013698,
+    "absoluteNegativeTwfeWeightShare": 0.27397260273972585,
+    "heterogeneity": 1
+  },
+  "baselineSummary": {
+    "observations": 3024,
+    "clusters": 36,
+    "treatedClusters": 32,
+    "neverTreatedClusters": 4,
+    "twfeSample": 1.3767123287671266,
+    "notYetTreatedGroupTimeEstimate": 4.071428571428574,
+    "groupTimeCells": 12
+  },
+  "methods": {
+    "twfe": "A single two-way fixed-effects treated coefficient can weight cohort-time treatment effects unequally, with negative weights under staggered adoption and heterogeneous effects.",
+    "groupTime": "The browser exercise computes cohort-by-year two-period contrasts using only never-treated or not-yet-treated clusters at that date, then aggregates by treated unit-period counts. This is a transparent synthetic estimator, not a general-purpose implementation of Callaway–Sant'Anna.",
+    "eventStudy": "Conventional TWFE lead and lag coefficients can mix effects from other cohorts and relative periods. A lead test is not a proof of parallel trends."
+  },
+  "stataDoFile": "* Staggered adoption: conventional TWFE and event-study regressions\n* The browser runtime estimates conventional TWFE here. Its built-in\n* estimator does not yet support this staggered cohort-time comparison.\n* Clusters are the assignment unit, so inference clusters at cluster.\nareg outcome treated i.year, absorb(unit) vce(cluster cluster)\n\n* Conventional TWFE event study; event_time == -1 is the omitted period.\ngen lead4 = event_time == -4\ngen lead3 = event_time == -3\ngen lead2 = event_time == -2\ngen event0 = event_time == 0\ngen event1 = event_time == 1\ngen event2 = event_time == 2\ngen event3 = event_time == 3\ngen event4 = event_time == 4\ngen event5 = event_time == 5\nareg outcome lead4 lead3 lead2 event0 event1 event2 event3 event4 event5 i.year, absorb(unit) vce(cluster cluster)\n",
+  "paperReading": [
+    {
+      "citation": "Goodman-Bacon (2021), Difference-in-Differences with Variation in Treatment Timing, Journal of Econometrics 225(2), 254–277.",
+      "doi": "10.1016/j.jeconom.2021.03.014",
+      "note": "Explains the two-by-two DiD comparisons underlying TWFE under variation in timing."
+    },
+    {
+      "citation": "Sun and Abraham (2021), Estimating Dynamic Treatment Effects in Event Studies with Heterogeneous Treatment Effects, Journal of Econometrics 225(2), 175–199.",
+      "doi": "10.1016/j.jeconom.2020.09.006",
+      "note": "Shows how heterogeneous effects can contaminate conventional TWFE event-study coefficients."
+    },
+    {
+      "citation": "Dube, Lester, and Reich (2010), Minimum Wage Effects Across State Borders: Estimates Using Contiguous Counties, Review of Economics and Statistics 92(4), 945–964.",
+      "doi": "10.1162/REST_a_00039",
+      "dataDoi": "10.7910/DVN/L4DUZ7",
+      "note": "Applied research and replication-data reading. The licensed archive is linked, not mirrored; this synthetic exercise does not reproduce its data or estimates."
+    }
+  ],
+  "sha256": "ef6704621e43b7f1166a7c190b9ec9482b518ad3dde8602de6a14f864b6acc45",
+  "csv": "/data/causal-practice/staggered-did-known-truth-v1.csv",
+  "retrievalDate": "2026-12-10",
+  "version": "1.0.0"
+}
