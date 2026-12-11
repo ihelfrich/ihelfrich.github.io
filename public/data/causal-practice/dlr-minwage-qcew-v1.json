@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "dlr-minwage-qcew-v1",
+  "title": "Dube, Lester, and Reich minimum-wage county-quarter extract",
+  "source": {
+    "paper": "Dube, Lester, and Reich (2010), Minimum Wage Effects Across State Borders: Estimates Using Contiguous Counties",
+    "paper_doi": "10.1162/REST_a_00039",
+    "archive_title": "Replication data for: Minimum Wage Effects across State Borders: Estimates Using Contiguous Counties",
+    "archive_doi": "10.7910/DVN/L4DUZ7",
+    "archive_version": 2,
+    "license": "CC0 1.0",
+    "archive_file": "minwage_dubeRESTATv2.zip",
+    "archive_file_md5": "5fe9ce4a69063206d231bceb575a8288",
+    "source_data_file": "QCEWindustry_minwage_all.dta",
+    "source_data_file_md5": "1a868b8c750fbd237dea55ffa254d0bf"
+  },
+  "file": "dlr-minwage-qcew-v1.csv",
+  "sha256": "cd930c9d17fa2ba11a1b7e44126ab2ddf28ae56ddb0eba0c5af0a78576a97a17",
+  "bytes": 12542784,
+  "rows": 91080,
+  "columns": 13,
+  "unit": "U.S. county-quarter",
+  "period": {
+    "first": "1990-Q1",
+    "last": "2006-Q2",
+    "quarters": 66
+  },
+  "sample": {
+    "counties": 1380,
+    "state_clusters_including_dc": 51,
+    "balanced": true,
+    "selection": "nonmissing_rest_both == 66 and period in 25 through 90"
+  },
+  "runtime_verification": {
+    "product": "STATAverse browser Console preview",
+    "source_commit": "7f342244131c4d5f54834953e59dde8bf9bab70f",
+    "command_family": "areg with county effects absorbed, quarter indicators, and state-clustered standard errors",
+    "clusters": 51,
+    "results": [
+      {"outcome": "lnemp_rest_both", "controls": ["lnpop"], "coefficient": -0.2109127, "standard_error": 0.0962937, "ci95": [-0.4043242, -0.0175011], "n": 91080},
+      {"outcome": "lnemp_rest_both", "controls": ["lnemp_TOT", "lnpop"], "coefficient": -0.1766156, "standard_error": 0.0973730, "ci95": [-0.3721950, 0.0189638], "n": 91061},
+      {"outcome": "lnAWW_rest_both", "controls": [], "coefficient": 0.2242500, "standard_error": 0.0332928, "ci95": [0.1573794, 0.2911205], "n": 91080},
+      {"outcome": "lnAWW_rest_both", "controls": ["lnAWW_TOT"], "coefficient": 0.2165586, "standard_error": 0.0280838, "ci95": [0.1601508, 0.2729665], "n": 91061}
+    ],
+    "limitation": "The browser xtreg implementation only clusters by the panel id. The verified areg estimates reproduce the native Stata 19 treatment coefficients but its finite-sample cluster adjustment yields slightly different standard errors."
+  },
+  "transformation": {
+    "method": "Select the authors' all-county QCEW panel, retain the balanced restaurant sample over the 66-quarter analysis window, and keep identifiers, log minimum wage, restaurant outcomes, county population, and total private-sector controls.",
+    "script": "scripts/causal-practice/build-dlr-minwage-data.R",
+    "missing_values": {
+      "lnemp_TOT": 19,
+      "lnAWW_TOT": 19,
+      "note": "These 19 records remain in the extract. Stata omits them only for models using the corresponding private-sector control, yielding 91,061 observations in those specifications."
+    }
+  },
+  "variables": [
+    {"name": "county_id", "type": "integer", "description": "Numeric county identifier used by xtset."},
+    {"name": "county_fips", "type": "string", "description": "Five-character county FIPS code; leading zeros are retained."},
+    {"name": "state_fips", "type": "integer", "description": "State or District of Columbia FIPS cluster identifier."},
+    {"name": "period", "type": "integer", "description": "Quarter index; 25–90 is 1990-Q1 through 2006-Q2."},
+    {"name": "year", "type": "integer", "description": "Calendar year."},
+    {"name": "quarter", "type": "integer", "description": "Calendar quarter, 1–4."},
+    {"name": "lnMW", "type": "numeric", "description": "Natural log of the applicable minimum wage."},
+    {"name": "lnemp_rest_both", "type": "numeric", "description": "Natural log of restaurant employment in the source's combined restaurant measure."},
+    {"name": "lnAWW_rest_both", "type": "numeric", "description": "Natural log of restaurant average weekly wages."},
+    {"name": "lnpop", "type": "numeric", "description": "Natural log of county population."},
+    {"name": "lnemp_TOT", "type": "numeric", "description": "Natural log of total private-sector employment; missing in 19 county-quarters."},
+    {"name": "lnAWW_TOT", "type": "numeric", "description": "Natural log of total private-sector average weekly wages; missing in the same 19 county-quarters."},
+    {"name": "nonmissing_rest_both", "type": "integer", "description": "Author-constructed count of observed quarters for the restaurant measure; all included counties have 66."}
+  ],
+  "limits": [
+    "This extract supports the paper's all-county specification 1. It does not contain the contiguous county-pair sample used for the paper's preferred local specifications.",
+    "The full archive's custom cluster2areg.ado implements two-way state and border-segment clustering; the browser Console does not run that community command.",
+    "The data and reproduced regression do not by themselves establish that minimum-wage changes were exogenous to state-specific labor-market shocks."
+  ]
+}

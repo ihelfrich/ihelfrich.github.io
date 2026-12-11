@@ -1,0 +1,65 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · Minimum-wage replication" description="Student worksheet for reproducing Dube, Lester, and Reich's all-county minimum-wage panel specification with CC0 QCEW data." noindex section="practice">
+<article class="ea-worksheet ea-prose compact-worksheet">
+  <p class="ea-kicker">Causal inference practice · Set 11</p>
+  <h1>Minimum wages, restaurant employment, and the comparison group</h1>
+  <p class="ea-lead">Reproduce one all-county specification from Dube, Lester, and Reich (2010), then compare it with their contiguous-border estimate.</p>
+  <div class="worksheet-meta"><div><strong>Time</strong><br>30–40 minutes</div><div><strong>Unit</strong><br>County-quarter</div><div><strong>Methods</strong><br>Panel fixed effects; clustered inference</div></div>
+  <p class="smallprint">Paper: <a href="https://doi.org/10.1162/REST_a_00039">Dube, Lester, and Reich (2010)</a>. Data: the authors' <a href="https://doi.org/10.7910/DVN/L4DUZ7">CC0 1.0 replication archive</a>, reduced to a balanced 1990-Q1–2006-Q2 county panel. The hosted extract has 91,080 rows, 1,380 counties, and 51 state/DC clusters.</p>
+
+  <h2>1. Define the comparison</h2>
+  <p>The outcome is log restaurant employment or log average weekly restaurant wages. The policy variable is log minimum wage, which changes across states and quarters. The model uses county fixed effects and quarter fixed effects; employment specifications also control for county population.</p>
+  <ol>
+    <li>What variation identifies the minimum-wage coefficient after county and quarter effects are included?</li>
+    <li>Which confounders are removed by county effects? Which are removed by quarter effects? Give one time-varying state-level confounder that remains.</li>
+    <li>Is this the same design as a two-group, two-period DiD? Explain what differs about the policy variable and variation.</li>
+  </ol>
+  <div class="answer-space"></div>
+
+  <h2>2. Run the published all-county model</h2>
+  <p>Open the <a href="/econometrics/practice/dlr-minwage/">interactive practice set</a>, choose restaurant employment, and send the sample and selected do-file to <a href="/learn/stata/Console/">browser Stata</a>. Run the model and inspect the 51 state clusters.</p>
+  <pre><code>areg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)</code></pre>
+  <ol>
+    <li>Record the coefficient, standard error, confidence interval, and estimation sample.</li>
+    <li>Because both the outcome and minimum wage are in logs, interpret the coefficient as an elasticity. Translate it into the approximate employment change associated with a 1% increase in minimum wage.</li>
+    <li>Use 100[(1.10)^β − 1] to calculate the exact implied percentage change for a 10% increase.</li>
+    <li>Does the confidence interval include zero? What does that say about sampling uncertainty under the model's inference assumptions?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>3. Examine the control</h2>
+  <p>Select the version that adds total private-sector employment:</p>
+  <pre><code>areg lnemp_rest_both lnMW lnemp_TOT lnpop i.period, absorb(county_id) vce(cluster state_fips)</code></pre>
+  <ol>
+    <li>Compare the two treatment coefficients. What changed in the regression, and what did not?</li>
+    <li>The archive has 19 missing values in the private-sector controls. Explain why the controlled model has fewer observations.</li>
+    <li>Could total private-sector employment respond to minimum-wage changes? Draw a causal diagram that distinguishes a confounder from a mediator or a collider. State when this control preserves the total-effect estimand.</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>4. Compare the research designs</h2>
+  <p>Table 2 reports an all-county employment estimate of −0.211 (SE 0.095) in specification 1, and 0.057 (SE 0.118) in the authors' preferred contiguous-border specification 6. With the private-sector employment control, the corresponding values are −0.176 (0.096) and 0.016 (0.098).</p>
+  <ol>
+    <li>Which border estimate is statistically distinguishable from zero? Is that evidence that the true effect is exactly zero?</li>
+    <li>How does comparing counties near the same state border change the identifying comparison?</li>
+    <li>What additional role do county-pair-by-time effects play? Why do the authors cluster by both state and border segment for this sample?</li>
+    <li>Could border spillovers make neighboring control counties partly treated? What might that do to the contrast?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <h2>5. Diagnose threats to the causal interpretation</h2>
+  <ol>
+    <li>Name an omitted time-varying factor that could affect both state minimum-wage policy and restaurant employment. Explain the sign of the resulting bias if possible.</li>
+    <li>Could labor-market conditions influence a state's decision to change its minimum wage? Describe why this is policy endogeneity and what evidence could help assess it.</li>
+    <li>Why are 91,080 county-quarter observations not 91,080 independent policy assignments? What does clustering at the state level allow?</li>
+    <li>What can a pretrend test reveal? What can it not prove about the untreated post-policy path?</li>
+  </ol>
+  <div class="answer-space tall"></div>
+
+  <p>The browser Console uses <code>areg</code> for county effects because its <code>xtreg</code> does not support clustering by state. Native Stata 19 gives the same coefficients with slightly different clustered standard errors. The full archive contains the authors' county-pair data and custom <code>cluster2areg.ado</code> routine; the browser exercise does not claim to reproduce those two-way clustered border-pair estimates.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-student-v1.pdf" download>Download PDF</a> <a class="ea-button secondary" href="/econometrics/practice/dlr-minwage-key/">Worked key</a></p>
+</article>
+</Econometrics>

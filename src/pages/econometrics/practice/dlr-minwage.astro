@@ -1,0 +1,105 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Minimum wages across county borders · replication lab" description="Use the authors' CC0 county-quarter QCEW replication data to reproduce Dube, Lester, and Reich's all-county fixed-effects estimate in browser Stata." section="practice">
+<header class="ea-shell ea-page-intro">
+  <p class="ea-kicker">Practice set 11 · Real replication data · Panel fixed effects</p>
+  <h1>When the comparison group changes, what happens to the estimate?</h1>
+  <p class="ea-lead">Dube, Lester, and Reich compare minimum-wage changes with restaurant employment and wages. Reproduce one all-county result from their 2010 paper, then ask why their border-county comparison gives a different answer.</p>
+  <p><a href="https://doi.org/10.1162/REST_a_00039">Dube, Lester, and Reich (2010), Review of Economics and Statistics</a> · <a href="https://doi.org/10.7910/DVN/L4DUZ7">authors' replication archive</a> · about 30 minutes</p>
+  <div class="ea-actions">
+    <a class="ea-button secondary" href="/econometrics/practice/dlr-minwage-handout/">Student worksheet</a>
+    <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-student-v1.pdf" download>Download PDF</a>
+    <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-key-v1.pdf" download>Worked key PDF</a>
+  </div>
+</header>
+
+<section class="ea-shell ea-practice-grid">
+  <div class="ea-practice-main">
+    <section class="ea-practice-model">
+      <p class="ea-kicker">The all-county comparison</p>
+      <h2>Use within-county policy changes and common quarter effects</h2>
+      <div class="ea-equation">
+        <code>log(restaurant employment) = county effect + quarter effect + β log(minimum wage) + controls + error</code>
+        <code>β = percent change in restaurant employment associated with a 1% change in the minimum wage</code>
+        <small>The causal interpretation requires minimum-wage changes to be conditionally unrelated to other state-specific shocks to restaurant employment.</small>
+      </div>
+      <p>County fixed effects remove stable differences across places; quarter effects absorb shocks shared across counties. Minimum-wage policy varies at the state level, so the reported standard errors are clustered by state rather than treating 91,080 county-quarter records as independent policy assignments.</p>
+    </section>
+
+    <section class="ea-lab ea-rct-lab ea-dlr-lab" data-dlr-lab>
+      <header class="ea-lab-heading">
+        <div><h2>Re-estimate a published specification</h2><p>Switch the outcome and control set. The plot reports the browser Console’s areg estimates and 95% state-clustered confidence intervals using the hosted extract.</p></div>
+        <span class="ea-live">CC0 replication data</span>
+      </header>
+      <div class="ea-controls">
+        <label class="ea-control">Outcome
+          <select data-dlr-outcome>
+            <option value="employment">Restaurant employment</option>
+            <option value="earnings">Restaurant average weekly wages</option>
+          </select>
+        </label>
+        <label class="ea-control">Specification
+          <select data-dlr-specification>
+            <option value="0">County + quarter effects; population control</option>
+            <option value="1">Add total private-sector control</option>
+          </select>
+        </label>
+        <div class="ea-actions">
+          <button class="ea-button" type="button" data-dlr-console>Load selected model in browser Stata ↗</button>
+          <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-qcew-v1.csv" download>Download 91,080-row CSV</a>
+          <button class="ea-button secondary" type="button" data-dlr-download-do>Download selected do-file</button>
+        </div>
+      </div>
+      <p class="ea-small" data-dlr-status role="status"></p>
+      <figure class="ea-figure">
+        <div data-dlr-plot></div>
+        <figcaption>Each point is the minimum-wage coefficient; bars are 95% state-clustered confidence intervals. The vertical line marks zero. The reference table reports the authors' rounded Table 2 values.</figcaption>
+      </figure>
+      <div class="ea-lab-readouts">
+        <div>Selected coefficient<strong data-dlr-estimate aria-live="polite">…</strong><span data-dlr-model-label></span></div>
+        <div>State-clustered standard error<strong data-dlr-se>…</strong><span>51 state and District of Columbia clusters</span></div>
+        <div>95% confidence interval<strong data-dlr-ci>…</strong><span>Stata's cluster degrees of freedom</span></div>
+        <div>Estimation sample<strong data-dlr-n>…</strong><span>County-quarter observations in this model</span></div>
+        <div>Published Table 2 value<strong data-dlr-paper>…</strong><span>Coefficient (standard error), rounded in the paper</span></div>
+        <div>Implied change for a 10% minimum-wage increase<strong data-dlr-ten>…</strong><span>Exact log-log transformation, conditional on the model</span></div>
+      </div>
+      <p class="ea-ovb-feedback" data-dlr-interpretation role="status"></p>
+      <details>
+        <summary>Data, code, and replication boundary</summary>
+        <p>The hosted file is a 13-column extract of the authors' all-county Quarterly Census of Employment and Wages panel: 1,380 counties observed for 66 quarters, from 1990-Q1 through 2006-Q2. It keeps the balanced restaurant sample used by the paper's all-county specifications. No person-level records are included.</p>
+        <p>The source archive is version 2 at Harvard Dataverse and is licensed CC0 1.0. The <a href="/data/causal-practice/dlr-minwage-qcew-v1.json">manifest</a> records the source files, filters, checksums, sample counts, variables, and missing values. The reproducible <a href="https://github.com/ihelfrich/ihelfrich.github.io/blob/main/scripts/causal-practice/build-dlr-minwage-data.R">extract-building script</a> uses haven, dplyr, and readr.</p>
+        <p>The selected model reproduces the paper's all-county specification 1. The browser Console does not support state clustering for <code>xtreg</code>, so the do-file uses <code>areg</code> with county effects absorbed and quarter indicators. Its estimated minimum-wage coefficients match the native Stata 19 <code>xtreg, fe</code> coefficients; its cluster standard errors differ slightly because the browser engine applies a different finite-sample adjustment. The authors' contiguous-border specifications use a separate county-pair sample and their custom two-way state and border-segment clustering routine. This exercise does not claim to reproduce that border analysis.</p>
+        <pre data-dlr-code></pre>
+        <p><a href="/data/causal-practice/dlr-minwage-qcew-v1.csv" download>CSV</a> · <a href="/data/causal-practice/dlr-minwage-qcew-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/dlr-minwage-student-v1.pdf" download>student PDF</a> · <a href="/data/causal-practice/dlr-minwage-key-v1.pdf" download>worked key PDF</a></p>
+      </details>
+    </section>
+
+    <section class="ea-practice-levels">
+      <article><p class="ea-kicker">Undergraduate</p><h2>Read the log coefficient</h2><p>For the employment outcome, translate the coefficient into an approximate percentage change for a 1% minimum-wage increase. Does its confidence interval include zero?</p></article>
+      <article><p class="ea-kicker">Graduate</p><h2>State the identifying comparison</h2><p>Explain what county and quarter fixed effects remove. Name a state-specific shock that could still move minimum wages and restaurant employment together.</p></article>
+      <article><p class="ea-kicker">PhD</p><h2>Interrogate the added control</h2><p>Could total private-sector employment respond to the policy? Draw the relevant causal paths and say whether this adjustment preserves the total-effect estimand.</p></article>
+    </section>
+
+    <section class="ea-band ea-prose">
+      <h2>The border design asks a different question of the data</h2>
+      <p>The authors' all-county specification compares policy changes across counties after removing stable county differences and common quarter shocks. Their contiguous-border analysis narrows the comparison to counties on opposite sides of a state border and absorbs county-pair-by-time shocks. The designs use different comparison groups and different sources of identifying variation.</p>
+      <p>In Table 2, the all-county employment estimate is negative and statistically distinguishable from zero in specification 1. In the authors' preferred border-pair specification 6, the reported estimate is 0.057 (0.118) without the private-sector employment control and 0.016 (0.098) with it. Those estimates are imprecise and include zero. Neither result alone settles the debate: the identifying assumption and the population of policy changes matter.</p>
+      <p>Card and Krueger's New Jersey–Pennsylvania fast-food study is an earlier difference-in-differences application; it is not the dataset used here. Read the <a href="https://www.nber.org/papers/w4509">Card–Krueger paper</a> alongside the <a href="https://doi.org/10.1162/REST_a_00039">Dube–Lester–Reich article</a> and its <a href="https://doi.org/10.7910/DVN/L4DUZ7">replication files</a>.</p>
+      <p>The 19 missing values in the archived total private-sector controls remain in the hosted extract. Stata therefore uses 91,061 observations for specifications containing those controls and 91,080 otherwise. The authors' table note reports 91,080 for the all-county sample; the estimates shown here are the results from the supplied archive and are compared with the paper's rounded entries.</p>
+    </section>
+  </div>
+  <aside class="ea-practice-aside">
+    <strong>11 / Applied replication</strong>
+    <p>Unit: county-quarter</p>
+    <p>Policy: log state/federal minimum wage</p>
+    <p>Outcomes: restaurant jobs and wages</p>
+    <p>Inference: 51 state-level clusters</p>
+    <p>Data: CC0 1.0 author archive</p>
+    <a href="/econometrics/practice/did/">Compare with two-period DiD</a>
+    <a href="/econometrics/practice/staggered-did/">Compare with staggered DiD</a>
+  </aside>
+</section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/dlr-minwage.mjs';</script>

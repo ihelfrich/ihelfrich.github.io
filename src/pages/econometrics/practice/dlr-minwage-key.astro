@@ -1,0 +1,52 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · Minimum-wage replication" description="Instructor key for reproducing and interpreting Dube, Lester, and Reich's all-county minimum-wage panel specification." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 11</p>
+  <h1>Worked key: minimum wages and restaurant outcomes</h1>
+  <p class="ea-lead">The hosted extract reproduces the all-county fixed-effects results closely. The model's arithmetic is reproducible; whether the coefficient is causal depends on policy assignment and the comparison group.</p>
+
+  <h2>Sample and specification</h2>
+  <p>The authors' CC0 1.0 archive contains the county-quarter QCEW panel. The extract retains counties with <code>nonmissing_rest_both == 66</code> and quarters 25–90, yielding 91,080 observations for 1,380 counties over 66 quarters. Minimum-wage policy is assigned at the state-quarter level, with 51 state and District of Columbia clusters.</p>
+  <p>The employment specification is:</p>
+  <pre><code>areg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)</code></pre>
+  <p>County effects absorb stable differences across counties. Quarter effects absorb shocks common to all counties in a quarter. The coefficient on log minimum wage is a within-county, over-time elasticity conditional on the controls and the identifying assumptions.</p>
+
+  <h2>Reproduced estimates</h2>
+  <table>
+    <thead><tr><th>Outcome and specification</th><th>Estimate</th><th>Browser Console SE</th><th>Browser Console 95% CI</th><th>N</th><th>Paper Table 2</th></tr></thead>
+    <tbody>
+      <tr><td>Log restaurant employment; county and quarter effects; log population</td><td>−0.211</td><td>0.0963</td><td>[−0.404, −0.018]</td><td>91,080</td><td>−0.211 (0.095)</td></tr>
+      <tr><td>Add log total private-sector employment</td><td>−0.177</td><td>0.0974</td><td>[−0.372, 0.019]</td><td>91,061</td><td>−0.176 (0.096)</td></tr>
+      <tr><td>Log restaurant average weekly wages; county and quarter effects</td><td>0.224</td><td>0.0333</td><td>[0.157, 0.291]</td><td>91,080</td><td>0.224 (0.033)</td></tr>
+      <tr><td>Add log total private-sector average weekly wages</td><td>0.217</td><td>0.0281</td><td>[0.160, 0.273]</td><td>91,061</td><td>0.217 (0.028)</td></tr>
+    </tbody>
+  </table>
+  <p>The full archive has 19 missing values in each total private-sector control. The corresponding rows remain in the hosted data; Stata drops them only when that control is used. This accounts for the 91,061 estimation sample in the controlled model. The browser Console uses <code>areg</code> with county effects absorbed, quarter indicators, and state-clustered inference. Its coefficients match the paper's rounded entries closely. Its standard errors and intervals use the Console engine's finite-sample adjustment and therefore differ slightly from native Stata 19 and the paper.</p>
+
+  <h2>Interpret the coefficient</h2>
+  <p>For employment, β = −0.2109 means that a 1% higher minimum wage is associated with about 0.211% lower restaurant employment, conditional on county effects, quarter effects, and population. For a 10% change, the exact log-log transformation is:</p>
+  <pre><code>100 × ((1.10)^−0.2109 − 1) ≈ −2.0%</code></pre>
+  <p>The browser Console's 95% state-clustered interval for the population-control specification is [−0.404, −0.018], so it excludes zero under this model. Native Stata 19's <code>xtreg, fe</code> gives the same coefficient with a slightly different standard error and interval. Adding total private-sector employment moves the estimate toward zero and its interval includes zero. The difference does not show that the second model is automatically preferable or that the first is causal.</p>
+  <p>For earnings, the coefficient is about 0.224: a 1% minimum-wage increase is associated with roughly 0.224% higher restaurant average weekly wages. For a 10% increase, the exact implied change is about 2.1%. The wage confidence interval is positive in both specifications shown.</p>
+
+  <h2>What identifies the coefficient?</h2>
+  <p>The model uses minimum-wage changes within a county over time, after subtracting the county's stable mean and common quarter shocks. County effects do not absorb time-varying state labor-market shocks. A state may raise its minimum wage in response to local wage, employment, or political changes; such policy endogeneity can correlate the regressor with the remaining error.</p>
+  <p>State-clustered inference recognizes that policy and labor-market shocks are shared within states. It does not remove omitted-variable bias or establish that the policy change was exogenous. The 91,080 rows are not 91,080 independent policy assignments.</p>
+
+  <h2>Why compare contiguous border counties?</h2>
+  <p>Border-pair comparisons use neighboring counties on opposite sides of a state border. County-pair-by-time effects absorb shocks shared by the pair in each period, narrowing the comparison relative to the all-county model. Dube, Lester, and Reich report 0.057 (SE 0.118) and 0.016 (0.098) for the preferred border-pair employment specifications, depending on whether total private-sector employment is controlled. Both intervals include zero; the estimates are imprecise rather than proof of a zero effect.</p>
+  <p>The authors cluster the border-pair estimates by state and by border segment because residuals can be correlated within either dimension. Their replication archive uses the custom <code>cluster2areg.ado</code> routine for this two-way clustering. The browser Console exercise does not run that community command, so the border estimates are quoted from the paper and are not represented as browser-Stata output.</p>
+  <p>Neighboring counties may share shocks, and a minimum-wage change or worker movement may spill across a border. Such spillovers can make the comparison group partly exposed and shrink the observed contrast. Border proximity improves comparability only if the remaining assumptions are credible.</p>
+
+  <h2>Controls and alternative explanations</h2>
+  <p>Total private-sector employment can predict restaurant employment, but prediction alone does not make it a valid confounder. If the minimum wage changes total employment, conditioning on it can block part of the policy effect. If it shares unobserved causes with restaurant employment, conditioning may open a collider path. Its status depends on timing and the causal graph, not on a coefficient's statistical significance.</p>
+  <p>Labor-market conditions may also influence a state's policy decision. That is policy endogeneity; describing it as reverse causality is shorthand, since state policy and local outcomes do not necessarily form a simultaneous structural system. Pre-policy leads, placebo outcomes, institutional evidence, and alternative comparison groups can expose weaknesses. None proves the counterfactual post-policy trend by itself.</p>
+
+  <h2>Sources and files</h2>
+  <p><a href="https://doi.org/10.1162/REST_a_00039">Dube, Lester, and Reich (2010)</a> · <a href="https://doi.org/10.7910/DVN/L4DUZ7">version 2 replication archive, CC0 1.0</a> · <a href="/data/causal-practice/dlr-minwage-qcew-v1.json">hosted-data manifest</a> · <a href="/econometrics/practice/dlr-minwage/">interactive practice set</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-key-v1.pdf" download>Download PDF</a> <a class="ea-button secondary" href="/econometrics/practice/dlr-minwage-handout/">Student handout</a></p>
+</article>
+</Econometrics>

@@ -13,10 +13,11 @@ test('the browser Console receives the locally stored causal-practice handoff br
 test('the console bridge validates the exercise and delivers a CSV and do-file through the existing file drop', async () => {
   const source = await fs.readFile('public/causal-practice-import.js', 'utf8');
   assert.match(source, /transfer\?\.id === id/);
-  assert.match(source, /new File\(\[transfer\.csv\], transfer\.csvName/);
+  assert.match(source, /new File\(\[csv\], transfer\.csvName/);
   assert.match(source, /new File\(\[transfer\.doFile\], transfer\.doName/);
   assert.match(source, /dispatchEvent\(new DragEvent\('drop'/);
   assert.match(source, /sessionStorage\.removeItem\('causal-practice\.console\.transfer'\)/);
   assert.match(source, /return to omitted-variable bias/i);
 });
 test('the Console handoff routes reverse-causality practice to its live exercise',async()=>{const source=await fs.readFile('public/causal-practice-import.js','utf8');assert.match(source,/reverse: '\/econometrics\/practice\/reverse\//);assert.match(source,/Return to reverse causality practice/i)});
+test('the Console handoff accepts only hosted causal-practice CSV paths for large samples',async()=>{const source=await fs.readFile('public/causal-practice-import.js','utf8');assert.match(source,/transfer\?\.csvUrl === 'string'/);assert.ok(source.includes('^\\/data\\/causal-practice\\/[a-z0-9-]+\\.csv$'));assert.match(source,/fetch\(transfer\.csvUrl, \{ credentials: 'same-origin' \}\)/);assert.ok(source.includes("'dlr-minwage': '/econometrics/practice/dlr-minwage/'"))});

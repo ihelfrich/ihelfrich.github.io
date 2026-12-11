@@ -11,28 +11,45 @@ const returnPaths = {
   'measurement-error': '/econometrics/practice/measurement-error/',
   attrition: '/econometrics/practice/attrition/',
   'staggered-did': '/econometrics/practice/staggered-did/',
+  'dlr-minwage': '/econometrics/practice/dlr-minwage/',
 };
 let transfer;
 try { transfer = JSON.parse(sessionStorage.getItem('causal-practice.console.transfer')); } catch {}
 const nav = document.querySelector('.sv-site-nav');
-if (returnPaths[id] && nav && transfer?.id === id && typeof transfer.csv === 'string' && typeof transfer.doFile === 'string') {
+const hasCsv = typeof transfer?.csv === 'string' ||
+  (typeof transfer?.csvUrl === 'string' &&
+    /^\/data\/causal-practice\/[a-z0-9-]+\.csv$/.test(transfer.csvUrl));
+if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.doFile === 'string') {
   const bar = document.createElement('nav');
   bar.className = 'sv-transfer';
   bar.setAttribute('aria-label', 'Causal practice exercise');
   const back = document.createElement('a');
   back.href = returnPaths[id];
-  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds', 'staggered-did': 'Return to staggered difference-in-differences' })[id];
+  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds', 'staggered-did': 'Return to staggered difference-in-differences', 'dlr-minwage': 'Return to the minimum-wage replication' })[id];
   const load = document.createElement('button');
   load.type = 'button';
   load.textContent = 'Load this sample and do-file';
-  load.addEventListener('click', () => {
-    const files = new DataTransfer();
-    files.items.add(new File([transfer.csv], transfer.csvName, { type: 'text/csv' }));
-    files.items.add(new File([transfer.doFile], transfer.doName, { type: 'text/plain' }));
-    document.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
+  load.addEventListener('click', async () => {
     load.disabled = true;
-    load.textContent = 'Sample and do-file sent to the Console';
-    sessionStorage.removeItem('causal-practice.console.transfer');
+    load.textContent = 'Loading the sample…';
+    try {
+      let csv = transfer.csv;
+      if (typeof csv !== 'string') {
+        const response = await fetch(transfer.csvUrl, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('The hosted sample returned ' + response.status + '.');
+        csv = await response.text();
+      }
+      const files = new DataTransfer();
+      files.items.add(new File([csv], transfer.csvName, { type: 'text/csv' }));
+      files.items.add(new File([transfer.doFile], transfer.doName, { type: 'text/plain' }));
+      document.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
+      load.textContent = 'Sample and do-file sent to the Console';
+      sessionStorage.removeItem('causal-practice.console.transfer');
+    } catch (error) {
+      load.disabled = false;
+      load.textContent = 'Retry loading sample and do-file';
+      load.title = String(error?.message || error);
+    }
   });
   bar.append(load, back);
   nav.after(bar);

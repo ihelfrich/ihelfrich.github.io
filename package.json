@@ -35,7 +35,7 @@
     "check:macroeconomics": "node --test tests/unit/macroeconomics*.test.mjs",
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
-    "check:causal-practice": "node --test tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs tests/unit/causal-practice-staggered-did.test.mjs",
+    "check:causal-practice": "node --test tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs tests/unit/causal-practice-staggered-did.test.mjs tests/unit/causal-practice-dlr-data.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
