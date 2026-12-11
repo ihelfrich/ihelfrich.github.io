@@ -37,7 +37,6 @@ try {
     await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
-    await page.addScriptTag({ path: 'public/causal-practice-import.js' });
     await page.getByRole('button', { name: 'Load this sample and do-file' }).click();
     try { await page.waitForFunction(name => document.querySelector('#console-status')?.textContent?.includes(name), `${item.id}-practice.csv`, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
     const memory = await page.locator('#console-memory').innerText();
