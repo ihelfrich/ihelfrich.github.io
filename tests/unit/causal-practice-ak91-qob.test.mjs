@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { ak91QobArDoFile, ak91QobBrowserDoFile } from '../../src/lib/causal-practice/ak91-qob.mjs';
+import { sitemapStaticRoutes } from '../../src/data/navigation.mjs';
 
 const read = path => readFile(new URL(path, import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -52,6 +53,7 @@ test('reported estimates match the archived calculation results', async () => {
 });
 
 test('practice, worksheet, and instructor key routes expose the intended content and indexing', async () => {
+  assert.ok(sitemapStaticRoutes().includes('/econometrics/practice/ak91-qob/'));
   const [page, worksheet, key, pdfScript, registry, runtime] = await Promise.all([
     read('../../src/pages/econometrics/practice/ak91-qob.astro').then(String),
     read('../../src/pages/econometrics/practice/ak91-qob-handout.astro').then(String),
