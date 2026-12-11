@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import fs from 'node:fs/promises';
 import { DEFAULT_OVB, csvForOvb, generateOvbData, stataDoFile as ovbDoFile } from '../../src/lib/causal-practice/ovb.mjs';
 import { DEFAULT_RCT, csvForRct, generateRctData, stataDoFile as rctDoFile } from '../../src/lib/causal-practice/rct.mjs';
 import { DEFAULT_DID, csvForDid, generateDidData, stataDoFile as didDoFile } from '../../src/lib/causal-practice/did.mjs';
@@ -22,6 +23,8 @@ try {
   const dpepSample = dpepRaw.filter(r => Number.isFinite(r.school_young_unweighted_mean) && Math.abs(r.running-cutoff) <= bandwidth);
   const dpepCsv = ['id,running_centered,eligible,eligible_running,dpep,outcome,analysis_weight', ...dpepSample.map(r => { const x=r.running-cutoff, z=+(r.running<cutoff), w=r.school_young_weight*Math.max(0,1-Math.abs(x)/bandwidth); return [r.district_id,x.toFixed(8),z,(z*x).toFixed(8),r.dpep,r.school_young_mean.toFixed(8),w.toFixed(8)].join(','); })].join('\n')+'\n';
   const dpepDo = `regress outcome eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\nregress dpep eligible running_centered eligible_running [aw=analysis_weight], vce(cluster id)\n`;
+  const dlrCsv = await fs.readFile('public/data/causal-practice/dlr-minwage-qcew-v1.csv', 'utf8');
+  const dlrRows = dlrCsv.trimEnd().split('\n').length - 1;
   const cases = [
     { id: 'ovb', parameters: DEFAULT_OVB, rows: generateOvbData(), csv: csvForOvb(generateOvbData()), doFile: ovbDoFile(DEFAULT_OVB), commands: 2, expected: [/treatment\s+\|\s+3\.025407\s+\.1281573/, /treatment\s+\|\s+1\.966271\s+\.0863365/] },
     { id: 'rct', parameters: DEFAULT_RCT, rows: generateRctData(), csv: csvForRct(generateRctData()), doFile: rctDoFile(DEFAULT_RCT), commands: 3, expected: [/assigned\s+\|\s+2\.169306\s+\.3505228/, /assigned\s+\|\s+\.5185185\s+\.0390286/, /received\s+\|\s+5\.57686\s+\.2957561/] },
@@ -32,6 +35,7 @@ try {
     ...['confounder','mediator','collider'].map(mode => { const rows=generateBadControlsData(mode,DEFAULT_BAD_CONTROLS),s=summarizeBadControls(rows,mode,DEFAULT_BAD_CONTROLS); return {id:'bad-controls',caseId:`bad-controls-${mode}`,mode,parameters:{...DEFAULT_BAD_CONTROLS,mode},rows,csv:csvForBadControls(rows,mode),doFile:badControlsDoFile(mode,DEFAULT_BAD_CONTROLS),commands:2,expected:s.fits.map(f=>new RegExp('treatment\\s+\\|\\s+'+f.estimate.toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', '\\.')+'\\s+'))}; }),
     (() => { const rows=generateMeasurementErrorData(DEFAULT_MEASUREMENT_ERROR),s=summarizeMeasurementError(rows,DEFAULT_MEASUREMENT_ERROR),p=value=>{const sign=value<0?'-':'',digits=Math.abs(value).toFixed(5).replace(/0+$/,'').replace(/\.$/,'');return sign+(digits.startsWith('0.')?'(?:0)?\\.'+digits.slice(2):digits.replace('.','\\.'))+'\\d*'}; return {id:'measurement-error',parameters:DEFAULT_MEASUREMENT_ERROR,rows,csv:csvForMeasurementError(rows),doFile:measurementErrorDoFile(DEFAULT_MEASUREMENT_ERROR),commands:3,expected:[new RegExp('measurement1\\s+\\|\\s+'+p(s.ols.estimate)+'\\s+'),new RegExp('measurement1\\s+\\|\\s+'+p(s.iv.estimate)+'\\s+(?:0)?\\.145281')]}; })(),
     (() => { const parameters={...STAGGERED_DEFAULTS,heterogeneity:2},rows=generateStaggeredDidData(parameters),s=summarizeStaggeredDid(rows,parameters.heterogeneity),p=value=>value.toFixed(5).replace(/0+$/,'').replace(/\.$/,'').replace('.','\\.'); return {id:'staggered-did',parameters,rows,csv:csvForStaggeredDid(rows),doFile:staggeredDidDoFile(),commands:11,expected:[/treated\s+\|\s+-\.2465753\s+\.9145466/]}; })(),
+    { id: 'dlr-minwage', parameters: {}, rows: { length: dlrRows }, csv: dlrCsv, doFile: 'import delimited using "dlr-minwage-practice.csv", clear case(preserve) asdouble\nareg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)\n', commands: 2, expected: [/13\s+vars,\s+91,080\s+obs/, /lnMW\s+\|\s+-\.2109127\s+\.0962937/] },
   ];
   const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
   const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;
