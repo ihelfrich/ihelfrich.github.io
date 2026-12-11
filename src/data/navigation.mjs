@@ -136,6 +136,7 @@ export const STANDALONE_ROUTES = Object.freeze([
   "/econometrics/practice/card-proximity-iv/",
   "/econometrics/practice/small-cluster-rct/",
   "/econometrics/practice/did-sensitivity/",
+  "/econometrics/practice/did-rm-sensitivity/",
   // Time-Series Econometrics: the landing page and its static companions. The fifteen chapters and
   // fifteen lecture summaries are added from their sources in src/pages/sitemap.xml.js.
   "/time-series/",

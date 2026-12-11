@@ -1,0 +1,5 @@
+.ea-drm-lab .ea-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ea-drm-event-figure svg, .ea-drm-interval-figure svg { display:block; width:100%; height:auto; color:var(--ink); }
+.ea-drm-event-figure svg text, .ea-drm-interval-figure svg text { fill:var(--ink); font:12px system-ui,sans-serif; }
+.ea-drm-reading { margin-top:1.25rem; }
+@media (max-width:720px) { .ea-drm-lab .ea-controls { grid-template-columns:1fr; } }

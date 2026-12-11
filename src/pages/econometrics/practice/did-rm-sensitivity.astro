@@ -1,0 +1,94 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/did-rm-sensitivity.css';
+---
+<Econometrics title="Relative-magnitude sensitivity in DiD" description="Estimate a three-period event study, impose a relative-magnitude restriction, and compare the plug-in identified set with a conservative projected confidence set." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 20 · event-study sensitivity</p>
+    <h1>How large could the post-treatment trend break be?</h1>
+    <p class="ea-lead">An event study gives you an estimated pre-treatment trend gap and an estimated post-treatment gap. Rambachan and Roth’s relative-magnitude restriction asks how large the post-treatment gap may be, relative to the largest pre-treatment change in that gap. This known-truth exercise shows what that assumption buys and what it costs.</p>
+    <p><a href="/econometrics/08-panels/">Chapter 8: panel methods and DiD</a> · about 35 minutes · builds on <a href="/econometrics/practice/did-sensitivity/">Set 19: a two-period bounded-bias exercise</a></p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/did-rm-sensitivity-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/did-rm-sensitivity-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/did-rm-sensitivity-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/did-rm-sensitivity-key-v1.pdf" download>Download instructor key PDF</a>
+    </div>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The event-study coefficients and the restriction</p>
+        <h2>Use the pre-period gap to bound the post-period gap</h2>
+        <div class="ea-equation">
+          <code>β̂_pre = δ_pre + sampling error</code>
+          <code>β̂_post = τ + δ_post + sampling error</code>
+          <code>|δ_post| ≤ M̄ |δ_pre|</code>
+          <code>Identified set: β̂_post ± M̄ |β̂_pre|</code>
+          <small>There is one pre-treatment event period and one post-treatment period. The reference period is omitted. δ is the treated–comparison difference in untreated outcome changes; τ is the post-period effect on the treated.</small>
+        </div>
+        <p>In words, the estimated post-period effect combines the causal effect with any untreated trend gap left in the treated group. The relative-magnitude restriction says that the post-period change in that gap cannot exceed M̄ times the pre-period change. At M̄ = 1, the allowed post departure is no larger than the observed pre departure; at M̄ = 2, it may be twice as large.</p>
+        <p>The plug-in identified set treats the estimated coefficients as known. To show sampling uncertainty too, this lesson constructs a conservative outer confidence set by projecting a Bonferroni rectangle from two 97.5% marginal, state-clustered t intervals. This transparent interval is not the HonestDiD package’s C-LF, ARP, or FLCI procedure.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab ea-drm-lab" data-did-rm>
+        <header class="ea-lab-heading"><div><h2>Relax the trend restriction and watch the causal set widen</h2><p>The data are synthetic, with treatment assigned at the state level. The generated untreated counterfactual is available only because the exercise controls the data-generating process.</p></div><span class="ea-live">Synthetic · known truth</span></header>
+        <div class="ea-controls">
+          <label class="ea-control">True post-period treatment effect, τ <output data-drm-value="treatmentEffect">0.75</output><input type="range" min="-0.5" max="1.5" step="0.05" value="0.75" data-drm-control="treatmentEffect"></label>
+          <label class="ea-control">Pre-period untreated trend gap <output data-drm-value="preTrendGap">0.35</output><input type="range" min="-0.8" max="0.8" step="0.05" value="0.35" data-drm-control="preTrendGap"></label>
+          <label class="ea-control">Post-period untreated trend gap <output data-drm-value="postTrendGap">0.48</output><input type="range" min="-1.2" max="1.2" step="0.05" value="0.48" data-drm-control="postTrendGap"></label>
+          <label class="ea-control">Allowed relative magnitude, M̄ <output data-drm-value="mbar">1.50</output><input type="range" min="0" max="2.5" step="0.05" value="1.5" data-drm-control="mbar"></label>
+          <div class="ea-actions">
+            <button class="ea-button secondary" type="button" data-drm-resample>Draw another panel</button>
+            <button class="ea-button secondary" type="button" data-drm-csv>Download current CSV</button>
+            <button class="ea-button secondary" type="button" data-drm-do>Download current do-file</button>
+          </div>
+        </div>
+        <figure class="ea-figure ea-drm-event-figure"><div data-drm-event-study></div><figcaption>Event-study coefficients compare treated and comparison changes with the omitted event-time-0 period. The pre estimate is informative about violations; it does not test whether the post restriction is true.</figcaption></figure>
+        <div class="ea-lab-readouts">
+          <div>Pre-period event-study coefficient<strong data-drm-pre>…</strong><span>State-clustered CR1 SE: <b data-drm-pre-se>…</b></span></div>
+          <div>Post-period event-study coefficient<strong data-drm-post>…</strong><span>State-clustered CR1 SE: <b data-drm-post-se>…</b></span></div>
+          <div>Usual post-period p-value<strong data-drm-p>…</strong><span>Tests zero under exact parallel trends; does not test the M̄ restriction</span></div>
+          <div>Usual post-period 95% interval<strong data-drm-conventional>…</strong><span>Assumes the post untreated trend gap is zero</span></div>
+          <div>Plug-in identified set<strong data-drm-plugin>…</strong><span>Uses estimated pre and post coefficients; no sampling uncertainty</span></div>
+          <div>Bonferroni projected 95% outer set<strong data-drm-projected>…</strong><span>Two 97.5% marginal cluster-t intervals; conservative by construction</span></div>
+          <div>M̄ where the outer set first includes zero<strong data-drm-tipping>…</strong><span>Conditional on this regression and the stated restriction family</span></div>
+          <div>Known treatment effect<strong data-drm-truth>…</strong><span>Population effect set by the generator</span></div>
+          <div>Generated trend-gap ratio<strong data-drm-truth-m>…</strong><span>|post untreated gap| ÷ |pre untreated gap| in this sample</span></div>
+        </div>
+        <figure class="ea-figure ea-drm-interval-figure"><div data-drm-intervals></div><figcaption>Zero is the no-effect value; the green line is the known treatment effect. The blue interval assumes exact parallel trends, the gold interval is the plug-in identified set, and the rust interval also allows for sampling uncertainty.</figcaption></figure>
+        <p class="ea-ds-calibration" data-drm-calibration role="status"></p>
+        <p class="ea-ovb-feedback" data-drm-feedback role="status"></p>
+        <div class="ea-lab-foot"><button class="ea-button" type="button" data-drm-console>Open current event-study sample in browser Stata ↗</button></div>
+        <details>
+          <summary>Data, assumptions, and commands</summary>
+          <p>The hosted file contains 480 changes: two event-period changes for each of 240 synthetic counties in 48 synthetic states; 20 states are assigned treatment. Each change is measured relative to the omitted event-time-0 outcome. The do-file fits the two event-study coefficients in a single state-clustered regression and uses <code>lincom</code> for the post coefficient.</p>
+          <p>The relative-magnitude restriction and the plug-in identified set are implemented in the interactive from the sample estimates. The confidence display is a separate Bonferroni projection; it is deliberately labeled as an outer confidence set, not as output from the official HonestDiD software. In applied work, the assumed M̄ must be defended with economic and institutional evidence.</p>
+          <pre><code>import delimited using "did-rm-sensitivity-v1.csv", clear asdouble
+isid county_id post
+assert treated_post == treated * post
+regress change_y treated post treated_post, vce(cluster state_id)
+lincom treated + treated_post</code></pre>
+          <p><a href="/data/causal-practice/did-rm-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/did-rm-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-rm-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
+        </details>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Read the two event-study coefficients</h2><p>Which coefficient measures the pre-treatment gap? What is the post-treatment estimate at M̄ = 0, 1, and 2? Does the pre coefficient prove the post restriction is true?</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Derive the partial-identification interval</h2><p>Starting from β_pre = δ_pre and β_post = τ + δ_post, derive the plug-in identified set under |δ_post| ≤ M̄|δ_pre|. Then derive the projected outer interval from the two marginal confidence intervals.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Audit the inference and the assumption</h2><p>Show why Bonferroni projection gives at least nominal joint coverage when the two marginal intervals are valid, and explain why clustering still makes the t approximation asymptotic. Compare its conservatism with Rambachan–Roth’s conditional/hybrid and fixed-length procedures. What additional pre-periods would be needed to study smoothness restrictions?</p></article>
+      </section>
+
+      <section class="ea-band ea-prose ea-drm-reading">
+        <h2>Method and applied example</h2>
+        <p>Rambachan and Roth (2023) formalize partial identification under restrictions on how post-treatment violations of parallel trends relate to pre-treatment violations. Their relative-magnitude restriction bounds each post-period change in the untreated trend gap by M̄ times the largest pre-period change. The paper develops uniformly valid inference procedures; this set uses a simpler, conservative Bonferroni projection so students can see each step directly. Read the <a href="https://doi.org/10.1093/restud/rdad018">published article</a> and the <a href="https://github.com/asheshrambachan/HonestDiD">authors’ HonestDiD package</a>.</p>
+        <p>The package documentation illustrates a Medicaid-expansion event study using state-level insurance coverage measures derived from publicly available ACS data. The teaching extract it links has no explicit repository data license, so this set does not redistribute those rows or claim a replication. The hosted CSV is original CC0 synthetic data with a known treatment effect and trend-gap path.</p>
+        <p>This example has only one pre-treatment event coefficient, so it teaches the relative-magnitude restriction in its simplest form. It cannot support a smoothness restriction that requires multiple pre periods. Even several pre-periods cannot prove the restriction on the unobserved post-treatment path.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>20 / Relative-magnitude sensitivity</strong><p>Target: post-period average treatment effect on treated units</p><p>Pre coefficient: observed trend-gap proxy</p><p>Restriction: post gap ≤ M̄ × pre gap</p><p>Inference: Bonferroni projected outer set</p><p>Data: synthetic, known truth</p><a href="/econometrics/practice/did-sensitivity/">Compare with Set 19: an absolute bias bound</a><a href="/econometrics/practice/staggered-did/">Compare with Set 10: staggered event studies</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/did-rm-sensitivity.mjs';</script>

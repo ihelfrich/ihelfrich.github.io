@@ -14,6 +14,7 @@ import { ak91QobArDoFile, ak91QobBrowserDoFile } from '../../src/lib/causal-prac
 import { lee08DoFile, parseLee08Csv } from '../../src/lib/causal-practice/lee08.mjs';
 import { parseProp99Csv, PROP99_PUBLISHED_WEIGHTS, prop99DoFile } from '../../src/lib/causal-practice/prop99.mjs';
 import { DID_SENSITIVITY_DEFAULTS, csvForDidSensitivity, generateDidSensitivityData, didSensitivityDoFile } from '../../src/lib/causal-practice/did-sensitivity.mjs';
+import { DID_RM_DEFAULTS, csvForDidRm, generateDidRmData, didRmDoFile } from '../../src/lib/causal-practice/did-relative-magnitude.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -58,6 +59,7 @@ try {
     { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
     { id: 'prop99-synthetic', parameters: { weights: PROP99_PUBLISHED_WEIGHTS }, rows: { length: prop99Rows.length }, csvUrl: '/data/causal-practice/smoking-prop99-v1.csv', csvName: 'smoking-prop99-v1.csv', doFile: prop99DoFile(), commands: 16, expected: [/7\s+vars,\s+1,209\s+obs/, /2000\s+.*-25\.725/, /gap\s+\|\s+12\s+-18\.97035/] },
     { id: 'did-sensitivity', parameters: DID_SENSITIVITY_DEFAULTS, rows: generateDidSensitivityData(), csv: csvForDidSensitivity(generateDidSensitivityData()), csvName: 'did-sensitivity-v1.csv', doFile: didSensitivityDoFile(), commands: 4, expected: [/\(6 vars,\s+480 obs\)/, /treated_post\s+\|\s+\.6745214\s+\.1461333/] },
+    { id: 'did-rm-sensitivity', parameters: DID_RM_DEFAULTS, rows: generateDidRmData(), csv: csvForDidRm(generateDidRmData()), csvName: 'did-rm-sensitivity-v1.csv', doFile: didRmDoFile('did-rm-sensitivity-v1.csv'), commands: 5, expected: [/\(6 vars,\s+480 obs\)/, /treated\s+\|\s+\.3362839\s+/, /treated_post\s+\|\s+\.8883608\s+/] },
   ];
   const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
   const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;
@@ -95,7 +97,7 @@ try {
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     if (!exerciseFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
     if (exerciseFlow) await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: 'Load this sample and do-file' }).click();
+    await page.getByRole('button', { name: /Load (?:this sample|exercise data) and do-file/ }).click();
     try { await page.waitForFunction(count => document.querySelector('#console-memory')?.textContent?.includes(`${count.toLocaleString('en-US')} observations,`), item.rows.length, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
     const memory = await page.locator('#console-memory').innerText();
     if (!memory.includes(`${item.rows.length.toLocaleString('en-US')} observations,`)) console.error(JSON.stringify({ memoryMismatch: caseId, status: await page.locator('#console-status').innerText(), memory, errors }));

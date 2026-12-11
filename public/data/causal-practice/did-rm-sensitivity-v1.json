@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "did-rm-sensitivity-v1",
+  "title": "Relative-magnitude sensitivity in a known-truth event study",
+  "version": "1.0.0",
+  "dataClass": "Original synthetic teaching data; no observed people, states, counties, or policies",
+  "license": "CC0-1.0",
+  "created": "2026-12-11",
+  "source": "Generated deterministically by scripts/causal-practice/build-did-rm-data.mjs from src/lib/causal-practice/did-relative-magnitude.mjs.",
+  "researchQuestion": "How much larger could post-treatment departures from parallel trends be than the pre-treatment departure before a dynamic DiD conclusion changes?",
+  "estimand": "Average treatment effect on treated units in the single post-treatment period; homogeneous by construction.",
+  "model": {
+    "equation": "change_y = intercept + post + treated + treated_post + error",
+    "mapping": "The coefficient on treated is the pre-treatment event-study coefficient. The post-treatment coefficient is lincom treated + treated_post.",
+    "identification": "The omitted reference period is event time 0. The pre event-study coefficient measures the treated-control difference in untreated changes from the reference period to event time -1; the post coefficient equals the post ATT plus the treated-control difference in untreated changes from the reference period to event time +1.",
+    "sensitivity": "The Rambachan-Roth relative-magnitude restriction with one pre and one post period is |delta_post| <= Mbar * |delta_pre|. The plug-in identified set is beta_post +/- Mbar*|beta_pre|.",
+    "inference": "A conservative 95% outer confidence set is formed by projecting a Bonferroni rectangle from two 97.5% marginal cluster-t intervals for beta_pre and beta_post. This is not the HonestDiD package's C-LF/ARP or FLCI procedure; the cluster-t approximation is asymptotic.",
+    "clustering": "CR1 standard errors clustered by state; t reference degrees of freedom equal the number of states minus one.",
+    "sampleTruth": {
+      "controlPre": -0.07988071897853374,
+      "treatedPre": 0.25640322079966077,
+      "controlPost": 0.6625306464141256,
+      "treatedPost": 1.8871754021479112,
+      "betaPre": 0.3362839397781945,
+      "betaPost": 1.2246447557337856,
+      "interaction": 0.8883608159555911,
+      "samplePreTrendGap": 0.3362839397781945,
+      "samplePostTrendGap": 0.47464475573378473,
+      "sampleTreatmentEffect": 0.7500000000000009,
+      "sampleMbarTruth": 1.411440451324705
+    }
+  },
+  "dataGeneratingProcess": {
+    "states": 48,
+    "countiesPerState": 5,
+    "treatedStates": 20,
+    "treatmentEffect": 0.75,
+    "preTrendGap": 0.35,
+    "postTrendGap": 0.48,
+    "stateShockSd": 0.22,
+    "countyShockSd": 0.55,
+    "seed": 20261220,
+    "treatmentAssignment": "The first 20 of 48 synthetic states are assigned to treatment; five synthetic counties are nested in each state.",
+    "rows": "Each county contributes two observed changes, each measured relative to the omitted event-time-0 outcome. The student file contains no counterfactual or treatment-effect columns."
+  },
+  "sample": {
+    "observations": 480,
+    "counties": 240,
+    "states": 48,
+    "treatedStates": 20,
+    "comparisonStates": 28,
+    "rowsPerCounty": 2,
+    "eventPeriods": [
+      "pre (event time -1)",
+      "post (event time +1)"
+    ],
+    "referencePeriod": "event time 0, omitted from the change file"
+  },
+  "variables": [
+    {
+      "name": "state_id",
+      "description": "Synthetic state cluster identifier."
+    },
+    {
+      "name": "county_id",
+      "description": "Synthetic panel-unit identifier; two event-period changes per county."
+    },
+    {
+      "name": "treated",
+      "description": "Indicator for membership in one of the 20 assigned treatment states."
+    },
+    {
+      "name": "post",
+      "description": "Indicator for the post event-time change; zero identifies the pre event-time change."
+    },
+    {
+      "name": "treated_post",
+      "description": "Product treated*post; the event-study interaction."
+    },
+    {
+      "name": "change_y",
+      "description": "Outcome change from the omitted event-time-0 reference period."
+    }
+  ],
+  "csv": "did-rm-sensitivity-v1.csv",
+  "doFile": "did-rm-sensitivity-v1.do",
+  "generator": "src/lib/causal-practice/did-relative-magnitude.mjs",
+  "extractionScript": "scripts/causal-practice/build-did-rm-data.mjs",
+  "sha256": {
+    "csv": "ad94c2ee4c9cda246d632f08b8394a842cb6628204db250209debe8eb2768b63",
+    "doFile": "b6c507e8b5c47150011bafa6584701704a3cbc9b19a5fa7ff9c0a721e1406bc1",
+    "generator": "657b6ae3957378e1839f09b9d63b18346bfab3088787a3be32e7a3494c1b583e",
+    "extractionScript": "b506b45a568535768759369b31603b55e02cf1086f9d5a393360c5d2b3549037"
+  },
+  "references": [
+    {
+      "citation": "Rambachan, Ashesh, and Jonathan Roth. 2023. A More Credible Approach to Parallel Trends. Review of Economic Studies 90(5): 2555–2591.",
+      "doi": "10.1093/restud/rdad018",
+      "url": "https://doi.org/10.1093/restud/rdad018"
+    },
+    {
+      "citation": "HonestDiD R package, version 0.2.8; used as a methodological reference, not as this browser calculation's engine.",
+      "url": "https://cran.r-project.org/package=HonestDiD"
+    }
+  ],
+  "limitations": [
+    "Synthetic data are not a replication or an estimate about any actual state or policy.",
+    "The exercise uses one pre event period and one post event period, so it teaches the relative-magnitude restriction only; it does not implement smoothness restrictions.",
+    "The confidence set is a transparent Bonferroni projection and can be wider than the paper's recommended procedures. It is explicitly not the official HonestDiD package result.",
+    "The Mbar restriction is a substantive assumption selected by the analyst. A pre-treatment estimate does not validate that restriction."
+  ]
+}
