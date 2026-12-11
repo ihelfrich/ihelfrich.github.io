@@ -97,7 +97,9 @@ try {
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     if (!exerciseFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
     if (exerciseFlow) await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: /Load (?:this sample|exercise data) and do-file/ }).click();
+    // This direct sessionStorage handoff uses the console's native sample loader.
+    // The embedded practice panel has a second button with different behavior.
+    await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
     try { await page.waitForFunction(count => document.querySelector('#console-memory')?.textContent?.includes(`${count.toLocaleString('en-US')} observations,`), item.rows.length, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
     const memory = await page.locator('#console-memory').innerText();
     if (!memory.includes(`${item.rows.length.toLocaleString('en-US')} observations,`)) console.error(JSON.stringify({ memoryMismatch: caseId, status: await page.locator('#console-status').innerText(), memory, errors }));
