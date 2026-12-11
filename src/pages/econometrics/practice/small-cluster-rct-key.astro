@@ -1,0 +1,48 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · few clusters" description="Worked solution for the eight-school cluster-randomized inference exercise." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 18 · instructor key</p>
+  <h1>Worked key: inference with eight schools</h1>
+  <p class="ea-lead">This synthetic cluster-randomized experiment assigns three of eight schools, with 20 students per school. Outcomes are fixed before assignment and the sharp effect is zero. The opening allocation is one illustrative assignment; its p-values are not typical results.</p>
+
+  <h2>1. Design and estimand</h2>
+  <pre><code>Y_ig = alpha + tau * Z_g + u_g + e_ig
+Z_g in {0,1}; sum_g Z_g = 3
+tau-bar = (1/160) * sum_i [Y_i(1) - Y_i(0)]</code></pre>
+  <p>The assignment unit is the school, so there are eight independent assignment units. The analysis rows are students, but the 160 outcomes do not generate 160 independent treatment draws. Under the complete-randomization design, the lottery selects <code>C(8,3) = 8!/(3!5!) = 56</code> allocations, each with probability 1/56. The generated student and school shocks contain no treatment effect; thus the finite-sample average effect and the Fisher sharp effect are both zero in this fixture.</p>
+
+  <h2>2. The example allocation</h2>
+  <p>Schools 1, 4, and 5 receive treatment in the opening allocation. The interactive recomputes all statistics from the 160 hosted outcome rows.</p>
+  <table><thead><tr><th>Model/test</th><th>Estimate</th><th>SE</th><th>Reference df</th><th>Two-sided p</th></tr></thead><tbody>
+    <tr><td>OLS, IID</td><td>−2.824950</td><td>0.722379</td><td>158</td><td>0.000136</td></tr>
+    <tr><td>HC1 robust</td><td>−2.824950</td><td>0.714060</td><td>158</td><td>0.000115</td></tr>
+    <tr><td>School-clustered CR1</td><td>−2.824950</td><td>0.975707</td><td>7</td><td>0.023141</td></tr>
+    <tr><td>Exact Fisher randomization</td><td>−2.824950</td><td>Not applicable</td><td>56 allocations</td><td>0.125000</td></tr>
+  </tbody></table>
+  <p>The treatment coefficient stays fixed because the variance estimator changes only the estimated variance. HC1 accounts for heteroskedasticity across student rows but does not allow arbitrary dependence within schools. Clustering aggregates score contributions within each of the eight schools. Browser Stata uses a Student-t reference with <code>G−1 = 7</code> degrees of freedom; this small-sample reference adjustment does not guarantee accurate size with only eight clusters.</p>
+
+  <h2>3. Cluster-robust variance</h2>
+  <p>For <code>Y = α + τZ + e</code>, let <code>p = mean(Z)</code>, <code>Sxx = Σᵢ(Zᵢ−p)²</code>, and let <code>êᵢ</code> be the regression residual. The one-way CR1 variance for the treatment coefficient is</p>
+  <pre><code>V_CR1 = [G/(G−1)] [(N−1)/(N−2)] * Σ_g [Σ_i∈g (Z_i−p)e_hat_i]^2 / Sxx^2</code></pre>
+  <p>The inner sum is the school-level score. The correction uses <code>G=8</code> clusters and the regression rank <code>K=2</code>. The cluster count affects inference because treatment varies only across schools; it does not change the point estimate.</p>
+
+  <h2>4. Exact randomization inference</h2>
+  <p>Under the Fisher sharp null <code>Yᵢ(1)=Yᵢ(0)</code> for every student, each observed outcome is unchanged across all 56 allowable allocations. The two-sided exact p-value is the proportion of allocations whose absolute difference in means is at least as large as the observed value. Seven of the 56 allocations are at least as extreme, so <code>p = 7/56 = 0.125</code>. The exact test does not reject at 5%; all three regression p-values do for this selected assignment.</p>
+  <p>Across the full lottery support for this one fixed outcome panel, the CR1 t test rejects in <code>8/56 = 14.3%</code> of allocations, while the exact Fisher test rejects in <code>2/56 = 3.6%</code>. The latter is below 5% because a nonrandomized exact test is discrete. Each frequency is conditional on this generated panel; neither is a Monte Carlo average across outcome panels or a universal estimate of CR1 size.</p>
+
+  <h2>5. Sharp null versus average-effect null</h2>
+  <p>The estimand is the average treatment effect across the 160 students. Fisher’s test here tests the stronger sharp null that every student’s treatment effect is zero, which makes all missing potential outcomes imputable under each assignment. If effects vary but average to zero, the sharp null is false even though the weak average-effect null holds. So this p-value is not an exact test of the weak null without more assumptions or a different procedure. State the null before calling a test “exact.”</p>
+  <p>At one treated school, only <code>C(8,1)=8</code> allocations exist. An exact p-value can move only in increments of 1/8, so a nonrandomized test cannot reject at 5%. With two treated schools there are 28 allocations; with four there are 70. More student rows within the same eight schools do not add assignment support.</p>
+
+  <h2>6. Applied interpretation and limits</h2>
+  <p>The exercise establishes no empirical claim about a school program because every outcome is synthetic. It shows how the assignment mechanism constrains inference and how three conventional regression p-values can look decisive in one small-cluster allocation even though the full lottery’s exact test gives a different conclusion. The example allocation and outcome seed are disclosed in the <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a>.</p>
+  <p>MacKinnon and Webb (2018) show that conventional cluster-robust t tests and common wild-cluster-bootstrap procedures can fail with very few treated clusters; the behavior depends on the design and procedure. This set does not run their bootstrap. A design-based test is defensible here because the assignment is known, uniform, and exhaustively enumerated, and the tested null is sharp. In a nonrandomized DiD, the same label “randomization inference” is not justified without an assignment or permutation argument.</p>
+
+  <h2>Sources and reproducibility</h2>
+  <p>Cameron, A. Colin, and Douglas L. Miller (2015), <a href="https://doi.org/10.3368/jhr.50.2.317">“A Practitioner’s Guide to Cluster-Robust Inference,”</a> <i>Journal of Human Resources</i> 50(2), 317–372. MacKinnon, James G., and Matthew D. Webb (2018), <a href="https://doi.org/10.1111/ectj.12107">“The Wild Bootstrap for Few (Treated) Clusters,”</a> <i>The Econometrics Journal</i> 21(2), 114–135. Young, Alwyn (2019), <a href="https://doi.org/10.1093/qje/qjy029">“Channeling Fisher: Randomization Tests and the Statistical Insignificance of Seemingly Significant Experimental Results,”</a> <i>Quarterly Journal of Economics</i> 134(2), 557–598. These papers motivate the methods discussion; none is replicated here.</p>
+  <p>Independent calculations in JavaScript and the browser Stata Console should match to displayed precision. Download the <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv">sample CSV</a>, <a href="/data/causal-practice/small-cluster-rct-v1.do">Stata do-file</a>, and <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a>.</p>
+</article>
+</Econometrics>

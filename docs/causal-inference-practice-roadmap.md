@@ -22,12 +22,12 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains seventeen short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains eighteen short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
 | Regression threats and adjustment | 01, 06, 07, 08 | Omitted-variable bias, simultaneous treatment, bad controls, and measurement error |
-| Experiments and selection | 02, 09, 16 | Assignment versus take-up, attrition and partial identification, and experimental-versus-observational matching |
+| Experiments and selection | 02, 09, 16, 18 | Assignment versus take-up, attrition and partial identification, matching, and few-cluster inference |
 | DiD, timing, and policy panels | 03, 10, 11, 12 | Two-period DiD, staggered adoption, minimum-wage comparisons, and serial-correlation inference |
 | Threshold designs | 04, 05, 14 | Sharp/fuzzy RDD, bandwidth, real applications, and validity challenges |
 | Instrumental variables | 02, 06, 08, 13, 17 | Encouragement, endogeneity, measurement-error IV, QOB, weak instruments, robust inference, and Card’s college-proximity design |
@@ -35,21 +35,22 @@ The public sequence contains seventeen short sets. All interactive routes includ
 
 The live page gives the clickable strand map and the numbered sequence. The complete short-set titles, data descriptions, and current outputs live with the sets and their manifests; do not maintain a second copied list here.
 
+Set 18, **Few clusters in a cluster-randomized experiment**, uses 160 generated student rows in eight equal-size schools, with exactly three schools assigned under uniform complete randomization. Its outcomes are generated before assignment, with a sharp zero treatment effect. Students compare IID, HC1, and school-clustered CR1 regression inference with an exact Fisher randomization test over all 56 assignments. The exact test targets the sharp null under the stated lottery; it is not presented as an exact test of the weak average-effect null under heterogeneous effects. The exercise is a known-truth simulation, not real school data or a replication. The do-file is executed in the browser Stata Console, and the interactive recomputes the realized allocation, p-values, and allocation-support rejection frequencies from the hosted rows.
+
 ## Next modules to research
 
 These are candidates, not findings or promises. Choose the next release only after checking the actual source data, target population, identification problem, and whether the browser Stata engine supports the required commands.
 
-1. **Few-cluster inference.** Extend the existing CPS-state/year inference lesson toward treatment assigned at a small number of clusters, showing why the effective assignment count matters and which procedures are defensible in the stated design.
-2. **DiD sensitivity to trend departures.** Go beyond a single simulated trend violation by showing what sensitivity bounds can and cannot recover under explicit restrictions, with one carefully sourced applied case if data rights allow.
-3. **A new applied study.** Select an original question only after an open-data audit. Separate descriptive evidence from identification, prerecord the analysis decisions in the release notes, report diagnostics and sensitivity analyses, and publish reproducible code and a claim-limited conclusion.
+1. **DiD sensitivity to trend departures.** Go beyond a single simulated trend violation by showing what sensitivity bounds can and cannot recover under explicit restrictions, with one carefully sourced applied case if data rights allow.
+2. **A new applied study.** Select an original question only after an open-data audit. Separate descriptive evidence from identification, prerecord the analysis decisions in the release notes, report diagnostics and sensitivity analyses, and publish reproducible code and a claim-limited conclusion.
 
-Other candidates include nonlinear functional form and extrapolation, clustered assignment, multiple testing, treatment-effect heterogeneity, and post-selection inference. They should enter the sequence when the existing course map reveals a real instructional gap and a suitable, teachable dataset is available.
+Other candidates include nonlinear functional form and extrapolation, unequal cluster sizes and few treated clusters in quasi-experiments, multiple testing, treatment-effect heterogeneity, and post-selection inference. They should enter the sequence when the existing course map reveals a real instructional gap and a suitable, teachable dataset is available.
 
 ## Course paths
 
-- **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error.
-- **Applied DiD course:** Sets 03, 10, 11, and 12; add 15 for comparative case construction and 16 for observed-covariate adjustment.
+- **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error, and 18 when teaching inference at the assignment level.
+- **Applied DiD course:** Sets 03, 10, 11, and 12; add 15 for comparative case construction, 16 for observed-covariate adjustment, and 18 for a cluster-randomized inference contrast.
 - **IV/econometric methods:** Sets 02, 06, 08, 13, and 17; Set 17 connects the binary encouragement LATE theorem to continuous-treatment IV and external validity.
-- **Research-design seminar:** Select cases across 05, 09–17 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
+- **Research-design seminar:** Select cases across 05, 09–18 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
 
 These are suggested routes through a cross-linked library, not requirements that every instructor use one fixed order.
