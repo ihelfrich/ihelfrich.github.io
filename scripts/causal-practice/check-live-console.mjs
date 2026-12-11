@@ -11,6 +11,7 @@ import { DEFAULT_MEASUREMENT_ERROR, csvForMeasurementError, generateMeasurementE
 import { STAGGERED_DEFAULTS, csvForStaggeredDid, generateStaggeredDidData, summarizeStaggeredDid, staggeredDidDoFile } from '../../src/lib/causal-practice/staggered-did.mjs';
 import { csvForBdmPlacebo, stataDoFile as bdmDoFile } from '../../src/lib/causal-practice/bdm-inference.mjs';
 import { ak91QobArDoFile, ak91QobBrowserDoFile } from '../../src/lib/causal-practice/ak91-qob.mjs';
+import { lee08DoFile, parseLee08Csv } from '../../src/lib/causal-practice/lee08.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -33,6 +34,8 @@ try {
   const bdmRows = bdmLines.map(line => Object.fromEntries(line.split(',').map((value, i) => [bdmKeys[i], i === 1 ? value.replace(/^"|"$/g, '') : Number(value)])));
   const bdmCsv = csvForBdmPlacebo(bdmRows, { treatedStates: 25, firstYear: 1985, lastYear: 1995, seed: 1 });
   const ak91Results = JSON.parse(await fs.readFile('public/data/causal-practice/ak91-qob-1930-39-results-v1.json', 'utf8'));
+  const lee08Text = await fs.readFile('public/data/causal-practice/lee08-close-election-v1.csv', 'utf8');
+  const lee08Rows = parseLee08Csv(lee08Text);
   const ak91ArDo = ak91QobArDoFile(0.08);
   const cases = [
     { id: 'ovb', parameters: DEFAULT_OVB, rows: generateOvbData(), csv: csvForOvb(generateOvbData()), doFile: ovbDoFile(DEFAULT_OVB), commands: 2, expected: [/treatment\s+\|\s+3\.025407\s+\.1281573/, /treatment\s+\|\s+1\.966271\s+\.0863365/] },
@@ -48,6 +51,7 @@ try {
     { id: 'bdm-inference', parameters: { treatedStates: 25, reps: 500, firstYear: 1985, lastYear: 1995, seed: 1 }, rows: { length: bdmRows.length }, csv: bdmCsv, doFile: bdmDoFile('bdm-inference-practice.csv'), commands: 4, expected: [/7\s+vars,\s+1,050\s+obs/, /law_post\s+\|\s+-\.0366965\s+\.008135/, /law_post\s+\|\s+-\.0366965\s+\.00815/, /law_post\s+\|\s+-\.0366965\s+\.0184521/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-table-v', parameters: { model: 'table_v_age_adjusted' }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobBrowserDoFile('table_v_age_adjusted'), commands: 4, expected: [/educ\s+\|\s+\.0759995\s+\.0289652/, /Minimum eigenvalue statistic = 1\.61353/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-ar', parameters: { candidateBeta: 0.085 }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobArDoFile(0.085), commands: 6, expected: [/testparm ibn\.yob#ib4\.qob/, /F\(\s*28,\s*329469\)\s*=\s*0\.80/, /Prob > F\s*=\s*0\.7613/] },
+    { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
   ];
   const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
   const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;

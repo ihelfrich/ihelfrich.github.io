@@ -1,0 +1,81 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Close elections · Lee (2008) real-data RDD" description="Explore bandwidth and polynomial sensitivity in a reduced real-data reanalysis of Lee's close-election regression discontinuity design." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">14 / Real-data reanalysis · sharp RDD · browser Stata</p>
+    <h1>How much does the close-election estimate depend on the window?</h1>
+    <p class="ea-lead">A Democratic candidate barely wins a U.S. House election. Does that victory change the party’s vote share in the next election? Lee (2008) uses close elections to estimate this local incumbency advantage. Explore the documented two-variable sample, move the bandwidth, and see how a full-sample polynomial changes the answer.</p>
+    <p><a href="https://doi.org/10.1016/j.jeconom.2007.05.004">Lee (2008), original article</a> · <a href="https://doi.org/10.1093/pan/mpr032">Caughey and Sekhon (2011), design-validity critique</a> · about 30 minutes</p>
+    <div class="ea-actions"><a class="ea-button" href="/econometrics/practice/lee08-close-elections-handout/">Student worksheet</a><a class="ea-button secondary" href="/data/causal-practice/lee08-close-elections-student-v1.pdf" download>Download worksheet PDF</a><a class="ea-button secondary" href="/econometrics/practice/lee08-close-elections-key/">Worked key</a><a class="ea-button secondary" href="/data/causal-practice/lee08-close-elections-key-v1.pdf" download>Download key PDF</a></div>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The model, in words</p>
+        <h2>Next-election Democratic vote share equals…</h2>
+        <div class="ea-equation lee08-equation">
+          <code>baseline + jump from barely winning + margin trend + extra slope on the winning side + other influences</code>
+          <code>Yᵢ = α + τDᵢ + βmᵢ + γ(Dᵢ × mᵢ) + εᵢ</code>
+          <small><b>Y</b> is Democratic vote share in the next election; <b>m</b> is the current election’s Democratic margin of victory; <b>D</b> equals one when the Democrat wins. At a margin of zero, τ is the jump in the outcome. Local linear fits allow the slope to differ on either side.</small>
+        </div>
+        <p>The design asks whether elections decided by a hair are comparable to elections lost by a hair. Under continuity of the potential-outcome functions at a zero margin and no precise sorting around the threshold, the jump estimates the effect of barely winning on next-election Democratic vote share for races near a tie.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab lee08-lab" data-lee08-lab>
+        <header class="ea-lab-heading"><div><h2>Move the bandwidth; watch the estimate move</h2><p>The shaded window selects observations used in the local linear regressions. Dashed curves show the full-sample polynomial on each side.</p></div><span class="ea-live">Real election data · 6,558 rows</span></header>
+        <div class="ea-controls lee08-controls">
+          <label class="ea-control">Symmetric bandwidth around zero <output data-lee08-bandwidth-value>2 pp</output><input type="range" min="0.5" max="20" step="0.5" value="2" data-lee08-bandwidth /></label>
+          <label class="ea-control">Full-sample polynomial degree <output data-lee08-degree-value>degree 1</output><select data-lee08-degree><option value="1" selected>1 · separate straight lines</option><option value="2">2 · separate quadratics</option><option value="3">3 · separate cubics</option><option value="4">4 · separate quartics</option></select></label>
+          <div class="ea-actions"><button class="ea-button secondary" data-lee08-download-do>Download selected Stata do-file</button><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.csv" download>Download CSV</a><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.json">Data manifest</a></div>
+        </div>
+        <figure class="ea-figure lee08-figure"><div data-lee08-plot><p>Loading the published Lee sample…</p></div><figcaption>Each dot is one election. The solid blue and rust lines are separate local linear fits inside the selected window. Dashed lines use the full sample and the selected polynomial degree. Each pair meets at its own fitted jump at the cutoff.</figcaption></figure>
+        <div class="ea-lab-readouts lee08-readouts">
+          <div>Local linear jump<strong data-lee08-local>…</strong><span>row-level HC1 SE <b data-lee08-local-se>…</b>; sample <b data-lee08-local-n>…</b></span></div>
+          <div>Global polynomial jump<strong data-lee08-global>…</strong><span>row-level HC1 SE <b data-lee08-global-se>…</b>; all <b data-lee08-global-n>…</b></span></div>
+        </div>
+        <p data-lee08-feedback class="ea-ovb-feedback" role="status">Loading the sample and fitting the selected models.</p>
+        <div class="ea-lab-foot"><p><b>Inference limit:</b> the reduced file has no district or election identifiers. HC1 here treats rows as independent; it cannot reproduce paper-level clustering or the paper’s full specification.</p><button class="ea-button" data-lee08-console>Load the real data and selected models in browser Stata ↗</button></div>
+        <p class="lee08-data-status" role="status" data-lee08-status>Preparing the data…</p>
+        <details><summary>Data provenance and Stata commands</summary>
+          <p>This CSV keeps the two documented columns in the <code>lee08</code> data object distributed with <code>RDHonest</code> 1.0.3: Democratic margin of victory and Democratic vote share in the next election. The package is licensed GPL-3 and documents the Mostly Harmless Econometrics data archive as its upstream source. The package archive’s SHA-256, row count, variable definitions, and extraction code are recorded in the <a href="/data/causal-practice/lee08-close-election-v1.json">manifest</a>; see the <a href="/datasets/lee08-close-election-v1/">dataset record</a> for the reuse boundary.</p>
+          <p>This is a reduced educational reanalysis, not a full replication. It contains 6,558 rows, only two original variables, and no election or district identifiers. It cannot reproduce the paper’s covariate specifications, cluster structure, or full inference. No observation has an exact zero margin, so the cutoff jump is estimated by fitting regression functions to observations on either side.</p>
+          <pre>import delimited using "lee08-close-election-v1.csv", clear asdouble
+generate byte dem_win = (margin &gt;= 0)
+generate double win_margin = dem_win * margin
+regress voteshare dem_win margin win_margin if abs(margin) &lt;= 2, vce(robust)</pre>
+          <p>The do-file also fits the selected full-sample polynomial. Those higher-order regressions are a specification-sensitivity demonstration; high-order global polynomials are not the recommended way to estimate a local discontinuity.</p>
+          <p><a href="/data/causal-practice/lee08-close-election-v1.do" download>Download the default Stata do-file</a> · <a href="/data/causal-practice/lee08-close-elections-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/lee08-close-elections-key-v1.pdf" download>Instructor key PDF</a></p>
+        </details>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Read the cutoff</h2><p>Identify treatment, outcome, running variable, and cutoff. In plain language, what does a 9-point jump in next-election vote share mean for a Democrat who barely won?</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Write the estimator</h2><p>Write the local-linear regression with a treatment indicator, running variable, and their interaction. Explain why the treatment coefficient is the jump at zero, and state the continuity condition that gives it a causal interpretation.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Audit the design</h2><p>Compare Lee (2008) with Caughey and Sekhon (2011). What evidence about sorting and predetermined covariates bears on the “as-if randomized” interpretation? Which checks are possible with this two-column extract, and which require the original richer data?</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Close is not automatically random</h2>
+        <p>Lee’s design turns a razor-thin election outcome into a local comparison: just above zero, a Democrat wins; just below, a Democrat loses. Caughey and Sekhon’s published critique reports sorting and substantial imbalance in predetermined characteristics in close U.S. House races, challenging the claim that these elections behave like randomized assignment. Read both papers and ask which years, covariates, margins, and inference choices each result covers. This reduced file cannot adjudicate that dispute because it omits the relevant covariates and identifiers.</p>
+        <p>Bandwidth choice creates a second, visible question. A narrower window compares more similar elections but uses fewer observations; a wider window adds precision under a stronger functional-form extrapolation. The slider lets you see that trade-off in the estimate itself. It does not choose an optimal bandwidth or replace bias-corrected RD inference.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>14 / Close elections</strong><p>Outcome: next-election Democratic vote share</p><p>Running variable: current Democratic margin (pp)</p><p>Cutoff: 0</p><p>Assignment: sharp; Democrat wins at margin ≥ 0</p><p>Sample: 6,558 elections; two variables</p><p>Inference: row-level HC1 only; no cluster identifiers</p><a href="/econometrics/practice/rdd/">Learn the sharp RDD with known truth</a><a href="/econometrics/practice/dpep-india/">Compare a real fuzzy RDD</a></aside>
+  </section>
+  <style>
+    .lee08-equation{gap:.8rem}.lee08-equation code:first-child{font-family:inherit;font-size:1rem;font-weight:550;line-height:1.6}
+    .lee08-controls{grid-template-columns:minmax(12rem,1fr) minmax(12rem,.7fr);gap:.7rem 1.5rem}.lee08-controls .ea-actions{grid-column:1/-1;display:flex;gap:.6rem;flex-wrap:wrap}
+    .lee08-controls select{display:block;width:100%;margin-top:.5rem;padding:.65rem;background:var(--paper);border:1px solid var(--line);color:var(--ink);font:inherit}
+    .lee08-controls input[type=range]{display:block;width:100%;margin-top:.5rem}
+    .lee08-figure svg{display:block;width:100%;height:auto;font:12px "Geist Variable",sans-serif}.lee08-figure svg text{fill:var(--ink)}.lee08-figure .lee-grid line{stroke-width:1}
+    .lee08-figure circle{transition:opacity .18s ease-out}.lee08-figure .lee-fit{transition:x1 .22s ease-out,x2 .22s ease-out,y1 .22s ease-out,y2 .22s ease-out}
+    .lee08-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lee08-data-status{font-size:.82rem;color:var(--muted);margin:.5rem 0}.lee08-lab details{font-size:.82rem;line-height:1.65}.lee08-lab details p{margin:.8rem 0}.lee08-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--p-neutral-95c);padding:.8rem;border:1px solid var(--line);font:400 .75rem/1.6 "Geist Mono Variable",monospace}
+    @media(max-width:850px){.lee08-controls{grid-template-columns:1fr}.lee08-controls .ea-actions{grid-column:auto}.lee08-readouts{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.lee08-figure circle,.lee08-figure .lee-fit{transition:none}}
+  </style>
+  <script>import '../../../scripts/causal-practice/lee08.mjs';</script>
+</Econometrics>

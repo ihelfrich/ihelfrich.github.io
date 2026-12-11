@@ -1,0 +1,38 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · Lee (2008) close elections" description="Worked interpretation and sensitivity results for the Lee close-election RDD practice set." noindex section="practice">
+  <article class="ea-worksheet ea-prose compact-worksheet">
+    <p class="ea-kicker">Causal inference practice · Set 14 · Instructor key</p>
+    <h1>Worked key: close-election RDD sensitivity</h1>
+    <p class="ea-lead">This key works through the reduced two-variable sample and distinguishes its estimates from a full reproduction of Lee (2008).</p>
+    <p class="smallprint">Data source: RDHonest 1.0.3 <code>lee08</code>, 6,558 observations. The CSV contains only Democratic margin and next-election Democratic vote share. No cluster identifiers or covariates are available in this extract.</p>
+    <h2>1. The estimand</h2>
+    <p>The target is the discontinuity at a zero Democratic margin in Democratic vote share at the next election. In this design, treatment is narrowly winning the current election. Under the RDD assumptions, the jump is the local effect of barely winning on next-election Democratic vote share among elections near a tie. It is not the average effect of winning every election or of incumbency for all districts.</p>
+    <h2>2. Regression in words and symbols</h2>
+    <p>Let <code>Dᵢ = 1[mᵢ ≥ 0]</code>, where <code>mᵢ</code> is the Democrat’s current-election margin. For a local-linear model in a selected window:</p>
+    <p><code>Yᵢ = α + τDᵢ + βmᵢ + γ(Dᵢ × mᵢ) + εᵢ</code></p>
+    <p>In words: next-election vote share equals a baseline, plus a jump for a Democratic win, plus a margin trend, plus an extra margin slope for winning elections, plus other influences. At <code>m=0</code>, the running-variable terms equal zero on both sides, so the fitted discontinuity is <code>τ</code>. The left-side slope is <code>β</code>; the right-side slope is <code>β+γ</code>.</p>
+    <h2>3. Default local estimate</h2>
+    <p>At a symmetric bandwidth of ±2 percentage points, 231 observations enter the separate-slope local-linear fit. The estimated jump is about <b>9.78 percentage points</b> (row-level HC1 standard error about 2.31). The interpretation is that, in this reduced sample and specification, close Democratic winners have a fitted next-election Democratic vote share roughly 9.8 points higher than close Democratic losers at the cutoff.</p>
+    <p>Do not present this as the paper’s canonical estimate or inference. The reduced data lack district and election IDs, so repeated observations cannot be clustered. A row-level HC1 standard error treats all 231 rows as independent and may understate uncertainty. This extract also omits the paper’s richer variables and design checks.</p>
+    <h2>4. Bandwidth sensitivity</h2>
+    <table class="lee08-table"><thead><tr><th>Window (pp)</th><th>N</th><th>Jump (pp)</th><th>HC1 SE</th></tr></thead><tbody><tr><td>±0.5</td><td>57</td><td>10.51</td><td>3.80</td></tr><tr><td>±1</td><td>106</td><td>9.56</td><td>2.64</td></tr><tr><td>±2</td><td>231</td><td>9.78</td><td>2.31</td></tr><tr><td>±5</td><td>610</td><td>4.86</td><td>1.60</td></tr><tr><td>±10</td><td>1,209</td><td>6.06</td><td>1.26</td></tr><tr><td>±20</td><td>2,265</td><td>7.82</td><td>0.92</td></tr></tbody></table>
+    <p>The estimate does not change monotonically with bandwidth. A wider window adds observations and can reduce the row-level HC1 standard error, while bringing in elections farther from the threshold and increasing sensitivity to functional form. A smaller reported standard error does not show that a wider window is less biased. The figures are estimates computed directly from this extract and the stated unweighted local-linear model.</p>
+    <h2>5. Global polynomial comparison</h2>
+    <table class="lee08-table"><thead><tr><th>Full-sample degree, separate on each side</th><th>Jump (pp)</th><th>HC1 SE</th></tr></thead><tbody><tr><td>1</td><td>11.82</td><td>0.56</td></tr><tr><td>2</td><td>5.19</td><td>0.71</td></tr><tr><td>3</td><td>11.15</td><td>0.93</td></tr><tr><td>4</td><td>7.66</td><td>1.13</td></tr></tbody></table>
+    <p>These full-sample estimates move substantially with polynomial order, even though their row-level standard errors are small. They demonstrate specification sensitivity. They are not a reason to select the degree with the preferred sign or magnitude; high-order global polynomials can behave poorly near a boundary and do not replace local robust-bias-corrected methods.</p>
+    <h2>6. Identification and the paper debate</h2>
+    <p>The causal interpretation requires the potential-outcome regression functions to be continuous at zero, no precise sorting that changes the composition of elections exactly at the cutoff, and no other treatment that jumps there. The first two conditions motivate checking the running-variable density and predetermined covariates. This two-column extract cannot check those covariates or identify repeated districts.</p>
+    <p>Lee (2008) develops the close-election design. Caughey and Sekhon (2011) use a broader set of House races to argue that sorting and discontinuities in predetermined characteristics challenge the as-if-random interpretation. Students should compare the papers’ samples, windows, variables, and inferential claims. The critique is a design-validity challenge; adding controls to this reduced regression does not automatically restore random assignment.</p>
+    <h2>7. Stata and reproducibility</h2>
+    <pre><code>import delimited using "lee08-close-election-v1.csv", clear asdouble
+generate byte dem_win = (margin &gt;= 0)
+generate double win_margin = dem_win * margin
+regress voteshare dem_win margin win_margin if abs(margin) &lt;= 2, vce(robust)</code></pre>
+    <p>The intercept shift for <code>dem_win</code> should be about 9.7763, with row-level HC1 SE about 2.3088. The <a href="/data/causal-practice/lee08-close-election-v1.json">manifest</a> records the CSV, do-file, extraction-script, and source-archive checksums. The <a href="/data/causal-practice/build-lee08-data.R">R extraction script</a> verifies the archived RDHonest 1.0.3 tarball before extracting the documented data object. Download the <a href="/data/causal-practice/lee08-close-election-v1.do">default Stata do-file</a> or <a href="/data/causal-practice/lee08-close-elections-student-v1.pdf">student worksheet PDF</a>.</p>
+    <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/lee08-close-elections-key-v1.pdf" download>Download worked key PDF</a> <a class="ea-button secondary" href="/econometrics/practice/lee08-close-elections-handout/">Student worksheet</a> <a class="ea-button secondary" href="/econometrics/practice/lee08-close-elections/">Interactive set</a></p>
+  </article>
+  <style>.lee08-table{width:100%;border-collapse:collapse;font-size:.8rem;margin:1rem 0}.lee08-table th,.lee08-table td{border:1px solid var(--line);padding:.5rem;text-align:left}</style>
+</Econometrics>
