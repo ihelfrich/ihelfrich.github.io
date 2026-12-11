@@ -1,0 +1,44 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Worked key · California synthetic control" description="Instructor key for the California Proposition 99 synthetic-control practice set." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 15 · instructor key</p>
+  <h1>Worked key: California’s synthetic counterfactual</h1>
+  <p class="ea-lead">The starting point is the treatment path that California would have followed without Proposition 99. The donor weights make that missing path explicit; the identifying argument explains why it may be credible.</p>
+
+  <h2>1. Case and estimand</h2>
+  <p>California is the treated unit. Proposition 99 was passed in November 1988 and took effect in January 1989, so 1970–1988 are pre-treatment and 1989–2000 are post-treatment. The outcome is annual per-capita cigarette sales in packs, observed at the state-year level. The target is California’s year-specific effect and its average over 1989–2000: California’s observed sales minus its estimated no-Prop-99 sales. It is a case-specific effect for California, not an average treatment effect over all states.</p>
+  <p>The mean of the 38 controls can be a poor counterfactual when their levels, trends, or predictors differ from California. A weighted combination can match the treated unit’s pre-policy path more closely than an unweighted average.</p>
+
+  <h2>2. Estimator and constraints</h2>
+  <p>In words: in each year, synthetic California’s cigarette sales equal each donor state’s sales multiplied by that state’s weight, summed across donor states. The estimated effect is actual California sales minus synthetic sales.</p>
+  <p><code>Choose w to minimize (X_California − X_Donors w)' V (X_California − X_Donors w), subject to w_j ≥ 0 and sum_j w_j = 1.</code></p>
+  <p><code>Year-t effect = Y_California,t − sum_j w_j Y_j,t.</code></p>
+  <p>The predictor vector contains pre-treatment cigarette prices, log income, the share ages 15–24, beer consumption, and lagged cigarette-sales outcomes. The diagonal matrix V weights predictor discrepancies. In the paper’s procedure V is selected to minimize pre-intervention outcome prediction error. Changing V can change donor weights and the synthetic trajectory; it is a substantive model-selection choice.</p>
+  <p>For the published Table 2 weights, the 1989 synthetic value is the weighted sum of the five donor outcomes. The online do-file prints the California, synthetic, and gap values for every year so students can verify each product. The paper’s displayed weights are rounded to three decimals, so minor numerical differences from its figures are expected.</p>
+
+  <h2>3. Fit and effect</h2>
+  <p>Applying the published weights to the 39-state panel gives a pre-period RMSE of 1.7576 packs per capita. The mean 1989–2000 gap is −18.9704 packs, and the 2000 gap is −25.7257 packs. Negative means California’s observed sales were below synthetic California’s sales. A suitable interpretation is: “Under the synthetic-control counterfactual and its assumptions, California sold about 19 fewer packs per person per year on average in 1989–2000 than it would have sold without Proposition 99.”</p>
+  <p>The 2000 gap compares one observed California outcome with one weighted counterfactual outcome. It is not 26 fewer smokers, a 26 percent decline, or a national average effect. The outcome measures packs sold, not individual smoking prevalence.</p>
+  <p>Changing weights by hand demonstrates that counterfactual paths and estimated gaps depend on donor composition. It does not reproduce the paper’s optimization algorithm, select weights by a declared loss function, or supply an alternative inferential procedure. The online labels state this boundary.</p>
+  <p>Pre-treatment fit is a necessary diagnostic: if the synthetic unit misses California badly before treatment, the post-period gap could reflect a mismatch that was already present. Even excellent fit cannot rule out a California-specific shock that begins after 1988, donor spillovers, policy anticipation, or measurement changes.</p>
+
+  <h2>4. In-space placebo inference</h2>
+  <p>The article reassigns the intervention to each donor state, constructs a synthetic comparison for that placebo state, and compares post/pre MSPE ratios. California’s ratio is approximately 130 and is larger than all 38 placebo ratios. With one treated unit and 38 placebos, its most extreme rank has p = 1/(38 + 1) = 0.02564, reported as 0.026.</p>
+  <p>This rank is informative if the treated unit and donor units are sufficiently comparable under the null that intervention labels could be permuted across them. California was not randomly assigned Proposition 99; the p-value is not a design-based randomization result from an actual experiment. It also does not correct a misspecified donor pool, guarantee no interference, or establish that the effect generalizes to other jurisdictions.</p>
+  <p>The CSV has 1,209 unit-time rows but only 39 states and one treated state. Treating every state-year as an independently assigned treatment unit would be pseudoreplication: policy assignment occurs at the state level, and outcomes across years within a state are dependent. The paper’s placebo procedure varies the treated state and reconstructs the synthetic comparison, rather than resampling years as if assignment were independent each year.</p>
+
+  <h2>5. Donor selection and threats</h2>
+  <p>The paper excludes Massachusetts, Arizona, Oregon, and Florida because they adopted other large-scale tobacco-control programs during 1989–2000; it excludes Alaska, Hawaii, Maryland, Michigan, New Jersey, New York, and Washington for cigarette-tax increases of at least 50 cents, plus the District of Columbia. These restrictions reduce obvious policy contamination, but they also narrow the support and may make California harder to match. The paper reports robustness to including excluded states.</p>
+  <p>Tax-revenue-based sales can be affected by cross-border shopping and smuggling, so sales need not equal consumption. Interference could occur if California’s policy changes tobacco-industry advertising in other states or if California residents obtain cigarettes from nearby states. Either mechanism can change donor outcomes. California-specific changes after 1988—other tobacco policies, economic shocks, demographic shifts, or measurement changes—could also contribute to the gap; the direction of bias depends on how each change affects sales relative to the synthetic path.</p>
+  <p>For another case, poor pre-period fit, a donor pool outside the treated unit’s convex support, extreme sensitivity to predictors or donor restrictions, and placebo units with similarly large post/pre ratios would all weaken the design. The case for causality, statistical extremeness, and external validity are distinct claims: an extreme placebo rank addresses one form of comparative evidence, not every source of bias or generalization.</p>
+
+  <h2>6. Replication and scope</h2>
+  <p>The hosted panel has 1,209 rows, 39 states, and years 1970–2000. Outcome rows are complete. The source has missing covariate values, which are preserved. The current practice calculation uses the article’s published three-decimal donor weights; the plotted pre-fit RMSE, post-gap mean, and MSPE ratio are computed anew from those weights and this archived panel.</p>
+  <p>This teaching page does not re-estimate the nested predictor-weight matrix, run all 39 placebo optimizations, or claim that the tidysynth mirror independently resolves every historical data license. The paper’s placebo p-value is explicitly attributed to its published analysis. The tax-sales measurement caveat, potential interference, and attribution boundary remain part of the exercise.</p>
+  <p>Read <a href="https://doi.org/10.1198/jasa.2009.ap08746">Abadie, Diamond, and Hainmueller (2010)</a>. The dataset documentation is in the <a href="/data/causal-practice/smoking-prop99-v1.json">manifest</a>; download the <a href="/data/causal-practice/smoking-prop99-v1.csv">CSV</a>, <a href="/data/causal-practice/smoking-prop99-v1.do">do-file</a>, or <a href="/data/causal-practice/smoking-prop99-key-v1.pdf">instructor key PDF</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/prop99-synthetic-control-handout/">Student worksheet</a> <a class="ea-button secondary" href="/econometrics/practice/prop99-synthetic-control/">Interactive set</a></p>
+</article>
+</Econometrics>
