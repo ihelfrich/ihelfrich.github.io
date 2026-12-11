@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "dataset_id": "ak91-qob-1930-39-v1",
+  "title": "Angrist–Krueger quarter-of-birth sample, 1930–1939 cohort",
+  "description": "A focused individual-level teaching file from the 1980 Census quarter-of-birth data used in Angrist and Krueger (1991).",
+  "unit_of_observation": "Man in the 1980 Census sample",
+  "observations": 329509,
+  "sample": "Men born 1930–1939 in the 1980 Census extract; all 329,509 source records retained.",
+  "provenance": {
+    "archive": "Angrist Data Archive, MIT",
+    "archive_url": "https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive",
+    "source_file": "asciiqob.txt in asciiqob.zip",
+    "source_download": "https://economics.mit.edu/sites/default/files/publications/asciiqob.zip",
+    "source_archive_sha256": "0b6c505e52fd6c9f6194c356c91688acf2f8937b5023a84e754e942c9a2f2dcc",
+    "extracted_source_sha256": "20f89ff7b9c368a91c7b1924e4ac3fdea337d85a7040394d33362e3f2467610a",
+    "permission": "The archive permits teaching and research use with attribution. This derivative retains the source attribution and paper citation.",
+    "transformation": "Read the five source fields, retain log weekly wages, education, birth year and birth quarter, omit place-of-birth code, and derive 1980 Census AGEQ. The derived AGEQ matches AGEQ minus 1900 in the full QOB archive for all 40 birth-year × quarter cells.",
+    "transformation_script": "scripts/causal-practice/build-ak91-qob-data.R",
+    "cross_check": "The 1930–1939 records and source variables were compared with the larger official QOB archive; AGEQ was checked in every birth-year × quarter cell."
+  },
+  "paper": {
+    "citation": "Angrist, Joshua D., and Alan B. Krueger. 1991. “Does Compulsory School Attendance Affect Schooling and Earnings?” Quarterly Journal of Economics 106(4): 979–1014.",
+    "doi": "https://doi.org/10.2307/2937954"
+  },
+  "variables": [
+    {
+      "name": "lwklywge",
+      "type": "numeric",
+      "meaning": "Natural logarithm of usual weekly wages, source variable LWKLYWGE."
+    },
+    {
+      "name": "educ",
+      "type": "numeric",
+      "meaning": "Years of completed education, source variable EDUC."
+    },
+    {
+      "name": "yob",
+      "type": "integer",
+      "meaning": "Year of birth, coded 30–39 for 1930–1939."
+    },
+    {
+      "name": "qob",
+      "type": "integer",
+      "meaning": "Quarter of birth, 1–4."
+    },
+    {
+      "name": "ageq",
+      "type": "numeric",
+      "meaning": "1980 Census age in quarter-year units, derived as 80 − yob − 0.25 × (qob − 1); the original Table V code then forms ageq squared."
+    }
+  ],
+  "model_results": {
+    "common_quarter": {
+      "label": "Three common quarter-of-birth indicators; birth-year effects",
+      "excluded_instruments": 3,
+      "first_stage": {
+        "F": 32.269176784216825,
+        "partial_r2": 0.00029371857680400186,
+        "excluded_df": 3,
+        "denominator_df": 329496
+      },
+      "iv": {
+        "estimate": 0.10525237815430323,
+        "se": 0.020083400708168525
+      },
+      "ols": {
+        "estimate": 0.0710810458289518,
+        "se": 0.00033900670357151375
+      }
+    },
+    "quarter_by_year": {
+      "label": "Thirty quarter-by-birth-year interactions; birth-year effects",
+      "excluded_instruments": 30,
+      "first_stage": {
+        "F": 4.907068902529566,
+        "partial_r2": 0.00044661658524833053,
+        "excluded_df": 30,
+        "denominator_df": 329469
+      },
+      "iv": {
+        "estimate": 0.08911545634986542,
+        "se": 0.016110087903954025
+      },
+      "ols": {
+        "estimate": 0.0710810458289518,
+        "se": 0.00033900670357151375
+      }
+    },
+    "table_v_age_adjusted": {
+      "label": "AK Table V age-adjusted 1930–39 specification",
+      "excluded_instruments": 30,
+      "first_stage": {
+        "F": 1.6135322839781707,
+        "partial_r2": 0.00013710761734643832,
+        "excluded_df": 28,
+        "denominator_df": 329469
+      },
+      "iv": {
+        "estimate": 0.07599958141713069,
+        "se": 0.02896561189643386
+      },
+      "ols": {
+        "estimate": 0.07107366323661363,
+        "se": 0.0003390582737733829
+      }
+    }
+  },
+  "replication_scope": {
+    "label": "Focused replication of the age-adjusted, no-additional-controls 1930–1939 2SLS specification in the authors’ Table V program.",
+    "reference_program": "QOB Table V.do in the MIT Angrist Data Archive.",
+    "reference_output": "QOB_V.log in the MIT Angrist Data Archive.",
+    "estimate": 0.07599958141713069,
+    "standard_error": 0.02896561189643386,
+    "interpretation": "This reproduces one 1980 Census cohort specification. It is not a replication of the full paper or all Table V columns."
+  },
+  "artifacts": {
+    "csv": {
+      "path": "/data/causal-practice/ak91-qob-1930-39-v1.csv",
+      "rows": 329509,
+      "bytes": 7159130,
+      "sha256": "7d9985082bf8063ddec7c183293d289e790e0f7010c1517af5d02343ebab8b83"
+    },
+    "birth_year_quarter_cells": {
+      "path": "/data/causal-practice/ak91-qob-1930-39-cells-v1.csv",
+      "rows": 40,
+      "bytes": 4629,
+      "sha256": "a4f20013290b783aa5757bdaaed64e311e8e9af08fd43a99e29b129474b2b471"
+    },
+    "model_results": {
+      "path": "/data/causal-practice/ak91-qob-1930-39-results-v1.json",
+      "bytes": 1977,
+      "sha256": "6d4f942f316edfe7e3b2a8975fdc6eecfdfd397481999f873dbf0aa7b08ca5c5"
+    },
+    "stata_do_file": {
+      "path": "/data/causal-practice/ak91-qob-1930-39-v1.do",
+      "bytes": 776,
+      "sha256": "a0f4dce25bde4e1d1fbef50a081adb46f0f5b4cdc2cf18be9ce4bd8cb5c8ff7f"
+    },
+    "ar_candidate_do_file": {
+      "path": "/data/causal-practice/ak91-qob-ar-beta-008-v1.do",
+      "bytes": 528,
+      "sha256": "92d5ea82d5e758f7c8d3577e8f980aadedc9e7d9a153385c904284cc2ab0d51d"
+    }
+  },
+  "Stata": {
+    "sample_command": "import delimited using \"ak91-qob-1930-39-v1.csv\", clear",
+    "table_v_commands": [
+      "generate ageqsq = ageq^2",
+      "regress lwklywge educ i.yob c.ageq c.ageqsq",
+      "ivregress 2sls lwklywge i.yob c.ageq c.ageqsq (educ = ibn.yob#ib4.qob)",
+      "estat firststage"
+    ],
+    "note": "The browser Console handoff loads this hosted CSV and the commands from the interactive practice page. The data stay in the browser.",
+    "ar_candidate": {
+      "candidate_beta": 0.08,
+      "file": "/data/causal-practice/ak91-qob-ar-beta-008-v1.do",
+      "method": "Regress log weekly wages minus candidate_beta × education on birth-year effects, age controls, and quarter-by-birth-year instruments; jointly test the excluded instruments with a heteroskedasticity-robust covariance estimator.",
+      "interpretation": "This Anderson–Rubin test is robust to weak identification under instrument validity. It does not protect against instrument invalidity. Repeat at candidate values to trace a confidence set."
+    }
+  }
+}

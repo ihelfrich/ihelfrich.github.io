@@ -13,6 +13,7 @@ const returnPaths = {
   'staggered-did': '/econometrics/practice/staggered-did/',
   'dlr-minwage': '/econometrics/practice/dlr-minwage/',
   'bdm-inference': '/econometrics/practice/bdm-inference/',
+  'ak91-qob': '/econometrics/practice/ak91-qob/',
 };
 let transfer;
 try { transfer = JSON.parse(sessionStorage.getItem('causal-practice.console.transfer')); } catch {}
@@ -26,7 +27,7 @@ if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.d
   bar.setAttribute('aria-label', 'Causal practice exercise');
   const back = document.createElement('a');
   back.href = returnPaths[id];
-  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds', 'staggered-did': 'Return to staggered difference-in-differences', 'dlr-minwage': 'Return to the minimum-wage replication', 'bdm-inference': 'Return to DiD inference practice' })[id];
+  back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds', 'staggered-did': 'Return to staggered difference-in-differences', 'dlr-minwage': 'Return to the minimum-wage replication', 'bdm-inference': 'Return to DiD inference practice', 'ak91-qob': 'Return to quarter-of-birth IV practice' })[id];
   const load = document.createElement('button');
   load.type = 'button';
   load.textContent = 'Load this sample and do-file';
