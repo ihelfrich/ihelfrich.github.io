@@ -35,7 +35,7 @@
     "check:macroeconomics": "node --test tests/unit/macroeconomics*.test.mjs",
     "check:calculus": "node --test tests/unit/calculus*.test.mjs",
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
-    "check:causal-practice": "node --test tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs",
+    "check:causal-practice": "node --test tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs tests/unit/causal-practice-staggered-did.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
     "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
     "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
@@ -44,7 +44,8 @@
     "practice:verify-live": "node scripts/causal-practice/check-live-console.mjs",
     "practice:build-bad-controls": "node scripts/causal-practice/build-bad-controls-data.mjs",
     "practice:build-measurement-error": "node scripts/causal-practice/build-measurement-error-data.mjs",
-    "practice:build-attrition": "node scripts/causal-practice/build-attrition-data.mjs"
+    "practice:build-attrition": "node scripts/causal-practice/build-attrition-data.mjs",
+    "practice:build-staggered-did": "node scripts/causal-practice/build-staggered-did-data.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.1",

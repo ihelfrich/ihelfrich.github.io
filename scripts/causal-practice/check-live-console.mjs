@@ -7,6 +7,7 @@ import { DEFAULT_RDD, csvForRdd, generateRddData, stataDoFile as rddDoFile } fro
 import { DEFAULT_REVERSE, csvForReverse, generateReverseData, stataDoFile as reverseDoFile } from '../../src/lib/causal-practice/reverse.mjs';
 import { DEFAULT_BAD_CONTROLS, csvForBadControls, generateBadControlsData, summarizeBadControls, stataDoFile as badControlsDoFile } from '../../src/lib/causal-practice/bad-controls.mjs';
 import { DEFAULT_MEASUREMENT_ERROR, csvForMeasurementError, generateMeasurementErrorData, summarizeMeasurementError, stataDoFile as measurementErrorDoFile } from '../../src/lib/causal-practice/measurement-error.mjs';
+import { STAGGERED_DEFAULTS, csvForStaggeredDid, generateStaggeredDidData, summarizeStaggeredDid, staggeredDidDoFile } from '../../src/lib/causal-practice/staggered-did.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -30,22 +31,39 @@ try {
     { id: 'reverse', parameters: DEFAULT_REVERSE, rows: generateReverseData(), csv: csvForReverse(generateReverseData()), doFile: reverseDoFile(DEFAULT_REVERSE), commands: 3, expected: [/treatment\s+\|\s+1\.647323/, /instrument\s+\|\s+2\.078448/, /instrument\s+\|\s+1\.330549/] },
     ...['confounder','mediator','collider'].map(mode => { const rows=generateBadControlsData(mode,DEFAULT_BAD_CONTROLS),s=summarizeBadControls(rows,mode,DEFAULT_BAD_CONTROLS); return {id:'bad-controls',caseId:`bad-controls-${mode}`,mode,parameters:{...DEFAULT_BAD_CONTROLS,mode},rows,csv:csvForBadControls(rows,mode),doFile:badControlsDoFile(mode,DEFAULT_BAD_CONTROLS),commands:2,expected:s.fits.map(f=>new RegExp('treatment\\s+\\|\\s+'+f.estimate.toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', '\\.')+'\\s+'))}; }),
     (() => { const rows=generateMeasurementErrorData(DEFAULT_MEASUREMENT_ERROR),s=summarizeMeasurementError(rows,DEFAULT_MEASUREMENT_ERROR),p=value=>{const sign=value<0?'-':'',digits=Math.abs(value).toFixed(5).replace(/0+$/,'').replace(/\.$/,'');return sign+(digits.startsWith('0.')?'(?:0)?\\.'+digits.slice(2):digits.replace('.','\\.'))+'\\d*'}; return {id:'measurement-error',parameters:DEFAULT_MEASUREMENT_ERROR,rows,csv:csvForMeasurementError(rows),doFile:measurementErrorDoFile(DEFAULT_MEASUREMENT_ERROR),commands:3,expected:[new RegExp('measurement1\\s+\\|\\s+'+p(s.ols.estimate)+'\\s+'),new RegExp('measurement1\\s+\\|\\s+'+p(s.iv.estimate)+'\\s+(?:0)?\\.145281')]}; })(),
+    (() => { const parameters={...STAGGERED_DEFAULTS,heterogeneity:2},rows=generateStaggeredDidData(parameters),s=summarizeStaggeredDid(rows,parameters.heterogeneity),p=value=>value.toFixed(5).replace(/0+$/,'').replace(/\.$/,'').replace('.','\\.'); return {id:'staggered-did',parameters,rows,csv:csvForStaggeredDid(rows),doFile:staggeredDidDoFile(),commands:11,expected:[/treated\s+\|\s+-\.2465753\s+\.9145466/]}; })(),
   ];
-  for (const item of cases) {
+  const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
+  const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;
+  if (selectedCases && casesToRun.length !== selectedCases.length) throw new Error(`Unknown requested case: ${selectedCases.find(id => !cases.some(item => (item.caseId || item.id) === id))}`);
+  for (const item of casesToRun) {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const caseId = item.caseId || item.id;
-    const transfer = { id: item.id, csvName: `${caseId}-practice.csv`, csv: item.csv, doName: `${caseId}-practice.do`, doFile: item.doFile, parameters: item.parameters };
-    await page.goto(consoleUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
+    const transfer = { id: item.id, csvName: item.id === 'staggered-did' ? `staggered-did-live-h${item.parameters.heterogeneity}.csv` : `${caseId}-practice.csv`, csv: item.csv, doName: `${caseId}-practice.do`, doFile: item.doFile, parameters: item.parameters };
+    const exerciseFlow = item.id === 'staggered-did';
+    if (exerciseFlow) {
+      await page.goto(new URL('/econometrics/practice/staggered-did/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'staggered DiD exercise fits a narrow screen');
+      await page.locator('[data-sd-control]').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+      assert.ok(Number(await page.locator('[data-sd-twfe]').innerText()) < 0, 'high heterogeneity makes TWFE negative');
+      assert.ok(Number(await page.locator('[data-sd-att]').innerText()) > 0, 'known ATT remains positive');
+      await page.getByRole('button', { name: /Open this panel in browser Stata/ }).click();
+    } else {
+      await page.goto(consoleUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
+    }
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
-    await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    if (!exerciseFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    if (exerciseFlow) await page.waitForTimeout(1200);
     await page.getByRole('button', { name: 'Load this sample and do-file' }).click();
-    try { await page.waitForFunction(name => document.querySelector('#console-status')?.textContent?.includes(name), `${caseId}-practice.csv`, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
+    try { await page.waitForFunction(count => document.querySelector('#console-memory')?.textContent?.includes(`${count.toLocaleString('en-US')} observations,`), item.rows.length, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
     const memory = await page.locator('#console-memory').innerText();
-    assert.match(memory, new RegExp(`${item.rows.length} observations,`));
+    if (!memory.includes(`${item.rows.length.toLocaleString('en-US')} observations,`)) console.error(JSON.stringify({ memoryMismatch: caseId, status: await page.locator('#console-status').innerText(), memory, errors }));
+    assert.match(memory, new RegExp(`${item.rows.length.toLocaleString('en-US')} observations,`));
     await page.locator('#console-run').click();
     try { await page.waitForFunction(count => document.querySelector('#console-status')?.textContent?.includes(count===1?'Ran 1 command':`Ran ${count} commands`), item.commands, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failedRun: item.id, status: await page.locator('#console-status').innerText().catch(() => 'missing'), output: (await page.locator('#console-output').innerText().catch(() => 'missing')).slice(-800), errors })); throw error; }
     const output = await page.locator('#console-output').innerText();
