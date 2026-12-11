@@ -1,0 +1,95 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Synthetic control · California Proposition 99" description="Explore the published synthetic California cigarette-sales comparison, donor weights, pre-treatment fit, and the limits of in-space placebo inference." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">15 / Real-data case study · synthetic control · browser Stata</p>
+    <h1>Build California’s counterfactual from other states</h1>
+    <p class="ea-lead">California’s Proposition 99 tobacco-control program took effect in 1989. Abadie, Diamond, and Hainmueller construct a weighted comparison from other states, chosen to resemble California before the policy. See what the published weights imply, then change them and watch the fit and post-policy gap move.</p>
+    <p><a href="https://doi.org/10.1198/jasa.2009.ap08746">Abadie, Diamond, and Hainmueller (2010), original article</a> · <a href="https://cran.r-project.org/web/packages/tidysynth/refman/tidysynth.html">tidysynth data documentation</a> · about 35 minutes</p>
+    <div class="ea-actions"><a class="ea-button" href="/econometrics/practice/prop99-synthetic-control-handout/">Student worksheet</a><a class="ea-button secondary" href="/data/causal-practice/smoking-prop99-student-v1.pdf" download>Download worksheet PDF</a><a class="ea-button secondary" href="/econometrics/practice/prop99-synthetic-control-key/">Worked key</a><a class="ea-button secondary" href="/data/causal-practice/smoking-prop99-key-v1.pdf" download>Download key PDF</a></div>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The model, in words</p>
+        <h2>California’s missing post-policy outcome equals…</h2>
+        <div class="ea-equation prop99-equation">
+          <code>synthetic California sales in year t = Colorado’s sales × its weight + Connecticut’s sales × its weight + Montana’s sales × its weight + Nevada’s sales × its weight + Utah’s sales × its weight</code>
+          <code>estimated effect in year t = California’s observed sales − synthetic California’s sales</code>
+          <small>Each donor weight is nonnegative and the weights sum to one. The article chooses the weights using pre-1989 outcomes and predictors; the interactive starts from the weights reported in its Table 2.</small>
+        </div>
+        <p>The target is California’s case-specific effect after Proposition 99, not an average effect across states. A causal interpretation requires the weighted donor path to approximate the sales California would have had without the program. A close pre-policy fit helps assess that counterfactual; it cannot guarantee that no California-specific shock or donor spillover begins after 1988.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab prop99-lab" data-prop99-lab>
+        <header class="ea-lab-heading"><div><h2>Change the donor weights; watch the counterfactual move</h2><p>Move one or more weights. The five values are renormalized to sum to one. The chart and fit measures update from all 1,209 state-year observations.</p></div><span class="ea-live">Real state data · 39 states · 1970–2000</span></header>
+        <div class="prop99-controls">
+          <div class="prop99-sliders">
+            {Object.entries({ Colorado: 0.164, Connecticut: 0.069, Montana: 0.199, Nevada: 0.234, Utah: 0.334 }).map(([state, weight]) => (
+              <label class="ea-control" for={`prop99-${state.toLowerCase()}`}>
+                <span>{state}: input <output data-prop99-raw={state}>{weight.toFixed(3)}</output>; normalized <output data-prop99-normalized={state}>{weight.toFixed(3)}</output></span>
+                <input id={`prop99-${state.toLowerCase()}`} type="range" min="0" max="0.6" step="0.001" value={weight} data-prop99-weight={state} />
+              </label>
+            ))}
+          </div>
+          <p class="prop99-weight-note">Normalized donor weights sum to <b data-prop99-weight-sum>1.000</b>. The controls let you experiment with the published five-state donor set; they do not re-run the paper’s predictor-weight optimization.</p>
+          <button class="ea-button secondary" type="button" data-prop99-reset>Restore the article’s published weights</button>
+        </div>
+        <figure class="ea-figure prop99-figure"><div data-prop99-plot><p>Loading the published smoking panel…</p></div><figcaption>Annual per-capita cigarette sales in packs. The vertical line marks 1989, the first full year of Proposition 99. Sales are measured from tax revenues; cross-border purchases and smuggling can affect the measure.</figcaption></figure>
+        <div class="ea-lab-readouts prop99-readouts">
+          <div>Pre-policy fit<strong data-prop99-pre-rmse>…</strong><span>RMSE, 1970–1988</span></div>
+          <div>Mean post-policy gap<strong data-prop99-post-gap>…</strong><span>California minus synthetic, 1989–2000</span></div>
+          <div>Gap in 2000<strong data-prop99-gap-2000>…</strong><span>California minus synthetic</span></div>
+          <div>Post / pre MSPE<strong data-prop99-mspe-ratio>…</strong><span>California’s published-weight fit</span></div>
+        </div>
+        <p data-prop99-feedback class="ea-ovb-feedback" role="status">Loading the source data and published donor weights.</p>
+        <div class="ea-lab-foot"><p><b>Inference boundary:</b> the article reports a post/pre MSPE ratio of about 130 and an in-space placebo rank of 1 out of 39 (p = 1/39 = 0.026). That figure comes from the paper’s repeated synthetic-control estimation for California and each donor. This interactive reports the paper’s result; it does not recompute those 39 optimizations.</p><button class="ea-button" data-prop99-console>Load the real panel and current weights in browser Stata ↗</button></div>
+        <p class="prop99-data-status" role="status" data-prop99-status>Preparing the data…</p>
+        <div class="ea-actions"><button class="ea-button secondary" data-prop99-download-do>Download do-file for current weights</button><a class="ea-button secondary" href="/data/causal-practice/smoking-prop99-v1.csv" download>Download CSV</a><a class="ea-button secondary" data-prop99-manifest href="/data/causal-practice/smoking-prop99-v1.json">Data manifest</a></div>
+        <details><summary>Data provenance, missingness, and reproducible Stata commands</summary>
+          <p>The 1,209-row panel is the <code>smoking</code> dataset distributed with <code>tidysynth</code> 0.2.1 and documented as originating from the MIT data file. It contains California and 38 control states for 1970–2000. Cigarette sales are complete; missing income, beer, and age-share covariates are retained as missing. The manifest records the source archive checksum, normalized file checksum, extraction script, variables, and license boundary.</p>
+          <p>The main plot uses the five state weights published in Table 2: Colorado 0.164, Connecticut 0.069, Montana 0.199, Nevada 0.234, and Utah 0.334. All other donor weights are zero. Because these weights are printed to three decimals, re-computed outcomes can differ slightly from the paper’s rounded graph and table.</p>
+          <pre>import delimited using "smoking-prop99-v1.csv", clear stringcols(1) asdouble
+generate double donor_weight = 0
+replace donor_weight = .164 if state == "Colorado"
+replace donor_weight = .069 if state == "Connecticut"
+replace donor_weight = .199 if state == "Montana"
+replace donor_weight = .234 if state == "Nevada"
+replace donor_weight = .334 if state == "Utah"
+generate double weighted_sales = donor_weight * cigsale
+bysort year: egen double synthetic_cigsale = total(weighted_sales)
+generate double ca_sales = cigsale if state == "California"
+bysort year: egen double california = max(ca_sales)
+generate double gap = california - synthetic_cigsale</pre>
+          <p><a href="/data/causal-practice/smoking-prop99-v1.do" download>Download the published-weight Stata do-file</a> · <a href="/data/causal-practice/build-prop99-data.R" download>Download the extraction script</a> · <a href="/data/causal-practice/smoking-prop99-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/smoking-prop99-key-v1.pdf" download>Instructor key PDF</a></p>
+        </details>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Read the weighted comparison</h2><p>Explain what it means to use a weighted combination of other states. Interpret a −19-pack average gap in everyday language, and identify the unit of analysis and time period.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>State the estimator and assumptions</h2><p>Write the convex-weight optimization problem. Distinguish a good pre-treatment fit from the assumptions that make the post-treatment gap causal. Explain the 1/39 placebo-rank calculation.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Audit the comparison and inference</h2><p>Examine donor-pool exclusions, pre-fit quality, post/pre MSPE ratios, no-interference, anticipation, and the exchangeability argument behind in-space placebos. State what the paper’s permutation p-value does and does not establish.</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>What makes a state a useful donor?</h2>
+        <p>The original study excludes states that adopted large tobacco-control programs or raised cigarette taxes by at least 50 cents during the post-treatment period, as well as the District of Columbia. Those choices aim to avoid contaminated comparisons. They also define the comparison set: the effect is relative to this donor pool and its constructed counterfactual.</p>
+        <p>A synthetic control can make the comparison transparent because every donor’s contribution is visible and weights remain inside the convex hull of observed donor outcomes. That restriction avoids extrapolating to an extreme linear combination. Yet a small pre-period error is not a randomization certificate. A California-specific contemporaneous shock, cross-border cigarette purchases, or spillovers into donor states could still move the post-policy gap.</p>
+        <p>The paper’s placebo test reassigns the intervention label to each of the 38 donor states and reconstructs a synthetic comparison for each. California’s post/pre MSPE ratio is about 130 and larger than all 38 placebo ratios, giving the finite-sample rank 1/39. The calculation is informative if the treated state could plausibly have been exchangeable with the donor states under the null; it does not make the policy assignment literally random.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>15 / Proposition 99</strong><p>Outcome: cigarette sales per capita (packs)</p><p>Treated unit: California</p><p>Intervention: Proposition 99, effective 1989</p><p>Pre-period: 1970–1988 · post-period: 1989–2000</p><p>Donor pool: 38 states in the source panel</p><p>Interactive baseline: five published donor weights</p><a href="/econometrics/practice/did/">Compare with difference-in-differences</a><a href="/econometrics/">Return to the causal-inference chapters</a></aside>
+  </section>
+  <style>
+    .prop99-equation{gap:.8rem}.prop99-equation code{font-family:inherit;font-size:.96rem;font-weight:550;line-height:1.6;white-space:normal}
+    .prop99-controls{display:grid;gap:.8rem;margin:1rem 0 1.4rem}.prop99-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1.5rem}.prop99-sliders .ea-control span{display:block}.prop99-sliders input[type=range]{display:block;width:100%;margin-top:.45rem}.prop99-weight-note,.prop99-data-status{font-size:.83rem;color:var(--muted)}
+    .prop99-figure svg{display:block;width:100%;height:auto;font:12px "Geist Variable",sans-serif}.prop99-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.prop99-lab details{font-size:.82rem;line-height:1.65}.prop99-lab details p{margin:.8rem 0}.prop99-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--p-neutral-95c);padding:.8rem;border:1px solid var(--line);font:400 .75rem/1.6 "Geist Mono Variable",monospace}
+    [data-prop99-plot]{transition:opacity .16s ease-out}.prop99-lab [data-prop99-post-gap],.prop99-lab [data-prop99-pre-rmse],.prop99-lab [data-prop99-gap-2000]{transition:color .16s ease-out}
+    @media(max-width:850px){.prop99-sliders,.prop99-readouts{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){[data-prop99-plot],.prop99-lab [data-prop99-post-gap],.prop99-lab [data-prop99-pre-rmse],.prop99-lab [data-prop99-gap-2000]{transition:none}}
+  </style>
+  <script>import '../../../scripts/causal-practice/prop99.mjs';</script>
+</Econometrics>

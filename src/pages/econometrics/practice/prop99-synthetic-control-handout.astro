@@ -1,0 +1,64 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · California synthetic control" description="Student worksheet for Abadie, Diamond, and Hainmueller’s California Proposition 99 synthetic-control case study." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 15 · Student worksheet</p>
+  <h1>Build California’s counterfactual from other states</h1>
+  <p class="ea-lead">Use the interactive exercise and a real 39-state annual panel to study California’s Proposition 99 tobacco-control program. Keep the policy question, constructed counterfactual, and inference claim separate as you work.</p>
+  <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 1,209 state-years</span><span>Time: 35–50 minutes</span></div>
+  <p class="smallprint">Open the <a href="/econometrics/practice/prop99-synthetic-control/">interactive set</a>, then load the panel and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The manifest records source, variable definitions, checksums, and limitations. The online exercise starts with the five weights published in Table 2 of Abadie, Diamond, and Hainmueller (2010); it does not re-estimate their optimization.</p>
+
+  <h2>1. Define the case and estimand</h2>
+  <ol>
+    <li>What is the treated unit? What policy begins in 1989, and why is 1988 treated as the final pre-policy year?</li>
+    <li>State the outcome, its units, the observation unit, and the sample years.</li>
+    <li>In one sentence, define the effect the study wants to estimate for California after 1988. Is this an average effect for all states?</li>
+    <li>Why might the population-weighted average of all 38 controls be a poor counterfactual even when the average is easy to compute?</li>
+  </ol><div class="answer-space"></div>
+
+  <h2>2. Put the model into words</h2>
+  <p><code>Synthetic California in year t = Colorado sales × Colorado weight + Connecticut sales × Connecticut weight + Montana sales × Montana weight + Nevada sales × Nevada weight + Utah sales × Utah weight</code></p>
+  <p><code>Estimated effect in year t = California observed sales − synthetic California sales</code></p>
+  <ol>
+    <li>Why must donor weights be nonnegative and sum to one?</li>
+    <li>Write the optimization problem that chooses donor weights to match pre-treatment predictors, using a nonnegative weight vector whose elements sum to one.</li>
+    <li>What role does the predictor-weight matrix V play? Why is choosing V part of the design rather than a harmless formatting choice?</li>
+    <li>Use the five published weights to calculate the synthetic outcome in a year of your choice from the Stata output. Show each weighted term.</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>3. Read the fit before reading the effect</h2>
+  <p>The five published weights are Colorado 0.164, Connecticut 0.069, Montana 0.199, Nevada 0.234, and Utah 0.334. All other donor weights are zero. The interactive computes the fit from the packaged state panel.</p>
+  <ol>
+    <li>Record the pre-policy RMSE for 1970–1988 and the mean post-policy gap for 1989–2000.</li>
+    <li>Change one donor weight, then restore the published weights. How did the pre-fit and post-policy gap respond?</li>
+    <li>Why does a good pre-treatment fit make the counterfactual more plausible? Why does it not prove that synthetic California would have tracked California after 1988 without Proposition 99?</li>
+    <li>What can and cannot be learned by changing the five weights manually? Does this re-run the paper’s selection algorithm?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>4. Interpret the gap and the placebo design</h2>
+  <ol>
+    <li>With the published weights, the mean post-policy gap is approximately −19 packs per capita per year. Translate this into a sentence with the correct sign, unit, population, and comparison.</li>
+    <li>The gap in 2000 is about −26 packs per capita. What does this number compare? What does it not mean?</li>
+    <li>The paper reports a post/pre MSPE ratio near 130 for California and says it is larger than every one of 38 in-space placebos. Show how the rank-based p-value is 1/39 = 0.026.</li>
+    <li>What exchangeability claim makes an in-space placebo ranking informative? Why is this not a literal randomized experiment?</li>
+    <li>Distinguish the paper’s placebo result from the 1,209 rows in the CSV. What would be wrong with treating those state-year rows as 1,209 independently assigned treatment units?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>5. Graduate and PhD design audit</h2>
+  <ol>
+    <li>Why does the paper exclude states with large tobacco-control programs or cigarette-tax increases during 1989–2000? What is the trade-off in narrowing the donor pool?</li>
+    <li>List two ways the cigarette-sales outcome could depart from actual smoking consumption.</li>
+    <li>Discuss interference: how could a California policy change tobacco-industry behavior or cigarette purchases in donor states?</li>
+    <li>Name a California-specific event after 1988 that could confound the post-treatment gap. Explain the direction of bias only if you can defend it.</li>
+    <li>What diagnostic evidence would make you reject synthetic control as a useful design for a different treated unit?</li>
+    <li>Explain the difference between: (a) an unusually large placebo gap, (b) a strong causal effect, and (c) a policy effect that generalizes to other states.</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>6. Reproduce the published-weight calculation</h2>
+  <p>Load the CSV and do-file in browser Stata or local Stata. Confirm there are 1,209 observations, then inspect the California and synthetic series. The default program uses the reported five weights, forms the weighted outcome for every state-year, and keeps California’s annual rows for the gap summaries.</p>
+  <p>Download the <a href="/data/causal-practice/smoking-prop99-v1.csv">CSV</a>, <a href="/data/causal-practice/smoking-prop99-v1.json">manifest</a>, <a href="/data/causal-practice/smoking-prop99-v1.do">Stata do-file</a>, or <a href="/data/causal-practice/smoking-prop99-student-v1.pdf">worksheet PDF</a>.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/prop99-synthetic-control/">Interactive set</a></p>
+</article>
+</Econometrics>
