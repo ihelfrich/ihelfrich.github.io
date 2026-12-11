@@ -45,4 +45,6 @@ test('DLR hosted extract matches its manifest, balanced sample, and licensed sou
   assert.match(exercise, /does not support state clustering for <code>xtreg<\/code>/);
   assert.match(model, /'areg ' \+ data\.variable/);
   assert.match(liveCheck, /id: 'dlr-minwage'.*13\\s\+vars/);
+  assert.match(liveCheck, /csvUrl: '\/data\/causal-practice\/dlr-minwage-qcew-v1\.csv'/);
+  assert.match(liveCheck, /item\.csvUrl \? \{ csvUrl: item\.csvUrl \} : \{ csv: item\.csv \}/);
 });
