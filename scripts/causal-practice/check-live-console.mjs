@@ -13,6 +13,7 @@ import { csvForBdmPlacebo, stataDoFile as bdmDoFile } from '../../src/lib/causal
 import { ak91QobArDoFile, ak91QobBrowserDoFile } from '../../src/lib/causal-practice/ak91-qob.mjs';
 import { lee08DoFile, parseLee08Csv } from '../../src/lib/causal-practice/lee08.mjs';
 import { parseProp99Csv, PROP99_PUBLISHED_WEIGHTS, prop99DoFile } from '../../src/lib/causal-practice/prop99.mjs';
+import { DID_SENSITIVITY_DEFAULTS, csvForDidSensitivity, generateDidSensitivityData, didSensitivityDoFile } from '../../src/lib/causal-practice/did-sensitivity.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -56,6 +57,7 @@ try {
     { id: 'ak91-qob', caseId: 'ak91-qob-ar', parameters: { candidateBeta: 0.085 }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobArDoFile(0.085), commands: 6, expected: [/testparm ibn\.yob#ib4\.qob/, /F\(\s*28,\s*329469\)\s*=\s*0\.80/, /Prob > F\s*=\s*0\.7613/] },
     { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
     { id: 'prop99-synthetic', parameters: { weights: PROP99_PUBLISHED_WEIGHTS }, rows: { length: prop99Rows.length }, csvUrl: '/data/causal-practice/smoking-prop99-v1.csv', csvName: 'smoking-prop99-v1.csv', doFile: prop99DoFile(), commands: 16, expected: [/7\s+vars,\s+1,209\s+obs/, /2000\s+.*-25\.725/, /gap\s+\|\s+12\s+-18\.97035/] },
+    { id: 'did-sensitivity', parameters: DID_SENSITIVITY_DEFAULTS, rows: generateDidSensitivityData(), csv: csvForDidSensitivity(generateDidSensitivityData()), csvName: 'did-sensitivity-v1.csv', doFile: didSensitivityDoFile(), commands: 4, expected: [/\(6 vars,\s+480 obs\)/, /treated_post\s+\|\s+\.6745214\s+\.1461333/] },
   ];
   const selectedCases = process.env.CAUSAL_PRACTICE_CASES?.split(',').map(value => value.trim()).filter(Boolean);
   const casesToRun = selectedCases ? cases.filter(item => selectedCases.includes(item.caseId || item.id)) : cases;

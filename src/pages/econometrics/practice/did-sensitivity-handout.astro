@@ -1,0 +1,54 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Student worksheet · DiD sensitivity" description="Worksheet on bounded-bias sensitivity analysis for difference-in-differences." noindex section="practice">
+<article class="ea-worksheet ea-prose did-sensitivity-handout">
+  <p class="ea-kicker">Causal inference practice · Set 19 · student worksheet</p>
+  <h1>Worksheet: how much trend departure changes a DiD conclusion</h1>
+  <p class="ea-lead">The interactive uses a synthetic panel with a known treatment effect and a known untreated trend gap. You will estimate the usual two-period contrast, calculate a sensitivity interval, and explain what the bound can and cannot establish.</p>
+  <div class="worksheet-meta"><span>Levels: undergraduate, graduate, PhD</span><span>Data: 480 county-period rows, 40 state clusters</span><span>Time: 25–40 minutes</span></div>
+  <p class="smallprint">Open the <a href="/econometrics/practice/did-sensitivity/">interactive</a>, load its data and do-file in <a href="/learn/stata/Console/">browser Stata</a>, and keep the separate <a href="/econometrics/practice/did-sensitivity-key/">worked key</a> closed until you finish. The <a href="/data/causal-practice/did-sensitivity-v1.json">manifest</a> explains the generator and data limits.</p>
+
+  <h2>1. State the design and target</h2>
+  <p>The file follows 240 synthetic counties in 40 synthetic states for a pre and post period. Sixteen states are treated. Treatment is assigned at the state level. The target is the average treatment effect on treated counties in the post period.</p>
+  <pre><code>outcome = alpha + beta * treated + lambda * post
+          + theta * (treated × post) + error</code></pre>
+  <ol><li>Identify the treatment, outcome, panel unit, policy cluster, post indicator, and interaction.</li><li>Why should the regression standard errors cluster by state?</li><li>Which assumptions let the interaction coefficient identify the causal effect? Explain parallel trends using untreated potential outcomes.</li></ol>
+  <div class="answer-space"></div>
+
+  <h2 class="page-break-before">2. Reconstruct the four-cell contrast</h2>
+  <pre><code>import delimited using "did-sensitivity-v1.csv", clear asdouble
+count
+xtset county_id period
+regress outcome treated period treated_post, vce(cluster state_id)</code></pre>
+  <table><thead><tr><th>Group</th><th>Pre mean</th><th>Post mean</th><th>Change</th></tr></thead><tbody><tr><td>Comparison</td><td></td><td></td><td></td></tr><tr><td>Treated</td><td></td><td></td><td></td></tr><tr><td>Difference in changes</td><td></td><td></td><td></td></tr></tbody></table>
+  <ol><li>Confirm the number of observations, counties, states, and treated states.</li><li>Calculate the two mean changes, then subtract the comparison change from the treated change. Show each arithmetic step.</li><li>Compare your answer to the coefficient on <code>treated_post</code>. Why must these match in a balanced two-by-two panel?</li><li>Record the coefficient, state-clustered standard error, reference degrees of freedom, p-value, and conventional 95% interval.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>3. Relax exact parallel trends</h2>
+  <p>Let <em>b</em> be the treated-minus-comparison difference in untreated outcome changes. Then <em>τ̂</em> = <em>τ</em> + <em>b</em> + <em>ε</em>. Suppose subject-matter knowledge supports the bound |<em>b</em>| ≤ Δ.</p>
+  <ol><li>Write the usual 95% interval as [<em>L</em>, <em>U</em>]. For the chosen Δ, calculate the sensitivity interval by expanding both endpoints.</li><li>At what value of Δ does zero first enter the sensitivity interval? Show the formula from the estimate and confidence-interval margin.</li><li>On the interactive, increase Δ. Record the smallest bound where the interval includes zero. Explain the change in words.</li><li>Compare the selected Δ to the simulation’s realized untreated trend gap. Does the bound cover the known bias for this draw? What does the real analyst observe instead?</li></ol>
+  <pre><code>If the usual interval for τ + b is [L, U] and |b| ≤ Δ,
+the union of intervals for τ is [L − Δ, U + Δ].</code></pre>
+  <div class="answer-space tall"></div>
+
+  <h2>4. Check what the method assumes</h2>
+  <ol><li>Why does this two-period design have no pre-treatment coefficient with which to assess trend behavior?</li><li>What economic or institutional evidence could make a bound such as Δ credible? Why can a regression not choose Δ for you?</li><li>How would the conclusion change if the sign of the untreated trend gap were known to be positive? Would the symmetric interval remain the sharpest bound?</li><li>Does a sensitivity interval that includes zero prove that the policy had no effect? Explain.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Graduate and PhD extension</h2>
+  <ol><li>Derive the interval union formally, distinguishing uncertainty about the sampling error from partial identification due to the bounded bias.</li><li>State the conditions under which expanding a valid confidence interval by Δ preserves its coverage for τ. Discuss fixed Δ, the cluster-robust t approximation, and the fact that G=40.</li><li>Compare this elementary two-period bound with Rambachan and Roth’s relative-magnitude and smoothness restrictions for dynamic event-study coefficients. Which information does their design use that this set lacks?</li><li>Design a real applied analysis: define the treatment and comparison groups, the event time, a domain-motivated sensitivity restriction, the estimand, the clustered inference level, and a diagnostic that could reveal but not prove a violation.</li></ol>
+  <div class="answer-space tall"></div>
+
+  <h2>Applied reading and data boundary</h2>
+  <p>Rambachan and Roth illustrate sensitivity restrictions using the 2009 reduction in France’s VAT on sit-down restaurants. Their published event-study analysis uses a richer time series and motivates the restriction with the context of the 2009 recession. This exercise is synthetic and does not reproduce their analysis. See <a href="https://doi.org/10.1093/restud/rdad018">Rambachan and Roth (2023)</a> and <a href="https://doi.org/10.1257/pol.20170504">Benzarti and Carloni (2019)</a>.</p>
+  <p>Download the <a href="/data/causal-practice/did-sensitivity-v1.csv">CSV</a>, <a href="/data/causal-practice/did-sensitivity-v1.json">manifest</a>, and <a href="/data/causal-practice/did-sensitivity-v1.do">do-file</a>. The browser Console runs the regression; the interactive computes the bounded-bias interval.</p>
+</article>
+<style>
+  @media print {
+    .did-sensitivity-handout .worksheet-meta { grid-template-columns: 1fr; gap: .2rem; }
+    .did-sensitivity-handout .worksheet-meta span { display: block; }
+    .did-sensitivity-handout p { orphans: 3; widows: 3; }
+  }
+</style>
+</Econometrics>

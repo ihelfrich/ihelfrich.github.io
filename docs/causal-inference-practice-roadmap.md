@@ -22,7 +22,7 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains eighteen short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains nineteen short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
@@ -36,6 +36,8 @@ The public sequence contains eighteen short sets. All interactive routes include
 The live page gives the clickable strand map and the numbered sequence. The complete short-set titles, data descriptions, and current outputs live with the sets and their manifests; do not maintain a second copied list here.
 
 Set 18, **Few clusters in a cluster-randomized experiment**, uses 160 generated student rows in eight equal-size schools, with exactly three schools assigned under uniform complete randomization. Its outcomes are generated before assignment, with a sharp zero treatment effect. Students compare IID, HC1, and school-clustered CR1 regression inference with an exact Fisher randomization test over all 56 assignments. The exact test targets the sharp null under the stated lottery; it is not presented as an exact test of the weak average-effect null under heterogeneous effects. The exercise is a known-truth simulation, not real school data or a replication. The do-file is executed in the browser Stata Console, and the interactive recomputes the realized allocation, p-values, and allocation-support rejection frequencies from the hosted rows.
+
+Set 19, **How sensitive is DiD to trend departures?**, uses an original synthetic two-period county panel with a known treatment effect and a known untreated trend gap. Students compare the conventional state-clustered interval with the union over an explicit symmetric bias bound and calculate the tipping point at which zero enters. The worksheet asks what evidence could defend the bound and why two periods cannot validate parallel trends. This transparent bounded-bias exercise is not the formal HonestDiD procedure. Rambachan and Roth’s French VAT application supplies a real-data reading; its Amadeus firm data are not redistributed here. The hosted synthetic CSV, do-file, manifest, student PDF, and key PDF all have an explicit generator and provenance record.
 
 ## Next modules to research
 
