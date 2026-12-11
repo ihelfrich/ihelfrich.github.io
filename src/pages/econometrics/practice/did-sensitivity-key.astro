@@ -1,0 +1,44 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+---
+<Econometrics title="Worked key · DiD sensitivity" description="Worked interpretation and calculations for the bounded-bias DiD sensitivity exercise." noindex section="practice">
+<article class="ea-worksheet ea-prose did-sensitivity-key">
+  <p class="ea-kicker">Causal inference practice · Set 19 · instructor key</p>
+  <h1>Worked key: how much trend departure changes a DiD conclusion</h1>
+  <p class="ea-lead">Use this after the student worksheet. Values below are for the deterministic default sample; changing the seed or the treatment and trend sliders changes the realized estimates.</p>
+
+  <h2>1. Design and target</h2>
+  <p><code>treated</code> marks the sixteen treated states; <code>post</code> marks the second period; <code>treated_post</code> is their product. The panel unit is the synthetic county, and the assignment/inference cluster is the synthetic state. The target is the finite-sample average treatment effect on treated counties in the post period. The generator gives every treated county the same effect τ, so the target equals the treatment-effect slider.</p>
+  <p>The regression is <code>outcome = α + β treated + λ post + θ treated_post + error</code>. In a balanced two-by-two panel, θ equals the difference in the treated group’s mean change and the comparison group’s mean change. Stable level differences are removed by differencing; common period changes are removed by the second difference. A treated-specific change in untreated outcomes remains.</p>
+
+  <h2>2. Four means, differences, and conventional inference</h2>
+  <table><thead><tr><th>Group</th><th>Pre mean</th><th>Post mean</th><th>Change</th></tr></thead><tbody><tr><td>Comparison</td><td>49.917</td><td>51.016</td><td>1.099</td></tr><tr><td>Treated</td><td>47.460</td><td>49.234</td><td>1.774</td></tr><tr><td>Difference in changes</td><td></td><td></td><td>0.675</td></tr></tbody></table>
+  <p>The calculation is (49.234 − 47.460) − (51.016 − 49.917) = 1.774 − 1.099 = 0.675. The generated file has 480 rows: 240 counties in 40 states, with 16 treated states and two periods per county.</p>
+  <p>The supplied browser Stata do-file estimates the same interaction coefficient and clusters by state. In the default sample the coefficient is approximately 0.6745, the CR1 standard error is approximately 0.1461, the reference degrees of freedom are 39, and the two-sided p-value is approximately 0.00004. The usual t-based 95% interval is approximately [0.3789, 0.9701]. Small differences in the last displayed digit can come from the Console’s rounding.</p>
+
+  <h2>3. Bias bound and tipping point</h2>
+  <p>The untreated counterfactual for the treated group has a realized post-minus-pre change that is about 0.3245 outcome points larger than the comparison group’s untreated change. Therefore the observed DiD estimate is about the known treatment effect 0.35 plus that realized trend gap: 0.6745 ≈ 0.35 + 0.3245. The graph reveals this counterfactual only because the data are synthetic.</p>
+  <p>At Δ = 0.35, the bound includes the realized trend gap. The conventional interval [0.3789, 0.9701] expands by 0.35 in both directions, giving the sensitivity interval [0.0289, 1.3201]. It contains the true effect 0.35, but still excludes zero. Zero first enters at Δ ≈ 0.3789, the lower endpoint of the conventional interval. For larger Δ the interval includes zero, so the conventional rejection no longer survives that bound.</p>
+  <pre><code>Usual interval: estimate ± t(0.975, 39) × clustered SE
+Sensitivity interval: [usual lower − Δ, usual upper + Δ]
+Zero tipping point: max(0, |estimate| − t(0.975, 39) × clustered SE)</code></pre>
+  <p>The bound does not prove the true effect is zero once zero enters. It says that values near zero remain compatible with the estimate and the selected range of trend bias. If Δ is smaller than the realized bias, the assumption misses the known bias in this simulation; in real data, that mismatch cannot be checked directly.</p>
+
+  <h2>4. Assumptions and limits</h2>
+  <p>Two periods provide no pre-treatment trend path, so students cannot estimate or test a pretrend. Even with many pre-periods, a flat pretrend would not establish the missing post-treatment counterfactual. Domain knowledge, institutional details, pre-period behavior, alternative comparisons, and sensitivity analysis can make assumptions more transparent but do not identify the untreated post-period outcome by themselves.</p>
+  <p>The expanded interval is the union of the usual intervals over all biases b in [−Δ, +Δ]. If the conventional interval covers τ+b and the unknown bias satisfies the stated bound, the expanded interval covers τ on that event. This argument assumes a fixed, defensible Δ and a valid conventional interval for the relevant sampling error. Here the latter uses a state-clustered CR1 standard error and a t(39) reference as a teaching approximation; it is not an exact finite-sample guarantee.</p>
+  <p>The calculation is intentionally simpler than Rambachan and Roth’s <em>HonestDiD</em> procedure, which uses restrictions on a vector of event-study trend violations and constructs uniformly valid confidence sets. Do not label this exercise a replication of that method. The French VAT application discussed in their paper uses real data and domain-based relative-magnitude restrictions; the present dataset is synthetic and does not copy its observations or estimates.</p>
+
+  <h2>Common errors to correct</h2>
+  <ul><li>Calling the two-period data a pretrend test. There is no pre-treatment trend coefficient with one pre period.</li><li>Subtracting Δ from the coefficient only once. A symmetric unknown bias expands the confidence interval by Δ at both endpoints.</li><li>Treating Δ as an estimated quantity. It is an assumption parameter that the analyst must justify.</li><li>Reading “the interval includes zero” as proof of no effect. It means zero has not been ruled out under that bound and inference procedure.</li><li>Calling a synthetic known-truth panel real data or claiming this set implements the full HonestDiD method.</li></ul>
+
+  <h2>References and files</h2>
+  <p>Rambachan, Ashesh, and Jonathan Roth. 2023. “A More Credible Approach to Parallel Trends.” <em>Review of Economic Studies</em> 90(5): 2555–2591. <a href="https://doi.org/10.1093/restud/rdad018">doi:10.1093/restud/rdad018</a>. Benzarti, Youssef, and Dorian Carloni. 2019. “Who Really Benefits from Consumption Tax Cuts? Evidence from a Large VAT Reform in France.” <em>American Economic Journal: Economic Policy</em> 11(1): 38–63. <a href="https://doi.org/10.1257/pol.20170504">doi:10.1257/pol.20170504</a>.</p>
+  <p><a href="/data/causal-practice/did-sensitivity-v1.csv">CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">manifest</a> · <a href="/data/causal-practice/did-sensitivity-v1.do">Stata do-file</a>.</p>
+</article>
+<style>
+  @media print {
+    .did-sensitivity-key p { break-inside: avoid; orphans: 3; widows: 3; }
+  }
+</style>
+</Econometrics>

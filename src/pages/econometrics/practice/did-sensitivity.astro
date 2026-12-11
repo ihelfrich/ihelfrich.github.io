@@ -1,0 +1,90 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/did-sensitivity.css';
+---
+<Econometrics title="How sensitive is DiD to trend departures?" description="Bound the unobserved treated-control trend difference and see when a two-period difference-in-differences conclusion changes." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 19 · DiD sensitivity</p>
+    <h1>How much nonparallel trend would change the conclusion?</h1>
+    <p class="ea-lead">A two-period DiD estimate combines a treatment effect with any untreated trend difference between treated and comparison units. This known-truth simulation lets you bound that hidden difference, widen the confidence interval accordingly, and find the point where the conclusion changes.</p>
+    <p><a href="/econometrics/08-panels/">Chapter 8: panel methods and DiD</a> · about 25 minutes</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/did-sensitivity-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/did-sensitivity-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/did-sensitivity-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/did-sensitivity-key-v1.pdf" download>Download instructor key PDF</a>
+    </div>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The estimand and the hidden bias</p>
+        <h2>Subtract the comparison trend, then ask how wrong it could be</h2>
+        <div class="ea-equation">
+          <code>τ̂_DiD = (Ȳ_T,post − Ȳ_T,pre) − (Ȳ_C,post − Ȳ_C,pre)</code>
+          <code>τ̂_DiD = τ + b + ε,   |b| ≤ Δ</code>
+          <small>τ is the average treatment effect on treated counties in the post period; b is the treated-minus-control difference in their untreated trends; ε is sampling error.</small>
+        </div>
+        <p>In words, the DiD estimate equals the causal effect plus the amount by which the treated group’s untreated outcome would have changed differently from the comparison group, plus sampling noise. Parallel trends sets <em>b</em> to zero. Sensitivity analysis instead asks what follows if the absolute size of <em>b</em> is at most Δ.</p>
+        <p>This set uses the transparent two-period bounded-bias calculation: expand a conventional confidence interval by Δ on each side. It teaches the logic of sensitivity bounds; it does not implement the more general event-study restrictions and uniformly valid procedures in Rambachan and Roth’s <em>HonestDiD</em> method.</p>
+      </section>
+
+      <section class="ea-lab ea-rct-lab ea-ds-lab" data-did-sensitivity>
+        <header class="ea-lab-heading"><div><h2>Separate the true trend gap from the bound you are willing to defend</h2><p>Each state is an inference cluster. The generator exposes the untreated counterfactual only because this is a synthetic known-truth example.</p></div><span class="ea-live">Synthetic · known truth</span></header>
+        <div class="ea-controls">
+          <label class="ea-control">True treatment effect, τ <output data-ds-value="treatmentEffect">0.35</output><input type="range" min="-0.5" max="1.5" step="0.05" value="0.35" data-ds-control="treatmentEffect"></label>
+          <label class="ea-control">Systematic untreated trend departure <output data-ds-value="trendViolation">0.35</output><input type="range" min="-0.5" max="1.0" step="0.05" value="0.35" data-ds-control="trendViolation"></label>
+          <label class="ea-control">Assumed maximum absolute trend gap, Δ <output data-ds-value="allowedDeviation">0.35</output><input type="range" min="0" max="1.2" step="0.01" value="0.35" data-ds-control="allowedDeviation"></label>
+          <div class="ea-actions">
+            <button class="ea-button secondary" type="button" data-ds-resample>Draw another panel</button>
+            <button class="ea-button secondary" type="button" data-ds-csv>Download current CSV</button>
+            <button class="ea-button secondary" type="button" data-ds-do>Download current do-file</button>
+          </div>
+        </div>
+        <figure class="ea-figure">
+          <div data-ds-means></div>
+          <figcaption data-ds-plot-caption>The dashed paths reveal how the treated group’s no-policy outcome differs from exact parallel trends in this synthetic panel.</figcaption>
+        </figure>
+        <div class="ea-lab-readouts">
+          <div>DiD estimate<strong data-ds-estimate>…</strong><span>Four-cell contrast; coefficient on treated × post</span></div>
+          <div>State-clustered standard error<strong data-ds-se>…</strong><span>40 state clusters; t reference with 39 degrees of freedom</span></div>
+          <div>Conventional p-value<strong data-ds-p>…</strong><span>Valid only under exact parallel trends and the model’s inference assumptions</span></div>
+          <div>Usual 95% confidence interval<strong data-ds-conventional>…</strong><span>Centered on the DiD estimate</span></div>
+          <div>Expanded sensitivity interval<strong data-ds-sensitive>…</strong><span>Usual interval expanded by Δ on each side</span></div>
+          <div>Bound where zero first enters<strong data-ds-tipping>…</strong><span>Outcome index points; a sensitivity tipping point, not an estimated parameter</span></div>
+          <div>Known treatment effect<strong data-ds-true-effect>…</strong><span>Truth set by the generator</span></div>
+          <div>Realized untreated trend gap<strong data-ds-realized-bias>…</strong><span>Known only because the simulation reveals potential outcomes</span></div>
+        </div>
+        <figure class="ea-figure ea-ds-interval-figure"><div data-ds-intervals></div><figcaption>Zero is the no-effect value. The green line marks the known treatment effect; the rust interval allows the untreated trend gap to lie anywhere from −Δ to +Δ.</figcaption></figure>
+        <p class="ea-ds-calibration" data-ds-calibration role="status"></p>
+        <p class="ea-ovb-feedback" data-ds-feedback role="status"></p>
+        <div class="ea-lab-foot"><button class="ea-button" type="button" data-ds-console>Open current panel in browser Stata ↗</button></div>
+        <details>
+          <summary>Data, assumptions, and commands</summary>
+          <p>The hosted panel contains 40 synthetic states, 240 synthetic counties, and two periods per county (480 rows). Sixteen states are designated treated. Outcomes combine permanent state and county components, a common change, mean-zero state trend shocks within the treatment groups, a treated-specific trend departure, a constant treatment effect, and period noise.</p>
+          <p>The interactive computes the realized difference in untreated trends directly from the generator’s potential outcomes. The student CSV contains observed outcomes only. In actual work, that counterfactual is missing; Δ must come from an argument about plausible confounding, not from the regression.</p>
+          <pre><code>import delimited using "did-sensitivity-v1.csv", clear asdouble
+xtset county_id period
+regress outcome treated period treated_post, vce(cluster state_id)</code></pre>
+          <p><a href="/data/causal-practice/did-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-sensitivity-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/did-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
+        </details>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Reconstruct the estimate and its bound</h2><p>Compute the two group changes and subtract them. How does the estimate differ from the known effect? Which value of Δ first makes the interval include zero?</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Derive the sensitivity interval</h2><p>Starting from τ̂ = τ + b + ε and |b| ≤ Δ, derive the union of the usual confidence intervals over all admissible b. State the conditions needed for its coverage claim.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Separate a useful diagnostic from identification</h2><p>Why can two periods not reveal the treated group’s untreated post-period trend? Compare this bound with relative-magnitude and smoothness restrictions in Rambachan–Roth. What economic evidence could defend Δ, and what would invalidate a single symmetric bound?</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>A published sensitivity analysis with real data</h2>
+        <p>Rambachan and Roth apply their more general event-study method to a French restaurant VAT reduction. They use domain knowledge to bound post-treatment trend violations relative to pre-treatment violations, then report how confidence sets change as that restriction is relaxed. Their application is an instructive real-data example; this synthetic exercise does not reproduce its estimates or use its firm-level data. Read <a href="https://doi.org/10.1093/restud/rdad018">Rambachan and Roth (2023)</a> and the <a href="https://www.aeaweb.org/articles?id=10.1257/pol.20170504">Benzarti and Carloni study</a>.</p>
+        <p>With only two periods, this exercise cannot estimate pre-trends or validate the chosen Δ. A robust interval can show how a conclusion depends on a stated bound; it cannot tell you whether that bound is credible. In a real design, use the policy mechanism, institutional context, longer pre-periods, alternative comparisons, and design-specific inference to motivate sensitivity restrictions.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>19 / DiD sensitivity</strong><p>Target: average effect on treated counties</p><p>Threat: untreated trend difference</p><p>Bound: absolute bias at most Δ</p><p>Inference: state-clustered CR1</p><p>Data: synthetic, known truth</p><a href="/econometrics/practice/did/">Compare with Set 03: the two-period contrast</a><a href="/econometrics/practice/dlr-minwage/">See Set 11: a real minimum-wage panel</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/did-sensitivity.mjs';</script>

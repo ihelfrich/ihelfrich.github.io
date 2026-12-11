@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "did-sensitivity-v1",
+  "title": "Known-truth two-period DiD with an imperfect parallel-trends counterfactual",
+  "version": "1.0.0",
+  "dataClass": "Original synthetic teaching data; no observed people, counties, or policies",
+  "license": "CC0-1.0",
+  "created": "2026-12-11",
+  "source": "Generated deterministically by scripts/causal-practice/build-did-sensitivity-data.mjs from src/lib/causal-practice/did-sensitivity.mjs.",
+  "researchQuestion": "How large would a bounded violation of parallel trends need to be before a DiD conclusion changes?",
+  "estimand": "Average treatment effect on treated counties in the post period; homogeneous and equal to treatmentEffect by construction.",
+  "model": {
+    "equation": "outcome = intercept + treated + period + treated_post + error",
+    "coefficient": "The coefficient on treated_post is the two-by-two difference-in-differences contrast.",
+    "populationTrendViolation": "Treated counties receive an additional trendViolation outcome change absent treatment. The finite-sample untreated trend gap is computed from the hidden potential-outcome column in the generator and may differ from that parameter because of the random state-trend shocks.",
+    "inference": "OLS with state-clustered CR1 standard errors and a t(G-1) reference distribution.",
+    "sensitivity": "If the absolute untreated treated-minus-control trend departure is bounded by delta, the union of conventional confidence intervals is [estimate - critical*SE - delta, estimate + critical*SE + delta]. The bound is an explicit elementary bounded-bias calculation, not the Rambachan-Roth/HonestDiD procedure."
+  },
+  "dataGeneratingProcess": {
+    "states": 40,
+    "countiesPerState": 6,
+    "treatedStates": 16,
+    "periods": [
+      0,
+      1
+    ],
+    "treatmentEffect": 0.35,
+    "systematicTrendViolation": 0.35,
+    "realizedUntreatedTrendGap": 0.32452136696606715,
+    "stateTrendShockStandardDeviation": 0.25,
+    "periodNoiseStandardDeviation": 0.65,
+    "randomSeed": 20261211,
+    "treatmentAssignment": "The first 16 synthetic states are designated treated for this observational DiD demonstration; this is not randomized assignment."
+  },
+  "sample": {
+    "observations": 480,
+    "counties": 240,
+    "states": 40,
+    "treatedStates": 16,
+    "controlStates": 24,
+    "periodsPerCounty": 2,
+    "referenceCellMeansAndDID": {
+      "controlPre": 49.917141574951486,
+      "controlPost": 51.01645807547566,
+      "treatedPre": 47.46042165221277,
+      "treatedPost": 49.23425951970301,
+      "controlChange": 1.099316500524175,
+      "treatedChange": 1.7738378674902364,
+      "estimate": 0.6745213669660615,
+      "sampleTrendViolation": 0.32452136696606715
+    }
+  },
+  "variables": [
+    {
+      "name": "state_id",
+      "type": "integer",
+      "description": "Synthetic state-level policy and inference cluster."
+    },
+    {
+      "name": "county_id",
+      "type": "integer",
+      "description": "Synthetic county panel identifier, observed in both periods."
+    },
+    {
+      "name": "treated",
+      "type": "binary",
+      "description": "Synthetic treated-state indicator, constant within state."
+    },
+    {
+      "name": "period",
+      "type": "binary",
+      "description": "Pre period is 0; post period is 1."
+    },
+    {
+      "name": "treated_post",
+      "type": "binary",
+      "description": "Interaction of treated and period; DiD regressor."
+    },
+    {
+      "name": "outcome",
+      "type": "numeric",
+      "units": "index points",
+      "description": "Synthetic outcome with state and county levels, common trend, state-specific trend shocks, a systematic trend violation, treatment effect, and period noise."
+    }
+  ],
+  "csv": "/data/causal-practice/did-sensitivity-v1.csv",
+  "doFile": "/data/causal-practice/did-sensitivity-v1.do",
+  "extractionScript": "https://github.com/ihelfrich/ihelfrich.github.io/blob/main/scripts/causal-practice/build-did-sensitivity-data.mjs",
+  "generator": "https://github.com/ihelfrich/ihelfrich.github.io/blob/main/src/lib/causal-practice/did-sensitivity.mjs",
+  "sha256": {
+    "csv": "57908140da645782b5b9a76e7b10ee79e117fc0beb3d7f015afe1b01188c6741",
+    "doFile": "5390974ae04ace613d6fb23b34deefc34cbca9f2b29c0b6d3dabf30fbda95dd8",
+    "generator": "45c106f9d6d1d0dee0ecd85f03d0fd82739d6a2f7c22dcec68717fe8e1012e2d",
+    "extractionScript": "3d2487ccfc42bec25de6e0837973f2801e2d8dc94cad3748109d048348a3278c"
+  },
+  "references": [
+    {
+      "citation": "Rambachan and Roth (2023), A More Credible Approach to Parallel Trends, Review of Economic Studies 90(5), 2555–2591.",
+      "doi": "10.1093/restud/rdad018",
+      "role": "Motivates transparent sensitivity analysis under explicit restrictions; this set does not implement their HonestDiD confidence-set procedure."
+    },
+    {
+      "citation": "Rambachan and Roth (2023), application to VAT incidence in France, Sections 6.1–6.2.",
+      "doi": "10.1093/restud/rdad018",
+      "role": "Published real-data application discussed as context; the Amadeus firm-level data are not redistributed in this synthetic exercise."
+    }
+  ],
+  "console": {
+    "route": "/learn/stata/Console/",
+    "transferId": "did-sensitivity",
+    "commands": [
+      "count",
+      "xtset county_id period",
+      "regress outcome treated period treated_post, vce(cluster state_id)"
+    ]
+  },
+  "limitations": [
+    "All rows are synthetic. They do not describe actual states, counties, employment, or policy effects.",
+    "The interactive exposes the realized untreated trend gap only because this is a synthetic known-truth simulation; real applications do not reveal their untreated post-period outcomes.",
+    "The sensitivity interval treats the stated absolute bias bound as fixed and uses a conventional t-based cluster interval. It is a transparent bounded-bias union, not a formal HonestDiD procedure or a substitute for a design-specific sensitivity analysis.",
+    "A data-generated interval containing the known treatment effect demonstrates the stated bound for this draw; it does not validate parallel trends in empirical research."
+  ]
+}
