@@ -37,6 +37,8 @@ const pdfs = [
   ['/econometrics/practice/lee08-close-elections-key/', 'lee08-close-elections-key-v1.pdf'],
   ['/econometrics/practice/prop99-synthetic-control-handout/', 'smoking-prop99-student-v1.pdf'],
   ['/econometrics/practice/prop99-synthetic-control-key/', 'smoking-prop99-key-v1.pdf'],
+  ['/econometrics/practice/nsw-matching-handout/', 'nsw-matching-student-v1.pdf'],
+  ['/econometrics/practice/nsw-matching-key/', 'nsw-matching-key-v1.pdf'],
 ];
 const selectedPdfs = requestedRoutes ? pdfs.filter(([route]) => requestedRoutes.includes(route)) : pdfs;
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
