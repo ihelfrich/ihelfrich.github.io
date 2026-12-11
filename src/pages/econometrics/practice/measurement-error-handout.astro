@@ -1,0 +1,37 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student handout · Measurement error" description="Three-level worksheet on attenuation, repeated measurements, and IV validity." noindex section="practice">
+  <article class="ea-worksheet ea-prose compact-worksheet">
+    <p class="ea-kicker">Causal inference practice · Set 08 · Student copy</p>
+    <h1>What happens when exposure is measured with noise?</h1>
+    <p class="ea-lead">The outcome depends on a latent exposure, but the researcher records two imperfect measures. Find what OLS and IV estimate under different error structures.</p>
+    <p><strong>Observed data:</strong> <code>outcome</code>, <code>measurement1</code>, and <code>measurement2</code>; 600 fixed-seed synthetic observations, CC0-1.0. Download <a href="/data/causal-practice/measurement-error-known-truth-v1.csv">the CSV</a>; its equations, generator, and checksum are in <a href="/data/causal-practice/measurement-error-known-truth-v1.json">the manifest</a>. The latent exposure and both measurement errors are omitted.</p>
+    <p><code>Y = τX* + ε; X₁ = X* + u₁; X₂ = X* + u₂</code></p>
+    <p>Assume Var(X*) = 1 and Var(u₁) = Var(u₂) = σ². In the baseline, ε, X*, and the two measurement errors are mutually independent. Begin with τ = 2, σ² = 1, and Corr(u₁,u₂) = 0.</p>
+
+    <h2>1. Undergraduate · explain the estimates</h2>
+    <ol>
+      <li>In words, why does regressing Y on X₁ generally produce a slope closer to zero than τ?<div class="answer-space"></div></li>
+      <li>Write the condition under which X₂ can instrument for X₁. What does the second measure share with X₁, and what must remain independent?<div class="answer-space"></div></li>
+      <li>Run the commands below. Compare each slope with τ = 2 and report the first-stage slope and robust F-statistic.<div class="answer-space"></div></li>
+    </ol>
+    <pre><code>regress outcome measurement1, vce(robust)
+regress measurement1 measurement2, vce(robust)
+ivregress 2sls outcome (measurement1 = measurement2), vce(robust)</code></pre>
+
+    <h2>2. Graduate · derive the population targets</h2>
+    <ol>
+      <li>Derive the OLS slope from Cov(X₁,Y)/Var(X₁). Evaluate it at σ² = 1.<div class="answer-space"></div></li>
+      <li>Derive the just-identified IV ratio Cov(X₂,Y)/Cov(X₂,X₁). Show that it equals τ when the measurement errors are independent.<div class="answer-space"></div></li>
+      <li>Let Cov(u₁,u₂) = ρσ². Derive the IV target and first-stage slope as functions of ρ and σ². Explain why first-stage relevance and exclusion are separate requirements.<div class="answer-space tall"></div></li>
+    </ol>
+
+    <h2>3. PhD · assess the measurement design</h2>
+    <p>Read Griliches and Hausman (1986), “Errors in Variables in Panel Data.” Their paper develops panel-data strategies for errors-in-variables models and applies them to labor-demand relations. Identify the variation that supplies information about the latent regressor, then assess how serially correlated measurement error changes the identifying covariance restrictions. The exercise interrogates that design; it does not reproduce their estimates or mirror the original data.</p>
+    <p>Choose one: repeated survey reports, administrative records, or an instrument built from a second proxy. State the target, derive the identifying moment, and give one plausible reason the moment might fail.</p>
+    <div class="answer-space tall"></div>
+    <p class="ea-no-print"><a class="ea-button secondary" href="/econometrics/practice/measurement-error/">Open the interactive lab</a> <a class="ea-button secondary" href="/learn/stata/Console/">Open browser Stata</a> <a class="ea-button secondary" href="/data/causal-practice/measurement-error-student-v1.pdf" download>Download student PDF</a></p>
+  </article>
+</Econometrics>

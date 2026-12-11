@@ -6,6 +6,7 @@ import { DEFAULT_DID, csvForDid, generateDidData, stataDoFile as didDoFile } fro
 import { DEFAULT_RDD, csvForRdd, generateRddData, stataDoFile as rddDoFile } from '../../src/lib/causal-practice/rdd.mjs';
 import { DEFAULT_REVERSE, csvForReverse, generateReverseData, stataDoFile as reverseDoFile } from '../../src/lib/causal-practice/reverse.mjs';
 import { DEFAULT_BAD_CONTROLS, csvForBadControls, generateBadControlsData, summarizeBadControls, stataDoFile as badControlsDoFile } from '../../src/lib/causal-practice/bad-controls.mjs';
+import { DEFAULT_MEASUREMENT_ERROR, csvForMeasurementError, generateMeasurementErrorData, summarizeMeasurementError, stataDoFile as measurementErrorDoFile } from '../../src/lib/causal-practice/measurement-error.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
@@ -28,6 +29,7 @@ try {
     { id: 'dpep', parameters: { cutoff, bandwidth }, rows: dpepSample, csv: dpepCsv, doFile: dpepDo, commands: 2, expected: [/eligible\s+\|\s+\.0793945/, /eligible\s+\|\s+\.0803625/] },
     { id: 'reverse', parameters: DEFAULT_REVERSE, rows: generateReverseData(), csv: csvForReverse(generateReverseData()), doFile: reverseDoFile(DEFAULT_REVERSE), commands: 3, expected: [/treatment\s+\|\s+1\.647323/, /instrument\s+\|\s+2\.078448/, /instrument\s+\|\s+1\.330549/] },
     ...['confounder','mediator','collider'].map(mode => { const rows=generateBadControlsData(mode,DEFAULT_BAD_CONTROLS),s=summarizeBadControls(rows,mode,DEFAULT_BAD_CONTROLS); return {id:'bad-controls',caseId:`bad-controls-${mode}`,mode,parameters:{...DEFAULT_BAD_CONTROLS,mode},rows,csv:csvForBadControls(rows,mode),doFile:badControlsDoFile(mode,DEFAULT_BAD_CONTROLS),commands:2,expected:s.fits.map(f=>new RegExp('treatment\\s+\\|\\s+'+f.estimate.toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', '\\.')+'\\s+'))}; }),
+    (() => { const rows=generateMeasurementErrorData(DEFAULT_MEASUREMENT_ERROR),s=summarizeMeasurementError(rows,DEFAULT_MEASUREMENT_ERROR),p=value=>{const sign=value<0?'-':'',digits=Math.abs(value).toFixed(5).replace(/0+$/,'').replace(/\.$/,'');return sign+(digits.startsWith('0.')?'(?:0)?\\.'+digits.slice(2):digits.replace('.','\\.'))+'\\d*'}; return {id:'measurement-error',parameters:DEFAULT_MEASUREMENT_ERROR,rows,csv:csvForMeasurementError(rows),doFile:measurementErrorDoFile(DEFAULT_MEASUREMENT_ERROR),commands:3,expected:[new RegExp('measurement1\\s+\\|\\s+'+p(s.ols.estimate)+'\\s+'),new RegExp('measurement1\\s+\\|\\s+'+p(s.iv.estimate)+'\\s+(?:0)?\\.145281')]}; })(),
   ];
   for (const item of cases) {
     const context = await browser.newContext();
