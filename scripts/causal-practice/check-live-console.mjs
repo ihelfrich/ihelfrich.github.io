@@ -165,6 +165,32 @@ try {
       if (!pattern.test(output)) console.error(JSON.stringify({ mismatch: caseId, pattern: String(pattern), relevantOutput: output.split('\n').filter(line => /law_post\s+\|/.test(line)) }));
       assert.match(output, pattern);
     }
+    if (medicaidHeterogeneityFlow) {
+      if (await page.locator('#drawer-models').getAttribute('open') === null)
+        await page.locator('#drawer-models > summary').click();
+      assert.match(await page.locator('#console-model-count').innerText(), /3 recent fitted models/);
+      const audit = await page.locator('#console-model-audit').textContent();
+      assert.match(audit, /pooled and subgroup: 4400 shared observations; 0 only in pooled; 0 only in subgroup/);
+      assert.match(audit, /pooled and high: 2200 shared observations; 2200 only in pooled; 0 only in high/);
+      assert.match(await page.locator('#console-coefficient-table').textContent(), /triple/);
+      await page.locator('#console-more > summary').click();
+      const pendingArchive = page.waitForEvent('download');
+      await page.locator('#console-download').click();
+      const archive = await pendingArchive;
+      const reopenedContext = await browser.newContext();
+      try {
+        const reopened = await reopenedContext.newPage();
+        await reopened.goto(consoleUrl, { waitUntil: 'networkidle', timeout: 120000 });
+        await reopened.locator('#console-project-file').setInputFiles(await archive.path());
+        await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('from a project made with Econometrics Kit'), null, { timeout: 30000 });
+        assert.match(await reopened.locator('#console-source').inputValue(), /clear asdouble/);
+        assert.doesNotMatch(await reopened.locator('#console-source').inputValue(), /sysuse study/);
+        await reopened.locator('#console-run').click();
+        await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('Ran 13 commands'), null, { timeout: 30000 });
+        assert.match(await reopened.locator('#console-output').innerText(), /16\.87637/);
+        assert.match(await reopened.locator('#console-model-count').innerText(), /3 recent fitted models/);
+      } finally { await reopenedContext.close(); }
+    }
     assert.deepEqual(errors, []);
     results.push({ id: item.id, mode: item.mode, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
     await context.close();
