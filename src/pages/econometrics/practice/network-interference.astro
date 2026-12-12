@@ -1,0 +1,99 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+import '../../../styles/network-interference.css';
+---
+<Econometrics title="When treatment reaches the control group" description="A known-truth network experiment separates an individual's own treatment effect from peer spillovers under a stated randomization and exposure map." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 23 · interference</p>
+    <h1>When treatment reaches the control group</h1>
+    <p class="ea-lead">Twelve small communities each contain eight connected households. Four households in every community are assigned treatment. If treated households also affect their peers, a control household can receive treatment exposure without receiving the treatment itself.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/network-interference-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/data/causal-practice/network-interference-student-v1.pdf" download>Download student PDF</a>
+      <a class="ea-button secondary" href="/econometrics/practice/network-interference-key/">Worked key</a>
+      <a class="ea-button secondary" href="/data/causal-practice/network-interference-key-v1.pdf" download>Download instructor key PDF</a>
+      <a class="ea-button" href="/learn/econometrics-kit/Console/">Open the Econometrics Kit command workspace ↗</a>
+    </div>
+    <p><a href="/data/causal-practice/network-interference-v1.csv" download>Download the 96-row synthetic sample</a> · <a href="/data/causal-practice/network-interference-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/network-interference-v1.do" download>Analysis script</a></p>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">The question, design, and estimand</p>
+        <h2>Separate treatment received from treatment exposure</h2>
+        <div class="ea-equation">
+          <code>Yᵢ(z, h) = μᵢ + τz + γh + δzh</code>
+          <code>h = 1&#123;at least two of i’s three assigned peers are treated&#125;</code>
+          <small>Each community uses complete randomization: four of eight households are selected uniformly. Outcomes are fixed before that draw. The potential outcome depends on own assignment and a stated peer-exposure map.</small>
+        </div>
+        <p>The target is not one coefficient called “the treatment effect.” The design can distinguish a direct effect at low peer exposure, a direct effect at high peer exposure, a spillover effect among untreated households, and a total contrast between a treated household with high exposure and a control household with low exposure.</p>
+        <p>This is a transparent synthetic design experiment, not data from a real network. It assumes no effects across communities and treats the three named peers as the complete relevant network.</p>
+      </section>
+
+      <section class="ea-lab ni-lab" data-network-interference>
+        <header class="ea-lab-heading"><div><h2>Change the effects; redraw the lottery</h2><p>Effect sliders keep every baseline outcome and the current assignment fixed. “Draw new assignments” changes only which four households are selected in each community.</p></div><span class="ea-live">Synthetic · 12 communities · 96 units</span></header>
+
+        <div class="ni-controls">
+          <label>Direct effect τ <output data-ni-direct-value>2.00</output><input type="range" min="-1" max="4" step="0.1" value="2" data-ni-direct aria-label="Direct treatment effect"></label>
+          <label>Spillover effect γ <output data-ni-spillover-value>1.50</output><input type="range" min="-1" max="5" step="0.1" value="1.5" data-ni-spillover aria-label="Peer spillover effect"></label>
+          <label>Direct-effect interaction δ <output data-ni-interaction-value>0.75</output><input type="range" min="-2" max="2" step="0.05" value="0.75" data-ni-interaction aria-label="Interaction between own treatment and peer exposure"></label>
+          <label>Community to inspect<select data-ni-cluster aria-label="Community to inspect"></select></label>
+          <button type="button" class="ea-button secondary" data-ni-redraw>Draw new assignments</button>
+          <span class="ni-seed" data-ni-seed aria-live="polite">Assignment seed 2302</span>
+        </div>
+
+        <div class="ni-grid">
+          <figure class="ea-figure ni-network-figure"><div data-ni-network role="img" aria-label="Network graph for the selected community"></div><figcaption data-ni-network-caption>Each vertex has three prespecified peers. Fill shows own assignment; the outer ring marks high peer exposure.</figcaption></figure>
+          <div class="ni-results">
+            <h3>Exposure means from the observed draw</h3>
+            <p>Each mean uses the design probability for that exposure cell: <code>μ̂(z,h) = N⁻¹ Σ 1&#123;Zᵢ=z,Hᵢ=h&#125;Yᵢ / πᵢ(z,h)</code>. The four probabilities are <code>13/70</code> or <code>22/70</code>, derived from the within-community lottery.</p>
+            <div data-ni-cells aria-live="polite"></div>
+          </div>
+        </div>
+
+        <h3>What contrasts does this draw suggest?</h3>
+        <div class="ni-contrasts" data-ni-contrasts aria-live="polite"></div>
+        <p class="ni-caution" data-ni-naive></p>
+        <p class="ea-ovb-feedback" data-ni-feedback role="status"></p>
+
+        <div class="ea-actions ni-export">
+          <button type="button" class="ea-button secondary" data-ni-download-csv>Download this assignment as CSV</button>
+          <button type="button" class="ea-button secondary" data-ni-download-do>Download its analysis script</button>
+          <button type="button" class="ea-button" data-ni-console>Send this sample to the command workspace ↗</button>
+        </div>
+
+        <details>
+          <summary>What the workspace regression shows</summary>
+          <p>The saturated regression reports ordinary sample means for the four observed exposure cells. Those ratio means need not equal the design-unbiased Horvitz–Thompson means shown above. The workspace’s cluster-robust standard error is a conventional model-based calculation with only twelve communities; this exercise does not present it as design-based uncertainty for the spillover contrasts.</p>
+          <pre><code>regress outcome i.treated##i.high_peer, vce(cluster cluster_id)
+margins treated#high_peer</code></pre>
+          <p>Use the command output to inspect how the four cells relate. Use the known assignment probabilities for the stated design-based point estimates. No confidence interval is displayed because an appropriate variance calculation must account for the joint exposure probabilities induced by this network and lottery.</p>
+        </details>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>What the design does, and what it asks you to assume</h2>
+        <p>Random assignment still helps, but the usual no-interference version of SUTVA is false by construction: one unit’s outcome can change when a peer is assigned treatment. The exposure map reduces the assignment vector to two categories. That simplification is useful only if it captures the ways treatment can travel that matter for these outcomes.</p>
+        <p>The Horvitz–Thompson exposure mean weights each observed outcome by the inverse probability of seeing that unit in the requested own-treatment and peer-exposure cell. Under the stated lottery, each cell has positive probability. The estimator is unbiased over the assignment distribution for the finite-population mean under that exposure condition; it can still be noisy, and this page does not supply a variance estimate.</p>
+        <p>Hudgens and Halloran develop direct, indirect, total, and overall effects under partial interference and two-stage assignment. Aronow and Samii formalize the connection among an assignment design, an exposure mapping, and the estimands it can identify. This exercise uses a small synthetic within-community design to make those choices inspectable; it does not reproduce either paper’s application.</p>
+        <p><a href="https://doi.org/10.1198/016214508000000292">Hudgens and Halloran (2008)</a> · <a href="https://doi.org/10.1214/16-AOAS1005">Aronow and Samii (2017)</a> · <a href="/data/causal-practice/network-interference-v1.json">Dataset manifest and scope</a></p>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Find the exposed controls</h2><p>In the selected community, identify a control household with at least two treated peers. Explain why coding treatment as only “own assignment” hides that exposure.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Derive the lottery probabilities</h2><p>Conditional on a unit being treated, three of the remaining seven units are also treated. Derive the probability that at least two of its three peers are treated, then derive the corresponding probability for an untreated unit.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Audit the exposure mapping</h2><p>State the partial-interference and exposure-mapping assumptions. Derive the Horvitz–Thompson exposure mean, distinguish it from a saturated-regression cell mean, and explain what extra joint probabilities are needed for design-based uncertainty.</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Data and limits</h2>
+        <p>The CSV contains 96 synthetic units with community membership, unit identifiers, three peer identifiers, own treatment, the observed treated-peer count, the high-exposure indicator, and the observed outcome. It contains no counterfactual outcomes. The generator, design probabilities, known truth, exact command script, and SHA-256 hashes are recorded in the <a href="/data/causal-practice/network-interference-v1.json">manifest</a>. The generated rows are released under CC0.</p>
+        <p>Changing the sliders varies a known mechanism, not evidence from a real intervention. Effects outside the named network, mismeasured links, noncompliance, attrition, and alternative exposure mappings are not represented.</p>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>23 / Interference</strong><p>Assignment: four of eight per community</p><p>Communities: 12</p><p>Peers per unit: 3</p><p>High exposure: two or more treated peers</p><p>Known truth: τ = 2, γ = 1.5, δ = 0.75</p><p>Inference: no interval reported</p><a href="/econometrics/practice/small-cluster-rct/">Set 18: few-cluster inference</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/network-interference.mjs';</script>

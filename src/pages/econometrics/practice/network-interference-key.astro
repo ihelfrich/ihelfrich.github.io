@@ -1,0 +1,48 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Instructor key · Network interference" description="Worked solution for the randomized network-interference and spillover practice set." noindex section="practice">
+  <article class="ea-worksheet ea-prose">
+    <p class="ea-kicker">Causal inference practice · Set 23 · worked key</p>
+    <h1>When treatment reaches the control group</h1>
+    <p class="ea-lead">The lottery randomizes own assignment, but the outcome also responds to peer assignment. The estimand therefore names both the unit’s own treatment and its mapped peer exposure.</p>
+    <p><a href="/econometrics/practice/network-interference/">Open the interactive experiment</a> · <a href="/data/causal-practice/network-interference-v1.csv">CSV</a> · <a href="/data/causal-practice/network-interference-v1.json">Manifest and codebook</a></p>
+
+    <h2>1. Treatment and exposure</h2>
+    <p>The community is the block within which exactly four of eight units are assigned treatment; individual households are the observed units. The usual no-interference condition fails because a household’s outcome can depend on its peers’ assignments. Partial interference is imposed across communities: the simulation sets cross-community effects to zero.</p>
+    <p>The exposure mapping records only whether at least two of three named peers are treated. It discards which peers are treated and whether the count is two or three. Applying it to a real design requires a substantive argument that those omitted distinctions do not change the potential outcome relevant to the estimands.</p>
+
+    <h2>2. Joint exposure probabilities</h2>
+    <p>Given <code>Zᵢ=1</code>, three of the other seven units are selected for treatment. Among the three named peers, the high-exposure cases contain two or three treated peers:</p>
+    <pre><code>Pr(Hᵢ=1 | Zᵢ=1) = [C(3,2)C(4,1) + C(3,3)C(4,0)] / C(7,3)
+                  = (3·4 + 1·1) / 35 = 13/35.</code></pre>
+    <p>Given <code>Zᵢ=0</code>, four of the other seven units are selected:</p>
+    <pre><code>Pr(Hᵢ=1 | Zᵢ=0) = [C(3,2)C(4,2) + C(3,3)C(4,1)] / C(7,4)
+                  = (3·6 + 1·4) / 35 = 22/35.</code></pre>
+    <p>Own assignment has probability one-half. The four joint probabilities are therefore:</p>
+    <table><thead><tr><th>Exposure (z,h)</th><th>Probability π(z,h)</th></tr></thead><tbody><tr><td>(0,0)</td><td>13/70 ≈ 0.1857</td></tr><tr><td>(0,1)</td><td>22/70 ≈ 0.3143</td></tr><tr><td>(1,0)</td><td>22/70 ≈ 0.3143</td></tr><tr><td>(1,1)</td><td>13/70 ≈ 0.1857</td></tr></tbody></table>
+
+    <h2>3. Horvitz–Thompson exposure means</h2>
+    <p>For each exposure cell, weight each observed outcome by <code>1/π(z,h)</code> and divide the total by the full population size, <code>N=96</code>. The interactive applies those known probabilities to the current sample and reports the observed cell count beside each estimate.</p>
+    <table><thead><tr><th>Target contrast</th><th>Known truth</th><th>Default draw estimate</th></tr></thead><tbody><tr><td>Direct effect at low exposure</td><td>τ = 2.000</td><td>1.657</td></tr><tr><td>Direct effect at high exposure</td><td>τ + δ = 2.750</td><td>3.074</td></tr><tr><td>Spillover among untreated units</td><td>γ = 1.500</td><td>1.129</td></tr><tr><td>Total: high-exposure treated vs. low-exposure control</td><td>τ + γ + δ = 4.250</td><td>4.203</td></tr></tbody></table>
+    <p>The estimated contrasts differ from the known targets in this one assignment because the outcomes contain unit-level and shared community shocks, and the exposure cells contain only part of the finite population. Under repeated assignments drawn from this design, each Horvitz–Thompson exposure mean averages to its finite-population target.</p>
+
+    <h2>4. Regression and estimand</h2>
+    <p>The saturated regression <code>Yᵢ = b₀ + b₁Zᵢ + b₂Hᵢ + b₃ZᵢHᵢ + eᵢ</code> fits the four observed exposure-cell means. Its <code>b₁</code> is the direct contrast at low exposure; <code>b₁+b₃</code> is the direct contrast at high exposure; <code>b₂</code> is the spillover contrast among controls; and <code>b₁+b₂+b₃</code> is the high-treated versus low-control contrast.</p>
+    <p>Those regression contrasts are functions of ratios of observed cell totals and counts. In a finite sample, they need not equal the Horvitz–Thompson contrasts, which use the known assignment probabilities and divide by the population size. They can be useful descriptive comparisons, but they answer a different finite-sample estimating equation.</p>
+    <p>The command workspace’s cluster-robust covariance is not the design-based variance estimator for these HT contrasts. A valid variance calculation must account for the joint probabilities that pairs of units land in the relevant exposure cells under the fixed four-of-eight community lottery. This exercise gives no interval or p-value for the HT contrasts.</p>
+
+    <h2>5. Known-truth model</h2>
+    <p>The generator sets <code>Yᵢ(z,h)=μᵢ+2z+1.5h+0.75zh</code>. Thus the four targets are <code>2</code>, <code>2.75</code>, <code>1.5</code>, and <code>4.25</code>. Each unit’s baseline <code>μᵢ</code> is drawn before assignment and held fixed. Moving an effect slider changes the corresponding counterfactual contrasts without changing the assignment; redrawing the lottery changes observed exposures and estimates without changing the underlying outcome mechanism.</p>
+    <p>In the default assignment, the ordinary treated-minus-control mean is 1.893. It mixes own treatment with the different peer exposures that happened to accompany it and is not a clean estimate of any one target above.</p>
+
+    <h2>Graduate and PhD discussion</h2>
+    <p>For each unit and exposure cell, the indicator has expectation <code>πᵢ(z,h)</code>. Therefore <code>E[1&#123;Eᵢ=(z,h)&#125;Yᵢ/πᵢ(z,h)] = Yᵢ(z,h)</code> under the stated exposure mapping. Averaging across the fixed 96 units gives an unbiased exposure mean. A contrast of two such means remains unbiased for its corresponding finite-population contrast.</p>
+    <p>For variance, marginal probabilities are not enough. The variance expands into pairwise terms involving <code>πᵢⱼ((z,h),(z′,h′))</code>. Under the complete within-community assignment, units share a fixed treatment count, and their own/peer exposures are dependent. A standard error that treats observed exposure labels as independent does not encode those joint assignment probabilities.</p>
+    <p>Changing the network, allowing cross-community links, using a different exposure summary, or allowing the effect to depend on peer identity changes the potential-outcome mapping and may change both the targets and their probabilities. Those choices need to be specified before reading results as causal effects.</p>
+
+    <h2>Sources and scope</h2>
+    <p>Hudgens and Halloran, <a href="https://doi.org/10.1198/016214508000000292">“Toward Causal Inference With Interference”</a>; Aronow and Samii, <a href="https://doi.org/10.1214/16-AOAS1005">“Estimating Average Causal Effects Under General Interference”</a>. This synthetic exercise is an original teaching design, not an empirical study or replication. Read the <a href="/data/causal-practice/network-interference-v1.json">manifest</a> for the generator, file hashes, design assumptions, and reuse terms.</p>
+  </article>
+</Econometrics>

@@ -7,6 +7,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const base = process.env.CAUSAL_PRACTICE_PREVIEW || 'http://127.0.0.1:4321';
 const requestedRoutes = process.env.CAUSAL_PRACTICE_PDF_ROUTES?.split(',').map(value => value.trim()).filter(Boolean);
 const pdfs = [
+  ['/econometrics/practice/network-interference-handout/', 'network-interference-student-v1.pdf'],
+  ['/econometrics/practice/network-interference-key/', 'network-interference-key-v1.pdf'],
   ['/econometrics/practice/ovb-handout/', 'ovb-student-v1.pdf'],
   ['/econometrics/practice/ovb-key/', 'ovb-key-v1.pdf'],
   ['/econometrics/practice/rct-handout/', 'rct-student-v1.pdf'],

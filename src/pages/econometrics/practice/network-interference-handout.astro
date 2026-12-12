@@ -1,0 +1,48 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · Network interference" description="Student worksheet for a randomized network experiment that separates own-treatment effects from peer spillovers." noindex section="practice">
+  <article class="ea-worksheet ea-prose">
+    <p class="ea-kicker">Causal inference practice · Set 23 · student worksheet</p>
+    <h1>When treatment reaches the control group</h1>
+    <p class="ea-lead">A treatment can change one household’s outcome and travel through its network to other households. Work out what the assignment design identifies before comparing a regression coefficient with a causal effect.</p>
+    <p><a href="/econometrics/practice/network-interference/">Open the interactive design experiment</a> · <a href="/data/causal-practice/network-interference-v1.csv">CSV</a> · <a href="/data/causal-practice/network-interference-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/network-interference-v1.do">Analysis script</a></p>
+
+    <h2>1. State the treatment and exposure</h2>
+    <p>There are 12 communities, with eight units in each. Within each community, exactly four units are selected uniformly for treatment. Every unit has three prespecified peers in a cube network. Define <code>Zᵢ</code> as the unit’s own assignment and <code>Hᵢ = 1</code> when at least two of the three peers are assigned treatment.</p>
+    <ol><li>What is the treatment-assignment unit? What is the outcome-observation unit?</li><li>Which part of the usual no-interference condition fails in the data-generating process?</li><li>What does the exposure mapping leave out, and what substantive claim would you need before treating it as adequate?</li></ol>
+    <div class="answer-space"></div>
+
+    <h2>2. Derive the exposure probabilities</h2>
+    <p>Condition on the unit’s own assignment. If the unit is treated, three of the other seven units are treated. If it is a control, four of the other seven units are treated. The unit has three named peers.</p>
+    <pre><code>Pr(Hᵢ=1 | Zᵢ=1) = [C(3,2) C(4,1) + C(3,3) C(4,0)] / C(7,3)
+Pr(Hᵢ=1 | Zᵢ=0) = [C(3,2) C(4,2) + C(3,3) C(4,1)] / C(7,4)</code></pre>
+    <ol><li>Evaluate both conditional probabilities.</li><li>Use <code>Pr(Zᵢ=1)=1/2</code> to obtain all four joint probabilities <code>π(z,h)=Pr(Zᵢ=z,Hᵢ=h)</code>.</li><li>Explain why every target exposure cell has positive probability under this assignment design.</li></ol>
+    <table><thead><tr><th>Own assignment z</th><th>Peer exposure h</th><th>π(z,h)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td></td></tr><tr><td>0</td><td>1</td><td></td></tr><tr><td>1</td><td>0</td><td></td></tr><tr><td>1</td><td>1</td><td></td></tr></tbody></table>
+
+    <h2>3. Estimate the four exposure means</h2>
+    <p>Use the design-based Horvitz–Thompson estimator for a finite population of <code>N=96</code> units:</p>
+    <pre><code>μ̂(z,h) = (1/N) Σᵢ [ 1&#123;Zᵢ=z, Hᵢ=h&#125; Yᵢ / π(z,h) ]</code></pre>
+    <p>For each of the four cells, count the observed units, record <code>π(z,h)</code>, and calculate the weighted exposure mean from the supplied sample. Then form:</p>
+    <ul><li>Direct effect at low peer exposure: <code>μ(1,0) − μ(0,0)</code>.</li><li>Direct effect at high peer exposure: <code>μ(1,1) − μ(0,1)</code>.</li><li>Spillover among controls: <code>μ(0,1) − μ(0,0)</code>.</li><li>Total contrast: <code>μ(1,1) − μ(0,0)</code>.</li></ul>
+    <div class="answer-space tall"></div>
+
+    <h2>4. Compare the saturated regression</h2>
+    <p>Load the same CSV and run the supplied analysis script in the command workspace. The script fits <code>outcome</code> on own treatment, peer exposure, and their interaction, with the community as the cluster.</p>
+    <ol><li>Identify the four regression fitted means. Which contrasts correspond to the direct and spillover comparisons above?</li><li>Compare the regression’s observed cell means with the four Horvitz–Thompson exposure means. Why can a ratio of observed cell means differ from an inverse-probability weighted finite-population mean?</li><li>The script reports a conventional cluster-robust covariance with only 12 communities. Why is that output not the design-based uncertainty calculation for the Horvitz–Thompson contrasts?</li></ol>
+    <div class="answer-space"></div>
+
+    <h2>5. Check the known-truth experiment</h2>
+    <p>The generator uses <code>Yᵢ(z,h)=μᵢ+τz+γh+δzh</code>, with <code>τ=2</code>, <code>γ=1.5</code>, and <code>δ=0.75</code>. Baseline outcomes are drawn and fixed before assignment.</p>
+    <ol><li>Calculate each population target from the three parameters.</li><li>Compare those targets with the estimates from this one assignment. Explain why disagreement does not invalidate an unbiased estimator.</li><li>Move one effect slider without changing the assignment. Which target should move, and by how much? Then draw a new assignment and explain why the estimated contrasts change even though the population parameters do not.</li></ol>
+    <div class="answer-space"></div>
+
+    <h2>Graduate and PhD extension</h2>
+    <ol><li>Prove the Horvitz–Thompson exposure mean is unbiased under the stated assignment design and exposure map.</li><li>Derive the joint inclusion probabilities needed for a variance estimator. Explain why unit-level exposures are dependent even across different communities’ units when each community’s treatment count is fixed.</li><li>How would your estimands change if peer identity mattered, if spillovers crossed community boundaries, or if peers’ treatment intensity mattered beyond the binary threshold?</li><li>Explain why “cluster by community” does not by itself establish valid uncertainty for an exposure contrast, especially with only 12 communities.</li><li>Describe the additional design and network data you would require before interpreting this model as evidence from a real intervention.</li></ol>
+    <div class="answer-space tall"></div>
+
+    <h2>Sources and scope</h2>
+    <p>Hudgens and Halloran, <a href="https://doi.org/10.1198/016214508000000292">“Toward Causal Inference With Interference”</a>; Aronow and Samii, <a href="https://doi.org/10.1214/16-AOAS1005">“Estimating Average Causal Effects Under General Interference”</a>. This worksheet uses new synthetic data, not either paper’s application. It supplies point estimators but no confidence interval.</p>
+  </article>
+</Econometrics>
