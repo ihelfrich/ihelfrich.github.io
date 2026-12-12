@@ -18,3 +18,5 @@
 @keyframes bdm-results-enter{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.bdm-lab .ea-controls{grid-template-columns:1fr}.bdm-lab .bdm-rate-row{grid-template-columns:6rem minmax(4rem,1fr) 3rem;gap:.45rem}.bdm-lab .bdm-rates{margin-inline:.2rem}.bdm-lab .bdm-law-line{margin-inline:.2rem}.bdm-lab .ea-figure{padding:.75rem .2rem}}
 @media(prefers-reduced-motion:reduce){.bdm-lab [data-bdm-results],.bdm-lab .bdm-group-mean,.bdm-lab .bdm-hist-bar{animation:none;transition:none}}
+
+@media print{.ea-worksheet h2{break-after:avoid-page}}
