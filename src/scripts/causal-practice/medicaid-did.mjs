@@ -3,14 +3,10 @@ if(root){
   const $=s=>root.querySelector(s);
   let data=[],csvText='';
   const fmt=x=>Number(x).toFixed(2);
-  Promise.all([
-    fetch('/data/causal-practice/medicaid-expansion-did-v1.csv').then(r=>{if(!r.ok)throw Error('Could not load the hosted panel');return r.text()}),
-    fetch('/data/causal-practice/medicaid-expansion-did-v1.do').then(r=>{if(!r.ok)throw Error('Could not load the analysis script');return r.text()})
-  ]).then(([csv,doFile])=>{
+  fetch('/data/causal-practice/medicaid-expansion-did-v1.csv').then(r=>{if(!r.ok)throw Error('Could not load the hosted panel');return r.text()}).then(csv=>{
     csvText=csv;
     const [head,...lines]=csv.trim().split(/\r?\n/),keys=head.split(',');
     data=lines.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i],v])));
-    root.dataset.doFile=doFile;
     render();
   }).catch(e=>{$('[data-md-feedback]').textContent=e.message});
   function mean(rows,weighted){let sw=0,sy=0;for(const r of rows){const w=weighted?+r.population_weight_2013:1;sw+=w;sy+=w*(+r.mortality_rate)}return sy/sw}
@@ -39,8 +35,19 @@ if(root){
   $('[data-md-weight]').addEventListener('change',render);
   $('[data-md-reset]').addEventListener('click',()=>{$('[data-md-year]').value='2014';$('[data-md-weight]').value='unweighted';render()});
   $('[data-md-console]').addEventListener('click',()=>{
-    if(!csvText||!root.dataset.doFile)return;
-    sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify({id:'medicaid-did',csvName:'medicaid-expansion-did-v1.csv',csv:csvText,doName:'medicaid-expansion-did-v1.do',doFile:root.dataset.doFile}));
+    if(!csvText)return;
+    const year=+$('[data-md-year]').value,weighted=$('[data-md-weight]').value==='weighted';
+    const weight=weighted?' [pweight=population_weight_2013]':'';
+    const doFile=[
+      '* Two-period contrast for the currently selected post year and target population.',
+      'import delimited using "medicaid-expansion-did-v1.csv", clear',
+      'generate post_selected = year >= '+year,
+      'regress mortality_rate i.treatment_2014##i.post_selected'+weight+' if year == 2013 | year == '+year+', vce(cluster state_fips)',
+      '* State-clustered uncertainty follows the policy-assignment level.',
+      '* This compact classroom contrast is not the paper’s full multi-period analysis.',
+      ''
+    ].join('\n');
+    sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify({id:'medicaid-did',csvName:'medicaid-expansion-did-v1.csv',csv:csvText,doName:'medicaid-expansion-did.do',doFile}));
     location.href='/learn/econometrics-kit/Console/?practice=medicaid-did';
   });
 }
