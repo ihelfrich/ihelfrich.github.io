@@ -36,7 +36,7 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains twenty-two short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains twenty-three short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ The public sequence contains twenty-two short sets. All interactive routes inclu
 | Threshold designs | 04, 05, 14 | Sharp/fuzzy RDD, bandwidth, real applications, and validity challenges |
 | Instrumental variables | 02, 06, 08, 13, 17 | Encouragement, endogeneity, measurement-error IV, QOB, weak instruments, robust inference, and Card’s college-proximity design |
 | Comparative counterfactuals | 11, 15, 16 | Comparison-group choice, synthetic control, and propensity-score matching |
+| Interference and spillovers | 23 | Exposure mappings, direct effects at different peer exposures, spillover effects, and design-based exposure means |
 
 The live page gives the clickable strand map and the numbered sequence. The complete short-set titles, data descriptions, and current outputs live with the sets and their manifests; do not maintain a second copied list here.
 
@@ -71,10 +72,10 @@ Other candidates include unequal cluster sizes and few treated clusters in quasi
 
 ## Course paths
 
-- **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error, and 18 when teaching inference at the assignment level.
+- **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error, and 18 and 23 when teaching assignment-level inference and spillovers.
 - **Applied DiD course:** Sets 03, 10, 11, and 12; add 15 for comparative case construction, 16 for observed-covariate adjustment, and 18 for a cluster-randomized inference contrast.
 - **IV/econometric methods:** Sets 02, 06, 08, 13, and 17; Set 17 connects the binary encouragement LATE theorem to continuous-treatment IV and external validity.
 - **Selection and labor-market applications:** Sets 01, 06–08, and 21; use the ACS set to distinguish selection into observed wages from confounding in the education equation, and to challenge the exclusion restriction and likelihood specification.
-- **Research-design seminar:** Select cases across 05, 09–18 and 21 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
+- **Research-design seminar:** Select cases across 05, 09–18 and 21–23 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.
 
 These are suggested routes through a cross-linked library, not requirements that every instructor use one fixed order.
