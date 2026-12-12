@@ -31,7 +31,7 @@ test("field.json covers the sitemap, with valid links, topics, labels and routes
 
 test("the pages reported as provisional are those whose topics come from the keyword rules", { skip: !built }, async () => {
   const data = await buildField();
-  // A page of a section tagged as a whole (a course text, STATAverse, the textbook) has its topics set and is not reported.
+  // A page of a section tagged as a whole (a course text, Econometrics Kit, the textbook) has its topics set and is not reported.
   assert.deepEqual(data.provisional, data.nodes.map((node) => node.id).filter(isProvisional));
 });
 

@@ -1,6 +1,6 @@
 ---
 title: "Stats Lab"
-blurb: "Applied statistics teaching site spanning probability foundations through time series. Twelve chapters with Excel, Stata, R, and Julia code side by side; browser-side interactive demos for the distribution sampler, CLT, OLS, and bootstrap."
+blurb: "Applied statistics teaching site spanning probability foundations through time series. Twelve chapters with Excel, statistical package, R, and Julia code side by side; browser-side interactive demos for the distribution sampler, CLT, OLS, and bootstrap."
 status: live
 url: "https://ihelfrich.github.io/stats-lab/"
 repo: "https://github.com/ihelfrich/stats-lab"
@@ -11,4 +11,4 @@ pinned: true
 
 An earlier course-specific teaching site built as a Quarto book. Twelve chapters cover probability foundations, distributions, sampling and CLT, point estimation, intervals and tests, linear regression, regression diagnostics, GLMs, nonparametrics and the bootstrap, multivariate methods, Bayesian inference, and time series.
 
-Every methods chapter pairs Excel (formulas and Solver), Stata (do-file snippets), R (tidyverse and base), and Julia (Distributions.jl, GLM.jl, Turing.jl, etc.) in four parallel code blocks. The companion demos page has Observable JS interactives that run client-side.
+Every methods chapter pairs Excel (formulas and Solver), statistical package (do-file snippets), R (tidyverse and base), and Julia (Distributions.jl, GLM.jl, Turing.jl, etc.) in four parallel code blocks. The companion demos page has Observable JS interactives that run client-side.

@@ -41,7 +41,7 @@ test('family-control switch recomputes each estimator from source rows', () => {
   assert.ok(Math.abs(withFamily.cardPublishedIv.estimate - withoutFamily.cardPublishedIv.estimate) > 0.005);
 });
 
-test('the Stata handoff includes the source-sample audit and Card instrument set', () => {
+test('the statistical package handoff includes the source-sample audit and Card instrument set', () => {
   assert.match(cardProximityDoFile, /import delimited using "card-proximity-v1\.csv"/);
   assert.match(cardProximityDoFile, /count if !missing\(lwage76\)/);
   assert.match(cardProximityDoFile, /regress ed76 nearc4[^\n]+if !missing\(lwage76\)/);

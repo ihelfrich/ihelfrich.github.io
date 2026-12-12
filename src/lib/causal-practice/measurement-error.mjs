@@ -69,7 +69,7 @@ function ivTreatment(rows) {
   const estimate = zy / zx;
   const residuals = y.map((value, index) => value - estimate * x[index]);
   const meat = residuals.reduce((sum, residual, index) => sum + z[index] ** 2 * residual ** 2, 0);
-  // The browser Stata ivregress robust covariance uses the HC0 moment here.
+  // The Econometrics Kit command workspace ivregress robust covariance uses the HC0 moment here.
   // Keep this interval numerically aligned with the command students run.
   const se = Math.sqrt(meat / zx ** 2);
   const zz = z.reduce((sum, value) => sum + value ** 2, 0);

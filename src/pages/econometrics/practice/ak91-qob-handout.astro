@@ -8,7 +8,7 @@ import '../../../styles/causal-practice.css';
   <h1>Student worksheet: when does the instrument have enough signal?</h1>
   <p class="ea-lead">Use a 1980 Census sample of men born in 1930–1939 to study quarter of birth as an instrument for education in a wage equation.</p>
   <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 329,509 men</span><span>Time: 45–60 minutes</span></div>
-  <p class="smallprint">Open the <a href="/econometrics/practice/ak91-qob/">interactive practice set</a>, then load its data and commands in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a> documents the MIT archive source and the age-variable reconstruction. The CSV and do-file can also be downloaded for native Stata.</p>
+  <p class="smallprint">Open the <a href="/econometrics/practice/ak91-qob/">interactive practice set</a>, then load its data and commands in <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. The <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a> documents the MIT archive source and the age-variable reconstruction. The CSV and do-file can also be downloaded for installed statistical package.</p>
 
   <h2>Write the model in words</h2>
   <pre><code>log weekly wageᵢ = α + β educationᵢ + birth-year effects + age controls + uᵢ
@@ -67,7 +67,7 @@ testparm ibn.yob#ib4.qob</code></pre>
 
   <h2>Research sources and files</h2>
   <p>The dataset is a focused derivative of the <a href="https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive">Angrist Data Archive</a> and reproduces one age-adjusted 1930–39 specification from the authors’ Table V program. It does not reproduce the full paper. Read <a href="https://doi.org/10.2307/2937954">Angrist and Krueger (1991)</a>, <a href="https://doi.org/10.1080/01621459.1995.10476536">Bound, Jaeger, and Baker (1995)</a>, and <a href="https://doi.org/10.2307/2171753">Staiger and Stock (1997)</a>.</p>
-  <p>Download the <a href="/data/causal-practice/ak91-qob-1930-39-v1.csv">CSV</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.do">Stata do-file</a>, <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do">Anderson–Rubin candidate do-file</a>, or <a href="/data/causal-practice/ak91-qob-student-v1.pdf">worksheet PDF</a>.</p>
+  <p>Download the <a href="/data/causal-practice/ak91-qob-1930-39-v1.csv">CSV</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">manifest</a>, <a href="/data/causal-practice/ak91-qob-1930-39-v1.do">analysis script</a>, <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do">Anderson–Rubin candidate do-file</a>, or <a href="/data/causal-practice/ak91-qob-student-v1.pdf">worksheet PDF</a>.</p>
   <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/ak91-qob/">Interactive set</a></p>
 </article>
 </Econometrics>

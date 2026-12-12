@@ -1,7 +1,7 @@
 import { notebook } from "./notebook.mjs";
 
 function observations(columns, rows, commands) {
-  // Leave a student's open dataset intact in the full Console and desktop Stata.
+  // Leave a student's open dataset intact in the full Console and desktop statistical package.
   return [
     "preserve",
     "clear",

@@ -88,7 +88,7 @@ export async function initAk91Qob() {
       doFile,
       parameters: { model: activeModel, selectedBirthYear: selectedYear, ...parameters },
     }));
-    location.href = `/learn/stata/Console/?practice=${AK91_QOB_DATASET}`;
+    location.href = `/learn/econometrics-kit/Console/?practice=${AK91_QOB_DATASET}`;
   }
 
   q('[data-ak-year-slider]').addEventListener('input', event => {

@@ -12,5 +12,5 @@ Version 0.1 is one complete vertical slice rather than an empty curriculum shell
 
 The module keeps estimation separate from identification. Its browser lab defaults to descriptive language for observational assignment and makes causal wording conditional on the design that would support it.
 
-The evidence base includes a deterministic synthetic fixture and an archived, attributed World Bank public-data case comparing 2024 life expectancy across low-income and upper-middle-income economies. JavaScript, Python, R, and Julia implementations are executed in the release gate. Excel and Stata versions are not claimed because they are not yet included and mechanically tested.
+The evidence base includes a deterministic synthetic fixture and an archived, attributed World Bank public-data case comparing 2024 life expectancy across low-income and upper-middle-income economies. JavaScript, Python, R, and Julia implementations are executed in the release gate. Excel and statistical package versions are not claimed because they are not yet included and mechanically tested.
 

@@ -65,7 +65,7 @@ function fit(y, X, names, Z = X, residualDf = true) {
   const beta = solve(normal, transposeProduct(xhat, y));
   const fitted = matrixVector(X, beta);
   const residuals = y.map((value, i) => value - fitted[i]);
-  // Stata's default 2SLS covariance uses the large-sample N denominator;
+  // statistical package's default 2SLS covariance uses the large-sample N denominator;
   // ordinary least squares uses the residual degrees-of-freedom correction.
   const denominator = residualDf ? y.length - X[0].length : y.length;
   const sigma2 = residuals.reduce((sum, value) => sum + value * value, 0) / denominator;
@@ -201,7 +201,7 @@ export async function mountCardProximityLab(root) {
         id: 'card-proximity-iv', csvUrl: '/data/causal-practice/card-proximity-v1.csv', csvName: 'card-proximity-v1.csv',
         doFile: cardProximityDoFile, doName: 'card-proximity-v1.do',
       }));
-      location.href = '/learn/stata/Console/?practice=card-proximity-iv';
+      location.href = '/learn/econometrics-kit/Console/?practice=card-proximity-iv';
     });
   } catch (error) {
     if (status) status.textContent = `The data could not be loaded: ${error?.message || error}`;

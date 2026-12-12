@@ -1,4 +1,4 @@
-// Each expression uses the room's dial order. Stata evaluates it independently.
+// Each expression uses the room's dial order. statistical package evaluates it independently.
 const lessons = {
   standardize: [
     "Subtract the population mean 50, then divide by the population SD. The resulting z measures distance in units of one SD.",

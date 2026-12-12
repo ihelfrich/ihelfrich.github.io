@@ -142,7 +142,7 @@
       "sha256": "92d5ea82d5e758f7c8d3577e8f980aadedc9e7d9a153385c904284cc2ab0d51d"
     }
   },
-  "Stata": {
+  "statistical package": {
     "sample_command": "import delimited using \"ak91-qob-1930-39-v1.csv\", clear",
     "table_v_commands": [
       "generate ageqsq = ageq^2",

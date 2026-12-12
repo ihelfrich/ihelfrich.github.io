@@ -60,7 +60,7 @@ import '../../../styles/did-sensitivity.css';
         <figure class="ea-figure ea-ds-interval-figure"><div data-ds-intervals></div><figcaption>Zero is the no-effect value. The green line marks the known treatment effect; the rust interval allows the untreated trend gap to lie anywhere from −Δ to +Δ.</figcaption></figure>
         <p class="ea-ds-calibration" data-ds-calibration role="status"></p>
         <p class="ea-ovb-feedback" data-ds-feedback role="status"></p>
-        <div class="ea-lab-foot"><button class="ea-button" type="button" data-ds-console>Open current panel in browser Stata ↗</button></div>
+        <div class="ea-lab-foot"><button class="ea-button" type="button" data-ds-console>Open current panel in Econometrics Kit command workspace ↗</button></div>
         <details>
           <summary>Data, assumptions, and commands</summary>
           <p>The hosted panel contains 40 synthetic states, 240 synthetic counties, and two periods per county (480 rows). Sixteen states are designated treated. Outcomes combine permanent state and county components, a common change, mean-zero state trend shocks within the treatment groups, a treated-specific trend departure, a constant treatment effect, and period noise.</p>
@@ -68,7 +68,7 @@ import '../../../styles/did-sensitivity.css';
           <pre><code>import delimited using "did-sensitivity-v1.csv", clear asdouble
 xtset county_id period
 regress outcome treated period treated_post, vce(cluster state_id)</code></pre>
-          <p><a href="/data/causal-practice/did-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-sensitivity-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/did-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
+          <p><a href="/data/causal-practice/did-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-sensitivity-v1.do" download>analysis script</a> · <a href="/data/causal-practice/did-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
         </details>
       </section>
 

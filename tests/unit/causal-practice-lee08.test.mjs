@@ -53,7 +53,7 @@ test('full-sample side-specific polynomial jumps reproduce the sensitivity value
   }
 });
 
-test('the Stata handoff uses the selected local window and a separate full-sample polynomial', () => {
+test('the statistical package handoff uses the selected local window and a separate full-sample polynomial', () => {
   const doFile = lee08DoFile({ bandwidth: 5, degree: 3 });
   assert.match(doFile, /import delimited using "lee08-close-election-v1\.csv", clear asdouble/);
   assert.match(doFile, /regress voteshare dem_win margin win_margin if abs\(margin\) <= 5, vce\(robust\)/);

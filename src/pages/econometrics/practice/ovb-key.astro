@@ -20,7 +20,7 @@ import '../../../styles/causal-practice.css';
     <p>The population bias has the sign of γρ. If ability raises output (γ &gt; 0) and more able workers are more likely to receive training (ρ &gt; 0), the omitted slope is too high. Reversing either relationship makes the bias negative; reversing both makes it positive. Setting either ingredient to zero eliminates this particular population bias, though a finite-sample slope can still differ from τ.</p>
     <p>The adjusted result relies on a correctly measured pre-treatment confounder and the model's conditional exogeneity. A noisy proxy may leave residual confounding. A mediator can block part of the total effect, while conditioning on a collider can create an association; which controls are appropriate depends on the estimand and causal structure.</p>
     <p>This experiment does not model reverse causality, treatment measurement error, endogenous selection, treatment-effect heterogeneity, or clustered errors. It does not establish that adding controls solves endogeneity in an empirical application.</p>
-    <h2>5. Stata commands</h2>
+    <h2>5. analysis commands</h2>
     <pre><code>regress outcome treatment
 regress outcome treatment ability</code></pre>
     <p class="smallprint">The displayed 95% intervals use 1.96 times the conventional homoskedastic OLS standard error. The exact small-sample t critical value differs slightly. This generator has constant-variance independent errors; empirical applications may require a different variance estimator and design-specific inference.</p>

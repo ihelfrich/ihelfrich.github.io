@@ -138,7 +138,7 @@ manifest = {
   },
   "reproducible_command": "uv run --offline python scripts/causal-practice/build-acs-wage-selection-data.py",
   "runtime_verification": {
-    "product": "STATAverse browser Console, pinned release 7f342244131c4d5f54834953e59dde8bf9bab70f",
+    "product": "Econometrics Kit browser Console, pinned release 7f342244131c4d5f54834953e59dde8bf9bab70f",
     "date": "2026-12-11", "status": "Ran 11 commands in 0.67 seconds",
     "observations": 5000, "selected": 3767, "nonselected": 1233,
     "estimates": {

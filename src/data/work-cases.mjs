@@ -51,7 +51,7 @@ export const workCases = Object.freeze([
     method: Object.freeze(["two-group inference", "OLS with HC2", "cross-software verification"]),
     stateLabel: "Current release",
     state: "Version 0.1 connects the derivation, deterministic fixtures, a World Bank data example, and executable implementations in JavaScript, Python, R, and Julia.",
-    limit: "The project does not claim Excel or Stata parity until those implementations are included and mechanically tested.",
+    limit: "The project does not claim Excel or statistical package parity until those implementations are included and mechanically tested.",
     links: Object.freeze([
       Object.freeze({ label: "Project record", href: "/projects/applied-statistics" }),
       Object.freeze({ label: "Source repository", href: "https://github.com/ihelfrich/applied-statistics" }),

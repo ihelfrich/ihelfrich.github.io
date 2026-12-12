@@ -49,8 +49,8 @@ import '../../../styles/causal-practice.css';
         <p class="ea-acs-error" data-acdc-error role="status"></p>
         <div class="ea-actions">
           <button class="ea-button secondary" type="button" data-acdc-csv>Download browser panel CSV</button>
-          <button class="ea-button secondary" type="button" data-acdc-do>Download matching Stata do-file</button>
-          <button class="ea-button" type="button" data-acdc-console>Open this panel in browser Stata ↗</button>
+          <button class="ea-button secondary" type="button" data-acdc-do>Download matching analysis script</button>
+          <button class="ea-button" type="button" data-acdc-console>Open this panel in Econometrics Kit command workspace ↗</button>
         </div>
         <details>
           <summary>Data, specification, commands, and limits</summary>
@@ -58,7 +58,7 @@ import '../../../styles/causal-practice.css';
           <pre><code>import delimited using "acdc-corn-heat-v1.csv", clear asdouble<br />isid county_fips year<br />generate hot_days = heat_29p5_30p5_days + heat_ge30p5_days<br />generate warm_days = heat_20p5_28p5_days + heat_28p5_29p5_days<br />generate precip_100 = precip_mm / 100<br />generate precip_100_sq = precip_100^2<br />areg corn_yield_bu_acre c.hot_days c.warm_days precip_100 precip_100_sq c.hot_days#i.late_period c.warm_days#i.late_period i.year, absorb(county_fips) vce(cluster state_fips)</code></pre>
           <p>The source variables split estimated temperature exposure into one-degree intervals. The displayed boundary choices use bins centered at 29°C and 30°C to approximate adjacent thresholds; they do not reveal a precise biological breakpoint. The county sample has been selected by a reproducible county-level hash, with allocations approximately proportional to the source number of corn counties by state. Its estimates will differ from the full-source estimates.</p>
           <p>The primary original analysis is pre-specified in the manifest: level yield, a fixed 1998 period split, county and year effects, hot and moderate exposure, quadratic precipitation controls, and state-clustered standard errors. In the full extract, the 29.5°C estimate for 1981–1997 is about −0.99 bushels per acre per added hot-exposure day; the estimated change after 1998 is about −0.03 (state-clustered SE about 0.10). The data do not show a clear attenuation at that split. This comparison does not identify adaptation as a separate mechanism.</p>
-          <p>Downloads: <a href="/data/causal-practice/acdc-corn-heat-v1.csv" download>4,768-row browser panel</a> · <a href="/data/causal-practice/acdc-corn-heat-full-v1.csv" download>full 70,721-row extract</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.do" download>default Stata do-file</a>.</p>
+          <p>Downloads: <a href="/data/causal-practice/acdc-corn-heat-v1.csv" download>4,768-row browser panel</a> · <a href="/data/causal-practice/acdc-corn-heat-full-v1.csv" download>full 70,721-row extract</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acdc-corn-heat-v1.do" download>default analysis script</a>.</p>
           <p>Research references: <a href="https://doi.org/10.4231/R72F7KK2">Yun and Gramig (2017), ACDC data record</a>; <a href="https://doi.org/10.3390/data4020066">Yun, Gramig, and Albrecht (2019), dataset methods</a>; and <a href="https://doi.org/10.1073/pnas.0906865106">Schlenker and Roberts (2009), nonlinear U.S. crop-yield response</a>. The latter uses different years and a different fine-scale weather construction; this set does not claim to reproduce its estimates.</p>
         </details>
       </section>

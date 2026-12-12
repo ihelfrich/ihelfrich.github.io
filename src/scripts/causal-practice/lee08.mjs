@@ -50,7 +50,7 @@ if (root) {
         doFile: lee08DoFile({ bandwidth, degree }),
         parameters: { bandwidth, degree }
       }));
-      location.href = '/learn/stata/Console/?practice=lee08-rdd';
+      location.href = '/learn/econometrics-kit/Console/?practice=lee08-rdd';
     };
     query('[data-lee08-download-do]').onclick = () => downloadDoFile(bandwidth, degree);
   }

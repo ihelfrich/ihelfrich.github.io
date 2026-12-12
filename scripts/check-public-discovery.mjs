@@ -1,4 +1,4 @@
-import { routeFile } from "./lib/stata-directory.mjs";
+import { routeFile } from "./lib/econometrics-kit-directory.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { access, readFile, readdir, stat } from "node:fs/promises";
@@ -296,7 +296,7 @@ try {
     assert.ok(paths.includes(route), route + " must be searchable");
     assert.ok(!paths.includes("/economics-practice/instructor/"), "private instructor workspace must stay out of search");
   }
-  for (const [query, target] of [["Encouragement lever", "/teaching/flubber/?lab=wald#fl-studio"], ["Endogeneity", "/learn/stata/Glossary/concept.html?id=endogeneity"]]) {
+  for (const [query, target] of [["Encouragement lever", "/teaching/flubber/?lab=wald#fl-studio"], ["Endogeneity", "/learn/econometrics-kit/Glossary/concept.html?id=endogeneity"]]) {
     const result = await pagefind.search(query);
     const records = await Promise.all(result.results.map(entry => entry.data()));
     assert.ok(records.some(record=>new URL(record.url,origin).href === new URL(target,origin).href), `Full-text search must open ${target}`);

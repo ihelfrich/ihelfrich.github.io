@@ -6,9 +6,9 @@ import '../../../styles/causal-practice.css';
 <article class="ea-worksheet ea-prose">
   <p class="ea-kicker">Causal inference practice · Set 18 · student worksheet</p>
   <h1>Worksheet: eight schools, three treatment slots</h1>
-  <p class="ea-lead">Use the hosted synthetic data and browser Stata to compare regression variance estimates with every allocation allowed by the experiment’s lottery. The data have a known zero effect; there are no real students or schools in the file.</p>
+  <p class="ea-lead">Use the hosted synthetic data and Econometrics Kit command workspace to compare regression variance estimates with every allocation allowed by the experiment’s lottery. The data have a known zero effect; there are no real students or schools in the file.</p>
   <div class="worksheet-meta"><span>Levels: undergraduate, graduate, PhD</span><span>Data: 160 rows in 8 equal-size clusters</span><span>Time: 35–50 minutes</span></div>
-  <p class="smallprint">Open the <a href="/econometrics/practice/small-cluster-rct/">interactive set</a>, then load its current assignment and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a> records the generator, assignment mechanism, hashes, and inferential limits. Keep the separate <a href="/econometrics/practice/small-cluster-rct-key/">worked key</a> closed until you finish.</p>
+  <p class="smallprint">Open the <a href="/econometrics/practice/small-cluster-rct/">interactive set</a>, then load its current assignment and do-file in <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. The <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a> records the generator, assignment mechanism, hashes, and inferential limits. Keep the separate <a href="/econometrics/practice/small-cluster-rct-key/">worked key</a> closed until you finish.</p>
 
   <h2>1. Start with the assignment mechanism</h2>
   <p>The experiment assigns exactly three of eight schools uniformly at random. Every student in a school receives the same assignment. Each school contributes 20 observations.</p>
@@ -31,7 +31,7 @@ tabulate treated</code></pre>
 regress outcome treated, vce(robust)
 regress outcome treated, vce(cluster school_id)</code></pre>
   <table><thead><tr><th>Model</th><th>Estimate</th><th>SE</th><th>Reference df</th><th>p-value</th></tr></thead><tbody><tr><td>Default OLS</td><td></td><td></td><td></td><td></td></tr><tr><td>HC1 robust</td><td></td><td></td><td></td><td></td></tr><tr><td>School-clustered CR1</td><td></td><td></td><td></td><td></td></tr></tbody></table>
-  <ol><li>Verify that the point estimate does not depend on the variance estimator. Explain why.</li><li>Which dependence does HC1 allow? Which dependence does school clustering allow?</li><li>The model has 160 observations but eight schools. What degrees of freedom does browser Stata report for the cluster test? What do they mean?</li><li>Does a t reference with seven degrees of freedom guarantee 5% size with eight clusters? Explain what it corrects and what it does not prove.</li></ol>
+  <ol><li>Verify that the point estimate does not depend on the variance estimator. Explain why.</li><li>Which dependence does HC1 allow? Which dependence does school clustering allow?</li><li>The model has 160 observations but eight schools. What degrees of freedom does Econometrics Kit command workspace report for the cluster test? What do they mean?</li><li>Does a t reference with seven degrees of freedom guarantee 5% size with eight clusters? Explain what it corrects and what it does not prove.</li></ol>
   <div class="answer-space tall"></div>
 
   <h2>4. Enumerate the exact design-based test</h2>
@@ -51,7 +51,7 @@ regress outcome treated, vce(cluster school_id)</code></pre>
   <div class="answer-space tall"></div>
 
   <h2>Sources and files</h2>
-  <p>See <a href="https://doi.org/10.3368/jhr.50.2.317">Cameron and Miller’s guide to cluster-robust inference</a>, <a href="https://doi.org/10.1111/ectj.12107">MacKinnon and Webb on wild bootstrap with few treated clusters</a>, and <a href="https://doi.org/10.1093/qje/qjy029">Young’s randomization-inference analysis of published experiments</a>. This exercise uses synthetic outcomes and does not reproduce those papers. Download the <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv">CSV</a>, <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a>, and <a href="/data/causal-practice/small-cluster-rct-v1.do">Stata do-file</a>.</p>
+  <p>See <a href="https://doi.org/10.3368/jhr.50.2.317">Cameron and Miller’s guide to cluster-robust inference</a>, <a href="https://doi.org/10.1111/ectj.12107">MacKinnon and Webb on wild bootstrap with few treated clusters</a>, and <a href="https://doi.org/10.1093/qje/qjy029">Young’s randomization-inference analysis of published experiments</a>. This exercise uses synthetic outcomes and does not reproduce those papers. Download the <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv">CSV</a>, <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">manifest</a>, and <a href="/data/causal-practice/small-cluster-rct-v1.do">analysis script</a>.</p>
   <p class="smallprint">The exact p-value tests the sharp null of no effect on any student under the stated uniform allocation. It is not automatically an exact test of zero average effect under heterogeneous effects. Rejection frequencies condition on one fixed outcome panel.</p>
 </article>
 </Econometrics>

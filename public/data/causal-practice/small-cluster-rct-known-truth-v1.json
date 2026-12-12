@@ -22,7 +22,7 @@
   "estimand": "Finite-sample average treatment effect across the 160 students; zero by construction.",
   "inferentialTargets": {
     "exactRandomization": "Fisher sharp null that treatment changes no student outcome, under the stated uniform complete-randomization mechanism.",
-    "clusterRobustRegression": "Large-number-of-clusters approximation for the average treatment effect; the t(G-1) reference used by the browser Stata Console does not guarantee accurate few-cluster size."
+    "clusterRobustRegression": "Large-number-of-clusters approximation for the average treatment effect; the t(G-1) reference used by the Econometrics Kit command workspace does not guarantee accurate few-cluster size."
   },
   "sample": {
     "observations": 160,
@@ -113,7 +113,7 @@
     "csv": "fc5080b65d57b6092872d49894e9d6ee46fc43dc8fe186385010ba505c15cefc",
     "doFile": "7058f50ba26875db8f2118e09f7f02b9db435d64e904a55c86e46bc10542c540",
     "generator": "edf93e53e5b1b3ef93d270e7db6eed2468c4dd2c57ea73dc5a8e05b6fd6c57d5",
-    "extractionScript": "29360c284b2d5822c7ee93d9583b3e5cba4db783145fa34698c9fa341d23b74c"
+    "extractionScript": "5a5459114aa131bc5b140f7b7947f0adf7f6e219d5940cd2bc2f3d29548bbd1b"
   },
   "methodsReferences": [
     {
@@ -126,7 +126,7 @@
     }
   ],
   "console": {
-    "route": "/learn/stata/Console/",
+    "route": "/learn/econometrics-kit/Console/",
     "transferId": "small-cluster-rct",
     "commands": [
       "regress outcome treated",
@@ -136,7 +136,7 @@
   },
   "runtimeVerification": {
     "date": "2026-12-11",
-    "environment": "STATAverse browser Console preview at /learn/stata/Console/ in the built site preview.",
+    "environment": "Econometrics Kit browser Console preview at /learn/econometrics-kit/Console/ in the built site preview.",
     "transferId": "small-cluster-rct",
     "status": "passed",
     "run": "Loaded the selected assignment CSV and do-file through the practice-page handoff; ran import, count, school tabulation, IID OLS, HC1, and school-clustered CR1.",

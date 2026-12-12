@@ -1,4 +1,4 @@
-import { catalogs, catalogPages } from "../../scripts/lib/stata-directory.mjs";
+import { catalogs, catalogPages } from "../../scripts/lib/econometrics-kit-directory.mjs";
 import { getCollection } from "astro:content";
 import { isArchivalProject } from "../data/archival-projects.mjs";
 import { filterDiscoverableResearch } from "../data/research-discovery.mjs";
@@ -23,10 +23,19 @@ const staticLabRoutes = existsSync(staticLabDirectory)
   : [];
 const teachingLabRoutes = [...new Set([...pageLabRoutes, ...staticLabRoutes])].sort().map((name) => `/teaching/${name}/`);
 
-// The integrated Stata app is built before Astro; discover its directory pages.
-// A page that declares noindex (an unlinked preview) stays out of the sitemap.
-const stataDirectory = resolve("public/learn/stata");
-const stataRoutes = existsSync(stataDirectory) ? readdirSync(stataDirectory, { recursive: true }).filter(name => name.endsWith(".html")).filter(name => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(resolve(stataDirectory, name), "utf8"))).map(name => "/learn/stata/" + name.replace(/index\.html$/, "")) : [];
+// The integrated Econometrics Kit app is built before Astro; discover its indexable pages.
+// Also include each public practice set, while keeping answer keys and print handouts out.
+const kitDirectory = resolve("public/learn/econometrics-kit");
+const kitRoutes = existsSync(kitDirectory)
+  ? readdirSync(kitDirectory, { recursive: true })
+      .filter((name) => name.endsWith(".html"))
+      .filter((name) => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(resolve(kitDirectory, name), "utf8")))
+      .map((name) => "/learn/econometrics-kit/" + name.replace(/index\.html$/, ""))
+  : [];
+const practicePages = Object.keys(import.meta.glob("./econometrics/practice/*.astro"))
+  .map((file) => file.replace(/^\.\/econometrics\/practice\//, "").replace(/\.astro$/, ""))
+  .filter((name) => name !== "index" && !/(?:-key|-handout)$/.test(name))
+  .map((name) => `/econometrics/practice/${name}/`);
 
 const escapeXml = (value) => value
   .replaceAll("&", "&amp;")
@@ -56,8 +65,9 @@ export async function GET({ site }) {
   ]);
   const dynamicRoutes = [
     ...teachingLabRoutes,
-    ...stataRoutes,
-    ...catalogs.flatMap(c => existsSync(resolve(stataDirectory, c.file)) ? catalogPages(c, JSON.parse(readFileSync(resolve(stataDirectory,c.file),"utf8"))).map(e=>e.route) : []),
+    ...kitRoutes,
+    ...catalogs.flatMap(c => existsSync(resolve(kitDirectory, c.file)) ? catalogPages(c, JSON.parse(readFileSync(resolve(kitDirectory,c.file),"utf8"))).map(e=>e.route) : []),
+    ...practicePages,
     ...chapters.map((entry) => `/econometrics/${entry.id}/`),
     ...measurement.map((entry) => `/econometrics/measurement/${entry.id}/`),
     ...timeSeriesChapters.map((entry) => `/time-series/${entry.id}/`),

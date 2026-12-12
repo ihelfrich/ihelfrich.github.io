@@ -4,7 +4,7 @@ import '../../../styles/causal-practice.css';
 ---
 <Econometrics title="Matching and common support · NSW training study" description="Compare the National Supported Work randomized benchmark with an external CPS comparison. Explore propensity-score overlap, matching, balance, and difference-in-differences." section="practice">
   <header class="ea-shell ea-page-intro">
-    <p class="ea-kicker">16 / Applied benchmark · propensity-score matching · browser Stata</p>
+    <p class="ea-kicker">16 / Applied benchmark · propensity-score matching · Econometrics Kit command workspace</p>
     <h1>Can matching recover the experiment?</h1>
     <p class="ea-lead">LaLonde’s training-program study puts an unusual question on the table: if the randomized control group disappears and survey controls take its place, how much of the experiment can adjustment recover? Compare the NSW randomized benchmark with a CPS-3 observational comparison, then watch overlap, matches, and balance respond to your caliper.</p>
     <p><a href="https://ideas.repec.org/a/aea/aecrev/v76y1986i4p604-20.html">LaLonde (1986)</a> · <a href="https://doi.org/10.1080/01621459.1999.10473858">Dehejia and Wahba (1999)</a> · <a href="https://doi.org/10.1016/j.jeconom.2004.04.011">Smith and Todd (2005)</a> · about 40 minutes</p>
@@ -41,10 +41,10 @@ import '../../../styles/causal-practice.css';
         <figure class="ea-figure nsw-figure"><div data-nsw-overlap><p>Estimating propensity scores…</p></div><figcaption>Overlaid histograms show the estimated probability of NSW treatment given the listed baseline covariates. The green band marks the intersection of treated and control score ranges. Overlap is necessary for matching, not proof that observed covariates remove confounding.</figcaption></figure>
         <div class="nsw-balance"><div><p class="ea-kicker">Balance on measured baseline variables</p><h3>Did the matched comparison become more alike?</h3></div><div data-nsw-balance><p>Calculating standardized mean differences…</p></div></div>
         <p data-nsw-feedback class="ea-ovb-feedback" role="status">Loading the NSW and CPS-3 samples.</p>
-        <div class="ea-lab-foot"><p><b>Inference boundary:</b> the matched estimates are point estimates, not confidence intervals. Matching changes the comparison and can trim the target population. A match on observed X cannot reveal unobserved differences, and a close match to one RCT benchmark does not certify the method elsewhere.</p><button class="ea-button" data-nsw-console>Load this sample in browser Stata ↗</button></div>
+        <div class="ea-lab-foot"><p><b>Inference boundary:</b> the matched estimates are point estimates, not confidence intervals. Matching changes the comparison and can trim the target population. A match on observed X cannot reveal unobserved differences, and a close match to one RCT benchmark does not certify the method elsewhere.</p><button class="ea-button" data-nsw-console>Load this sample in Econometrics Kit command workspace ↗</button></div>
         <p class="nsw-data-status" role="status" data-nsw-status>Select a sample to begin.</p>
         <div class="ea-actions"><button class="ea-button secondary" type="button" data-nsw-download-csv>Download selected sample CSV</button><button class="ea-button secondary" type="button" data-nsw-download-do>Download selected sample do-file</button><a class="ea-button secondary" href="/data/causal-practice/nsw-matching-v1.json">Data manifest and codebook</a></div>
-        <details><summary>Data construction, propensity model, and Stata commands</summary>
+        <details><summary>Data construction, propensity model, and analysis commands</summary>
           <p>The randomized sample has 185 treated participants and 260 randomized controls. The CPS-3 comparison sample has the same 185 treated participants and 429 external survey controls. The source packages label the distribution licenses, but the historical data’s separate upstream reuse terms are not specified in the NBER data page; the manifest records this limit.</p>
           <p>The propensity score is estimated by logit using age, education, race indicators, marital status, high-school degree status, and 1974 and 1975 earnings, all measured before treatment. The default uses greedy 1:1 nearest-neighbor matching with replacement on the logit score; treated observations outside the intersection of observed score ranges are excluded. Each retained treated observation gets equal weight. The slider sets the caliper as a multiple of the logit-score standard deviation in the overlap sample.</p>
           <pre>import delimited using "nsw-matching-v1.csv", clear stringcols(1 3) asdouble
@@ -56,8 +56,8 @@ predict double propensity, pr
 summarize propensity if treat == 1
 summarize propensity if treat == 0
 regress re78 treat age educ black hisp married nodegree re74 re75</pre>
-          <p>The Console handoff loads just the selected sample. Its regressions and logit let students inspect the source data in Stata; the page’s matching code implements the declared nearest-neighbor rule. The score model is not an instrument, and estimating it does not make treatment random.</p>
-          <p><a href="/data/causal-practice/nsw-matching-v1.csv" download>Combined two-sample CSV</a> · <a href="/data/causal-practice/nsw-matching-v1.do" download>Default CPS-3 Stata do-file</a> · <a href="/data/causal-practice/build-nsw-matching-data.R" download>Rebuild the source extract</a> · <a href="/data/causal-practice/nsw-matching-student-v1.pdf" download>Worksheet PDF</a> · <a href="/data/causal-practice/nsw-matching-key-v1.pdf" download>Instructor key PDF</a></p>
+          <p>The Console handoff loads just the selected sample. Its regressions and logit let students inspect the source data in statistical package; the page’s matching code implements the declared nearest-neighbor rule. The score model is not an instrument, and estimating it does not make treatment random.</p>
+          <p><a href="/data/causal-practice/nsw-matching-v1.csv" download>Combined two-sample CSV</a> · <a href="/data/causal-practice/nsw-matching-v1.do" download>Default CPS-3 analysis script</a> · <a href="/data/causal-practice/build-nsw-matching-data.R" download>Rebuild the source extract</a> · <a href="/data/causal-practice/nsw-matching-student-v1.pdf" download>Worksheet PDF</a> · <a href="/data/causal-practice/nsw-matching-key-v1.pdf" download>Instructor key PDF</a></p>
         </details>
       </section>
 

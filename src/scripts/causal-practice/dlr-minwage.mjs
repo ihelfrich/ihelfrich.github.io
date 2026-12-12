@@ -151,7 +151,7 @@ if (root) {
         doName: 'dlr-minwage-' + stamp + '.do',
         doFile: stataDoFile(csvName),
       }));
-      location.href = '/learn/stata/Console/?practice=dlr-minwage';
+      location.href = '/learn/econometrics-kit/Console/?practice=dlr-minwage';
     } catch {
       q('[data-dlr-status]').textContent = 'The browser could not prepare the Console handoff. Download the CSV and do-file instead.';
     }

@@ -9,7 +9,7 @@ import '../../../styles/card-proximity.css';
   <h1>Student worksheet: what does college proximity identify?</h1>
   <p class="ea-lead">Use David Card’s author-hosted National Longitudinal Survey of Young Men extract to reconstruct a published return-to-schooling estimate and evaluate its design.</p>
   <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 3,613 source rows; 3,010 wage-observed</span><span>Time: 45–60 minutes</span></div>
-  <p class="smallprint">Open the <a href="/econometrics/practice/card-proximity-iv/">interactive practice set</a>, then load the CSV and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The <a href="/data/causal-practice/card-proximity-v1.json">manifest</a> records sample construction, source hashes, the author-readme citation discrepancy, and data-reuse limits. Use the separate <a href="/econometrics/practice/card-proximity-iv-key/">worked key</a> after attempting the questions.</p>
+  <p class="smallprint">Open the <a href="/econometrics/practice/card-proximity-iv/">interactive practice set</a>, then load the CSV and do-file in <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. The <a href="/data/causal-practice/card-proximity-v1.json">manifest</a> records sample construction, source hashes, the author-readme citation discrepancy, and data-reuse limits. Use the separate <a href="/econometrics/practice/card-proximity-iv-key/">worked key</a> after attempting the questions.</p>
 
   <h2>1. Name the variables and write the equation in words</h2>
   <p>The outcome is <code>lwage76</code>, the author-file log of hourly wage in 1976. The endogenous regressor is <code>ed76</code>, completed schooling by 1976. The excluded instrument is <code>nearc4</code>, an indicator for growing up near an accredited four-year college in 1966.</p>
@@ -68,7 +68,7 @@ ivregress 2sls lwage76 (ed76 exp76 exp762 = nearc4 age76 age762) `geography' `fa
 
   <h2>Research sources and files</h2>
   <p>David Card, “Using Geographic Variation in College Proximity to Estimate the Return to Schooling,” NBER Working Paper 4483 (1993), published in 1995 in <i>Aspects of Labor Market Behaviour</i>. Card’s author data page and readme are linked in the <a href="/data/causal-practice/card-proximity-v1.json">manifest</a>. The readme identifies NBER Working Paper 4832; NBER’s catalogue shows 4832 is a different Card paper. The data page states no separate data-reuse license.</p>
-  <p>Download the <a href="/data/causal-practice/card-proximity-v1.csv">CSV</a>, <a href="/data/causal-practice/card-proximity-v1.json">manifest and codebook</a>, <a href="/data/causal-practice/card-proximity-v1.do">Stata do-file</a>, or <a href="/data/causal-practice/card-proximity-key-v1.pdf">worked key</a>.</p>
+  <p>Download the <a href="/data/causal-practice/card-proximity-v1.csv">CSV</a>, <a href="/data/causal-practice/card-proximity-v1.json">manifest and codebook</a>, <a href="/data/causal-practice/card-proximity-v1.do">analysis script</a>, or <a href="/data/causal-practice/card-proximity-key-v1.pdf">worked key</a>.</p>
   <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/card-proximity-iv/">Interactive practice set</a></p>
 </article>
 </Econometrics>

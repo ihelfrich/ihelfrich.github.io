@@ -58,7 +58,7 @@ import '../../../styles/causal-practice.css';
         <div class="ea-actions">
           <button class="ea-button secondary" type="button" data-acs-csv>Download current age sample</button>
           <button class="ea-button secondary" type="button" data-acs-do>Download matching do-file</button>
-          <button class="ea-button" type="button" data-acs-console>Open current sample in browser Stata ↗</button>
+          <button class="ea-button" type="button" data-acs-console>Open current sample in Econometrics Kit command workspace ↗</button>
         </div>
         <details>
           <summary>Data, model, commands, and limits</summary>
@@ -70,7 +70,7 @@ regress ln_wage age_c age_c_sq i.education female if selected
 heckman ln_wage age_c age_c_sq i.education female, select(selected = age_c age_c_sq i.education female married) twostep</code></pre>
         <p>Marriage is used as an illustrative exclusion in one specification. Its direct effects on wages may violate the exclusion restriction. Without an excluded variable, the model relies heavily on its nonlinear functional form and joint-normality assumption. A changed coefficient alone does not show that the correction has solved selection bias.</p>
           <p>The distributed extract omits the ACS replicate weights, so person-weighted standard errors are not the survey’s design-based standard errors. The Console outputs are teaching-model estimates, not official ACS inference. The model also does not make education causal, resolve all nonresponse, or prove that a latent wage equation extrapolates correctly to nonworkers.</p>
-          <p><a href="/data/causal-practice/acs-wage-selection-v1.csv" download>5,000-row browser CSV</a> · <a href="/data/causal-practice/acs-wage-selection-full-v1.csv" download>full 97,714-row extract</a> · <a href="/data/causal-practice/acs-wage-selection-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acs-wage-selection-v1.do" download>Stata do-file</a></p>
+          <p><a href="/data/causal-practice/acs-wage-selection-v1.csv" download>5,000-row browser CSV</a> · <a href="/data/causal-practice/acs-wage-selection-full-v1.csv" download>full 97,714-row extract</a> · <a href="/data/causal-practice/acs-wage-selection-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/acs-wage-selection-v1.do" download>analysis script</a></p>
           <p>Sources: U.S. Census Bureau, <a href="https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/csv_pmn.zip">2020–2024 Minnesota person-level PUMS file</a>, <a href="https://www.census.gov/programs-surveys/acs/microdata/documentation/2024.html">2024 ACS PUMS documentation and data dictionary</a>, and the <a href="https://www2.census.gov/programs-surveys/acs/tech_docs/pums/2020_2024ACS_PUMS_User_Guide.pdf">2020–2024 ACS 5-year PUMS User Guide</a>.</p>
         </details>
       </section>

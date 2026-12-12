@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { DEFAULT_RCT, csvForRct, generateRctData, summarizeRct } from '../../src/lib/causal-practice/rct.mjs';
 
-const release = JSON.parse(await fs.readFile(new URL('../../config/stataverse.json', import.meta.url), 'utf8'));
+const release = JSON.parse(await fs.readFile(new URL('../../config/econometrics-kit.json', import.meta.url), 'utf8'));
 const rows = generateRctData();
 const data = csvForRct(rows);
 const summary = summarizeRct(rows, DEFAULT_RCT);
@@ -29,7 +29,7 @@ const manifest = {
   sha256: createHash('sha256').update(data).digest('hex'),
   csv: '/data/causal-practice/rct-incomplete-takeup-v1.csv',
   runtimeVerification: {
-    product: 'STATAverse browser Console preview',
+    product: 'Econometrics Kit browser Console preview',
     sourceCommit: release.commit,
     date: '2026-12-10',
     commands: ['regress outcome assigned', 'regress received assigned', 'regress outcome received'],

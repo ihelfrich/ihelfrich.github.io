@@ -27,7 +27,7 @@ if(lab){
   const params={...p},csv=csvForBadControls(rows,currentMode),doFile=stataDoFile(currentMode,params);
   get('[data-bc-download]').onclick=()=>download(csv,`bad-controls-${currentMode}.csv`,'text/csv');
   get('[data-bc-download-do]').onclick=()=>download(doFile,`bad-controls-${currentMode}.do`,'text/plain');
-  get('[data-bc-console]').onclick=()=>{const transfer={id:'bad-controls',csvName:`bad-controls-${currentMode}.csv`,csv,doName:`bad-controls-${currentMode}.do`,doFile,parameters:{mode:currentMode,...params}};sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify(transfer));location.href=`/learn/stata/Console/?practice=bad-controls`;};
+  get('[data-bc-console]').onclick=()=>{const transfer={id:'bad-controls',csvName:`bad-controls-${currentMode}.csv`,csv,doName:`bad-controls-${currentMode}.do`,doFile,parameters:{mode:currentMode,...params}};sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify(transfer));location.href=`/learn/econometrics-kit/Console/?practice=bad-controls`;};
  }
  function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
  modeEl.addEventListener('change',()=>{intensityEl.value=String(DEFAULT_BAD_CONTROLS.intensity);update();});tauEl.addEventListener('input',update);intensityEl.addEventListener('input',update);get('[data-bc-resample]').addEventListener('click',()=>{seed=(seed+104729)>>>0;update();});

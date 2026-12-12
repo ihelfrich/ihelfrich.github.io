@@ -11,7 +11,7 @@ import Econometrics from '../../../layouts/Econometrics.astro';
   <h2>Research question and design</h2>
   <p>A policy is assigned at the state level. The data contain two changes for each county, each measured relative to an omitted event-time-0 outcome: one change for the pre-treatment event period and one for the post-treatment period. The analysis target is the treatment effect on treated units in the post period. This is synthetic known-truth data, not a study of real states or counties.</p>
   <p>Estimate the model <code>change_y = α + λ post + β_pre treated + γ(treated × post) + error</code>, clustering standard errors by state. The post event-study coefficient is <code>β_pre + γ</code>.</p>
-  <p>Download the <a href="/data/causal-practice/did-rm-sensitivity-v1.csv">CSV</a>, <a href="/data/causal-practice/did-rm-sensitivity-v1.do">do-file</a>, and <a href="/data/causal-practice/did-rm-sensitivity-v1.json">data manifest</a>. You can also open the <a href="/econometrics/practice/did-rm-sensitivity/">interactive practice set</a> and send the current sample directly to browser Stata.</p>
+  <p>Download the <a href="/data/causal-practice/did-rm-sensitivity-v1.csv">CSV</a>, <a href="/data/causal-practice/did-rm-sensitivity-v1.do">do-file</a>, and <a href="/data/causal-practice/did-rm-sensitivity-v1.json">data manifest</a>. You can also open the <a href="/econometrics/practice/did-rm-sensitivity/">interactive practice set</a> and send the current sample directly to Econometrics Kit command workspace.</p>
 
   <h2>1. Reconstruct the event-study model</h2>
   <ol>

@@ -76,7 +76,7 @@ const manifest = {
     { citation: 'Rambachan and Roth (2023), application to VAT incidence in France, Sections 6.1–6.2.', doi: '10.1093/restud/rdad018', role: 'Published real-data application discussed as context; the Amadeus firm-level data are not redistributed in this synthetic exercise.' },
   ],
   console: {
-    route: '/learn/stata/Console/',
+    route: '/learn/econometrics-kit/Console/',
     transferId: 'did-sensitivity',
     commands: [
       'count',

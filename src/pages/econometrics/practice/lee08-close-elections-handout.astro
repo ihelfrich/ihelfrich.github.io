@@ -29,7 +29,7 @@ import '../../../styles/causal-practice.css';
     <h2>5. Decide what the data can support</h2>
     <ol><li>The dataset has two variables and no district or election identifier. Which validity and inference checks can you conduct with this extract? Which cannot be conducted?</li><li>Why are the reported HC1 standard errors only row-level diagnostics?</li><li>Read Lee (2008) and Caughey and Sekhon (2011). What evidence does each paper use to support or challenge the “as-if randomized” interpretation of close elections?</li><li>Write one conclusion supported by this reanalysis and one stronger conclusion that would require more data or assumptions.</li></ol>
     <div class="answer-space tall"></div>
-    <h2>Stata starting point</h2>
+    <h2>statistical package starting point</h2>
     <pre><code>import delimited using "lee08-close-election-v1.csv", clear asdouble
 generate byte dem_win = (margin &gt;= 0)
 generate double win_margin = dem_win * margin

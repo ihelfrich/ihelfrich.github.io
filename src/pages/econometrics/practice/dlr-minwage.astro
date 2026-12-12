@@ -2,7 +2,7 @@
 import Econometrics from '../../../layouts/Econometrics.astro';
 import '../../../styles/causal-practice.css';
 ---
-<Econometrics title="Minimum wages across county borders · replication lab" description="Use the authors' CC0 county-quarter QCEW replication data to reproduce Dube, Lester, and Reich's all-county fixed-effects estimate in browser Stata." section="practice">
+<Econometrics title="Minimum wages across county borders · replication lab" description="Use the authors' CC0 county-quarter QCEW replication data to reproduce Dube, Lester, and Reich's all-county fixed-effects estimate in Econometrics Kit command workspace." section="practice">
 <header class="ea-shell ea-page-intro">
   <p class="ea-kicker">Practice set 11 · Real replication data · Panel fixed effects</p>
   <h1>When the comparison group changes, what happens to the estimate?</h1>
@@ -47,7 +47,7 @@ import '../../../styles/causal-practice.css';
           </select>
         </label>
         <div class="ea-actions">
-          <button class="ea-button" type="button" data-dlr-console>Load selected model in browser Stata ↗</button>
+          <button class="ea-button" type="button" data-dlr-console>Load selected model in Econometrics Kit command workspace ↗</button>
           <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-qcew-v1.csv" download>Download 91,080-row CSV</a>
           <button class="ea-button secondary" type="button" data-dlr-download-do>Download selected do-file</button>
         </div>
@@ -60,7 +60,7 @@ import '../../../styles/causal-practice.css';
       <div class="ea-lab-readouts">
         <div>Selected coefficient<strong data-dlr-estimate aria-live="polite">…</strong><span data-dlr-model-label></span></div>
         <div>State-clustered standard error<strong data-dlr-se>…</strong><span>51 state and District of Columbia clusters</span></div>
-        <div>95% confidence interval<strong data-dlr-ci>…</strong><span>Stata's cluster degrees of freedom</span></div>
+        <div>95% confidence interval<strong data-dlr-ci>…</strong><span>statistical package's cluster degrees of freedom</span></div>
         <div>Estimation sample<strong data-dlr-n>…</strong><span>County-quarter observations in this model</span></div>
         <div>Published Table 2 value<strong data-dlr-paper>…</strong><span>Coefficient (standard error), rounded in the paper</span></div>
         <div>Implied change for a 10% minimum-wage increase<strong data-dlr-ten>…</strong><span>Exact log-log transformation, conditional on the model</span></div>
@@ -70,7 +70,7 @@ import '../../../styles/causal-practice.css';
         <summary>Data, code, and replication boundary</summary>
         <p>The hosted file is a 13-column extract of the authors' all-county Quarterly Census of Employment and Wages panel: 1,380 counties observed for 66 quarters, from 1990-Q1 through 2006-Q2. It keeps the balanced restaurant sample used by the paper's all-county specifications. No person-level records are included.</p>
         <p>The source archive is version 2 at Harvard Dataverse and is licensed CC0 1.0. The <a href="/data/causal-practice/dlr-minwage-qcew-v1.json">manifest</a> records the source files, filters, checksums, sample counts, variables, and missing values. The reproducible <a href="https://github.com/ihelfrich/ihelfrich.github.io/blob/main/scripts/causal-practice/build-dlr-minwage-data.R">extract-building script</a> uses haven, dplyr, and readr.</p>
-        <p>The selected model reproduces the paper's all-county specification 1. The browser Console does not support state clustering for <code>xtreg</code>, so the do-file uses <code>areg</code> with county effects absorbed and quarter indicators. Its estimated minimum-wage coefficients match the native Stata 19 <code>xtreg, fe</code> coefficients; its cluster standard errors differ slightly because the browser engine applies a different finite-sample adjustment. The authors' contiguous-border specifications use a separate county-pair sample and their custom two-way state and border-segment clustering routine. This exercise does not claim to reproduce that border analysis.</p>
+        <p>The selected model reproduces the paper's all-county specification 1. The browser Console does not support state clustering for <code>xtreg</code>, so the do-file uses <code>areg</code> with county effects absorbed and quarter indicators. Its estimated minimum-wage coefficients match the native reference runtime version 19 <code>xtreg, fe</code> coefficients; its cluster standard errors differ slightly because the browser engine applies a different finite-sample adjustment. The authors' contiguous-border specifications use a separate county-pair sample and their custom two-way state and border-segment clustering routine. This exercise does not claim to reproduce that border analysis.</p>
         <pre data-dlr-code></pre>
         <p><a href="/data/causal-practice/dlr-minwage-qcew-v1.csv" download>CSV</a> · <a href="/data/causal-practice/dlr-minwage-qcew-v1.json">manifest and codebook</a> · <a href="/data/causal-practice/dlr-minwage-student-v1.pdf" download>student PDF</a> · <a href="/data/causal-practice/dlr-minwage-key-v1.pdf" download>worked key PDF</a></p>
       </details>
@@ -87,7 +87,7 @@ import '../../../styles/causal-practice.css';
       <p>The authors' all-county specification compares policy changes across counties after removing stable county differences and common quarter shocks. Their contiguous-border analysis narrows the comparison to counties on opposite sides of a state border and absorbs county-pair-by-time shocks. The designs use different comparison groups and different sources of identifying variation.</p>
       <p>In Table 2, the all-county employment estimate is negative and statistically distinguishable from zero in specification 1. In the authors' preferred border-pair specification 6, the reported estimate is 0.057 (0.118) without the private-sector employment control and 0.016 (0.098) with it. Those estimates are imprecise and include zero. Neither result alone settles the debate: the identifying assumption and the population of policy changes matter.</p>
       <p>Card and Krueger's New Jersey–Pennsylvania fast-food study is an earlier difference-in-differences application; it is not the dataset used here. Read the <a href="https://www.nber.org/papers/w4509">Card–Krueger paper</a> alongside the <a href="https://doi.org/10.1162/REST_a_00039">Dube–Lester–Reich article</a> and its <a href="https://doi.org/10.7910/DVN/L4DUZ7">replication files</a>.</p>
-      <p>The 19 missing values in the archived total private-sector controls remain in the hosted extract. Stata therefore uses 91,061 observations for specifications containing those controls and 91,080 otherwise. The authors' table note reports 91,080 for the all-county sample; the estimates shown here are the results from the supplied archive and are compared with the paper's rounded entries.</p>
+      <p>The 19 missing values in the archived total private-sector controls remain in the hosted extract. statistical package therefore uses 91,061 observations for specifications containing those controls and 91,080 otherwise. The authors' table note reports 91,080 for the all-county sample; the estimates shown here are the results from the supplied archive and are compared with the paper's rounded entries.</p>
     </section>
   </div>
   <aside class="ea-practice-aside">

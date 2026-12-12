@@ -68,7 +68,7 @@ const manifest = {
     stata_do_file: { path: `/data/causal-practice/${stem}-v1.do`, bytes: stataDo.byteLength, sha256: sha256(stataDo) },
     ar_candidate_do_file: { path: '/data/causal-practice/ak91-qob-ar-beta-008-v1.do', bytes: arDo.byteLength, sha256: sha256(arDo) },
   },
-  Stata: {
+  statistical package: {
     sample_command: `import delimited using "${stem}-v1.csv", clear`,
     table_v_commands: [
       'generate ageqsq = ageq^2',

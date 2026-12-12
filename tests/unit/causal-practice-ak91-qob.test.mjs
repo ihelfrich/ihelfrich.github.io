@@ -80,7 +80,7 @@ test('practice, worksheet, and instructor key routes expose the intended content
   assert.match(runtime, /ak91QobArDoFile\(candidateBeta\)/);
 });
 
-test('Stata scripts preserve the three first stages and weak-IV-robust candidate test', async () => {
+test('statistical package scripts preserve the three first stages and weak-IV-robust candidate test', async () => {
   const [doFile, arFile, lib] = await Promise.all([
     read('../../public/data/causal-practice/ak91-qob-1930-39-v1.do').then(String),
     read('../../public/data/causal-practice/ak91-qob-ar-beta-008-v1.do').then(String),

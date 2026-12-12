@@ -76,6 +76,6 @@ cat(sprintf(
   length(unique(sample$period))
 ))
 cat(sprintf(
-  "The two private-sector controls each have %s missing values; Stata omits these rows only in models that use those controls.\n",
+  "The two private-sector controls each have %s missing values; the analysis omits these rows only in models that use those controls.\n",
   sum(is.na(sample$lnemp_TOT))
 ))

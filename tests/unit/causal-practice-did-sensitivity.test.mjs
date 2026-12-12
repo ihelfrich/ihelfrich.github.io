@@ -45,7 +45,7 @@ test('the hosted manifest hashes the exact data, do-file, generator, and builder
   assert.deepEqual(manifest.sample.referenceCellMeansAndDID, summarizeDidSensitivity(generateDidSensitivityData()));
 });
 
-test('state-clustered DID inference matches the four-cell regression and the browser Stata specification', () => {
+test('state-clustered DID inference matches the four-cell regression and the Econometrics Kit command workspace specification', () => {
   const result = analyzeDidSensitivity(rows);
   const means = summarizeDidSensitivity(rows);
   assert.equal(result.observations, 480);

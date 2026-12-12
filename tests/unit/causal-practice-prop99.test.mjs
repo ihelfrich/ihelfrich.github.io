@@ -38,7 +38,7 @@ test('published Table 2 weights reproduce the online baseline', async () => {
   assert.throws(() => summarizeProp99(rows, { Colorado: 0, Connecticut: 0, Montana: 0, Nevada: 0, Utah: 0 }), /positive weight/);
 });
 
-test('published-weight Stata code builds the counterfactual without claiming a placebo re-estimation', async () => {
+test('published-weight statistical package code builds the counterfactual without claiming a placebo re-estimation', async () => {
   const script = prop99DoFile();
   assert.match(script, /import delimited using "smoking-prop99-v1\.csv", clear stringcols\(1\) asdouble/);
   assert.match(script, /replace donor_weight = 0\.164000000000 if state == "Colorado"/);
@@ -72,7 +72,7 @@ test('practice routes, handouts, and level-specific design tasks are connected',
   const record = await readFile('src/content/datasets/smoking-prop99-v1.md', 'utf8');
   assert.match(page, /15 \/ Real-data case study/);
   assert.match(page, /data-prop99-weight/);
-  assert.match(page, /browser Stata/);
+  assert.match(page, /Econometrics Kit command workspace/);
   assert.match(page, /does not recompute those 39 optimizations/);
   assert.match(handout, /Graduate and PhD design audit/);
   assert.match(handout, /1,209/);

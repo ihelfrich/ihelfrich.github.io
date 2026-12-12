@@ -2,7 +2,21 @@
 
 ## Program brief
 
-The project is a browser-first, applied econometrics curriculum built around the site's Stata Console. It should teach students to move from a substantive question to an estimand, a design or regression, an explicit identifying argument, a diagnostic or sensitivity analysis, and a defensible written interpretation. The interface makes assumptions and consequences visible; the worksheet gives students room to reason before the answer key explains the evidence.
+The project is an applied econometrics curriculum built around the Econometrics Kit command workspace. It teaches students to move from a substantive question to an estimand, a design or regression, an explicit identifying argument, a diagnostic or sensitivity analysis, and a defensible written interpretation. The interactive makes assumptions and consequences visible; the worksheet gives students room to reason before the answer key explains the evidence.
+
+### The learning architecture
+
+Every short set follows the same intellectual arc: **question → estimand → design → model → evidence → inference → claim**. Students first say what they want to learn and from which population. They then identify the variation that could answer the question, write down the model that uses it, inspect the actual observations and diagnostics, and state what the result does and does not establish.
+
+Each set carries three entry points through the same evidence:
+
+- **Undergraduate:** draw or narrate the causal story, compute the contrast, read the coefficient in the units of the problem, and identify the assumption doing the work.
+- **Graduate:** derive the estimating equation, connect its coefficient to the estimand, examine the relevant sampling and covariance structure, and explain why alternative specifications change the answer.
+- **PhD:** audit identification and inference, probe threats with diagnostics or sensitivity analysis, distinguish point identification from bounds or partial identification, and defend the scope of the empirical claim.
+
+The sequence is cross-linked by method and by threat. Sets 01–08 establish core regression threats, randomized assignment, DiD, RDD, reverse causality, bad controls, and measurement error. Sets 09–18 extend the argument to attrition, staggered adoption, policy replication, design-specific inference, historical cutoffs, synthetic controls, matching, few clusters, and modern IV. Sets 19–22 deepen trend sensitivity and add two original applied-data investigations. The next sets should fill named gaps in the roadmap rather than grow the catalogue for its own sake.
+
+The platform has four connected parts: interactive experiments where parameters or samples can change; source-led data studios tied to published papers; student worksheets paired with worked instructor keys; and reusable datasets with manifests, codebooks, and analysis scripts. A dataset enters the public library only after its source, transformation, reuse terms, target population, and limits are documented. A paper-reading exercise, an adaptation, a replication, and an original analysis are labeled distinctly.
 
 A set may use a known-truth simulation, a public replication extract, or an original empirical analysis. Those categories must be labeled accurately. A teaching adaptation is not a full replication. A fitted coefficient is not automatically a causal effect. The level of the claim must match the data, design, and inference that were actually implemented.
 
@@ -15,7 +29,7 @@ Each complete set should provide:
 3. An interactive that changes a meaningful design or data feature and updates estimates, diagnostics, or graphs from the actual rows.
 4. A downloadable student worksheet and a separate worked key, with undergraduate, graduate, and PhD prompts that deepen the same evidence rather than inventing additional data.
 5. A dataset, machine-readable codebook/manifest, source citation, source-to-release transformation, hash, reproducible extraction code when practical, and a candid account of reuse terms.
-6. A Console handoff that loads the matching data and do-file, followed by actual execution of the supplied Stata commands in the browser tool.
+6. A Console handoff that loads the matching data and do-file, followed by actual execution of the supplied analysis commands in the browser tool.
 7. Independent numerical checks, accessible controls and graphs, mobile layout, the canonical sequence and dataset catalog, sitemap inclusion, and successful production deployment.
 
 Use synthetic data when it makes a mechanism inspectable or supplies a known answer. Use real data when it adds substantive context or lets students reconstruct published work. Never call synthetic data real, call an adaptation a replication, infer a data license from a software-package license, or imply that matching a published estimate validates a design generally.
@@ -35,7 +49,7 @@ The public sequence contains twenty-two short sets. All interactive routes inclu
 
 The live page gives the clickable strand map and the numbered sequence. The complete short-set titles, data descriptions, and current outputs live with the sets and their manifests; do not maintain a second copied list here.
 
-Set 18, **Few clusters in a cluster-randomized experiment**, uses 160 generated student rows in eight equal-size schools, with exactly three schools assigned under uniform complete randomization. Its outcomes are generated before assignment, with a sharp zero treatment effect. Students compare IID, HC1, and school-clustered CR1 regression inference with an exact Fisher randomization test over all 56 assignments. The exact test targets the sharp null under the stated lottery; it is not presented as an exact test of the weak average-effect null under heterogeneous effects. The exercise is a known-truth simulation, not real school data or a replication. The do-file is executed in the browser Stata Console, and the interactive recomputes the realized allocation, p-values, and allocation-support rejection frequencies from the hosted rows.
+Set 18, **Few clusters in a cluster-randomized experiment**, uses 160 generated student rows in eight equal-size schools, with exactly three schools assigned under uniform complete randomization. Its outcomes are generated before assignment, with a sharp zero treatment effect. Students compare IID, HC1, and school-clustered CR1 regression inference with an exact Fisher randomization test over all 56 assignments. The exact test targets the sharp null under the stated lottery; it is not presented as an exact test of the weak average-effect null under heterogeneous effects. The exercise is a known-truth simulation, not real school data or a replication. The do-file is executed in the Econometrics Kit command workspace, and the interactive recomputes the realized allocation, p-values, and allocation-support rejection frequencies from the hosted rows.
 
 Set 19, **How sensitive is DiD to trend departures?**, uses an original synthetic two-period county panel with a known treatment effect and a known untreated trend gap. Students compare the conventional state-clustered interval with the union over an explicit symmetric bias bound and calculate the tipping point at which zero enters. The worksheet asks what evidence could defend the bound and why two periods cannot validate parallel trends. This transparent bounded-bias exercise is not the formal HonestDiD procedure. Rambachan and Roth’s French VAT application supplies a real-data reading; its Amadeus firm data are not redistributed here. The hosted synthetic CSV, do-file, manifest, student PDF, and key PDF all have an explicit generator and provenance record.
 
@@ -47,7 +61,7 @@ Set 22, **Did U.S. corn yields become less sensitive to extreme heat?**, is an o
 
 ## Future modules to research
 
-Set 22 completes one source-data, rights, research-design, and Console-capability audit for an original applied study. Future releases still need their own audit of source data, target population, identification problem, reuse terms, and browser Stata commands; the candidates below are possibilities, not findings or promises.
+Set 22 completes one source-data, rights, research-design, and Console-capability audit for an original applied study. Future releases still need their own audit of source data, target population, identification problem, reuse terms, and Econometrics Kit command workspace commands; the candidates below are possibilities, not findings or promises.
 
 1. **Deeper trend-sensitivity methods.** Extend Set 20 only when the event-study design has enough pre-periods and a reviewed implementation of the intended restriction and inference procedure; pair it with an applied case whose data rights permit redistribution or a reproducible remote load.
 

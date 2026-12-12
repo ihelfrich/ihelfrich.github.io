@@ -101,7 +101,7 @@ if (root) {
       doName: 'did-sensitivity-current.do',
       doFile: didSensitivityDoFile('did-sensitivity-current.csv'),
     }));
-    location.href = '/learn/stata/Console/?practice=did-sensitivity';
+    location.href = '/learn/econometrics-kit/Console/?practice=did-sensitivity';
   });
   render();
 }

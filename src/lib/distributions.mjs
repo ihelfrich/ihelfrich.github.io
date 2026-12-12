@@ -1,5 +1,5 @@
 // Probability distributions for the distribution lab: densities, distribution functions, quantiles, samplers,
-// moments, fitting, and code that reproduces a draw in Python, R, Julia and Stata.
+// moments, fitting, and code that reproduces a draw in Python, R, Julia and statistical package.
 // Tested against R in tests/unit/distributions.test.mjs.
 import {
   lgamma, gammaP, gammaQ, betaI, betaISf, normCdf, normSf, normPdf, normQuantile, solveIncreasing,

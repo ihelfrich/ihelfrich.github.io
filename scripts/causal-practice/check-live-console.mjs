@@ -17,7 +17,7 @@ import { DID_SENSITIVITY_DEFAULTS, csvForDidSensitivity, generateDidSensitivityD
 import { DID_RM_DEFAULTS, csvForDidRm, generateDidRmData, didRmDoFile } from '../../src/lib/causal-practice/did-relative-magnitude.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
+const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/econometrics-kit/Console/';
 const browser = await chromium.launch({ executablePath, headless: true });
 const results = [];
 try {
@@ -80,7 +80,7 @@ try {
       await page.locator('[data-sd-control]').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
       assert.ok(Number(await page.locator('[data-sd-twfe]').innerText()) < 0, 'high heterogeneity makes TWFE negative');
       assert.ok(Number(await page.locator('[data-sd-att]').innerText()) > 0, 'known ATT remains positive');
-      await page.getByRole('button', { name: /Open this panel in browser Stata/ }).click();
+      await page.getByRole('button', { name: /Open this panel in Econometrics Kit command workspace/ }).click();
     } else if (candidateFlow) {
       await page.goto(new URL('/econometrics/practice/ak91-qob/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('[data-ak-beta-slider]').press('ArrowRight');
@@ -97,13 +97,21 @@ try {
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     if (!exerciseFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
     if (exerciseFlow) await page.waitForTimeout(1200);
-    // This direct sessionStorage handoff uses the console's native sample loader.
-    // The embedded practice panel has a second button with different behavior.
-    await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
+    // Load the exact sample and analysis script handed off from the exercise.
+    // The embedded practice panel has a separate button with different behavior.
+    try {
+      await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
+    } catch (error) {
+      console.error(JSON.stringify({ failedHandoff: caseId, url: page.url(), status: await page.locator('#console-status').innerText().catch(() => 'missing'), transfer: { id: transfer.id, csvName: transfer.csvName, csvUrl: transfer.csvUrl, csvBytes: transfer.csv?.length ?? 0, doName: transfer.doName }, errors }));
+      throw error;
+    }
     try { await page.waitForFunction(count => document.querySelector('#console-memory')?.textContent?.includes(`${count.toLocaleString('en-US')} observations,`), item.rows.length, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
+    await page.waitForFunction(doName => document.querySelector('#console-status')?.textContent?.includes(`Opened ${doName} in the do-file editor.`), transfer.doName, { timeout: 30000 });
     const memory = await page.locator('#console-memory').innerText();
     if (!memory.includes(`${item.rows.length.toLocaleString('en-US')} observations,`)) console.error(JSON.stringify({ memoryMismatch: caseId, status: await page.locator('#console-status').innerText(), memory, errors }));
     assert.match(memory, new RegExp(`${item.rows.length.toLocaleString('en-US')} observations,`));
+    const editorText = await page.locator('#console-source').inputValue();
+    assert.equal(editorText.trim(), transfer.doFile.trim(), `${caseId} opens its handed-off analysis script`);
     await page.locator('#console-run').click();
     const runTimeout = item.id === 'ak91-qob' ? 330000 : 30000;
     try {
@@ -113,7 +121,7 @@ try {
       }, item.commands, { timeout: runTimeout });
     } catch (error) { console.error(JSON.stringify({ failedRun: item.id, timeoutMs: runTimeout, status: await page.locator('#console-status').innerText().catch(() => 'missing'), output: (await page.locator('#console-output').innerText().catch(() => 'missing')).slice(-1200), errors })); throw error; }
     const runStatus = await page.locator('#console-status').innerText();
-    if (runStatus.includes('Stopped at an error')) throw new Error(`${item.id} Stata commands stopped: ${runStatus}\n${(await page.locator('#console-output').innerText()).slice(-1200)}`);
+    if (runStatus.includes('Stopped at an error')) throw new Error(`${item.id} analysis commands stopped: ${runStatus}\n${(await page.locator('#console-output').innerText()).slice(-1200)}`);
     const output = await page.locator('#console-output').innerText();
     for (const pattern of item.expected) {
       if (!pattern.test(output)) console.error(JSON.stringify({ mismatch: caseId, pattern: String(pattern), relevantOutput: output.split('\n').filter(line => /law_post\s+\|/.test(line)) }));

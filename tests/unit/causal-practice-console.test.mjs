@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { integrateHtml } from '../../scripts/prepare-stataverse.mjs';
+import { integrateHtml } from '../../scripts/prepare-econometrics-kit.mjs';
 
 test('the browser Console receives the locally stored causal-practice handoff bridge', () => {
   const html = integrateHtml('<html><head></head><body><main>Console</main></body></html>', 'Console/index.html');
   assert.match(html, /assets\/js\/flubber-import\.js/);
   assert.match(html, /src="\/causal-practice-import\.js"/);
-  assert.match(html, /canonical" href="https:\/\/ihelfrich\.github\.io\/learn\/stata\/Console\//);
+  assert.match(html, /canonical" href="https:\/\/ihelfrich\.github\.io\/learn\/econometrics-kit\/Console\//);
 });
 
 test('the console bridge validates the exercise and delivers a CSV and do-file through the existing file drop', async () => {

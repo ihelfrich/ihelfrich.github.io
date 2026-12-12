@@ -548,7 +548,7 @@ test("beat-fed pinball lands real branches, stops spawning on mute, and the surf
   assert.ok(Number(await p.locator("#js-dial-0").inputValue()) > 61);
 });
 
-test("math, a real Stata run, do-file download, and native Console round trip preserve a lab", async t => {
+test("math, a real statistical package run, do-file download, and native Console round trip preserve a lab", async t => {
   const p = await visit(t);
   const lab = new URL(url);
   lab.search = "lab=wald&dials=0.25,0.5&seed=73";
@@ -560,9 +560,9 @@ test("math, a real Stata run, do-file download, and native Console round trip pr
   assert.match(await p.locator("#js-math-values").innerText(), /4.000/);
   await p.locator("#js-math > summary").click();
   assert.equal(await p.locator("#js-derivation").isVisible(), false);
-  await p.locator("#js-stata > summary").click();
+  await p.locator("#js-econometrics-kit > summary").click();
   await p.locator("#js-run").click();
-  await p.locator("#js-stata-output").filter({hasText:/Wald ratio = 4/}).waitFor();
+  await p.locator("#js-econometrics-kit-output").filter({hasText:/Wald ratio = 4/}).waitFor();
   const download = p.waitForEvent("download");
   await p.locator("#js-download").click();
   assert.equal((await download).suggestedFilename(), "flubber-wald.do");
@@ -575,7 +575,7 @@ test("math, a real Stata run, do-file download, and native Console round trip pr
   assert.match(await p.locator("#js-metrics").innerText(),/4.000/);
   assert.equal(new URL(p.url()).searchParams.get("seed"),"73");
 });
-test("site search finds an experiment and the mobile page directory opens a named STATAverse concept", async t => {
+test("site search finds an experiment and the mobile page directory opens a named Econometrics Kit concept", async t => {
   const p=await visit(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const base=new URL(url).origin;
   await p.goto(base+"/");

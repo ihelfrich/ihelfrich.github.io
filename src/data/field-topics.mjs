@@ -24,7 +24,7 @@ const KEYWORDS = [
   ["trade", /trade|gravity|distance|effdist|effective|crude|import/],
   ["place", /nmtc|spatial|st-louis|gis|investment|place|property|lidar|terrain|atlas|hidden|ocean|policy-atlas|county/],
   ["measurement", /measure|penumbra|observ|occlusion|ukraine|missing|satellite|hidden-rivers|oceanograph|identif/],
-  ["teaching", /teach|econometric|statistic|calculus|macro|practice|ols|market-mechanics|inference|pictures|counting|stataverse|course|tutor|lab\//],
+  ["teaching", /teach|econometric|statistic|calculus|macro|practice|ols|market-mechanics|inference|pictures|counting|econometrics-kit|course|tutor|lab\//],
   ["profile", /job-market|\/cv|contact|book|about|people|\/now|third-space|work\/|colophon|writing|reading/],
 ];
 
@@ -74,7 +74,7 @@ export const OVERRIDES = Object.freeze({
   "/hidden-rivers/tank/": ["measurement", "place"],
   "/job-market/": ["profile"],
   "/lab/": ["teaching"],
-  "/learn/stata/": ["teaching"],
+  "/learn/econometrics-kit/": ["teaching"],
   "/library/": ["profile"],
   "/macroeconomics/": ["teaching"],
   "/now/": ["profile"],
@@ -95,7 +95,7 @@ export const OVERRIDES = Object.freeze({
   "/projects/pictures-of-inference/": ["teaching"],
   "/projects/spatial-investment-lab/": ["place"],
   "/projects/st-louis-property-lab/": ["place"],
-  "/projects/stataverse/": ["teaching"],
+  "/projects/econometrics-kit/": ["teaching"],
   "/projects/teaching-notes/": ["teaching"],
   "/projects/us-nmtc-viewer/": ["place"],
   "/projects/yellowjacket/": ["measurement"],
@@ -205,7 +205,7 @@ export const LABELS = Object.freeze({
   "/projects/pictures-of-inference/": "Pictures of Inference",
   "/projects/spatial-investment-lab/": "Spatial Investment Lab, project record",
   "/projects/st-louis-property-lab/": "St. Louis Property Lab",
-  "/projects/stataverse/": "STATAverse",
+  "/projects/econometrics-kit/": "Econometrics Kit",
   "/projects/teaching-notes/": "TeachingNotes",
   "/projects/us-nmtc-viewer/": "NMTC viewer",
   "/projects/yellowjacket/": "Yellowjacket",
@@ -236,7 +236,7 @@ export const LABELS = Object.freeze({
   "/time-series/": "Time-Series Econometrics",
   "/view-from-somewhere/": "The View from Somewhere",
   // its chapters are labeled with their titles by scripts/build-field-data.mjs, from the export
-  "/learn/stata/": "STATAverse · Learn Stata",
+  "/learn/econometrics-kit/": "Econometrics Kit practice",
   "/work/": "Work",
   "/writing/": "Writing",
   "/writing/hello-from-the-hub/": "Rebuilding the research site",
@@ -249,9 +249,9 @@ export const labelFor = (path, title = "") => LABELS[path] ?? title;
 // topics unless OVERRIDES names it, as it names the measurement chapters of the course texts.
 const SECTION_TOPICS = [
   // Course chapters are teaching pages whatever their titles say; "ARMA models" matches no keyword.
-  // So are the pages of STATAverse. Its routes have capitals (/learn/stata/Labs/IV/), which the keys of
+  // So are the pages of Econometrics Kit. Its routes have capitals (/learn/econometrics-kit/Labs/IV/), which the keys of
   // OVERRIDES may not, and none of its pages has measurement, trade or place as its subject.
-  [/^\/(econometrics|time-series|handbook|learn\/stata)\//, ["teaching"]],
+  [/^\/(econometrics|time-series|handbook|learn\/econometrics-kit)\//, ["teaching"]],
   // The View from Somewhere is a textbook about measurement: price indexes, overlapping surveys, inference.
   [/^\/view-from-somewhere\//, ["teaching", "measurement"]],
 ];
@@ -276,7 +276,7 @@ export function typeFor(path) {
   if (/^\/research\/./.test(path)) return "paper";
   if (/^\/datasets\/./.test(path)) return "data";
   if (/^\/(projects\/.|spatial|hidden-rivers|st-louis|gis-portfolio|spatial-economics)/.test(path)) return "tool";
-  if (/^\/(learn\/stata|econometrics\/.|time-series\/.|handbook\/.|view-from-somewhere\/.|teaching\/.|macroeconomics|calculus|economics-practice)/.test(path)) return "course";
+  if (/^\/(learn\/econometrics-kit|econometrics\/.|time-series\/.|handbook\/.|view-from-somewhere\/.|teaching\/.|macroeconomics|calculus|economics-practice)/.test(path)) return "course";
   return "page";
 }
 
@@ -304,7 +304,7 @@ export const ROUTES = Object.freeze({
       ["/teaching/", "Courses and teaching tools."],
       ["/teaching/spring-lab/", "Spring motion, damping, resonance, and the differential equations behind them."],
       ["/teaching/flubber/", "Probability pinball, the distribution tank, and statistical experiments with optional math."],
-      ["/learn/stata/", "Stata commands, data preparation and inference in the browser."],
+      ["/learn/econometrics-kit/", "analysis commands, data preparation and inference in the browser."],
       ["/econometrics/", "Open course in applied econometrics."],
       ["/econometrics/01-argument/", "Chapter 1."],
       ["/time-series/", "Graduate course in time-series econometrics, with lecture summaries, practice and code."],

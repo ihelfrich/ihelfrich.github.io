@@ -44,9 +44,9 @@ Publishing conventions are documented in `PUBLISHING.md`; the visual and motion 
 
 The St. Louis City & Property Lab has [component-specific terms](public/st-louis/LICENSE.txt). Commercial use requires a signed agreement with Dr. Ian Helfrich specifying a base license fee plus a percentage-of-sales royalty. His own use is exempt. Third-party software and public-source data retain their own terms; this does not relicense the site's other teaching materials.
 
-## STATAverse
+## Econometrics Kit
 
-STATAverse is integrated under `/learn/stata/` from a pinned static build, with shared navigation and site-wide discovery. See [integration and local setup](docs/stataverse-integration.md).
+Econometrics Kit is integrated under `/learn/econometrics-kit/` from a pinned static build, with shared navigation and site-wide discovery. See [integration and local setup](docs/econometrics-kit-integration.md).
 
 ## The View from Somewhere
 
