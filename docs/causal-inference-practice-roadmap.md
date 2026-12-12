@@ -14,7 +14,7 @@ Each set carries three entry points through the same evidence:
 - **Graduate:** derive the estimating equation, connect its coefficient to the estimand, examine the relevant sampling and covariance structure, and explain why alternative specifications change the answer.
 - **PhD:** audit identification and inference, probe threats with diagnostics or sensitivity analysis, distinguish point identification from bounds or partial identification, and defend the scope of the empirical claim.
 
-The sequence is cross-linked by method and by threat. Sets 01–08 establish core regression threats, randomized assignment, DiD, RDD, reverse causality, bad controls, and measurement error. Sets 09–18 extend the argument to attrition, staggered adoption, policy replication, design-specific inference, historical cutoffs, synthetic controls, matching, few clusters, and modern IV. Sets 19–23 deepen sensitivity analysis and add original applied-data and design-based investigations; Set 24 adds a published Medicaid expansion example that makes weighting and target populations visible. The next sets should fill named gaps in the roadmap rather than grow the catalogue for its own sake.
+The sequence is cross-linked by method and by threat. Sets 01–08 establish core regression threats, randomized assignment, DiD, RDD, reverse causality, bad controls, and measurement error. Sets 09–18 extend the argument to attrition, staggered adoption, policy replication, design-specific inference, historical cutoffs, synthetic controls, matching, few clusters, and modern IV. Sets 19–23 deepen sensitivity analysis and add original applied-data and design-based investigations; Sets 24 and 25 examine how weighting changes the target and how few treated policy changes affect inference. The next sets should fill named gaps in the roadmap rather than grow the catalogue for its own sake.
 
 The platform has four connected parts: interactive experiments where parameters or samples can change; source-led data studios tied to published papers; student worksheets paired with worked instructor keys; and reusable datasets with manifests, codebooks, and analysis scripts. A dataset enters the public library only after its source, transformation, reuse terms, target population, and limits are documented. A paper-reading exercise, an adaptation, a replication, and an original analysis are labeled distinctly.
 
@@ -36,18 +36,19 @@ Use synthetic data when it makes a mechanism inspectable or supplies a known ans
 
 ## Current curriculum map
 
-The public sequence contains twenty-four short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
+The public sequence contains twenty-five short sets. All interactive routes include undergraduate, graduate, and PhD prompts. Sets can support more than one course strand.
 
 | Strand | Sets | Current emphasis |
 | --- | --- | --- |
 | Regression threats and adjustment | 01, 06, 07, 08, 22 | Omitted-variable bias, simultaneous treatment, bad controls, measurement error, and nonlinear panel response |
 | Experiments and selection | 02, 09, 16, 18, 21 | Assignment versus take-up, attrition bounds, matching, few-cluster inference, and wage-sample selection |
-| DiD, timing, and policy panels | 03, 10, 11, 12, 19, 20, 24 | Two-period DiD, staggered adoption, minimum-wage and Medicaid comparisons, serial-correlation inference, population weighting, and absolute and relative trend sensitivity |
+| DiD, timing, and policy panels | 03, 10, 11, 12, 19, 20, 24, 25 | Two-period DiD, staggered adoption, minimum-wage and Medicaid comparisons, serial-correlation inference, few treated states, population weighting, and absolute and relative trend sensitivity |
 | Threshold designs | 04, 05, 14 | Sharp/fuzzy RDD, bandwidth, real applications, and validity challenges |
 | Instrumental variables | 02, 06, 08, 13, 17 | Encouragement, endogeneity, measurement-error IV, QOB, weak instruments, robust inference, and Card’s college-proximity design |
 | Comparative counterfactuals | 11, 15, 16 | Comparison-group choice, synthetic control, and propensity-score matching |
 | Interference and spillovers | 23 | Exposure mappings, direct effects at different peer exposures, spillover effects, and design-based exposure means |
-| Target populations and weights | 24 | How county and adult-population weighting change the descriptive target in a published Medicaid expansion comparison |
+| Target populations and weights | 24, 25 | How county and adult-population weighting change a Medicaid comparison, and how person-weighted and equal-state estimators target different summaries |
+| Few treated policy changes | 12, 18, 25 | Serial correlation, exact inference under a known cluster lottery, and distributional inference with one policy-changing state |
 
 The live page gives the clickable strand map and the numbered sequence. The complete short-set titles, data descriptions, and current outputs live with the sets and their manifests; do not maintain a second copied list here.
 
@@ -65,20 +66,22 @@ Set 23 uses a synthetic network with 12 communities of eight units. Within each 
 
 Set 24, **Who counts in a Medicaid expansion DiD?**, adapts the county mortality and Medicaid expansion example in Baker, Callaway, Cunningham, Goodman-Bacon, and Sant’Anna’s 2026 *Journal of Economic Literature* guide. It retains 2,200 complete counties from the linked author CSV, 978 in states expanding in 2014 and 1,222 comparison counties, over 2009–2019. The interactive displays county means over time and recalculates two-period contrasts for 2013 and a selected post year, with or without fixed 2013 adult-population weights. In the 2013–2014 contrast, the unweighted estimate is 0.12 deaths per 100,000 adults; the weighted estimate is −2.56. They target different weighted summaries and are not, by themselves, causal effects. The article’s separate multi-period estimate (−2.25, standard error 4.05, 95% interval [−10.19, 5.69]) is clearly distinguished from the teaching contrast. The linked README describes 3,143 counties, while the CSV has 3,064 county identifiers; the release documents the mismatch and does not claim reconciliation. The authors’ materials state that they have permission to redistribute the included public-source replication data; no separate data license is supplied. The exercise includes the upstream CSV, a 24,200-row analysis panel, a hash-bearing manifest, an analysis script, student and instructor PDFs, and a Console handoff that builds commands from the selected year and target population.
 
+Set 25, **Can 41 control states replace more treated states?**, reconstructs selected person-weighted and equal-state estimators from Conley and Taber’s 2011 Georgia HOPE illustration. Its 34,907 complete archive observations cover 42 states and 12 years; Georgia is the only policy-changing state. The person-weighted frequency-cell regression estimates 0.0722, with a conventional state-clustered 95% interval of [0.0505, 0.0938]. The authors’ control-state placebo procedure gives [−0.0149, 0.2123]. The equal-state reconstruction estimates 0.0778, with a conventional interval of [0.0581, 0.0975] and a few-policy-change interval of [−0.0105, 0.2067]. The hosted files contain 2,108 frequency cells and 504 demographic-adjusted state-year outcomes; frequency weighting preserves the individual-level point estimate and cluster score. The article reports 34,902 observations in the displayed table, and the raw archive contains 34,907 complete records; the five-observation difference is disclosed. This is a selected Table I reconstruction, not a full replication. Conley–Taber inference is distributional, not policy randomization, and does not establish identification. The official Harvard Dataverse metadata records CC0-1.0. The set includes the original-source transformation, hashes, a codebook, a student worksheet and key, and a command-workspace handoff.
+
 ## Future modules to research
 
 Sets 22 and 24 completed source-data, rights, research-design, and command-workspace audits for applied studies. Set 23 adds a design-based synthetic experiment. Future empirical releases still need their own audit of source data, target population, identification problem, reuse terms, and command-workspace commands; the candidates below are possibilities, not findings or promises.
 
 1. **Deeper trend-sensitivity methods.** Extend Set 20 only when the event-study design has enough pre-periods and a reviewed implementation of the intended restriction and inference procedure; pair it with an applied case whose data rights permit redistribution or a reproducible remote load.
 
-2. **Unequal cluster sizes and few treated clusters in quasi-experiments.** Set 18 teaches eight equal-size randomized schools with exact assignment inference. A complementary applied module could show how unequal cluster sizes change the effective information in a policy panel, how few treated clusters affect conventional cluster-robust inference, and when randomization or wild-bootstrap procedures are defensible. Select a public dataset only after its assignment mechanism, policy timing, source terms, and feasible inference methods are clear.
+2. **Unequal cluster sizes and few treated clusters in quasi-experiments.** Set 25 now addresses the single-treated-state case with an established small-policy-change method. A later module could investigate how unequal cluster sizes change effective information, and when alternative bootstrap or randomization methods are justified by the actual assignment mechanism. Select a data source only after checking its treatment timing, source terms, and feasible inference methods.
 
 Other candidates include multiple testing, treatment-effect heterogeneity, and post-selection inference. They should enter the sequence when the existing course map reveals a real instructional gap and a suitable, teachable dataset is available.
 
 ## Course paths
 
 - **First causal-design course:** Sets 01–05, then 07 and 09; use 06 and 08 when introducing endogeneity and measurement error, and 18 and 23 when teaching assignment-level inference and spillovers.
-- **Applied DiD course:** Sets 03, 10, 11, 12, and 24; use Set 24 to compare county and adult-population targets, and add 15 for comparative case construction, 16 for observed-covariate adjustment, and 18 for a cluster-randomized inference contrast.
+- **Applied DiD course:** Sets 03, 10, 11, 12, 24, and 25; use Set 24 to compare county and adult-population targets, Set 25 to examine one treated state, and add 15 for comparative case construction, 16 for observed-covariate adjustment, and 18 for a cluster-randomized inference contrast.
 - **IV/econometric methods:** Sets 02, 06, 08, 13, and 17; Set 17 connects the binary encouragement LATE theorem to continuous-treatment IV and external validity.
 - **Selection and labor-market applications:** Sets 01, 06–08, and 21; use the ACS set to distinguish selection into observed wages from confounding in the education equation, and to challenge the exclusion restriction and likelihood specification.
 - **Research-design seminar:** Select cases across 05, 09–18 and 21–24 and require each student to defend the estimand, assumptions, data provenance, and limits of inference.

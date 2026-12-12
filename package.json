@@ -54,7 +54,8 @@
     "practice:build-card-proximity": "Rscript scripts/causal-practice/build-card-proximity-data.R && node scripts/causal-practice/build-card-proximity-manifest.mjs",
   "practice:build-small-cluster": "node scripts/causal-practice/build-small-cluster-data.mjs",
   "practice:build-did-sensitivity": "node scripts/causal-practice/build-did-sensitivity-data.mjs",
-  "practice:build-did-rm-sensitivity": "node scripts/causal-practice/build-did-rm-data.mjs"
+  "practice:build-did-rm-sensitivity": "node scripts/causal-practice/build-did-rm-data.mjs",
+  "practice:build-hope-small-clusters": "Rscript scripts/causal-practice/build-hope-small-clusters.R && node scripts/causal-practice/build-hope-small-clusters-manifest.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.1",

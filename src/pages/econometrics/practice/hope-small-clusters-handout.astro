@@ -1,0 +1,63 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Student worksheet · HOPE and few treated states" description="A student worksheet on Georgia’s HOPE scholarship, difference-in-differences, and inference with one treated state." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 25</p>
+  <h1>Student worksheet: one treated state, 41 controls</h1>
+  <p class="ea-lead">Thousands of observations can make a model look powerful. Today, count the policy changes as carefully as the people.</p>
+  <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: Georgia CPS sample, 1989-2000</span><span>Time: 35-50 minutes</span></div>
+  <p class="smallprint">Use the <a href="/data/causal-practice/hope-georgia-frequency-cells-v1.csv">frequency-cell data</a>, the <a href="/data/causal-practice/hope-georgia-equal-state-v1.csv">equal-state data</a>, and the <a href="/data/causal-practice/hope-georgia-small-clusters-v1.json">manifest</a>. Open the <a href="/econometrics/practice/hope-small-clusters/">interactive set</a> to compare intervals, or load the data and commands into the <a href="/learn/econometrics-kit/Console/">Econometrics Kit</a>.</p>
+
+  <h2>1. Name the question before the coefficient</h2>
+  <p>Conley and Taber use Georgia’s HOPE merit scholarship, which began in 1993, as a one-policy-change example. The outcome is college enrollment for Georgia residents ages 18 and 19. The source archive contains 42 states, one treated state, and 41 control states.</p>
+  <ol>
+    <li>Write the outcome, treatment, comparison population, and timing in one sentence.</li>
+    <li>In words, say what the difference-in-differences coefficient compares.</li>
+    <li>Write the model: <code>college_ist = α_s + λ_t + β HOPE_st + γ′X_i + ε_ist</code>. What variation remains in <code>HOPE_st</code> after state and year effects?</li>
+    <li>What would need to be true about Georgia’s untreated enrollment path for β to have a causal interpretation?</li>
+  </ol><div class="answer-space"></div>
+
+  <h2>2. Run the person-weighted model</h2>
+  <p>The downloadable cells group people with the same state, year, treatment, and included demographics. <code>cell_n</code> tells the regression how many source records each row represents.</p>
+  <pre><code>import delimited using "hope-georgia-frequency-cells-v1.csv", clear
+regress college_rate hope male black asian i.year i.state [fweight=cell_n], vce(cluster state)
+regress college_rate hope male black asian i.year i.state [fweight=cell_n]</code></pre>
+  <ol>
+    <li>Record β, the state-clustered standard error, and the 95% interval.</li>
+    <li>Convert β from a probability to percentage points. Do not call it a percent change.</li>
+    <li>Why does frequency weighting reproduce the individual-level point estimate?</li>
+    <li>How many observations does the source file contain, and how many policy-changing states?</li>
+  </ol><div class="answer-space"></div>
+
+  <h2>3. Change the target, then change the inference</h2>
+  <p>The equal-state file contains one demographic-adjusted coefficient for each of the 504 state-year cells. Give every cell one vote:</p>
+  <pre><code>import delimited using "hope-georgia-equal-state-v1.csv", clear
+regress adjusted_beta hope i.year i.state, vce(cluster state)</code></pre>
+  <ol>
+    <li>Compare the equal-state estimate with the person-weighted estimate. What does each regression weight equally?</li>
+    <li>Compare the conventional intervals with the few-policy-change intervals in the interactive.</li>
+    <li>Why does clustering by state not, by itself, guarantee reliable large-sample inference when only one state adopts?</li>
+    <li>What assumptions let the control-state slopes inform uncertainty about Georgia’s untreated shock?</li>
+  </ol>
+  <table><thead><tr><th>Target and method</th><th>Estimate</th><th>Conventional 95% interval</th><th>Few-policy-change 95% interval</th></tr></thead><tbody><tr><td>Person-weighted</td><td></td><td></td><td></td></tr><tr><td>Equal-state</td><td></td><td></td><td></td></tr></tbody></table><div class="answer-space tall"></div>
+
+  <h2>4. Keep identification and inference separate</h2>
+  <ol>
+    <li>Suppose the few-policy-change interval includes zero. Does that prove HOPE had no effect?</li>
+    <li>Suppose the conventional interval excludes zero. Does that establish the comparison design?</li>
+    <li>Name one threat that neither standard-error method repairs.</li>
+    <li>The paper reports 34,902 observations in its table, while the archived <code>reg.raw</code> file has 34,907 complete rows. How should a careful replication note handle the difference?</li>
+  </ol><div class="answer-space tall"></div>
+
+  <h2>Choose your depth</h2>
+  <p><strong>Undergraduate.</strong> Explain the difference between the number of people and the number of independent policy changes.</p>
+  <p><strong>Graduate.</strong> Derive the score contribution of a frequency cell, and show why its state-cluster score equals the summed person-level score.</p>
+  <p><strong>PhD.</strong> Assess the finite-support interval’s distributional assumptions, the treatment-selection process, the role of an estimated first-stage regression, and the scope of a one-state policy illustration.</p>
+  <div class="answer-space tall"></div>
+
+  <p>Read <a href="https://doi.org/10.1162/REST_a_00049">Conley and Taber (2011)</a>, <a href="https://doi.org/10.7910/DVN/GCBK24">their official replication archive</a>, and the supplied <code>ga.do</code> and <code>ga_ew.do</code> scripts. This exercise reconstructs selected Table I estimators; it is not a complete replication.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/hope-georgia-small-clusters-student-v1.pdf" download>Download worksheet PDF</a> <a class="ea-button secondary" href="/econometrics/practice/hope-small-clusters-key/">Worked key</a></p>
+</article>
+</Econometrics>

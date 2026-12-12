@@ -1,0 +1,82 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Can 41 control states replace more treated states?" description="Use Georgia’s HOPE scholarship data to compare state-clustered inference with a few-policy-change method when only one state adopts." section="practice">
+  <header class="ea-shell ea-page-intro">
+    <p class="ea-kicker">Causal inference practice · Set 25 · DiD inference</p>
+    <h1>Can 41 control states replace more treated states?</h1>
+    <p class="ea-lead">Georgia’s HOPE merit scholarship began in 1993. The data contain thousands of young people, but only one state changed the policy. We will see why the number of rows can make a familiar interval look much more certain than the policy variation warrants.</p>
+    <div class="ea-actions">
+      <a class="ea-button secondary" href="/econometrics/practice/hope-small-clusters-handout/">Student worksheet</a>
+      <a class="ea-button secondary" href="/econometrics/practice/hope-small-clusters-key/">Worked key</a>
+      <a class="ea-button" href="/learn/econometrics-kit/Console/">Open the Econometrics Kit ↗</a>
+    </div>
+    <p><a href="/data/causal-practice/hope-georgia-frequency-cells-v1.csv" download>Download 2,108 frequency cells</a> · <a href="/data/causal-practice/hope-georgia-equal-state-v1.csv" download>Download 504 equal-state cells</a> · <a href="/data/causal-practice/hope-georgia-small-clusters-v1.json">Manifest and codebook</a></p>
+  </header>
+
+  <section class="ea-shell ea-practice-grid">
+    <div class="ea-practice-main">
+      <section class="ea-practice-model">
+        <p class="ea-kicker">Start with the variation</p>
+        <h2>One policy change, many people</h2>
+        <div class="ea-equation">
+          <code>college<sub>ist</sub> = α<sub>s</sub> + λ<sub>t</sub> + β HOPE<sub>st</sub> + γ′X<sub>i</sub> + ε<sub>ist</sub></code>
+          <code>HOPE<sub>st</sub> = 1[state is Georgia] × 1[year ≥ 1993]</code>
+          <small><em>college</em> indicates enrollment; <em>i</em> indexes people, <em>s</em> states, and <em>t</em> years. The main outcome is a linear-probability model with state and year effects, and demographic controls.</small>
+        </div>
+        <p>β is the additional change in enrollment for Georgia’s 18- and 19-year-olds after 1993, relative to the changes absorbed by state and year effects and the chosen comparison structure. For a causal reading, the controls must trace the enrollment path Georgia would have followed without HOPE. Georgia chose HOPE; no lottery assigned it.</p>
+      </section>
+
+      <section class="ea-lab" data-hope-clusters>
+        <header class="ea-lab-heading"><div><h2>Watch the uncertainty move</h2><p>The fitted estimate stays fixed as you change the target or interval. The dots show the control-state placebo contrasts used by the few-policy-change procedure.</p></div><span class="ea-live">Georgia HOPE · CPS · 1989–2000</span></header>
+        <p data-hc-loading role="status">Loading the hosted data and inference results…</p>
+        <div data-hc-controls hidden>
+          <div class="ea-controls">
+            <label class="ea-control">Whose average?<select data-hc-target><option value="weighted">Average person in the analysis sample</option><option value="equal_state">Equal-weight state-year comparison</option></select></label>
+            <label class="ea-control">Few-policy-change interval<select data-hc-level><option value="95">95%</option><option value="90">90%</option></select></label>
+          </div>
+          <figure class="ea-figure"><div data-hc-outcomes></div><figcaption>Observed enrollment means from the archive extract. The control line pools sampled people in 41 states. The vertical marker shows when Georgia’s program began; it does not mark a randomized treatment assignment.</figcaption></figure>
+          <div class="ea-lab-readouts">
+            <div>Estimated change<strong data-hc-estimate>…</strong><span>Percentage-point scale</span></div>
+            <div>Conventional state-clustered 95% interval<strong data-hc-conventional>…</strong><span>CR1 standard error; 41 reference degrees of freedom</span></div>
+            <div>Control-state placebo interval<strong data-hc-ct>…</strong><span data-hc-level-readout>Selected 90% or 95% interval</span></div>
+          </div>
+          <p data-hc-note class="ea-ovb-feedback" role="status"></p>
+          <figure class="ea-figure"><div data-hc-interval-plot></div><figcaption>The gray dots are the Georgia estimate minus each control state’s corresponding slope. The orange bar is the finite-support interval; the gray bar is the conventional state-clustered interval. Zero is shown on the common scale.</figcaption></figure>
+          <div class="ea-actions">
+            <button class="ea-button" type="button" data-hc-console>Load the frequency cells and commands in the Econometrics Kit ↗</button>
+            <button class="ea-button secondary" type="button" data-hc-data>Download frequency cells</button>
+            <button class="ea-button secondary" type="button" data-hc-equal-data>Download equal-state cells</button>
+            <button class="ea-button secondary" type="button" data-hc-do>Download analysis commands</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>What the two intervals assume</h2>
+        <p>The frequency-weighted estimate is 0.0722, or about 7.2 percentage points. The conventional state-clustered 95% interval is about [0.0505, 0.0938]. Clustering allows arbitrary dependence within each state, but its familiar large-sample justification relies on enough independent clusters. One treated state gives that approximation little support.</p>
+        <p>Conley and Taber’s method uses the 41 untreated states to estimate the distribution of state-level shocks that could affect Georgia’s comparison. Its reconstructed 95% interval is about [−0.0149, 0.2123], much wider than the conventional interval, and it includes zero. Georgia’s policy choice was not random. This method asks whether the untreated state shocks in the 41 controls can represent the shock Georgia would have faced without HOPE.</p>
+        <p>The equal-state reconstruction gives 0.0778. It first adjusts state-year enrollment for the listed demographics, then gives each state-year cell one vote. The change is small here, but it targets a different summary than the person-weighted regression. The paper reports 34,902 observations in the displayed table; its archived raw file contains 34,907 complete rows. This exercise keeps those complete rows and documents the five-row discrepancy.</p>
+      </section>
+
+      <section class="ea-practice-levels">
+        <article><p class="ea-kicker">Undergraduate</p><h2>Count the independent policy changes</h2><p>There are 34,907 people and 42 states. How many states adopted the policy in this comparison? Explain why these counts answer different questions.</p></article>
+        <article><p class="ea-kicker">Graduate</p><h2>Reconstruct both estimators</h2><p>Show how frequency-cell regression reproduces the individual-level linear probability model. Then explain how the equal-state regression changes the weights and target.</p></article>
+        <article><p class="ea-kicker">PhD</p><h2>Interrogate the control-state distribution</h2><p>State the assumptions that let the 41 control-state slopes approximate Georgia’s untreated error distribution. What would make that distribution a poor guide for Georgia?</p></article>
+      </section>
+
+      <section class="ea-band ea-prose">
+        <h2>Follow the method back to the paper</h2>
+        <p>This set reconstructs selected estimators in Table I of Conley and Taber’s study of inference with a small number of policy changes. The authors use Georgia’s HOPE scholarship as a methodological illustration, not as a complete evaluation of every question about the program. Compare their <a href="https://doi.org/10.1162/REST_a_00049">article</a>, the <a href="https://doi.org/10.7910/DVN/GCBK24">official Harvard Dataverse archive</a>, and the archived <code>ga.do</code> and <code>ga_ew.do</code> scripts.</p>
+        <details><summary>Model commands and data provenance</summary><p>The 2,108-row file groups observations by state, year, treatment status, and the included demographics. <code>cell_n</code> is an integer frequency weight. The file preserves the main person-level point estimate and the state-clustered score sandwich. The 504-row file contains demographic-adjusted state-year coefficients for the equal-state second stage.</p><pre><code>import delimited using "hope-georgia-frequency-cells-v1.csv", clear
+regress college_rate hope male black asian i.year i.state [fweight=cell_n], vce(cluster state)
+regress college_rate hope male black asian i.year i.state [fweight=cell_n]
+import delimited using "hope-georgia-equal-state-v1.csv", clear
+regress adjusted_beta hope i.year i.state, vce(cluster state)</code></pre><p>The few-policy-change interval is computed from control-state slopes using the authors’ policy-time path and finite-support rule. It is not the same as randomly reassigning treatment, and the commands above do not by themselves calculate that interval. The official archive records a CC0-1.0 license. The manifest lists every hosted file’s SHA-256 hash, the source archive checksum, the transformation, the sample discrepancy, and the claim limits.</p></details>
+      </section>
+    </div>
+    <aside class="ea-practice-aside"><strong>25 / Few treated states</strong><p>Policy: Georgia HOPE, 1993</p><p>Outcome: college enrollment</p><p>Policy-changing states: 1</p><p>Control states: 41</p><p>Data: CPS enrollment sample</p><a href="/econometrics/practice/bdm-inference/">Set 12: serial correlation</a><a href="/econometrics/practice/medicaid-did/">Set 24: weighting targets</a><a href="/econometrics/practice/">All causal practice sets</a></aside>
+  </section>
+</Econometrics>
+<script>import '../../../scripts/causal-practice/hope-small-clusters.mjs';</script>
