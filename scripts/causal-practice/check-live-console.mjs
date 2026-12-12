@@ -38,6 +38,8 @@ try {
   const bdmCsv = csvForBdmPlacebo(bdmRows, { treatedStates: 25, firstYear: 1985, lastYear: 1995, seed: 1 });
   const hopeCsv = await fs.readFile('public/data/causal-practice/hope-georgia-frequency-cells-v1.csv', 'utf8');
   const [, ...hopeLines] = hopeCsv.trim().split('\n');
+  const medicaidHeterogeneityCsv = await fs.readFile('public/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv', 'utf8');
+  const medicaidHeterogeneityDo = await fs.readFile('public/data/causal-practice/medicaid-baseline-heterogeneity-v1.do', 'utf8');
   const ak91Results = JSON.parse(await fs.readFile('public/data/causal-practice/ak91-qob-1930-39-results-v1.json', 'utf8'));
   const lee08Text = await fs.readFile('public/data/causal-practice/lee08-close-election-v1.csv', 'utf8');
   const lee08Rows = parseLee08Csv(lee08Text);
@@ -57,6 +59,7 @@ try {
     { id: 'dlr-minwage', parameters: {}, rows: { length: dlrRows }, csvUrl: '/data/causal-practice/dlr-minwage-qcew-v1.csv', csvName: 'dlr-minwage-practice.csv', doFile: 'import delimited using "dlr-minwage-practice.csv", clear case(preserve) asdouble\nareg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)\n', commands: 2, expected: [/13\s+vars,\s+91,080\s+obs/, /lnMW\s+\|\s+-\.2109127\s+\.0962937/] },
     { id: 'bdm-inference', parameters: { treatedStates: 25, reps: 500, firstYear: 1985, lastYear: 1995, seed: 1 }, rows: { length: bdmRows.length }, csv: bdmCsv, doFile: bdmDoFile('bdm-inference-practice.csv'), commands: 4, expected: [/7\s+vars,\s+1,050\s+obs/, /law_post\s+\|\s+-\.0366965\s+\.008135/, /law_post\s+\|\s+-\.0366965\s+\.00815/, /law_post\s+\|\s+-\.0366965\s+\.0184521/] },
     { id: 'hope-small-clusters', parameters: {}, rows: { length: hopeLines.length }, csv: hopeCsv, csvName: 'hope-georgia-frequency-cells-v1.csv', doFile: 'regress college_rate hope male black asian i.year i.state [fweight=cell_n], vce(cluster state)\nregress college_rate hope male black asian i.year i.state [fweight=cell_n]\n', commands: 2, expected: [/8\s+vars,\s+2,108\s+obs/, /hope\s+\|\s+\.07218\s+\.01072/] },
+    { id: 'medicaid-heterogeneity', parameters: {}, rows: { length: 24200 }, csv: medicaidHeterogeneityCsv, csvName: 'medicaid-baseline-heterogeneity-v1.csv', doFile: medicaidHeterogeneityDo, commands: 8, expected: [/10\s+vars,\s+24,200\s+obs/, /triple\s+\|\s+16\.876/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-table-v', parameters: { model: 'table_v_age_adjusted' }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobBrowserDoFile('table_v_age_adjusted'), commands: 4, expected: [/educ\s+\|\s+\.0759995\s+\.0289652/, /Minimum eigenvalue statistic = 1\.61353/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-ar', parameters: { candidateBeta: 0.085 }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobArDoFile(0.085), commands: 6, expected: [/testparm ibn\.yob#ib4\.qob/, /F\(\s*28,\s*329469\)\s*=\s*0\.80/, /Prob > F\s*=\s*0\.7613/] },
     { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
@@ -76,6 +79,7 @@ try {
     let transfer = { id: item.id, csvName: item.csvName || (item.id === 'staggered-did' ? `staggered-did-live-h${item.parameters.heterogeneity}.csv` : `${caseId}-practice.csv`), ...(item.csvUrl ? { csvUrl: item.csvUrl } : { csv: item.csv }), doName: `${caseId}-practice.do`, doFile: item.doFile, parameters: item.parameters };
     const exerciseFlow = item.id === 'staggered-did';
     const hopeFlow = item.id === 'hope-small-clusters';
+    const medicaidHeterogeneityFlow = item.id === 'medicaid-heterogeneity';
     const candidateFlow = item.caseId === 'ak91-qob-ar';
     if (exerciseFlow) {
       await page.goto(new URL('/econometrics/practice/staggered-did/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
@@ -101,6 +105,18 @@ try {
       transfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
       assert.equal(transfer.csvName, 'hope-georgia-frequency-cells-v1.csv');
       assert.equal(transfer.csv.trim().split(/\r?\n/).length - 1, 2108);
+    } else if (medicaidHeterogeneityFlow) {
+      await page.goto(new URL('/econometrics/practice/medicaid-heterogeneity/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForFunction(() => document.querySelector('[data-mh-low]')?.textContent === '−6.73', null, { timeout: 30000 });
+      assert.equal(await page.locator('[data-mh-high]').innerText(), '10.15');
+      assert.equal(await page.locator('[data-mh-difference]').innerText(), '16.88');
+      await page.locator('[data-mh-year]').selectOption('2015');
+      assert.notEqual(await page.locator('[data-mh-difference]').innerText(), '16.88', 'selected post year updates the subgroup contrast');
+      await page.locator('[data-mh-year]').selectOption('2014');
+      await page.getByRole('button', { name: /Open selected analysis in Econometrics Kit/ }).click();
+      await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
+      transfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
+      assert.equal(transfer.csv.trim().split(/\r?\n/).length - 1, 24200);
     } else if (candidateFlow) {
       await page.goto(new URL('/econometrics/practice/ak91-qob/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('[data-ak-beta-slider]').press('ArrowRight');
@@ -115,8 +131,8 @@ try {
       await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
     }
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
-    if (!exerciseFlow && !hopeFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
-    if (exerciseFlow || hopeFlow) await page.waitForTimeout(1200);
+    if (!exerciseFlow && !hopeFlow && !medicaidHeterogeneityFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    if (exerciseFlow || hopeFlow || medicaidHeterogeneityFlow) await page.waitForTimeout(1200);
     // Load the exact sample and analysis script handed off from the exercise.
     // The embedded practice panel has a separate button with different behavior.
     try {

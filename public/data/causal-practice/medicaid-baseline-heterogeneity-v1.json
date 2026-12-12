@@ -1,0 +1,41 @@
+{
+  "id": "medicaid-baseline-heterogeneity-v1",
+  "title": "County mortality and Medicaid expansion by pre-expansion baseline",
+  "status": "exploratory teaching analysis",
+  "source": {
+    "file": "medicaid-expansion-did-v1.csv",
+    "sha256": "3d6bd1b362ab9970e9554d79191a72196a60ad220e37ff0d9a0b4128e3e18bae",
+    "dataset_record": "/datasets/medicaid-expansion-did-v1/",
+    "article": "https://doi.org/10.1257/jel.20251650",
+    "author_materials": "https://psantanna.com/JEL-DiD/"
+  },
+  "derived_file": {
+    "file": "medicaid-baseline-heterogeneity-v1.csv",
+    "sha256": "0af864573706d6d609d0e4d31191a1fbc827c7e192ac96d3cddfe99130eda693",
+    "rows": 24200,
+    "counties": 2200,
+    "states": 39,
+    "years": "2009-2019"
+  },
+  "derivation": "For each county, average mortality_rate over 2009-2011. high_baseline equals one if that average exceeds the pooled county median, 422.9617. Retain all source rows.",
+  "code": "scripts/causal-practice/build-medicaid-heterogeneity.R",
+  "variables": {
+    "county_id": "Source county identifier",
+    "state_fips": "State policy-assignment cluster",
+    "year": "Calendar year",
+    "mortality_rate": "Adult mortality rate per 100,000 adults",
+    "treatment_2014": "County belongs to a state that expanded in 2014",
+    "post_2014": "Year is 2014 or later",
+    "treated_post": "Source treatment by post product",
+    "population_weight_2013": "Source county adult population in 2013; not used in the default equal-county contrast",
+    "baseline_mortality_2009_2011": "County mean mortality rate in 2009-2011",
+    "high_baseline": "One if county baseline exceeds the pooled median"
+  },
+  "default_2013_2014_results": {
+    "low_baseline_did": -6.726153,
+    "high_baseline_did": 10.150219,
+    "high_minus_low_did": 16.876372,
+    "state_clustered_hc1_se_for_difference": 7.036343
+  },
+  "claim_limit": "Observed exploratory subgroup contrasts. A causal heterogeneity interpretation requires conditional parallel trends and attention to baseline-based selection, mean reversion, and policy choice."
+}
