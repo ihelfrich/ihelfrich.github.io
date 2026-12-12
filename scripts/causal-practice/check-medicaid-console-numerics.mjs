@@ -9,6 +9,7 @@ const root = path.resolve(process.env.ECONOMETRICS_KIT_SOURCE_DIR || '.sources/e
 const source = path.join(root, 'src/console-session.js');
 if (!fs.existsSync(source)) throw new Error('Set ECONOMETRICS_KIT_SOURCE_DIR to an Econometrics Kit source checkout.');
 const { createConsoleSession } = await import(pathToFileURL(source).href);
+const { projectZip, readProjectZip } = await import(pathToFileURL(path.join(root, 'src/console-project.js')).href);
 const file = 'medicaid-baseline-heterogeneity-v1.csv';
 const dataPath = path.resolve('public/data/causal-practice', file);
 const bytes = fs.readFileSync(dataPath);
@@ -45,6 +46,16 @@ assert.deepEqual(result.memory.modelAudit.comparisons.map(({ a, b, overlap, only
   { a: 'pooled', b: 'high', overlap: 2200, onlyA: 2200, onlyB: 0 },
   { a: 'subgroup', b: 'high', overlap: 2200, onlyA: 2200, onlyB: 0 },
 ]);
+const archive = projectZip([{ name: 'main.do', text: doFile }], [{ name: file, data: bytes }]);
+const reopened = readProjectZip(archive);
+assert.equal(reopened.scripts[0].text, doFile);
+assert.deepEqual(reopened.files.map(entry => entry.name), [file]);
+assert.equal(createHash('sha256').update(reopened.files[0].data).digest('hex'), sha256);
+const fresh = createConsoleSession();
+fresh.addFile(file, reopened.files[0].data);
+const rerun = fresh.run(reopened.scripts[0].text);
+assert.equal(rerun.rc, 0);
+assert.deepEqual(rerun.memory.modelAudit, result.memory.modelAudit);
 const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }).trim() !== '';
-console.log(JSON.stringify({ result: 'passed', engineCommit: commit, engineDirty: dirty, dataSha256: sha256, tolerance: '1e-9 relative with unit scale near zero', elapsedMs, checked }));
+console.log(JSON.stringify({ result: 'passed', engineCommit: commit, engineDirty: dirty, dataSha256: sha256, archiveBytes: archive.length, archiveReopen: 'same data SHA-256, do-file, and model audit after clean rerun', tolerance: '1e-9 relative with unit scale near zero', elapsedMs, checked }));
