@@ -1,0 +1,62 @@
+name: Validate site pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-site-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Read pinned Econometrics Kit commit
+        id: kit
+        run: node --input-type=module -e 'import fs from "node:fs"; fs.appendFileSync(process.env.GITHUB_OUTPUT, "commit=" + JSON.parse(fs.readFileSync("config/econometrics-kit.json")).commit + "\n")'
+      - uses: actions/checkout@v4
+        with:
+          repository: ihelfrich/econometrics-kit
+          ref: ${{ steps.kit.outputs.commit }}
+          path: .sources/econometrics-kit
+          persist-credentials: false
+      - name: Package the clean pinned application
+        working-directory: .sources/econometrics-kit
+        run: |
+          npm ci
+          npm run build
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          const allowed = new Set(["assets/js/legacy-vendor.js", "assets/js/site.js"]);
+          const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+          const unexpected = changed.filter(file => !allowed.has(file));
+          if (unexpected.length) throw new Error("Unexpected Econometrics Kit build changes: " + unexpected.join(", "));
+          NODE
+          git restore -- assets/js/legacy-vendor.js assets/js/site.js
+          node tools/package-site.mjs
+      - name: Install site dependencies
+        run: npm ci
+      - name: Build site and search index
+        run: |
+          npm run build:fast
+          npm run pagefind
+      - name: Check the candidate without deploying
+        run: |
+          npm run check:copy
+          npm run check:econometrics-kit
+          npm run check:causal-practice
+          npm run check:navigation
+          npm run check:tokens
+          npm run check:discovery
+          npm run check:analytics

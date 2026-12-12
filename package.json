@@ -42,6 +42,7 @@
     "check:econometrics-kit:live": "node scripts/check-econometrics-kit-live.mjs",
     "practice:pdf": "node scripts/causal-practice/render-pdfs.mjs",
     "practice:verify-live": "node scripts/causal-practice/check-live-console.mjs",
+    "practice:verify-numerics": "node scripts/causal-practice/check-medicaid-console-numerics.mjs",
     "practice:build-bad-controls": "node scripts/causal-practice/build-bad-controls-data.mjs",
     "practice:build-measurement-error": "node scripts/causal-practice/build-measurement-error-data.mjs",
     "practice:build-attrition": "node scripts/causal-practice/build-attrition-data.mjs",

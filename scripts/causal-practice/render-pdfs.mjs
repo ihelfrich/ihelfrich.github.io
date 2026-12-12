@@ -53,6 +53,8 @@ const pdfs = [
   ['/econometrics/practice/medicaid-did-key/', 'medicaid-expansion-key-v1.pdf'],
   ['/econometrics/practice/hope-small-clusters-handout/', 'hope-georgia-small-clusters-student-v1.pdf'],
   ['/econometrics/practice/hope-small-clusters-key/', 'hope-georgia-small-clusters-key-v1.pdf'],
+  ['/econometrics/practice/medicaid-heterogeneity-handout/', 'medicaid-baseline-heterogeneity-student-v1.pdf'],
+  ['/econometrics/practice/medicaid-heterogeneity-key/', 'medicaid-baseline-heterogeneity-key-v1.pdf'],
   ['/econometrics/practice/acs-wage-selection-handout/', 'acs-wage-selection-student-v1.pdf'],
   ['/econometrics/practice/acs-wage-selection-key/', 'acs-wage-selection-key-v1.pdf'],
   ['/econometrics/practice/corn-heat-handout/', 'acdc-corn-heat-student-v1.pdf'],

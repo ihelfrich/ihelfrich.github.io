@@ -2,6 +2,11 @@
 import { readFileSync } from "node:fs";
 import { homePageList } from "../lib/home-page-list.mjs";
 const snapshot = JSON.parse(readFileSync("public/field.json", "utf8"));
+// The graph omits its own node, but the full directory must link to it.
+const directoryNodes = [
+  ...snapshot.nodes,
+  { id: "/field/", label: "Site map", topics: ["profile"] },
+];
 import Base from "../layouts/Base.astro";
 import "../styles/field-map.css";
 import { portrait } from "../data/homepage-studio.mjs";
@@ -78,7 +83,7 @@ const fallback = [...PRIMARY, ...RECORDS, ...SECONDARY_PAGES, CONTACT, BOOK];
     <h2 id="directory-title">All pages</h2>
     <label>Find a page by title or address <input id="directory-search" type="search" autocomplete="off" /></label>
     <output id="directory-count" aria-live="polite"></output>
-    <details open data-field-skip data-directory-list set:html={homePageList(snapshot.nodes)}></details>
+    <details open data-field-skip data-directory-list set:html={homePageList(directoryNodes)}></details>
   </section>
 </Base>
 <script>
