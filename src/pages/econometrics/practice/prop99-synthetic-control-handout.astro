@@ -8,7 +8,7 @@ import '../../../styles/causal-practice.css';
   <h1>Build California’s counterfactual from other states</h1>
   <p class="ea-lead">Use the interactive exercise and a real 39-state annual panel to study California’s Proposition 99 tobacco-control program. Keep the policy question, constructed counterfactual, and inference claim separate as you work.</p>
   <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 1,209 state-years</span><span>Time: 35–50 minutes</span></div>
-  <p class="smallprint">Open the <a href="/econometrics/practice/prop99-synthetic-control/">interactive set</a>, then load the panel and do-file in <a href="/learn/stata/Console/">browser Stata</a>. The manifest records source, variable definitions, checksums, and limitations. The online exercise starts with the five weights published in Table 2 of Abadie, Diamond, and Hainmueller (2010); it does not re-estimate their optimization.</p>
+  <p class="smallprint">Open the <a href="/econometrics/practice/prop99-synthetic-control/">interactive set</a>, then load the panel and do-file in <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. The manifest records source, variable definitions, checksums, and limitations. The online exercise starts with the five weights published in Table 2 of Abadie, Diamond, and Hainmueller (2010); it does not re-estimate their optimization.</p>
 
   <h2>1. Define the case and estimand</h2>
   <ol>
@@ -25,7 +25,7 @@ import '../../../styles/causal-practice.css';
     <li>Why must donor weights be nonnegative and sum to one?</li>
     <li>Write the optimization problem that chooses donor weights to match pre-treatment predictors, using a nonnegative weight vector whose elements sum to one.</li>
     <li>What role does the predictor-weight matrix V play? Why is selecting V a substantive part of the synthetic-control design?</li>
-    <li>Use the five published weights to calculate the synthetic outcome in a year of your choice from the Stata output. Show each weighted term.</li>
+    <li>Use the five published weights to calculate the synthetic outcome in a year of your choice from the statistical package output. Show each weighted term.</li>
   </ol><div class="answer-space tall"></div>
 
   <h2>3. Read the fit before reading the effect</h2>
@@ -57,8 +57,8 @@ import '../../../styles/causal-practice.css';
   </ol><div class="answer-space tall"></div>
 
   <h2>6. Reproduce the published-weight calculation</h2>
-  <p>Load the CSV and do-file in browser Stata or local Stata. Confirm there are 1,209 observations, then inspect the California and synthetic series. The default program uses the reported five weights, forms the weighted outcome for every state-year, and keeps California’s annual rows for the gap summaries.</p>
-  <p>Download the <a href="/data/causal-practice/smoking-prop99-v1.csv">CSV</a>, <a href="/data/causal-practice/smoking-prop99-v1.json">manifest</a>, <a href="/data/causal-practice/smoking-prop99-v1.do">Stata do-file</a>, or <a href="/data/causal-practice/smoking-prop99-student-v1.pdf">worksheet PDF</a>.</p>
+  <p>Load the CSV and do-file in Econometrics Kit command workspace or local statistical package. Confirm there are 1,209 observations, then inspect the California and synthetic series. The default program uses the reported five weights, forms the weighted outcome for every state-year, and keeps California’s annual rows for the gap summaries.</p>
+  <p>Download the <a href="/data/causal-practice/smoking-prop99-v1.csv">CSV</a>, <a href="/data/causal-practice/smoking-prop99-v1.json">manifest</a>, <a href="/data/causal-practice/smoking-prop99-v1.do">analysis script</a>, or <a href="/data/causal-practice/smoking-prop99-student-v1.pdf">worksheet PDF</a>.</p>
   <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/econometrics/practice/prop99-synthetic-control/">Interactive set</a></p>
 </article>
 </Econometrics>

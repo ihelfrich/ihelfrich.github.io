@@ -10,7 +10,7 @@ import '../../../styles/causal-practice.css';
     <div class="ea-actions">
       <a class="ea-button secondary" href="/econometrics/practice/bdm-inference-handout/">Student worksheet</a>
       <a class="ea-button secondary" href="/econometrics/practice/bdm-inference-key/">Worked key</a>
-      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+      <a class="ea-button" href="/learn/econometrics-kit/Console/">Open Econometrics Kit command workspace ↗</a>
     </div>
     <p><a href="/data/causal-practice/bdm-cps-state-year-v1.csv" download>Download the 1,050-row panel</a> · <a href="/data/causal-practice/bdm-cps-state-year-v1.json">Data manifest and codebook</a></p>
   </header>
@@ -45,9 +45,9 @@ import '../../../styles/causal-practice.css';
           </label>
           <div class="ea-actions">
             <button class="ea-button secondary" type="button" data-bdm-new-law>Draw another assignment</button>
-            <button class="ea-button" type="button" data-bdm-console>Load this sample and do-file in browser Stata ↗</button>
+            <button class="ea-button" type="button" data-bdm-console>Load this sample and do-file in Econometrics Kit command workspace ↗</button>
             <button class="ea-button secondary" type="button" data-bdm-download-csv>Download assigned CSV</button>
-            <button class="ea-button secondary" type="button" data-bdm-download-do>Download Stata do-file</button>
+            <button class="ea-button secondary" type="button" data-bdm-download-do>Download analysis script</button>
           </div>
         </div>
         <p class="ea-small" data-bdm-status role="status"></p>
@@ -69,7 +69,7 @@ import '../../../styles/causal-practice.css';
           <p class="ea-small">A rejection frequency in this fixed-outcome randomization exercise is not a universal test-size guarantee. It depends on this outcome panel, the assignment mechanism, the test statistic, and the number of simulated assignments.</p>
         </div>
         <details>
-          <summary>What the browser Stata commands estimate</summary>
+          <summary>What the Econometrics Kit command workspace commands estimate</summary>
           <p>The data sent to the Console add the current <code>law_post</code> assignment to the hosted panel. The do-file runs the same fixed-effects model three times, changing only the variance estimator.</p>
           <pre><code>areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state)
 areg age_adjusted_log_weekly_earnings law_post i.year, absorb(state) vce(robust)

@@ -186,7 +186,7 @@ if (root) {
       const ciHigh = fit.hotChange + 1.96 * fit.hotChangeSe;
       q('[data-acdc-interpretation]').textContent = `The estimated change in the high-heat slope is ${fmt(fit.hotChange)} bushels per acre per exposure day; its approximate 95% CR0 interval is [${fmt(ciLow)}, ${fmt(ciHigh)}]. The interval ${ciLow <= 0 && ciHigh >= 0 ? 'includes zero' : 'does not include zero'} in this sample. That describes a difference between periods; it does not isolate farmer adaptation.`;
       q('[data-acdc-model-note]').textContent = countyEffects
-        ? 'County and year fixed effects use within-county changes net of shocks common to each year. Standard errors use state clusters and an uncorrected CR0 sandwich in this browser display; the Stata Console supplies its finite-sample adjustment.'
+        ? 'County and year fixed effects use within-county changes net of shocks common to each year. Standard errors use state clusters and an uncorrected CR0 sandwich in this browser display; the statistical package Console supplies its finite-sample adjustment.'
         : 'This version keeps year effects but omits county effects, so permanent differences between corn counties also contribute. Compare it with the within-county estimate; the change shows why a pooled association answers a different question.';
       q('[data-acdc-error]').textContent = '';
       chart(rows, threshold);
@@ -203,7 +203,7 @@ if (root) {
       doName: 'acdc-corn-heat-current.do', doFile: doFileFor(threshold, countyEffects),
       parameters: { heatThresholdC: threshold, countyFixedEffects: countyEffects, latePeriodStart: 1998 },
     }));
-    location.href = '/learn/stata/Console/?practice=acdc-corn-heat';
+    location.href = '/learn/econometrics-kit/Console/?practice=acdc-corn-heat';
   };
   q('[data-acdc-threshold]').addEventListener('change', render);
   q('[data-acdc-county-fe]').addEventListener('change', render);

@@ -28,11 +28,11 @@ and repeat until the file stops changing.
 - Topics: add the route to `OVERRIDES` in `src/data/field-topics.mjs`. The first topic is the primary
   one and sets the page's color when a topic is selected. Until then the page gets a provisional tag from
   keyword rules, and the build prints it.
-- Sections tagged as a whole are in `SECTION_TOPICS` in the same file: the three course texts, STATAverse
+- Sections tagged as a whole are in `SECTION_TOPICS` in the same file: the three course texts, Econometrics Kit
   and *The View from Somewhere*. Their pages need no entry of their own and are not provisional.
 - Short label: add the route to `LABELS` in the same file. Labels must be unique and 40 characters or fewer.
-- The keys of `OVERRIDES` and `LABELS` are lowercase routes. STATAverse's routes have capitals
-  (`/learn/stata/Labs/IV/`), so its pages take the section's topic, Teaching, and are labeled with their
+- The keys of `OVERRIDES` and `LABELS` are lowercase routes. Econometrics Kit's routes have capitals
+  (`/learn/econometrics-kit/Labs/IV/`), so its pages take the section's topic, Teaching, and are labeled with their
   own titles.
 - Guided routes (Hiring committee, Student, Collaborator, Industry and policy): edit `ROUTES` in the same
   file. The build fails if a route lists a page that does not exist.

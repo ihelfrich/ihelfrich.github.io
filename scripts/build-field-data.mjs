@@ -5,7 +5,7 @@
 //   --public also refreshes public/field.json, the copy the deployed site serves
 //   --skip leaves out sitemap pages whose route matches, e.g. --skip '^/section/.+' while a section is not ready for the map
 import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
-import { catalogs, catalogPages, routeFile } from "./lib/stata-directory.mjs";
+import { catalogs, catalogPages, routeFile } from "./lib/econometrics-kit-directory.mjs";
 import path from "node:path";
 import { load as parseYaml } from "js-yaml";
 import { ROUTES, isProvisional, labelFor, topicsFor, typeFor } from "../src/data/field-topics.mjs";
@@ -27,7 +27,7 @@ const decode = (text) => text
   .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, " ");
 
 const normalise = (href) => {
-  if (href.startsWith("/learn/stata/") && href.includes(".html?id=")) return href.split("#")[0];
+  if (href.startsWith("/learn/econometrics-kit/") && href.includes(".html?id=")) return href.split("#")[0];
   const clean = href.split("#")[0].split("?")[0].replace(/\/index\.html$/, "/");
   if (!clean.startsWith("/") || clean.startsWith("//")) return null;
   return clean.endsWith("/") || clean.endsWith(".html") ? clean : `${clean}/`;
@@ -51,7 +51,7 @@ export function withoutSkipped(html) {
 export function extractPage(html) {
   const title = decode((html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").trim())
     .replace(/\s*[|·]\s*Ian Helfrich.*$/, "");
-  // \s+ rather than a space: STATAverse writes this tag with one attribute per line.
+  // \s+ rather than a space: Econometrics Kit writes this tag with one attribute per line.
   const description = decode(html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? "");
   const main = withoutSkipped(html.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? html);
   const hrefs = [...main.matchAll(/href="([^"]+)"/g)].map(([, href]) => normalise(decode(href))).filter(Boolean);
@@ -97,7 +97,7 @@ export async function buildField({ skip = null } = {}) {
   const pages = new Map();
   const entries = new Map();
   for (const catalog of catalogs) {
-    const json = await readFile(path.join(dist,"learn/stata",catalog.file),"utf8");
+    const json = await readFile(path.join(dist,"learn/econometrics-kit",catalog.file),"utf8");
     for (const e of catalogPages(catalog,JSON.parse(json))) entries.set(e.route,e);
   }
   for (const route of routes) {
@@ -151,7 +151,7 @@ export async function buildField({ skip = null } = {}) {
   const isolated = nodes.filter((_, i) => !linked.has(i)).map((node) => node.id);
 
   // Pages whose topics come from the keyword rules rather than a hand-set entry. They still appear on the map.
-  // The course texts, STATAverse and the textbook are tagged as sections in field-topics.mjs, so they are not provisional.
+  // The course texts, Econometrics Kit and the textbook are tagged as sections in field-topics.mjs, so they are not provisional.
   const provisional = nodes.filter((node) => isProvisional(node.id)).map((node) => node.id);
 
   // Rest-state positions for the home-page map, precomputed so the browser only scales them.

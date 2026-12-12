@@ -21,7 +21,7 @@ test('classical measurement error attenuates OLS while an independent second mea
   assert.equal(s.firstStageTarget, 0.5);
   assert.ok(Math.abs(s.ols.estimate - 1) < 0.12);
   assert.ok(Math.abs(s.iv.estimate - 2) < 0.2);
-  assert.ok(Math.abs(s.iv.se - 0.145281) < 0.00001, '2SLS robust SE matches browser Stata output');
+  assert.ok(Math.abs(s.iv.se - 0.145281) < 0.00001, '2SLS robust SE matches Econometrics Kit command workspace output');
   assert.ok(s.iv.firstStageF > 100);
   assert.ok(s.ols.se > 0 && s.iv.se > 0);
   const noisy = { ...p, variance: 20 };
@@ -39,7 +39,7 @@ test('correlated measurement errors violate exclusion and change the IV target',
   assert.ok(Math.abs(s.iv.estimate - 1) < 0.15);
 });
 
-test('Stata code uses actual 2SLS and reports the first stage separately', () => {
+test('statistical package code uses actual 2SLS and reports the first stage separately', () => {
   const code = stataDoFile();
   assert.match(code, /regress outcome measurement1, vce\(robust\)/);
   assert.match(code, /regress measurement1 measurement2, vce\(robust\)/);

@@ -14,7 +14,7 @@ import Econometrics from '../../../layouts/Econometrics.astro';
   <h2>2. Four means, differences, and conventional inference</h2>
   <table><thead><tr><th>Group</th><th>Pre mean</th><th>Post mean</th><th>Change</th></tr></thead><tbody><tr><td>Comparison</td><td>49.917</td><td>51.016</td><td>1.099</td></tr><tr><td>Treated</td><td>47.460</td><td>49.234</td><td>1.774</td></tr><tr><td>Difference in changes</td><td></td><td></td><td>0.675</td></tr></tbody></table>
   <p>The calculation is (49.234 − 47.460) − (51.016 − 49.917) = 1.774 − 1.099 = 0.675. The generated file has 480 rows: 240 counties in 40 states, with 16 treated states and two periods per county.</p>
-  <p>The supplied browser Stata do-file estimates the same interaction coefficient and clusters by state. In the default sample the coefficient is approximately 0.6745, the CR1 standard error is approximately 0.1461, the reference degrees of freedom are 39, and the two-sided p-value is approximately 0.00004. The usual t-based 95% interval is approximately [0.3789, 0.9701]. Small differences in the last displayed digit can come from the Console’s rounding.</p>
+  <p>The supplied Econometrics Kit command workspace do-file estimates the same interaction coefficient and clusters by state. In the default sample the coefficient is approximately 0.6745, the CR1 standard error is approximately 0.1461, the reference degrees of freedom are 39, and the two-sided p-value is approximately 0.00004. The usual t-based 95% interval is approximately [0.3789, 0.9701]. Small differences in the last displayed digit can come from the Console’s rounding.</p>
 
   <h2>3. Bias bound and tipping point</h2>
   <p>The untreated counterfactual for the treated group has a realized post-minus-pre change that is about 0.3245 outcome points larger than the comparison group’s untreated change. Therefore the observed DiD estimate is about the known treatment effect 0.35 plus that realized trend gap: 0.6745 ≈ 0.35 + 0.3245. The graph reveals this counterfactual only because the data are synthetic.</p>
@@ -34,7 +34,7 @@ Zero tipping point: max(0, |estimate| − t(0.975, 39) × clustered SE)</code></
 
   <h2>References and files</h2>
   <p>Rambachan, Ashesh, and Jonathan Roth. 2023. “A More Credible Approach to Parallel Trends.” <em>Review of Economic Studies</em> 90(5): 2555–2591. <a href="https://doi.org/10.1093/restud/rdad018">doi:10.1093/restud/rdad018</a>. Benzarti, Youssef, and Dorian Carloni. 2019. “Who Really Benefits from Consumption Tax Cuts? Evidence from a Large VAT Reform in France.” <em>American Economic Journal: Economic Policy</em> 11(1): 38–63. <a href="https://doi.org/10.1257/pol.20170504">doi:10.1257/pol.20170504</a>.</p>
-  <p><a href="/data/causal-practice/did-sensitivity-v1.csv">CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">manifest</a> · <a href="/data/causal-practice/did-sensitivity-v1.do">Stata do-file</a>.</p>
+  <p><a href="/data/causal-practice/did-sensitivity-v1.csv">CSV</a> · <a href="/data/causal-practice/did-sensitivity-v1.json">manifest</a> · <a href="/data/causal-practice/did-sensitivity-v1.do">analysis script</a>.</p>
 </article>
 <style>
   @media print {

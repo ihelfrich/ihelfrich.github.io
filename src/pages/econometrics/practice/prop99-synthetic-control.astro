@@ -4,7 +4,7 @@ import '../../../styles/causal-practice.css';
 ---
 <Econometrics title="Synthetic control · California Proposition 99" description="Explore the published synthetic California cigarette-sales comparison, donor weights, pre-treatment fit, and the limits of in-space placebo inference." section="practice">
   <header class="ea-shell ea-page-intro">
-    <p class="ea-kicker">15 / Real-data case study · synthetic control · browser Stata</p>
+    <p class="ea-kicker">15 / Real-data case study · synthetic control · Econometrics Kit command workspace</p>
     <h1>Build California’s counterfactual from other states</h1>
     <p class="ea-lead">California’s Proposition 99 tobacco-control program took effect in 1989. Abadie, Diamond, and Hainmueller construct a weighted comparison from other states, chosen to resemble California before the policy. See what the published weights imply, then change them and watch the fit and post-policy gap move.</p>
     <p><a href="https://doi.org/10.1198/jasa.2009.ap08746">Abadie, Diamond, and Hainmueller (2010), original article</a> · <a href="https://cran.r-project.org/web/packages/tidysynth/refman/tidysynth.html">tidysynth data documentation</a> · about 35 minutes</p>
@@ -46,10 +46,10 @@ import '../../../styles/causal-practice.css';
           <div>Post / pre MSPE<strong data-prop99-mspe-ratio>…</strong><span>California’s published-weight fit</span></div>
         </div>
         <p data-prop99-feedback class="ea-ovb-feedback" role="status">Loading the source data and published donor weights.</p>
-        <div class="ea-lab-foot"><p><b>Inference boundary:</b> the article reports a post/pre MSPE ratio of about 130 and an in-space placebo rank of 1 out of 39 (p = 1/39 = 0.026). That figure comes from the paper’s repeated synthetic-control estimation for California and each donor. This interactive reports the paper’s result; it does not recompute those 39 optimizations.</p><button class="ea-button" data-prop99-console>Load the real panel and current weights in browser Stata ↗</button></div>
+        <div class="ea-lab-foot"><p><b>Inference boundary:</b> the article reports a post/pre MSPE ratio of about 130 and an in-space placebo rank of 1 out of 39 (p = 1/39 = 0.026). That figure comes from the paper’s repeated synthetic-control estimation for California and each donor. This interactive reports the paper’s result; it does not recompute those 39 optimizations.</p><button class="ea-button" data-prop99-console>Load the real panel and current weights in Econometrics Kit command workspace ↗</button></div>
         <p class="prop99-data-status" role="status" data-prop99-status>Preparing the data…</p>
         <div class="ea-actions"><button class="ea-button secondary" data-prop99-download-do>Download do-file for current weights</button><a class="ea-button secondary" href="/data/causal-practice/smoking-prop99-v1.csv" download>Download CSV</a><a class="ea-button secondary" data-prop99-manifest href="/data/causal-practice/smoking-prop99-v1.json">Data manifest</a></div>
-        <details><summary>Data provenance, missingness, and reproducible Stata commands</summary>
+        <details><summary>Data provenance, missingness, and reproducible analysis commands</summary>
           <p>The 1,209-row panel is the <code>smoking</code> dataset distributed with <code>tidysynth</code> 0.2.1 and documented as originating from the MIT data file. It contains California and 38 control states for 1970–2000. Cigarette sales are complete; missing income, beer, and age-share covariates are retained as missing. The manifest records the source archive checksum, normalized file checksum, extraction script, variables, and license boundary.</p>
           <p>The main plot uses the five state weights published in Table 2: Colorado 0.164, Connecticut 0.069, Montana 0.199, Nevada 0.234, and Utah 0.334. All other donor weights are zero. Because these weights are printed to three decimals, re-computed outcomes can differ slightly from the paper’s rounded graph and table.</p>
           <pre>import delimited using "smoking-prop99-v1.csv", clear stringcols(1) asdouble
@@ -64,7 +64,7 @@ bysort year: egen double synthetic_cigsale = total(weighted_sales)
 generate double ca_sales = cigsale if state == "California"
 bysort year: egen double california = max(ca_sales)
 generate double gap = california - synthetic_cigsale</pre>
-          <p><a href="/data/causal-practice/smoking-prop99-v1.do" download>Download the published-weight Stata do-file</a> · <a href="/data/causal-practice/build-prop99-data.R" download>Download the extraction script</a> · <a href="/data/causal-practice/smoking-prop99-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/smoking-prop99-key-v1.pdf" download>Instructor key PDF</a></p>
+          <p><a href="/data/causal-practice/smoking-prop99-v1.do" download>Download the published-weight analysis script</a> · <a href="/data/causal-practice/build-prop99-data.R" download>Download the extraction script</a> · <a href="/data/causal-practice/smoking-prop99-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/smoking-prop99-key-v1.pdf" download>Instructor key PDF</a></p>
         </details>
       </section>
 

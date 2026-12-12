@@ -8,7 +8,7 @@ import '../../../styles/causal-practice.css';
   <h1>Student worksheet: serial correlation in DiD</h1>
   <p class="ea-lead">A difference-in-differences coefficient can look precise when the data contain far fewer independent policy assignments than rows. Use a real state-year CPS panel to examine that gap.</p>
   <div class="worksheet-meta"><span>Level: undergraduate to PhD</span><span>Data: 50 states × 21 years</span><span>Time: 35–50 minutes</span></div>
-  <p class="smallprint">Download the <a href="/data/causal-practice/bdm-cps-state-year-v1.csv">state-year panel</a> and <a href="/data/causal-practice/bdm-cps-state-year-v1.json">manifest</a>. Open the <a href="/econometrics/practice/bdm-inference/">interactive set</a> to create a placebo assignment and send it with the commands to <a href="/learn/stata/Console/">browser Stata</a>. The policy assignment is hypothetical; it did not generate the observed CPS outcomes.</p>
+  <p class="smallprint">Download the <a href="/data/causal-practice/bdm-cps-state-year-v1.csv">state-year panel</a> and <a href="/data/causal-practice/bdm-cps-state-year-v1.json">manifest</a>. Open the <a href="/econometrics/practice/bdm-inference/">interactive set</a> to create a placebo assignment and send it with the commands to <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. The policy assignment is hypothetical; it did not generate the observed CPS outcomes.</p>
 
   <h2>Model and target</h2>
   <pre><code>y_st = α_s + λ_t + β (treated_s × post_t) + ε_st</code></pre>

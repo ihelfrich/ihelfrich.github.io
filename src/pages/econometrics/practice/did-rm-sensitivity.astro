@@ -61,7 +61,7 @@ import '../../../styles/did-rm-sensitivity.css';
         <figure class="ea-figure ea-drm-interval-figure"><div data-drm-intervals></div><figcaption>Zero is the no-effect value; the green line is the known treatment effect. The blue interval assumes exact parallel trends, the gold interval is the plug-in identified set, and the rust interval also allows for sampling uncertainty.</figcaption></figure>
         <p class="ea-ds-calibration" data-drm-calibration role="status"></p>
         <p class="ea-ovb-feedback" data-drm-feedback role="status"></p>
-        <div class="ea-lab-foot"><button class="ea-button" type="button" data-drm-console>Open current event-study sample in browser Stata ↗</button></div>
+        <div class="ea-lab-foot"><button class="ea-button" type="button" data-drm-console>Open current event-study sample in Econometrics Kit command workspace ↗</button></div>
         <details>
           <summary>Data, assumptions, and commands</summary>
           <p>The hosted file contains 480 changes: two event-period changes for each of 240 synthetic counties in 48 synthetic states; 20 states are assigned treatment. Each change is measured relative to the omitted event-time-0 outcome. The do-file fits the two event-study coefficients in a single state-clustered regression and uses <code>lincom</code> for the post coefficient.</p>
@@ -71,7 +71,7 @@ isid county_id post
 assert treated_post == treated * post
 regress change_y treated post treated_post, vce(cluster state_id)
 lincom treated + treated_post</code></pre>
-          <p><a href="/data/causal-practice/did-rm-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/did-rm-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-rm-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
+          <p><a href="/data/causal-practice/did-rm-sensitivity-v1.csv" download>CSV</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/did-rm-sensitivity-v1.do" download>analysis script</a> · <a href="/data/causal-practice/did-rm-sensitivity-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/did-rm-sensitivity-key-v1.pdf" download>Worked key PDF</a></p>
         </details>
       </section>
 

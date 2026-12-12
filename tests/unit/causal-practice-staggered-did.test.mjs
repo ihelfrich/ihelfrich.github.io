@@ -71,7 +71,7 @@ test('invalid heterogeneity and panel sizes fail loudly',()=>{
   assert.throws(()=>generateStaggeredDidData({unitsPerCluster:9}),RangeError);
 });
 
-test('Stata handoff uses cluster-aware TWFE and documents omitted event time',()=>{
+test('statistical package handoff uses cluster-aware TWFE and documents omitted event time',()=>{
   const doFile=staggeredDidDoFile();
   assert.doesNotMatch(doFile,/didregress/);
   assert.equal((doFile.match(/areg outcome treated/g)||[]).length,1);

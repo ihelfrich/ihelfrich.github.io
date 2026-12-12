@@ -58,7 +58,7 @@ test('complete randomization enumerates each allocation once at the cluster leve
   assert.equal(drawClusterAssignment(clusters, 3, 1).length, 3);
 });
 
-test('Stata estimator uses the same point estimate and cluster count as the row-level design', () => {
+test('statistical package estimator uses the same point estimate and cluster count as the row-level design', () => {
   const fit = fitSmallClusterRegression(rows, treated);
   assert.equal(fit.observations, 160);
   assert.equal(fit.clusters, 8);

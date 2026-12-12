@@ -6,9 +6,9 @@ import { labs } from "../../src/lib/flubber-labs/index.mjs";
 import { doFile } from "../../src/lib/flubber-labs/stata.mjs";
 import { makeRng } from "../../src/lib/flubber-labs/core.mjs";
 
-test("the packaged STATAverse worker executes each room at default and extreme settings", async () => {
+test("the packaged Econometrics Kit worker executes each room at default and extreme settings", async () => {
   const worker = readFileSync(
-    "public/learn/stata/assets/js/console-worker.js",
+    "public/learn/econometrics-kit/assets/js/console-worker.js",
     "utf8",
   );
   let finish;

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# Independent base-R point-estimate check for the browser Stata exercise.
+# Independent base-R point-estimate check for the Econometrics Kit exercise.
 args <- commandArgs(trailingOnly = TRUE)
 data_path <- if (length(args)) args[[1]] else "public/data/causal-practice/acs-wage-selection-v1.csv"
 d <- read.csv(data_path)

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import {
   integrateHtml,
   validatePackage,
-} from "../../scripts/prepare-stataverse.mjs";
+} from "../../scripts/prepare-econometrics-kit.mjs";
 import {
   PRIMARY,
   BOOK,
@@ -16,9 +16,9 @@ import {
   withSlash,
 } from "../../src/data/navigation.mjs";
 import { ROUTES } from "../../src/data/field-topics.mjs";
-const release = JSON.parse(await fs.readFile("config/stataverse.json", "utf8"));
+const release = JSON.parse(await fs.readFile("config/econometrics-kit.json", "utf8"));
 async function fixture(run) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "stata-site-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "econometrics-kit-site-"));
   const files = [];
   for (const name of [
     "index.html",
@@ -62,29 +62,29 @@ test("integrated pages preserve the skip link, local assets and query/hash route
   );
   assert.match(
     html,
-    /canonical" href="https:\/\/ihelfrich.github.io\/learn\/stata\/Labs\/Data\//,
+    /canonical" href="https:\/\/ihelfrich.github.io\/learn\/econometrics-kit\/Labs\/Data\//,
   );
-  assert.match(html, /href="\/learn\/stata\/Learn\/#regression"/);
+  assert.match(html, /href="\/learn\/econometrics-kit\/Learn\/#regression"/);
   assert.match(
     html,
-    /href="\/learn\/stata\/ScriptLibrary\/script.html\?id=regress&amp;x=1"/,
+    /href="\/learn\/econometrics-kit\/ScriptLibrary\/script.html\?id=regress&amp;x=1"/,
   );
   assert.match(html, /src="\.\.\/\.\.\/assets\/x.svg"/);
   for (const item of [...PRIMARY, BOOK, CONTACT])
     assert.ok(html.includes(`href="${withSlash(item.href)}"`));
   assert.doesNotMatch(html, /<iframe|<script/);
 });
-test("STATAverse belongs to global discovery and the student route", async () => {
-  assert.ok(GO_RECORDS.some((r) => r.href === "/learn/stata"));
-  assert.ok(ROUTES.Student.steps.some(([r]) => r === "/learn/stata/"));
+test("Econometrics Kit belongs to global discovery and the student route", async () => {
+  assert.ok(GO_RECORDS.some((r) => r.href === "/learn/econometrics-kit"));
+  assert.ok(ROUTES.Student.steps.some(([r]) => r === "/learn/econometrics-kit/"));
   for (const file of [
     "src/pages/teaching/index.astro",
     "src/pages/lab.astro",
-    "src/content/teaching/stataverse.md",
-    "src/content/projects/stataverse.md",
+    "src/content/teaching/econometrics-kit.md",
+    "src/content/projects/econometrics-kit.md",
   ])
     assert.ok(
-      (await fs.readFile(file, "utf8")).includes("/learn/stata/"),
+      (await fs.readFile(file, "utf8")).includes("/learn/econometrics-kit/"),
       file,
     );
 });
@@ -150,9 +150,9 @@ test("the CI source pin is emitted as one complete GitHub output line", async ()
     await fs.readFile(".github/workflows/deploy.yml", "utf8"),
   );
   const command = workflow.jobs.build.steps.find(
-    (step) => step.id === "stata",
+    (step) => step.id === "econometrics-kit",
   ).run;
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "stata-pin-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "econometrics-kit-pin-"));
   try {
     const output = path.join(dir, "output");
     execFileSync("/bin/sh", ["-c", command], {

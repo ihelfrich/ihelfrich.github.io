@@ -1,10 +1,10 @@
-// After a deploy: is the public site serving the STATAverse commit that
-// config/stataverse.json pins? It compares the live release file's commit
+// After a deploy: is the public site serving the Econometrics Kit commit that
+// config/econometrics-kit.json pins? It compares the live release file's commit
 // with the pin, and the live Console's ?v= stamp with the stamp in that
 // commit's Console/index.html. The CDN can serve the previous release for a
 // few minutes, so a mismatch is retried before it is reported.
 //
-//   node scripts/check-stataverse-live.mjs [--tries 10] [--wait 30]
+//   node scripts/check-econometrics-kit-live.mjs [--tries 10] [--wait 30]
 //
 // Exit 0 when both match, 1 when they still differ after the last try, 2
 // when a page could not be read at all.
@@ -19,7 +19,7 @@ const tries = argument("--tries", 10),
   wait = argument("--wait", 30);
 
 const pin = JSON.parse(
-  await fs.readFile(new URL("../config/stataverse.json", import.meta.url)),
+  await fs.readFile(new URL("../config/econometrics-kit.json", import.meta.url)),
 );
 const base = pin.base.replace(/\/$/, "");
 const stampOf = (html) => /console\.js\?v=([a-z0-9]+)/.exec(html)?.[1] ?? null;
@@ -64,13 +64,13 @@ for (let attempt = 1; attempt <= tries; attempt++) {
     `try ${attempt}: release ${release.commit?.slice(0, 7)} (pin ${pin.commit.slice(0, 7)}) ${commitOk ? "ok" : "differs"}; Console stamp ${stamp} (expected ${expectedStamp}) ${stampOk ? "ok" : "differs"}`,
   );
   if (commitOk && stampOk) {
-    console.log("The live site serves the pinned STATAverse release.");
+    console.log("The live site serves the pinned Econometrics Kit release.");
     process.exit(0);
   }
   if (attempt < tries)
     await new Promise((resolve) => setTimeout(resolve, wait * 1000));
 }
 console.error(
-  `After ${tries} tries the live site does not serve the pinned STATAverse release.`,
+  `After ${tries} tries the live site does not serve the pinned Econometrics Kit release.`,
 );
 process.exit(1);

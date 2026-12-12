@@ -20,7 +20,7 @@ export function setupNotebook(current) {
       stop();
       stateKey = key;
       source = "";
-      el("stata-output").textContent = "";
+      el("econometrics-kit-output").textContent = "";
     }
     if (el("math").open) {
       const note = notebook(room, values);
@@ -32,18 +32,18 @@ export function setupNotebook(current) {
         .map(([label, value]) => label + " = " + value)
         .join(" · ");
     }
-    if (el("stata").open && !source) {
+    if (el("econometrics-kit").open && !source) {
       source = doFile(room, values, seed, result);
       el("do-file").textContent = source;
     }
   };
   el("math").ontoggle = render;
-  el("stata").ontoggle = render;
+  el("econometrics-kit").ontoggle = render;
   el("run").onclick = () => {
     render();
     stop();
-    const output = el("stata-output");
-    output.textContent = "Starting the STATAverse interpreter…";
+    const output = el("econometrics-kit-output");
+    output.textContent = "Starting the Econometrics Kit interpreter…";
     el("run").disabled = true;
     el("stop").hidden = false;
     const done = (msg) => {
@@ -51,7 +51,7 @@ export function setupNotebook(current) {
       stop();
     };
     try {
-      const active = new Worker("/learn/stata/assets/js/console-worker.js");
+      const active = new Worker("/learn/econometrics-kit/assets/js/console-worker.js");
       worker = active;
       active.onerror = () => { if (worker === active) done("The interpreter could not load. Try again or save the do-file."); };
       active.onmessage = ({ data }) => {
@@ -71,13 +71,13 @@ export function setupNotebook(current) {
       };
     } catch {
       done(
-        "The interpreter could not start. Save the do-file to run it in Stata.",
+        "The interpreter could not start. Save the do-file to run it in statistical package.",
       );
     }
   };
   el("stop").onclick = () => {
     stop();
-    el("stata-output").textContent = "Run stopped.";
+    el("econometrics-kit-output").textContent = "Run stopped.";
   };
   el("download").onclick = () => {
     render();
@@ -101,9 +101,9 @@ export function setupNotebook(current) {
         "flubber.console.transfer",
         JSON.stringify({ query: query.toString(), source }),
       );
-      location.assign("/learn/stata/Console/?" + query);
+      location.assign("/learn/econometrics-kit/Console/?" + query);
     } catch {
-      el("stata-output").textContent =
+      el("econometrics-kit-output").textContent =
         "This browser blocked the transfer. Save the do-file and open it in the Console.";
     }
   };

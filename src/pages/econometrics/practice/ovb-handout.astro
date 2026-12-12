@@ -38,8 +38,8 @@ const sy = y => 190 - (y-yMin)/(yMax-yMin)*160;
       <li>In words, what quantity should the training coefficient represent if the regression controls for ability and the equations above are correct?<div class="answer-space"></div></li>
       <li>Before estimating, predict whether omitting ability makes the training slope too high, too low, or unchanged. Explain using both ability's effect on output and its relationship with training.<div class="answer-space tall"></div></li>
     </ol>
-    <h2>2. Estimate in Stata</h2>
-    <p>Open <a href="/learn/stata/Console/">browser STATAverse</a>, add the CSV in its Data panel, then run:</p>
+    <h2>2. Estimate in statistical package</h2>
+    <p>Open <a href="/learn/econometrics-kit/Console/">browser Econometrics Kit</a>, add the CSV in its Data panel, then run:</p>
     <pre><code>regress outcome treatment
 regress outcome treatment ability</code></pre>
     <p>Record the training coefficient and standard error for each model.</p>

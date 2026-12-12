@@ -6,12 +6,12 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "predev": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/prepare-stataverse.mjs",
-    "prebuild": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/econ-practice/audit-bank.mjs && node scripts/prepare-stataverse.mjs",
-    "prebuild:fast": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/econ-practice/audit-bank.mjs && node scripts/prepare-stataverse.mjs",
+    "predev": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/prepare-econometrics-kit.mjs",
+    "prebuild": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/econ-practice/audit-bank.mjs && node scripts/prepare-econometrics-kit.mjs",
+    "prebuild:fast": "node scripts/copy-cesium.mjs && node scripts/copy-web-ifc.mjs && node scripts/econ-practice/audit-bank.mjs && node scripts/prepare-econometrics-kit.mjs",
     "dev": "astro dev",
     "build": "npm run check:copy && npm run build:fast && npm run field-data && npm run fetch-spokes && npm run pagefind && npm run clean-spokes && npm run check:discovery && npm run check:analytics && node scripts/check-pages-size.mjs",
-    "build:fast": "astro build && node scripts/compress-city-tiles.mjs",
+    "build:fast": "astro build && node scripts/check-econometrics-kit-copy.mjs && node scripts/compress-city-tiles.mjs && node scripts/check-econometrics-kit-legacy-workers.mjs",
     "check:copy": "node scripts/check-site-copy.mjs",
     "check:fieldbook": "node scripts/check-fieldbook-content.mjs",
     "check:components": "node --test tests/unit/instruments.test.mjs tests/unit/research-citation.test.mjs tests/unit/booking-board.test.mjs",
@@ -37,9 +37,9 @@
     "check:ols": "node --test tests/unit/ols-assumptions.test.mjs",
   "check:causal-practice": "node --test tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs tests/unit/causal-practice-staggered-did.test.mjs tests/unit/causal-practice-dlr-data.test.mjs tests/unit/causal-practice-bdm-inference.test.mjs tests/unit/causal-practice-ak91-qob.test.mjs tests/unit/causal-practice-lee08.test.mjs tests/unit/causal-practice-prop99.test.mjs tests/unit/causal-practice-card-proximity.test.mjs tests/unit/causal-practice-small-cluster.test.mjs tests/unit/causal-practice-did-sensitivity.test.mjs tests/unit/causal-practice-did-rm.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
-    "prepare:stataverse": "node scripts/prepare-stataverse.mjs",
-    "check:stataverse": "node --test tests/unit/stataverse-integration.test.mjs",
-    "check:stataverse:live": "node scripts/check-stataverse-live.mjs",
+    "prepare:econometrics-kit": "node scripts/prepare-econometrics-kit.mjs",
+    "check:econometrics-kit": "node --test tests/unit/econometrics-kit-integration.test.mjs",
+    "check:econometrics-kit:live": "node scripts/check-econometrics-kit-live.mjs",
     "practice:pdf": "node scripts/causal-practice/render-pdfs.mjs",
     "practice:verify-live": "node scripts/causal-practice/check-live-console.mjs",
     "practice:build-bad-controls": "node scripts/causal-practice/build-bad-controls-data.mjs",
@@ -54,7 +54,8 @@
     "practice:build-card-proximity": "Rscript scripts/causal-practice/build-card-proximity-data.R && node scripts/causal-practice/build-card-proximity-manifest.mjs",
   "practice:build-small-cluster": "node scripts/causal-practice/build-small-cluster-data.mjs",
   "practice:build-did-sensitivity": "node scripts/causal-practice/build-did-sensitivity-data.mjs",
-  "practice:build-did-rm-sensitivity": "node scripts/causal-practice/build-did-rm-data.mjs"
+  "practice:build-did-rm-sensitivity": "node scripts/causal-practice/build-did-rm-data.mjs",
+  "practice:build-hope-small-clusters": "Rscript scripts/causal-practice/build-hope-small-clusters.R && node scripts/causal-practice/build-hope-small-clusters-manifest.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.1",

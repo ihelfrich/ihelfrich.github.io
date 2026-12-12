@@ -4,7 +4,7 @@ import '../../../styles/causal-practice.css';
 ---
 <Econometrics title="Close elections · Lee (2008) real-data RDD" description="Explore bandwidth and polynomial sensitivity in a reduced real-data reanalysis of Lee's close-election regression discontinuity design." section="practice">
   <header class="ea-shell ea-page-intro">
-    <p class="ea-kicker">14 / Real-data reanalysis · sharp RDD · browser Stata</p>
+    <p class="ea-kicker">14 / Real-data reanalysis · sharp RDD · Econometrics Kit command workspace</p>
     <h1>How much does the close-election estimate depend on the window?</h1>
     <p class="ea-lead">A Democratic candidate barely wins a U.S. House election. Does that victory change the party’s vote share in the next election? Lee (2008) uses close elections to estimate this local incumbency advantage. Explore the documented two-variable sample, move the bandwidth, and see how a full-sample polynomial changes the answer.</p>
     <p><a href="https://doi.org/10.1016/j.jeconom.2007.05.004">Lee (2008), original article</a> · <a href="https://doi.org/10.1093/pan/mpr032">Caughey and Sekhon (2011), design-validity critique</a> · about 30 minutes</p>
@@ -29,7 +29,7 @@ import '../../../styles/causal-practice.css';
         <div class="ea-controls lee08-controls">
           <label class="ea-control">Symmetric bandwidth around zero <output data-lee08-bandwidth-value>2 pp</output><input type="range" min="0.5" max="20" step="0.5" value="2" data-lee08-bandwidth /></label>
           <label class="ea-control">Full-sample polynomial degree <output data-lee08-degree-value>degree 1</output><select data-lee08-degree><option value="1" selected>1 · separate straight lines</option><option value="2">2 · separate quadratics</option><option value="3">3 · separate cubics</option><option value="4">4 · separate quartics</option></select></label>
-          <div class="ea-actions"><button class="ea-button secondary" data-lee08-download-do>Download selected Stata do-file</button><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.csv" download>Download CSV</a><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.json">Data manifest</a></div>
+          <div class="ea-actions"><button class="ea-button secondary" data-lee08-download-do>Download selected analysis script</button><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.csv" download>Download CSV</a><a class="ea-button secondary" href="/data/causal-practice/lee08-close-election-v1.json">Data manifest</a></div>
         </div>
         <figure class="ea-figure lee08-figure"><div data-lee08-plot><p>Loading the published Lee sample…</p></div><figcaption>Each dot is one election. The solid blue and rust lines are separate local linear fits inside the selected window. Dashed lines use the full sample and the selected polynomial degree. Each pair meets at its own fitted jump at the cutoff.</figcaption></figure>
         <div class="ea-lab-readouts lee08-readouts">
@@ -37,9 +37,9 @@ import '../../../styles/causal-practice.css';
           <div>Global polynomial jump<strong data-lee08-global>…</strong><span>row-level HC1 SE <b data-lee08-global-se>…</b>; all <b data-lee08-global-n>…</b></span></div>
         </div>
         <p data-lee08-feedback class="ea-ovb-feedback" role="status">Loading the sample and fitting the selected models.</p>
-        <div class="ea-lab-foot"><p><b>Inference limit:</b> the reduced file has no district or election identifiers. HC1 here treats rows as independent; it cannot reproduce paper-level clustering or the paper’s full specification.</p><button class="ea-button" data-lee08-console>Load the real data and selected models in browser Stata ↗</button></div>
+        <div class="ea-lab-foot"><p><b>Inference limit:</b> the reduced file has no district or election identifiers. HC1 here treats rows as independent; it cannot reproduce paper-level clustering or the paper’s full specification.</p><button class="ea-button" data-lee08-console>Load the real data and selected models in Econometrics Kit command workspace ↗</button></div>
         <p class="lee08-data-status" role="status" data-lee08-status>Preparing the data…</p>
-        <details><summary>Data provenance and Stata commands</summary>
+        <details><summary>Data provenance and analysis commands</summary>
           <p>This CSV keeps the two documented columns in the <code>lee08</code> data object distributed with <code>RDHonest</code> 1.0.3: Democratic margin of victory and Democratic vote share in the next election. The package is licensed GPL-3 and documents the Mostly Harmless Econometrics data archive as its upstream source. The package archive’s SHA-256, row count, variable definitions, and extraction code are recorded in the <a href="/data/causal-practice/lee08-close-election-v1.json">manifest</a>; see the <a href="/datasets/lee08-close-election-v1/">dataset record</a> for the reuse boundary.</p>
           <p>This is a reduced educational reanalysis, not a full replication. It contains 6,558 rows, only two original variables, and no election or district identifiers. It cannot reproduce the paper’s covariate specifications, cluster structure, or full inference. No observation has an exact zero margin, so the cutoff jump is estimated by fitting regression functions to observations on either side.</p>
           <pre>import delimited using "lee08-close-election-v1.csv", clear asdouble
@@ -47,7 +47,7 @@ generate byte dem_win = (margin &gt;= 0)
 generate double win_margin = dem_win * margin
 regress voteshare dem_win margin win_margin if abs(margin) &lt;= 2, vce(robust)</pre>
           <p>The do-file also fits the selected full-sample polynomial. Those higher-order regressions are a specification-sensitivity demonstration; high-order global polynomials are not the recommended way to estimate a local discontinuity.</p>
-          <p><a href="/data/causal-practice/lee08-close-election-v1.do" download>Download the default Stata do-file</a> · <a href="/data/causal-practice/lee08-close-elections-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/lee08-close-elections-key-v1.pdf" download>Instructor key PDF</a></p>
+          <p><a href="/data/causal-practice/lee08-close-election-v1.do" download>Download the default analysis script</a> · <a href="/data/causal-practice/lee08-close-elections-student-v1.pdf" download>Student worksheet PDF</a> · <a href="/data/causal-practice/lee08-close-elections-key-v1.pdf" download>Instructor key PDF</a></p>
         </details>
       </section>
 

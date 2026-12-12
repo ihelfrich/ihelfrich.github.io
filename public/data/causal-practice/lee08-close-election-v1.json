@@ -44,7 +44,7 @@
     "upstream_source_url": "https://economics.mit.edu/people/faculty/josh-angrist/mhe-data-archive",
     "extraction_script": "/data/causal-practice/build-lee08-data.R",
     "dataset_record": "/datasets/lee08-close-election-v1/",
-    "transformation": "The two documented source columns are retained without row filtering; treatment indicators and polynomial terms are generated in the Stata do-file and browser analysis."
+    "transformation": "The two documented source columns are retained without row filtering; treatment indicators and polynomial terms are generated in the analysis script and browser analysis."
   },
   "research": {
     "paper": "David S. Lee (2008), Randomized experiments from non-random selection in U.S. House elections, Journal of Econometrics 142(2), 675–697.",

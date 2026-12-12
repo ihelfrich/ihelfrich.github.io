@@ -130,7 +130,7 @@ if (root) {
         id: 'small-cluster-rct', csv, csvName: 'small-cluster-rct-assignment.csv',
         doFile, doName: 'small-cluster-rct-assignment.do',
       }));
-      location.href = '/learn/stata/Console/?practice=small-cluster-rct';
+      location.href = '/learn/econometrics-kit/Console/?practice=small-cluster-rct';
     } catch (error) {
       status.textContent = `Could not prepare the Console handoff: ${String(error?.message || error)}`;
     }

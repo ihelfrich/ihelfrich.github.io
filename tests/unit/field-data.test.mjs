@@ -31,10 +31,10 @@ test("course chapters are teaching pages even when their titles name no teaching
   assert.deepEqual(topicsFor("/handbook/03-clocks/", "Observation clocks, releases, vintages, and provenance", ""), ["teaching"]);
 });
 
-test("STATAverse pages are teaching pages even when their descriptions name another topic's keyword", () => {
+test("Econometrics Kit pages are teaching pages even when their descriptions name another topic's keyword", () => {
   // "measurement columns" and "identification" would otherwise tag these two labs as Measurement first.
-  assert.deepEqual(topicsFor("/learn/stata/Labs/Data/", "Merge and reshape · STATAverse", "Inspect keys, unmatched rows, conflicting values and measurement columns."), ["teaching"]);
-  assert.deepEqual(topicsFor("/learn/stata/MethodLab/", "Method comparison · STATAverse", "An outcome model, an identification argument and a covariance choice answer different questions."), ["teaching"]);
+  assert.deepEqual(topicsFor("/learn/econometrics-kit/Labs/Data/", "Merge and reshape · Econometrics Kit", "Inspect keys, unmatched rows, conflicting values and measurement columns."), ["teaching"]);
+  assert.deepEqual(topicsFor("/learn/econometrics-kit/MethodLab/", "Method comparison · Econometrics Kit", "An outcome model, an identification argument and a covariance choice answer different questions."), ["teaching"]);
 });
 
 test("topics are provisional only when they come from the keyword rules", () => {
@@ -42,8 +42,8 @@ test("topics are provisional only when they come from the keyword rules", () => 
   assert.equal(isProvisional("/research/"), false, "hand-set in OVERRIDES");
   assert.equal(isProvisional("/time-series/03-arma/"), false, "a course text is tagged as a section");
   assert.equal(isProvisional("/view-from-somewhere/ch08-survey-triangle/"), false, "the textbook is tagged as a section");
-  // STATAverse routes have capitals, so they cannot be OVERRIDES keys; the section rule is where their topics are set.
-  assert.equal(isProvisional("/learn/stata/Labs/IV/"), false, "STATAverse is tagged as a section");
+  // Econometrics Kit routes have capitals, so they cannot be OVERRIDES keys; the section rule is where their topics are set.
+  assert.equal(isProvisional("/learn/econometrics-kit/Labs/IV/"), false, "Econometrics Kit is tagged as a section");
 });
 
 test("the student and hiring-committee routes reach both further courses", () => {
@@ -76,16 +76,16 @@ test("link extraction reads main content only and normalises paths", () => {
 });
 
 test("page extraction reads a description whose meta tag is written over several lines", () => {
-  // STATAverse pages are formatted this way; Astro writes the tag on one line.
+  // Econometrics Kit pages are formatted this way; Astro writes the tag on one line.
   const html = `<html><head>
     <meta
       name="description"
       content="Work through first stages &amp; 2SLS."
     />
-    <title>Instrumental variables · STATAverse</title></head><body><main><a href="/learn/stata/">Start</a></main></body></html>`;
+    <title>Instrumental variables · Econometrics Kit</title></head><body><main><a href="/learn/econometrics-kit/">Start</a></main></body></html>`;
   const page = extractPage(html);
   assert.equal(page.description, "Work through first stages & 2SLS.");
-  assert.equal(page.title, "Instrumental variables · STATAverse");
+  assert.equal(page.title, "Instrumental variables · Econometrics Kit");
 });
 
 test("link extraction leaves out elements marked data-field-skip, nested or not", () => {

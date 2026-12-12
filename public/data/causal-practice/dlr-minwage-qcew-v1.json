@@ -32,7 +32,7 @@
     "selection": "nonmissing_rest_both == 66 and period in 25 through 90"
   },
   "runtime_verification": {
-    "product": "STATAverse browser Console preview",
+    "product": "Econometrics Kit browser Console preview",
     "source_commit": "7f342244131c4d5f54834953e59dde8bf9bab70f",
     "command_family": "areg with county effects absorbed, quarter indicators, and state-clustered standard errors",
     "clusters": 51,
@@ -42,7 +42,7 @@
       {"outcome": "lnAWW_rest_both", "controls": [], "coefficient": 0.2242500, "standard_error": 0.0332928, "ci95": [0.1573794, 0.2911205], "n": 91080},
       {"outcome": "lnAWW_rest_both", "controls": ["lnAWW_TOT"], "coefficient": 0.2165586, "standard_error": 0.0280838, "ci95": [0.1601508, 0.2729665], "n": 91061}
     ],
-    "limitation": "The browser xtreg implementation only clusters by the panel id. The verified areg estimates reproduce the native Stata 19 treatment coefficients but its finite-sample cluster adjustment yields slightly different standard errors."
+    "limitation": "The browser xtreg implementation only clusters by the panel id. The verified areg estimates reproduce the native reference runtime version 19 treatment coefficients but its finite-sample cluster adjustment yields slightly different standard errors."
   },
   "transformation": {
     "method": "Select the authors' all-county QCEW panel, retain the balanced restaurant sample over the 66-quarter analysis window, and keep identifiers, log minimum wage, restaurant outcomes, county population, and total private-sector controls.",
@@ -50,7 +50,7 @@
     "missing_values": {
       "lnemp_TOT": 19,
       "lnAWW_TOT": 19,
-      "note": "These 19 records remain in the extract. Stata omits them only for models using the corresponding private-sector control, yielding 91,061 observations in those specifications."
+      "note": "These 19 records remain in the extract. statistical package omits them only for models using the corresponding private-sector control, yielding 91,061 observations in those specifications."
     }
   },
   "variables": [

@@ -171,7 +171,7 @@ test("on a phone, first-ring labels come in landmark order and a long one wraps 
 // length round it, and thirty pages hanging off those.
 function hubField() {
   const others = ["Spatial investment lab", "Counting factually", "Pictures of inference", "Applied statistics notes",
-    "Teaching notes", "Econometric argument", "Stataverse", "Plot and policy", "Effective distance panel", "Ukraine trade shock",
+    "Teaching notes", "Econometric argument", "statistical packageverse", "Plot and policy", "Effective distance panel", "Ukraine trade shock",
     "Human or machine", "Yellowjacket", "Hidden rivers", "Oceanographic systems", "Macro research tools", "Climate finance risk",
     "GIS portfolio", "Counterfactuals data lab"];
   const nodes = [{ id: "/", title: "Home", label: "Home", kb: 200, type: "page", topics: ["profile"] }];

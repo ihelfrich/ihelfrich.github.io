@@ -91,7 +91,7 @@
     "csv": "57908140da645782b5b9a76e7b10ee79e117fc0beb3d7f015afe1b01188c6741",
     "doFile": "5390974ae04ace613d6fb23b34deefc34cbca9f2b29c0b6d3dabf30fbda95dd8",
     "generator": "45c106f9d6d1d0dee0ecd85f03d0fd82739d6a2f7c22dcec68717fe8e1012e2d",
-    "extractionScript": "3d2487ccfc42bec25de6e0837973f2801e2d8dc94cad3748109d048348a3278c"
+    "extractionScript": "0329cd75c0781fccb2f5709348c5f29cb9906679e5f039be410da6bd89aaad7c"
   },
   "references": [
     {
@@ -106,7 +106,7 @@
     }
   ],
   "console": {
-    "route": "/learn/stata/Console/",
+    "route": "/learn/econometrics-kit/Console/",
     "transferId": "did-sensitivity",
     "commands": [
       "count",

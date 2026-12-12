@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_OVB, csvForOvb, generateOvbData, summarizeOvb } from '../../src/lib/causal-practice/ovb.mjs';
 
-const release = JSON.parse(await readFile(new URL('../../config/stataverse.json', import.meta.url), 'utf8'));
+const release = JSON.parse(await readFile(new URL('../../config/econometrics-kit.json', import.meta.url), 'utf8'));
 const data = csvForOvb(generateOvbData());
 const hash = createHash('sha256').update(data).digest('hex');
 const summary = summarizeOvb(generateOvbData(), DEFAULT_OVB);
@@ -27,7 +27,7 @@ const manifest = {
   sha256: hash,
   csv: '/data/causal-practice/ovb-known-truth-v1.csv',
   runtimeVerification: {
-    product: 'STATAverse browser Console preview',
+    product: 'Econometrics Kit browser Console preview',
     sourceCommit: release.commit,
     date: '2026-12-10',
     commands: ['regress outcome treatment', 'regress outcome treatment ability'],

@@ -44,7 +44,7 @@ if (lab) {
     get('[data-me-console]').onclick = () => {
       const transfer = { id: 'measurement-error', csvName: 'measurement-error-current.csv', csv, doName: 'measurement-error-current.do', doFile, parameters };
       sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));
-      location.href = '/learn/stata/Console/?practice=measurement-error';
+      location.href = '/learn/econometrics-kit/Console/?practice=measurement-error';
     };
   }
 

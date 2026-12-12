@@ -50,7 +50,7 @@ if (root) {
         doFile: prop99DoFile(weights),
         parameters: { weights: summary.weights },
       }));
-      location.href = `/learn/stata/Console/?practice=${PROP99_DATASET}`;
+      location.href = `/learn/econometrics-kit/Console/?practice=${PROP99_DATASET}`;
     };
     q('[data-prop99-download-do]').onclick = () => download('smoking-prop99-practice.do', prop99DoFile(weights));
   }

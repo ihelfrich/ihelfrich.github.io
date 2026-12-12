@@ -13,9 +13,9 @@ import '../../../styles/small-cluster-rct.css';
       <a class="ea-button secondary" href="/data/causal-practice/small-cluster-rct-student-v1.pdf" download>Download student PDF</a>
       <a class="ea-button secondary" href="/econometrics/practice/small-cluster-rct-key/">Worked key</a>
       <a class="ea-button secondary" href="/data/causal-practice/small-cluster-rct-key-v1.pdf" download>Download instructor key PDF</a>
-      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+      <a class="ea-button" href="/learn/econometrics-kit/Console/">Open Econometrics Kit command workspace ↗</a>
     </div>
-    <p><a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv" download>Download the 160-row synthetic sample</a> · <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/small-cluster-rct-v1.do" download>Stata do-file</a></p>
+    <p><a href="/data/causal-practice/small-cluster-rct-known-truth-v1.csv" download>Download the 160-row synthetic sample</a> · <a href="/data/causal-practice/small-cluster-rct-known-truth-v1.json">Manifest and codebook</a> · <a href="/data/causal-practice/small-cluster-rct-v1.do" download>analysis script</a></p>
   </header>
 
   <section class="ea-shell ea-practice-grid">
@@ -46,7 +46,7 @@ import '../../../styles/small-cluster-rct.css';
             </label>
             <div class="ea-actions">
               <button class="ea-button secondary" type="button" data-small-cluster-draw>Draw a valid school assignment</button>
-              <button class="ea-button" type="button" data-small-cluster-load-console>Load this assignment and do-file in browser Stata ↗</button>
+              <button class="ea-button" type="button" data-small-cluster-load-console>Load this assignment and do-file in Econometrics Kit command workspace ↗</button>
               <button class="ea-button secondary" type="button" data-small-cluster-current-assignment-csv>Download this assignment CSV</button>
             </div>
           </div>
@@ -67,11 +67,11 @@ import '../../../styles/small-cluster-rct.css';
           <section class="sc-size-check"><h3>Rejection frequency across this lottery’s support</h3><p>Because every eligible assignment can be enumerated, we can apply each test to every possible lottery for these fixed outcomes.</p><div class="sc-rate-grid"><div>Cluster-robust t test<strong data-small-cluster-cr1-rate>…</strong></div><div>Exact Fisher randomization test<strong data-small-cluster-ri-rate>…</strong></div></div><p class="ea-small">This is conditional on one generated outcome panel and its stated assignment mechanism. It demonstrates a finite-sample failure mode; it is not a universal test-size estimate.</p></section>
         </div>
         <details>
-          <summary>What the browser Stata commands estimate</summary>
+          <summary>What the Econometrics Kit command workspace commands estimate</summary>
           <pre><code>regress outcome treated
 regress outcome treated, vce(robust)
 regress outcome treated, vce(cluster school_id)</code></pre>
-        <p>All three regressions estimate the same coefficient. The default model treats rows as independent; <code>vce(robust)</code> allows heteroskedasticity; <code>vce(cluster school_id)</code> allows arbitrary dependence within each school and uses a t reference with seven degrees of freedom, as described in <a href="https://www.stata.com/manuals/rregress.pdf">Stata’s regression manual</a>. That correction does not make eight clusters behave like a large-cluster sample. For the exact p-value, the interactive enumerates every assignment; the browser Console does not run this test.</p>
+        <p>All three regressions estimate the same coefficient. The default model treats rows as independent; <code>vce(robust)</code> allows heteroskedasticity; <code>vce(cluster school_id)</code> allows arbitrary dependence within each school and reports a t reference with seven degrees of freedom. That correction does not make eight clusters behave like a large-cluster sample. For the exact p-value, the interactive enumerates every assignment; the browser Console does not run this test.</p>
         </details>
       </section>
 

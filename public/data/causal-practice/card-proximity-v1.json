@@ -364,7 +364,7 @@
     ]
   },
   "console": {
-    "route": "/learn/stata/Console/",
+    "route": "/learn/econometrics-kit/Console/",
     "csv": "/data/causal-practice/card-proximity-v1.csv",
     "doFile": "/data/causal-practice/card-proximity-v1.do",
     "transferId": "card-proximity-iv"

@@ -99,7 +99,7 @@ Supported undergraduate economics instruction during graduate study.
 Taught Principles of Microeconomics in Summer and Fall 2022 and Principles of Macroeconomics in Spring 2023.
 
 #role[Independent Quantitative Instructor and Research-Design Coach][Wyzant and direct practice][2021–Present]
-- Teach economics, econometrics, statistics, finance, research methods, Python, SQL, Stata, and GIS to students, graduate researchers, and working professionals.
+- Teach economics, econometrics, statistics, finance, research methods, statistical software, Python, SQL, and GIS to students, graduate researchers, and working professionals.
 - Help researchers formulate questions, identify data requirements, choose credible comparisons, diagnose models, and interpret results.
 - Completed more than 1,035 Wyzant teaching hours as of August 2026, with a 5.0/5 public rating.
 
@@ -130,7 +130,7 @@ _Securing America’s Future: A Framework for Critical Technology Assessment._ N
 #section[Methods and software]
 *Methods:* Panel and fixed-effects models; gravity models and PPML; network measures; spatial measurement; Gelbach decomposition; event-study, difference-in-differences, and triple-difference designs; quantile and median regression; clustered and bootstrap inference; measurement validation.
 
-*Software:* R, Python, Stata, SQL (SQLite and DuckDB), Julia, Excel; QGIS and ArcGIS Pro; Git; LaTeX, Typst, and Quarto.
+*Software:* R, Python, SQL (SQLite and DuckDB), Julia, Excel; QGIS and ArcGIS Pro; Git; LaTeX, Typst, and Quarto.
 
 *Research practice:* Data provenance, reproducible analysis, sensitivity checks, technical writing, and visualization.
 

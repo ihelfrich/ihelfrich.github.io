@@ -5,5 +5,5 @@ function render(){rows=generateStaggeredDidData({heterogeneity});const s=summari
 root.querySelector('[data-sd-control]').addEventListener('input',e=>{heterogeneity=Number(e.target.value);render()});
 q('[data-sd-csv]').onclick=()=>download('staggered-did-current.csv',csvForStaggeredDid(rows),'text/csv');
 q('[data-sd-do]').onclick=()=>download('staggered-did-practice.do',staggeredDidDoFile(),'text/plain');
-q('[data-sd-console]').onclick=()=>{sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify({id:'staggered-did',csvName:`staggered-did-live-h${heterogeneity}-${Date.now()}.csv`,csv:csvForStaggeredDid(rows),doName:'staggered-did-practice.do',doFile:staggeredDidDoFile(),parameters:{heterogeneity}}));location.href='/learn/stata/Console/?practice=staggered-did'};
+q('[data-sd-console]').onclick=()=>{sessionStorage.setItem('causal-practice.console.transfer',JSON.stringify({id:'staggered-did',csvName:`staggered-did-live-h${heterogeneity}-${Date.now()}.csv`,csv:csvForStaggeredDid(rows),doName:'staggered-did-practice.do',doFile:staggeredDidDoFile(),parameters:{heterogeneity}}));location.href='/learn/econometrics-kit/Console/?practice=staggered-did'};
 render();}

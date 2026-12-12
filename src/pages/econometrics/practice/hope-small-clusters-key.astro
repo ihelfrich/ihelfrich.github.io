@@ -1,0 +1,36 @@
+---
+import Econometrics from '../../../layouts/Econometrics.astro';
+import '../../../styles/causal-practice.css';
+---
+<Econometrics title="Instructor key · HOPE and few treated states" description="Worked interpretation of the Georgia HOPE difference-in-differences estimates and their small-treated-state inference." noindex section="practice">
+<article class="ea-worksheet ea-prose">
+  <p class="ea-kicker">Causal inference practice · Set 25 · Worked key</p>
+  <h1>Instructor key: one treated state, 41 controls</h1>
+  <p class="ea-lead">At first glance, 34,907 observations sounds like plenty of data. Treatment changes in one state, though, so the design still gives us only one treated policy shift.</p>
+  <p class="smallprint">This is a reconstruction of selected Table I estimators from Conley and Taber (2011), using the official <a href="https://doi.org/10.7910/DVN/GCBK24">Harvard Dataverse archive</a>. It is not a full replication.</p>
+
+  <h2>1. The model in words</h2>
+  <p>The equation says: a person’s enrollment outcome equals that state’s stable baseline, plus the year’s common shift, plus the added Georgia-after-1993 contrast, plus the measured demographic contributions, plus whatever the model does not observe. The coefficient on <code>HOPE</code> is a causal effect only if the remaining error does not move systematically with the policy indicator after the controls and fixed effects.</p>
+  <p>Georgia adopted the scholarship; the policy was not randomized. A causal interpretation therefore needs a credible counterfactual path for Georgia. In plain DiD language, absent HOPE, Georgia’s enrollment would have evolved like the appropriately weighted comparison implied by the model. No standard-error choice can supply that missing identification argument.</p>
+
+  <h2>2. Person-weighted reconstruction</h2>
+  <p>The hosted 2,108 frequency cells retain the original outcome mean and the integer count for each state-year-demographic combination. In a linear model, regressing the cell mean with <code>fweight=cell_n</code> gives the same coefficient as repeating each source row. Summing <code>cell_n × x × residual</code> within state also gives the same cluster score as the person-level data.</p>
+  <table><thead><tr><th>Quantity</th><th>Reconstruction</th><th>Paper, Table I, population-weighted column</th></tr></thead><tbody><tr><td>HOPE coefficient</td><td>0.07218</td><td>0.072</td></tr><tr><td>State-clustered CR1 standard error</td><td>0.01073</td><td>about 0.011</td></tr><tr><td>Conventional state-clustered 95% interval</td><td>[0.0505, 0.0938]</td><td>[0.050, 0.094]</td></tr><tr><td>Conley-Taber 95% interval</td><td>[-0.0149, 0.2123]</td><td>[-0.015, 0.212]</td></tr></tbody></table>
+  <p>The estimate is about 7.2 percentage points in enrollment probability. The ordinary cluster interval looks much tighter than the interval built for a small number of policy changes. Because only Georgia adopts, the usual approximation that relies on many treated clusters has little support here.</p>
+
+  <h2>3. Equal-state reconstruction</h2>
+  <p>The equal-state procedure first estimates shared demographic slopes with state-year indicators, obtains 504 adjusted state-year coefficients, and then gives each state-year cell equal weight in the second stage.</p>
+  <table><thead><tr><th>Quantity</th><th>Reconstruction</th><th>Paper, Table I, equal-state column</th></tr></thead><tbody><tr><td>HOPE coefficient</td><td>0.07777</td><td>0.078</td></tr><tr><td>State-clustered CR1 standard error</td><td>0.00976</td><td>about 0.010</td></tr><tr><td>Conventional state-clustered 95% interval</td><td>[0.0581, 0.0975]</td><td>[0.058, 0.097]</td></tr><tr><td>Conley-Taber 95% interval</td><td>[-0.0105, 0.2067]</td><td>[-0.010, 0.207]</td></tr></tbody></table>
+  <p>Equal-state weighting targets a summary in which each observed state-year coefficient receives the same weight. The person-weighted regression gives each person equal weight. Similar point estimates do not make the estimands identical.</p>
+
+  <h2>4. What the control-state interval means</h2>
+  <p>The reconstructed finite-support interval takes the Georgia policy-time path, estimates the corresponding slope in Georgia and in each of the 41 control states, and uses the controls’ slope distribution to form an interval for the Georgia contrast. This is a distributional method for a small number of policy changes. It does not randomly reassign HOPE across states, and it is not exact randomization inference.</p>
+  <p>For this method to work, Georgia’s untreated state-level shock must come from the same distribution as the control-state shocks, conditional on the model. If Georgia’s unobserved shocks differ systematically, if the controls poorly represent Georgia, or if spillovers alter control outcomes, the interval’s justification can fail. Its wide range communicates substantial uncertainty under this method; it does not prove a zero effect.</p>
+
+  <h2>5. Provenance and claim limits</h2>
+  <p>The official archive file has 34,907 complete rows, while the paper’s displayed table reports 34,902. The teaching data retain the complete archived rows and document the five-record discrepancy; no observations were deleted to force agreement. There are 42 states, 12 years, one treated state, and 41 controls. The official Dataverse metadata records CC0-1.0 for the archived files.</p>
+  <p>The paper presents HOPE as a methodological illustration. Matching two rounded Table I estimates verifies the selected reconstruction; it does not make this exercise a full program evaluation. Keep the conclusion modest: the point estimate is positive, the conventional interval is comparatively narrow, and the few-policy-change interval is much wider under its stated assumptions.</p>
+  <p>Sources: <a href="https://doi.org/10.1162/REST_a_00049">Conley and Taber (2011)</a>; <a href="https://doi.org/10.7910/DVN/GCBK24">official replication archive</a>; archived <code>ga.do</code> and <code>ga_ew.do</code> procedures.</p>
+  <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/hope-georgia-small-clusters-key-v1.pdf" download>Download worked key PDF</a> <a class="ea-button secondary" href="/econometrics/practice/hope-small-clusters/">Return to the interactive set</a></p>
+</article>
+</Econometrics>

@@ -29,17 +29,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Read pinned STATAverse version
-        id: stata
-        run: node --input-type=module -e 'import fs from "node:fs"; fs.appendFileSync(process.env.GITHUB_OUTPUT, "commit=" + JSON.parse(fs.readFileSync("config/stataverse.json")).commit + "\n")'
+      - name: Read pinned Econometrics Kit version
+        id: econometrics-kit
+        run: node --input-type=module -e 'import fs from "node:fs"; fs.appendFileSync(process.env.GITHUB_OUTPUT, "commit=" + JSON.parse(fs.readFileSync("config/econometrics-kit.json")).commit + "\n")'
       - uses: actions/checkout@v4
         with:
-          repository: ihelfrich/STATAverse
-          ref: ${{ steps.stata.outputs.commit }}
-          path: .sources/stataverse
+          repository: ihelfrich/econometrics-kit
+          ref: ${{ steps.econometrics-kit.outputs.commit }}
+          path: .sources/econometrics-kit
           persist-credentials: false
-      - name: Build and package the pinned STATAverse release
-        working-directory: .sources/stataverse
+      - name: Build and package the pinned Econometrics Kit release
+        working-directory: .sources/econometrics-kit
         run: |
           npm ci
           npm run build
@@ -48,7 +48,7 @@ jobs:
           const allowed = new Set(["assets/js/legacy-vendor.js", "assets/js/site.js"]);
           const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
           const unexpected = changed.filter(path => !allowed.has(path));
-          if (unexpected.length) throw new Error("Unexpected STATAverse build changes: " + unexpected.join(", "));
+          if (unexpected.length) throw new Error("Unexpected Econometrics Kit build changes: " + unexpected.join(", "));
           NODE
           git restore -- assets/js/legacy-vendor.js assets/js/site.js
           node tools/package-site.mjs
@@ -64,7 +64,7 @@ jobs:
         run: |
           npm run check:fieldbook
           npm run check:navigation
-          npm run check:stataverse
+          npm run check:econometrics-kit
           npm run check:causal-practice
           npm run check:tokens
           npm run check:components

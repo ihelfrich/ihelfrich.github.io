@@ -174,7 +174,7 @@ if (root) {
       doName: 'acs-wage-selection-current.do', doFile,
       parameters: { ageRange: q('[data-acs-age]').value, marriageExcludedFromWage: q('[data-acs-exclusion]').checked },
     }));
-    location.href = '/learn/stata/Console/?practice=acs-wage-selection';
+    location.href = '/learn/econometrics-kit/Console/?practice=acs-wage-selection';
   };
   q('[data-acs-age]').addEventListener('change', render);
   q('[data-acs-exclusion]').addEventListener('change', render);

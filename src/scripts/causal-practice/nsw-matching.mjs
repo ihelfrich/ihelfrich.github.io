@@ -92,7 +92,7 @@ if (root) {
     };
     try {
       sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));
-      location.href = `/learn/stata/Console/?practice=nsw-matching&sample=${current.sample}`;
+      location.href = `/learn/econometrics-kit/Console/?practice=nsw-matching&sample=${current.sample}`;
     } catch {
       status.textContent = 'The browser could not hold this sample for the Console handoff. Download the CSV and do-file instead.';
     }

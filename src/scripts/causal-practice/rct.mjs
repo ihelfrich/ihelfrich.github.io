@@ -48,7 +48,7 @@ if (lab) {
     const transfer = { id: 'rct', csvName: 'rct-practice.csv', csv: csvForRct(rows), doName: 'rct-practice.do', doFile: stataDoFile(current), parameters: { tau: current.tau, selection: current.selection, seed } };
     try {
       sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));
-      location.href = '/learn/stata/Console/?practice=rct';
+      location.href = '/learn/econometrics-kit/Console/?practice=rct';
     } catch {
       get('[data-rct-console-status]').textContent = 'The browser could not keep this trial for the Console handoff. Download the CSV and do-file instead.';
     }

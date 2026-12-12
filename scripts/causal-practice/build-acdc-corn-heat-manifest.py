@@ -81,7 +81,7 @@ def main() -> None:
             "primary_heat_definition": "H is the sum of exposure bins centered at 30 C or above, approximating exposure at or above 29.5 C. W sums bins centered at 21 C through 29 C (20.5-29.5 C). Adjacent sensitivity boundaries use bins centered at 29 C and 31 C. Bins are estimated exposure times, not station temperatures.",
             "controls": "April-October precipitation divided by 100 and its square.",
             "fixed_effects": ["county", "year"],
-            "inference": "Standard errors clustered by state (41 clusters) in R fixest and Stata browser Console. Finite-cluster inference remains a concern; the browser's interactive readout uses CR0 without finite-sample correction.",
+            "inference": "Standard errors clustered by state (41 clusters) in R fixest and statistical package browser Console. Finite-cluster inference remains a concern; the browser's interactive readout uses CR0 without finite-sample correction.",
             "pre_estimation_note": "The outcome, heat bins, controls, fixed effects, 1998 split, and nearby cutoff sensitivities were fixed in the analysis code before the full-sample response regressions were run. No external registry preregistration was performed.",
             "identification_assumption": "A causal weather-shock reading requires residual within-county heat deviations to be independent of other yield determinants conditional on county effects, year effects, and precipitation. Heat can covary with humidity, pests, irrigation, soil moisture, and local shocks; those are not all observed.",
             "limitations": [
@@ -136,8 +136,8 @@ def main() -> None:
             "uv run --offline python scripts/causal-practice/build-acdc-corn-heat-manifest.py",
         ],
         "runtime_verification": {
-            "status": "Executed in the built site preview; imported the hosted sample, ran the supplied do-file, and inspected the Stata output.",
-            "product": "STATAverse browser Console, pinned release 7f342244131c4d5f54834953e59dde8bf9bab70f",
+            "status": "Executed in the built site preview; imported the hosted sample, ran the supplied do-file, and inspected the statistical package output.",
+            "product": "Econometrics Kit browser Console, pinned release 7f342244131c4d5f54834953e59dde8bf9bab70f",
             "date": "2026-12-11",
             "target_observations": build["console_sample"]["observations"],
             "commands": [
@@ -153,7 +153,7 @@ def main() -> None:
                 "hot_days_period_change": {"estimate": 0.0473765, "clustered_se_cr1": 0.159925},
                 "interpretation": "The estimated hot-exposure slope is negative before 1998; the period interaction is imprecise. This comparison does not isolate farmer adaptation.",
             },
-            "cross_check": "The browser interaction's CR0 estimates on the same sample were -1.000 and 0.047; its state-cluster CR0 standard errors were 0.123 and 0.154. Stata's CR1 standard errors are slightly larger because of its finite-sample correction.",
+            "cross_check": "The browser interaction's CR0 estimates on the same sample were -1.000 and 0.047; its state-cluster CR0 standard errors were 0.123 and 0.154. statistical package's CR1 standard errors are slightly larger because of its finite-sample correction.",
         },
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

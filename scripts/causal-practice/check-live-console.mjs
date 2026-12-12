@@ -17,7 +17,7 @@ import { DID_SENSITIVITY_DEFAULTS, csvForDidSensitivity, generateDidSensitivityD
 import { DID_RM_DEFAULTS, csvForDidRm, generateDidRmData, didRmDoFile } from '../../src/lib/causal-practice/did-relative-magnitude.mjs';
 
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/stata/Console/';
+const consoleUrl = process.env.CAUSAL_PRACTICE_CONSOLE || 'https://ihelfrich.github.io/learn/econometrics-kit/Console/';
 const browser = await chromium.launch({ executablePath, headless: true });
 const results = [];
 try {
@@ -36,6 +36,8 @@ try {
   const bdmKeys = bdmHeader.split(',').map(value => value.replace(/^"|"$/g, ''));
   const bdmRows = bdmLines.map(line => Object.fromEntries(line.split(',').map((value, i) => [bdmKeys[i], i === 1 ? value.replace(/^"|"$/g, '') : Number(value)])));
   const bdmCsv = csvForBdmPlacebo(bdmRows, { treatedStates: 25, firstYear: 1985, lastYear: 1995, seed: 1 });
+  const hopeCsv = await fs.readFile('public/data/causal-practice/hope-georgia-frequency-cells-v1.csv', 'utf8');
+  const [, ...hopeLines] = hopeCsv.trim().split('\n');
   const ak91Results = JSON.parse(await fs.readFile('public/data/causal-practice/ak91-qob-1930-39-results-v1.json', 'utf8'));
   const lee08Text = await fs.readFile('public/data/causal-practice/lee08-close-election-v1.csv', 'utf8');
   const lee08Rows = parseLee08Csv(lee08Text);
@@ -54,6 +56,7 @@ try {
     (() => { const parameters={...STAGGERED_DEFAULTS,heterogeneity:2},rows=generateStaggeredDidData(parameters),s=summarizeStaggeredDid(rows,parameters.heterogeneity),p=value=>value.toFixed(5).replace(/0+$/,'').replace(/\.$/,'').replace('.','\\.'); return {id:'staggered-did',parameters,rows,csv:csvForStaggeredDid(rows),doFile:staggeredDidDoFile(),commands:11,expected:[/treated\s+\|\s+-\.2465753\s+\.9145466/]}; })(),
     { id: 'dlr-minwage', parameters: {}, rows: { length: dlrRows }, csvUrl: '/data/causal-practice/dlr-minwage-qcew-v1.csv', csvName: 'dlr-minwage-practice.csv', doFile: 'import delimited using "dlr-minwage-practice.csv", clear case(preserve) asdouble\nareg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)\n', commands: 2, expected: [/13\s+vars,\s+91,080\s+obs/, /lnMW\s+\|\s+-\.2109127\s+\.0962937/] },
     { id: 'bdm-inference', parameters: { treatedStates: 25, reps: 500, firstYear: 1985, lastYear: 1995, seed: 1 }, rows: { length: bdmRows.length }, csv: bdmCsv, doFile: bdmDoFile('bdm-inference-practice.csv'), commands: 4, expected: [/7\s+vars,\s+1,050\s+obs/, /law_post\s+\|\s+-\.0366965\s+\.008135/, /law_post\s+\|\s+-\.0366965\s+\.00815/, /law_post\s+\|\s+-\.0366965\s+\.0184521/] },
+    { id: 'hope-small-clusters', parameters: {}, rows: { length: hopeLines.length }, csv: hopeCsv, csvName: 'hope-georgia-frequency-cells-v1.csv', doFile: 'regress college_rate hope male black asian i.year i.state [fweight=cell_n], vce(cluster state)\nregress college_rate hope male black asian i.year i.state [fweight=cell_n]\n', commands: 2, expected: [/8\s+vars,\s+2,108\s+obs/, /hope\s+\|\s+\.07218\s+\.01072/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-table-v', parameters: { model: 'table_v_age_adjusted' }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobBrowserDoFile('table_v_age_adjusted'), commands: 4, expected: [/educ\s+\|\s+\.0759995\s+\.0289652/, /Minimum eigenvalue statistic = 1\.61353/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-ar', parameters: { candidateBeta: 0.085 }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobArDoFile(0.085), commands: 6, expected: [/testparm ibn\.yob#ib4\.qob/, /F\(\s*28,\s*329469\)\s*=\s*0\.80/, /Prob > F\s*=\s*0\.7613/] },
     { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
@@ -72,6 +75,7 @@ try {
     const caseId = item.caseId || item.id;
     let transfer = { id: item.id, csvName: item.csvName || (item.id === 'staggered-did' ? `staggered-did-live-h${item.parameters.heterogeneity}.csv` : `${caseId}-practice.csv`), ...(item.csvUrl ? { csvUrl: item.csvUrl } : { csv: item.csv }), doName: `${caseId}-practice.do`, doFile: item.doFile, parameters: item.parameters };
     const exerciseFlow = item.id === 'staggered-did';
+    const hopeFlow = item.id === 'hope-small-clusters';
     const candidateFlow = item.caseId === 'ak91-qob-ar';
     if (exerciseFlow) {
       await page.goto(new URL('/econometrics/practice/staggered-did/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
@@ -80,7 +84,23 @@ try {
       await page.locator('[data-sd-control]').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
       assert.ok(Number(await page.locator('[data-sd-twfe]').innerText()) < 0, 'high heterogeneity makes TWFE negative');
       assert.ok(Number(await page.locator('[data-sd-att]').innerText()) > 0, 'known ATT remains positive');
-      await page.getByRole('button', { name: /Open this panel in browser Stata/ }).click();
+      await page.getByRole('button', { name: /Open this panel in Econometrics Kit command workspace/ }).click();
+    } else if (hopeFlow) {
+      await page.goto(new URL('/econometrics/practice/hope-small-clusters/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForFunction(() => document.querySelector('[data-hc-estimate]')?.textContent === '7.22 pp', null, { timeout: 30000 });
+      const personInterval = await page.locator('[data-hc-ct]').innerText();
+      await page.locator('[data-hc-target]').selectOption('equal_state');
+      assert.equal(await page.locator('[data-hc-estimate]').innerText(), '7.78 pp', 'equal-state target updates to the published reconstruction');
+      const equalState95 = await page.locator('[data-hc-ct]').innerText();
+      await page.locator('[data-hc-level]').selectOption('90');
+      const equalState90 = await page.locator('[data-hc-ct]').innerText();
+      assert.notEqual(equalState90, equalState95, 'confidence-level control updates the few-policy-change interval');
+      assert.match(personInterval, /-1\.49, 21\.23/);
+      await page.getByRole('button', { name: /Load the frequency cells and commands in the Econometrics Kit/ }).click();
+      await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
+      transfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
+      assert.equal(transfer.csvName, 'hope-georgia-frequency-cells-v1.csv');
+      assert.equal(transfer.csv.trim().split(/\r?\n/).length - 1, 2108);
     } else if (candidateFlow) {
       await page.goto(new URL('/econometrics/practice/ak91-qob/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('[data-ak-beta-slider]').press('ArrowRight');
@@ -95,15 +115,23 @@ try {
       await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
     }
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
-    if (!exerciseFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
-    if (exerciseFlow) await page.waitForTimeout(1200);
-    // This direct sessionStorage handoff uses the console's native sample loader.
-    // The embedded practice panel has a second button with different behavior.
-    await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
+    if (!exerciseFlow && !hopeFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    if (exerciseFlow || hopeFlow) await page.waitForTimeout(1200);
+    // Load the exact sample and analysis script handed off from the exercise.
+    // The embedded practice panel has a separate button with different behavior.
+    try {
+      await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
+    } catch (error) {
+      console.error(JSON.stringify({ failedHandoff: caseId, url: page.url(), status: await page.locator('#console-status').innerText().catch(() => 'missing'), transfer: { id: transfer.id, csvName: transfer.csvName, csvUrl: transfer.csvUrl, csvBytes: transfer.csv?.length ?? 0, doName: transfer.doName }, errors }));
+      throw error;
+    }
     try { await page.waitForFunction(count => document.querySelector('#console-memory')?.textContent?.includes(`${count.toLocaleString('en-US')} observations,`), item.rows.length, { timeout: 30000 }); } catch (error) { console.error(JSON.stringify({ failed: caseId, status: await page.locator('#console-status').innerText().catch(() => 'missing'), memory: await page.locator('#console-memory').innerText().catch(() => 'missing'), errors })); throw error; }
+    await page.waitForFunction(doName => document.querySelector('#console-status')?.textContent?.includes(`Opened ${doName} in the do-file editor.`), transfer.doName, { timeout: 30000 });
     const memory = await page.locator('#console-memory').innerText();
     if (!memory.includes(`${item.rows.length.toLocaleString('en-US')} observations,`)) console.error(JSON.stringify({ memoryMismatch: caseId, status: await page.locator('#console-status').innerText(), memory, errors }));
     assert.match(memory, new RegExp(`${item.rows.length.toLocaleString('en-US')} observations,`));
+    const editorText = await page.locator('#console-source').inputValue();
+    assert.equal(editorText.trim(), transfer.doFile.trim(), `${caseId} opens its handed-off analysis script`);
     await page.locator('#console-run').click();
     const runTimeout = item.id === 'ak91-qob' ? 330000 : 30000;
     try {
@@ -113,7 +141,7 @@ try {
       }, item.commands, { timeout: runTimeout });
     } catch (error) { console.error(JSON.stringify({ failedRun: item.id, timeoutMs: runTimeout, status: await page.locator('#console-status').innerText().catch(() => 'missing'), output: (await page.locator('#console-output').innerText().catch(() => 'missing')).slice(-1200), errors })); throw error; }
     const runStatus = await page.locator('#console-status').innerText();
-    if (runStatus.includes('Stopped at an error')) throw new Error(`${item.id} Stata commands stopped: ${runStatus}\n${(await page.locator('#console-output').innerText()).slice(-1200)}`);
+    if (runStatus.includes('Stopped at an error')) throw new Error(`${item.id} analysis commands stopped: ${runStatus}\n${(await page.locator('#console-output').innerText()).slice(-1200)}`);
     const output = await page.locator('#console-output').innerText();
     for (const pattern of item.expected) {
       if (!pattern.test(output)) console.error(JSON.stringify({ mismatch: caseId, pattern: String(pattern), relevantOutput: output.split('\n').filter(line => /law_post\s+\|/.test(line)) }));

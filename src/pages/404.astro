@@ -34,6 +34,27 @@ import { PRIMARY, RECORDS, CONTACT, withSlash } from "../data/navigation.mjs";
   </section>
 </Base>
 
+<script is:inline>
+  (() => {
+    const oldBase = ["/learn/stata", "/STATAverse", "/projects/stataverse"].find((base) =>
+      location.pathname === base || location.pathname.startsWith(base + "/"),
+    );
+    if (!oldBase) return;
+    const suffix = location.pathname
+      .slice(oldBase.length)
+      .replace(/^\/STATAForBusiness(?=\/|$)/, "/Business");
+    const targetBase = oldBase === "/projects/stataverse"
+      ? "/projects/econometrics-kit"
+      : "/learn/econometrics-kit";
+    location.replace(
+      targetBase +
+        (suffix || "/") +
+        location.search +
+        location.hash,
+    );
+  })();
+</script>
+
 <style>
   .not-found { width: min(calc(100% - 2 * var(--ef-edge)), var(--ef-grid-max)); min-height: calc(100vh - 4.5rem); margin-inline: auto; padding-block: var(--ef-space-8); }
   .record-label { margin: 0 0 0.7rem; color: var(--muted); font: 620 0.7rem/1.45 var(--font-data); letter-spacing: 0.07em; text-transform: uppercase; }

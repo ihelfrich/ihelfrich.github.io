@@ -5,7 +5,7 @@ import '../../../styles/card-proximity.css';
 ---
 <Econometrics title="College proximity, schooling, and IV · Card" description="Reconstruct Card’s OLS and instrumental-variables estimates from the author-hosted NLS Young Men data. Distinguish a continuous-schooling IV response from binary-treatment LATE." section="practice">
   <header class="ea-shell ea-page-intro">
-    <p class="ea-kicker">17 / Instrumental variables · local effects · browser Stata</p>
+    <p class="ea-kicker">17 / Instrumental variables · local effects · Econometrics Kit command workspace</p>
     <h1>What return does college proximity reveal?</h1>
     <p class="ea-lead">People who complete more schooling also differ in family background, ability, location, and expected earnings. Card uses whether a young man grew up near a four-year college as a source of schooling variation, then asks how much the wage results change when that variation replaces the self-selected schooling comparison.</p>
     <p><a href="https://www.nber.org/papers/w4483">Card, NBER Working Paper 4483</a> · published 1995 in <i>Aspects of Labor Market Behaviour</i> · 3,613 source records · 3,010 with 1976 log wages</p>
@@ -39,8 +39,8 @@ import '../../../styles/card-proximity.css';
     <p class="card-iv-missing" data-card-status role="status" aria-live="polite">Loading the author-source data.</p>
     <figure class="ea-figure card-iv-figure"><div data-card-coefficient-plot></div><figcaption>Conventional homoskedastic 95% confidence intervals. OLS, single-instrument Panel A, and Card’s published specification use different identifying variation when experience is endogenous. These intervals do not test the exclusion restriction.</figcaption></figure>
     <div class="card-iv-group-table" data-card-groups></div>
-    <div class="ea-lab-foot"><p><b>Interpretation:</b> Card’s baseline coefficient is <span data-card-value="card">loading</span> log points per additional schooling year, about <span data-card-value="percent">loading</span> under the log-linear model. That is a local response to the schooling variation induced by proximity under the IV assumptions. The treatment is continuous years of schooling, so do not call this the textbook binary-treatment complier LATE.</p><button class="ea-button" type="button" data-card-console>Load the data and do-file in browser Stata ↗</button></div>
-    <div class="ea-actions"><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.csv" download>Download all 3,613 rows</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.do" download>Download Stata do-file</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.json">Manifest and codebook</a></div>
+    <div class="ea-lab-foot"><p><b>Interpretation:</b> Card’s baseline coefficient is <span data-card-value="card">loading</span> log points per additional schooling year, about <span data-card-value="percent">loading</span> under the log-linear model. That is a local response to the schooling variation induced by proximity under the IV assumptions. The treatment is continuous years of schooling, so do not call this the textbook binary-treatment complier LATE.</p><button class="ea-button" type="button" data-card-console>Load the data and do-file in Econometrics Kit command workspace ↗</button></div>
+    <div class="ea-actions"><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.csv" download>Download all 3,613 rows</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.do" download>Download analysis script</a><a class="ea-button secondary" href="/data/causal-practice/card-proximity-v1.json">Manifest and codebook</a></div>
   </section>
 
   <section class="ea-shell ea-practice-grid card-iv-logic">

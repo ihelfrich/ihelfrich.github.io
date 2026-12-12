@@ -39,7 +39,7 @@ test('the hosted CSV and manifest agree on the bytes, schema, and known truth', 
   assert.deepEqual(manifest.runtimeVerification.results.map(row => row.coefficient), [3.025407, 1.966271]);
 });
 
-test('download and Stata handoff reproduce the current DGP settings', () => {
+test('download and statistical package handoff reproduce the current DGP settings', () => {
   const parameters = { tau: 1.4, gamma: -2, rho: .3, seed: 99 };
   const csv = csvForOvb(generateOvbData({ ...parameters, n: 180 }));
   assert.match(csv, /^id,treatment,ability,outcome\n/);

@@ -20,7 +20,7 @@ import '../../../styles/causal-practice.css';
   <div class="answer-space"></div>
 
   <h2>2. Run the published all-county model</h2>
-  <p>Open the <a href="/econometrics/practice/dlr-minwage/">interactive practice set</a>, choose restaurant employment, and send the sample and selected do-file to <a href="/learn/stata/Console/">browser Stata</a>. Run the model and inspect the 51 state clusters.</p>
+  <p>Open the <a href="/econometrics/practice/dlr-minwage/">interactive practice set</a>, choose restaurant employment, and send the sample and selected do-file to <a href="/learn/econometrics-kit/Console/">Econometrics Kit command workspace</a>. Run the model and inspect the 51 state clusters.</p>
   <pre><code>areg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)</code></pre>
   <ol>
     <li>Record the coefficient, standard error, confidence interval, and estimation sample.</li>
@@ -59,7 +59,7 @@ import '../../../styles/causal-practice.css';
   </ol>
   <div class="answer-space tall"></div>
 
-  <p>The browser Console uses <code>areg</code> for county effects because its <code>xtreg</code> does not support clustering by state. Native Stata 19 gives the same coefficients with slightly different clustered standard errors. The full archive contains the authors' county-pair data and custom <code>cluster2areg.ado</code> routine; the browser exercise does not claim to reproduce those two-way clustered border-pair estimates.</p>
+  <p>The browser Console uses <code>areg</code> for county effects because its <code>xtreg</code> does not support clustering by state. Native reference runtime version 19 gives the same coefficients with slightly different clustered standard errors. The full archive contains the authors' county-pair data and custom <code>cluster2areg.ado</code> routine; the browser exercise does not claim to reproduce those two-way clustered border-pair estimates.</p>
   <p class="ea-no-print"><button class="ea-button" onclick="window.print()">Print or save as PDF</button> <a class="ea-button secondary" href="/data/causal-practice/dlr-minwage-student-v1.pdf" download>Download PDF</a> <a class="ea-button secondary" href="/econometrics/practice/dlr-minwage-key/">Worked key</a></p>
 </article>
 </Econometrics>

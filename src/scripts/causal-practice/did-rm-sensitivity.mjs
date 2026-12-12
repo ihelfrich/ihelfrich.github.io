@@ -108,7 +108,7 @@ if (root) {
       doName: "did-rm-sensitivity-current.do",
       doFile: didRmDoFile("did-rm-sensitivity-current.csv"),
     }));
-    location.href = "/learn/stata/Console/?practice=did-rm-sensitivity";
+    location.href = "/learn/econometrics-kit/Console/?practice=did-rm-sensitivity";
   });
   render();
 }

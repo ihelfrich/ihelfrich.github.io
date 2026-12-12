@@ -52,7 +52,7 @@ if (lab) {
     const files = { id: 'ovb', csvName: 'ovb-practice.csv', csv: csvForOvb(rows), doName: 'ovb-practice.do', doFile: stataDoFile(current), parameters: { tau: current.tau, gamma: current.gamma, rho: current.rho, seed } };
     try {
       sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(files));
-      location.href = `/learn/stata/Console/?practice=ovb`;
+      location.href = `/learn/econometrics-kit/Console/?practice=ovb`;
     } catch {
       get('[data-ovb-console-status]').textContent = 'The browser could not keep this sample for the Console handoff. Download the CSV and use the commands shown below.';
     }

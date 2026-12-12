@@ -15,7 +15,7 @@ Each dataset record includes its source identity, SHA-256 evidence, license, nor
 
 The catalogue is mirrored here so the teaching hub can verify what the live book currently exposes: [machine-readable catalogue](/data/counterfactuals/catalog.json). The [synchronization receipt](/data/counterfactuals/sync.json) records the source catalogue version, dataset count, catalogue hash, and last successful refresh.
 
-The browser lab performs its summaries and filtering locally. Downloaded CSV files remain usable in R, Python, Stata, Julia, spreadsheets, or any other ordinary data tool.
+The browser lab performs its summaries and filtering locally. Downloaded CSV files remain usable in R, Python, statistical package, Julia, spreadsheets, or any other ordinary data tool.
 
 ## What it is for
 

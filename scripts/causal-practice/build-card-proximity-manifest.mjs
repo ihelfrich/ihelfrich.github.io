@@ -105,7 +105,7 @@ const manifest = {
       'The source dataset is author-hosted without a stated data license; package licenses are not used as evidence of data rights.'
     ]
   },
-  console: { route: '/learn/stata/Console/', csv: '/data/causal-practice/card-proximity-v1.csv', doFile: '/data/causal-practice/card-proximity-v1.do', transferId: 'card-proximity-iv' },
+  console: { route: '/learn/econometrics-kit/Console/', csv: '/data/causal-practice/card-proximity-v1.csv', doFile: '/data/causal-practice/card-proximity-v1.do', transferId: 'card-proximity-iv' },
   references: [
     { label: 'Card (1995), published chapter and author data page', url: 'https://davidcard.berkeley.edu/data_sets.html' },
     { label: 'Card, NBER Working Paper 4483 (1993)', doi: '10.3386/w4483', url: 'https://www.nber.org/papers/w4483' },

@@ -11,9 +11,9 @@ import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
     <div class="ea-actions">
       <a class="ea-button secondary" href="/econometrics/practice/ak91-qob-handout/">Student worksheet</a>
       <a class="ea-button secondary" href="/econometrics/practice/ak91-qob-key/">Worked key</a>
-      <a class="ea-button" href="/learn/stata/Console/">Open browser Stata ↗</a>
+      <a class="ea-button" href="/learn/econometrics-kit/Console/">Open Econometrics Kit command workspace ↗</a>
     </div>
-    <p><a href={AK91_QOB_CSV} download>Download the 329,509-person sample</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Data provenance and codebook</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do" download>Anderson–Rubin candidate do-file</a></p>
+    <p><a href={AK91_QOB_CSV} download>Download the 329,509-person sample</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Data provenance and codebook</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>analysis script</a> · <a href="/data/causal-practice/ak91-qob-ar-beta-008-v1.do" download>Anderson–Rubin candidate do-file</a></p>
   </header>
 
   <section class="ea-shell ea-practice-grid">
@@ -56,17 +56,17 @@ import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
         </div>
         <p class="ea-ovb-feedback" data-ak-feedback role="status"></p>
         <div class="ea-actions">
-          <button class="ea-button" type="button" data-ak-console>Load the full sample and commands in browser Stata ↗</button>
+          <button class="ea-button" type="button" data-ak-console>Load the full sample and commands in Econometrics Kit command workspace ↗</button>
         </div>
         <label class="ak91-beta-control">Candidate return to schooling β₀ <output data-ak-beta>0.080</output>
           <input data-ak-beta-slider type="range" min="-0.100" max="0.200" step="0.005" value="0.080" aria-label="Candidate return to schooling">
         </label>
-        <button class="ea-button secondary" type="button" data-ak-ar-console>Load this candidate’s robust Anderson–Rubin test in browser Stata ↗</button>
+        <button class="ea-button secondary" type="button" data-ak-ar-console>Load this candidate’s robust Anderson–Rubin test in Econometrics Kit command workspace ↗</button>
         <p class="ea-small" data-ak-status role="status">Preparing the 40 cohort-by-quarter summaries…</p>
         <details>
           <summary>What the Console commands estimate</summary>
           <pre><code>generate ageqsq = ageq^2&#10;ivregress 2sls lwklywge i.yob c.ageq c.ageqsq (educ = ibn.yob#ib4.qob)&#10;estat firststage</code></pre>
-          <p>The 30 quarter-by-birth-year indicators are excluded instruments; birth-year and age terms are included exogenous regressors. The factor notation omits quarter 4 as the comparison category. The age-adjusted command reproduces the 1930–39 2SLS specification in the authors’ Table V program. Stata drops collinear instrument directions, so the effective excluded rank is smaller than the 30 written interactions.</p>
+          <p>The 30 quarter-by-birth-year indicators are excluded instruments; birth-year and age terms are included exogenous regressors. The factor notation omits quarter 4 as the comparison category. The age-adjusted command reproduces the 1930–39 2SLS specification in the authors’ Table V program. statistical package drops collinear instrument directions, so the effective excluded rank is smaller than the 30 written interactions.</p>
           <p>The second Console handoff tests a candidate schooling coefficient with a heteroskedasticity-robust Anderson–Rubin procedure: regress <code>log wage − candidate × education</code> on the included controls and excluded instruments, then jointly test the excluded instruments. It remains informative when the first stage is weak, provided the instruments are valid. Repeat it at different candidate coefficients to trace a confidence set.</p>
         </details>
       </section>
@@ -75,7 +75,7 @@ import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
         <h2>Why weak instruments change the inference</h2>
         <p>The first stage asks whether the excluded instruments explain education after the included controls have been removed. A small partial R² can matter even in a large sample. Here, adding cohort-specific quarter directions raises partial R² slightly but also increases the number of tested restrictions; with age controls, the effective first-stage F falls to 1.61. Weak first stages can pull 2SLS toward OLS in finite samples, while conventional Wald intervals may have poor size.</p>
         <p>The first-stage F statistic is a diagnostic, not a universal pass/fail rule. Its interpretation depends on the number of excluded instruments, the covariance assumptions, the estimator, and which bias or test-size criterion matters. Read the weak-instrument critical values in <code>estat firststage</code> for the stated model, then compare with weak-instrument-robust inference. A robust variance estimator handles heteroskedasticity; it does not repair a weak first stage or an invalid instrument.</p>
-        <p>The interactive Anderson–Rubin task uses a robust joint test on the transformed outcome. It is weak-instrument robust under the null and instrument validity, but it cannot protect against a direct effect of birth quarter on wages or dependence between the instruments and structural wage determinants. The separate <a href="/learn/stata/Labs/IV/">STATAverse IV lab</a> uses synthetic known-truth data to show disconnected Anderson–Rubin sets and instrument-invalidity failures; those simulations are not estimates from the Census sample.</p>
+        <p>The interactive Anderson–Rubin task uses a robust joint test on the transformed outcome. It is weak-instrument robust under the null and instrument validity, but it cannot protect against a direct effect of birth quarter on wages or dependence between the instruments and structural wage determinants. The separate <a href="/learn/econometrics-kit/Labs/IV/">Econometrics Kit IV lab</a> uses synthetic known-truth data to show disconnected Anderson–Rubin sets and instrument-invalidity failures; those simulations are not estimates from the Census sample.</p>
       </section>
 
       <section class="ea-practice-levels">
@@ -88,7 +88,7 @@ import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
         <h2>Data and papers</h2>
         <p>The hosted file is a focused derivative of <a href="https://economics.mit.edu/people/faculty/josh-angrist/angrist-data-archive">Joshua Angrist’s MIT data archive</a>, which permits teaching and research use with attribution. The sample contains 329,509 men born in 1930–1939. The age variable is reconstructed from birth year and quarter and checked against the larger QOB archive for all 40 cells. The data manifest records both source and output checksums.</p>
         <p>The exercise reproduces one age-adjusted 1930–39 specification from Angrist and Krueger’s Table V program; it is not a reproduction of the full article or all its tables. Compare the original <a href="https://doi.org/10.2307/2937954">Angrist and Krueger (1991)</a> with <a href="https://doi.org/10.1080/01621459.1995.10476536">Bound, Jaeger, and Baker (1995)</a>, who examined weak-instrument problems in this research tradition, and <a href="https://doi.org/10.2307/2171753">Staiger and Stock (1997)</a> on weak-IV asymptotics.</p>
-        <p><a href="/data/causal-practice/ak91-qob-1930-39-v1.csv" download>CSV</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Manifest</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>Stata do-file</a> · <a href="/data/causal-practice/ak91-qob-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/ak91-qob-key-v1.pdf" download>Instructor key PDF</a></p>
+        <p><a href="/data/causal-practice/ak91-qob-1930-39-v1.csv" download>CSV</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.json">Manifest</a> · <a href="/data/causal-practice/ak91-qob-1930-39-v1.do" download>analysis script</a> · <a href="/data/causal-practice/ak91-qob-student-v1.pdf" download>Student PDF</a> · <a href="/data/causal-practice/ak91-qob-key-v1.pdf" download>Instructor key PDF</a></p>
       </section>
     </div>
     <aside class="ea-practice-aside">
@@ -96,7 +96,7 @@ import { AK91_QOB_CSV } from '../../../lib/causal-practice/ak91-qob.mjs';
       <p>Unit: individual man</p><p>Outcome: log usual weekly wage</p><p>Endogenous regressor: education</p><p>Instrument: quarter of birth, interacted with birth year</p>
       <p><a href="/econometrics/practice/ak91-qob-handout/">Open the worksheet</a></p>
       <p><a href="/econometrics/practice/ak91-qob-key/">Open the worked key</a></p>
-      <p><a href="/learn/stata/Labs/IV/">Explore weak-IV and Anderson–Rubin simulations</a></p>
+      <p><a href="/learn/econometrics-kit/Labs/IV/">Explore weak-IV and Anderson–Rubin simulations</a></p>
     </aside>
   </section>
 </Econometrics>

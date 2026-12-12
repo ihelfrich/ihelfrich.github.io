@@ -1,0 +1,114 @@
+{
+  "schema": "causal-practice-dataset-v1",
+  "id": "medicaid-expansion-did-v1",
+  "title": "County mortality and Medicaid expansion",
+  "version": 1,
+  "dataClass": "Author-published public-source replication data; paper-guided teaching extract",
+  "observationUnit": "U.S. county-year",
+  "geography": "United States",
+  "years": [
+    2009,
+    2019
+  ],
+  "sample": {
+    "sourceRows": 31843,
+    "sourceCountyIdentifiers": 3064,
+    "analysisCounties": 2200,
+    "analysisRows": 24200,
+    "twoByTwoRows": 4400,
+    "treatedCounties": 978,
+    "comparisonCounties": 1222,
+    "treatedStates": 22,
+    "comparisonStates": 17
+  },
+  "estimand": "2013-to-2014 difference in mean county mortality rates for counties in states that expanded adult Medicaid eligibility in 2014 versus states that had not expanded by 2019.",
+  "outcome": "Crude mortality rate among adults ages 20-64, per 100,000 adults.",
+  "treatment": "State adult-Medicaid expansion implemented in 2014; treatment status is shared by counties in that state.",
+  "weights": "Population weights use each county's 2013 population ages 20-64; unweighted estimates average counties, and weighted estimates average adults represented by those counties.",
+  "selection": {
+    "excludedStateFips": [
+      10,
+      11,
+      25,
+      36,
+      50
+    ],
+    "expansionTiming": "Keep counties with yaca=2014 or yaca missing or greater than 2019; comparison states had not expanded by 2019.",
+    "panel": "Keep counties with one complete row for every year 2009-2019, complete mortality outcomes throughout, complete outcome and covariates in 2013 and 2014, and positive 2013 adult population.",
+    "upstreamCountDiscrepancy": "The author README describes 3,143 counties, while the linked CSV has 3064 county identifiers. This release records the CSV count and does not claim it covers a reconciled official archive snapshot."
+  },
+  "rights": {
+    "statement": "The authors' repository README says they have permission to redistribute the included public-source data for replication. No separate data-license file is provided; the MIT code license is not applied to the data here.",
+    "sources": [
+      "CDC WONDER",
+      "U.S. Bureau of Labor Statistics",
+      "U.S. Census Bureau",
+      "Kaiser Family Foundation"
+    ]
+  },
+  "sources": [
+    {
+      "citation": "Baker, Andrew, Brantly Callaway, Scott Cunningham, Andrew Goodman-Bacon, and Pedro H. C. Sant’Anna. 2026. ‘Difference-in-Differences Designs: A Practitioner’s Guide.’ Journal of Economic Literature 64(2): 498-557.",
+      "doi": "10.1257/jel.20251650",
+      "url": "https://doi.org/10.1257/jel.20251650"
+    },
+    {
+      "name": "Author replication materials",
+      "url": "https://psantanna.com/JEL-DiD/"
+    },
+    {
+      "name": "Official AEA/ICPSR archive",
+      "doi": "10.3886/E239070V1",
+      "url": "https://doi.org/10.3886/E239070V1"
+    }
+  ],
+  "publishedComparison": {
+    "estimate": -2.25,
+    "standardError": 4.05,
+    "confidenceInterval95": [
+      -10.19,
+      5.69
+    ],
+    "description": "Published population-weighted group-time/event-study summary for event times 0 through 5 in the paper's broader staggered design; this is not the two-by-two estimate computed from this teaching panel."
+  },
+  "recomputedTwoByTwo": {
+    "cells": {
+      "2013:0": {
+        "counties": 1222,
+        "unweightedMean": 474.00094531305723,
+        "populationWeightedMean": 376.402140437999
+      },
+      "2013:1": {
+        "counties": 978,
+        "unweightedMean": 419.2276530880369,
+        "populationWeightedMean": 322.7175962271881
+      },
+      "2014:0": {
+        "counties": 1222,
+        "unweightedMean": 483.1489766806103,
+        "populationWeightedMean": 382.7033446078691
+      },
+      "2014:1": {
+        "counties": 978,
+        "unweightedMean": 428.49731471902885,
+        "populationWeightedMean": 326.4559258832237
+      }
+    },
+    "did": {
+      "unweighted": 0.12163026343887395,
+      "populationWeighted": -2.5628745138345153
+    }
+  },
+  "files": {
+    "sourceCsv": "/data/causal-practice/medicaid-expansion-source-v1.csv",
+    "analysisCsv": "/data/causal-practice/medicaid-expansion-did-v1.csv",
+    "doFile": "/data/causal-practice/medicaid-expansion-did-v1.do",
+    "studentPdf": "/data/causal-practice/medicaid-expansion-student-v1.pdf",
+    "keyPdf": "/data/causal-practice/medicaid-expansion-key-v1.pdf"
+  },
+  "sha256": {
+    "sourceCsv": "7a84fb74eda088fe9ab3cc8a045ce88dab037f20bb9dbd4bb6a82da2ec310860",
+    "analysisCsv": "3d6bd1b362ab9970e9554d79191a72196a60ad220e37ff0d9a0b4128e3e18bae",
+    "doFile": "ea97d3c5d7066d8a16b430d4fcaa1ea3bc13a088c823c735505b00648e8157a1"
+  }
+}

@@ -46,7 +46,7 @@ const manifest = {
   estimand: 'Finite-sample average treatment effect across the 160 students; zero by construction.',
   inferentialTargets: {
     exactRandomization: 'Fisher sharp null that treatment changes no student outcome, under the stated uniform complete-randomization mechanism.',
-    clusterRobustRegression: 'Large-number-of-clusters approximation for the average treatment effect; the t(G-1) reference used by the browser Stata Console does not guarantee accurate few-cluster size.',
+    clusterRobustRegression: 'Large-number-of-clusters approximation for the average treatment effect; the t(G-1) reference used by the Econometrics Kit command workspace does not guarantee accurate few-cluster size.',
   },
   sample: summarizeSmallClusterData(data),
   observations: data.length,
@@ -67,7 +67,7 @@ const manifest = {
     { citation: 'Young (2019), Channeling Fisher: Randomization Tests and the Statistical Insignificance of Seemingly Significant Experimental Results, Quarterly Journal of Economics 134(2), 557–598.', doi: '10.1093/qje/qjy029' },
   ],
   console: {
-    route: '/learn/stata/Console/',
+    route: '/learn/econometrics-kit/Console/',
     transferId: 'small-cluster-rct',
     commands: [
       'regress outcome treated',
@@ -77,7 +77,7 @@ const manifest = {
   },
   runtimeVerification: {
     date: '2026-12-11',
-    environment: 'STATAverse browser Console preview at /learn/stata/Console/ in the built site preview.',
+    environment: 'Econometrics Kit browser Console preview at /learn/econometrics-kit/Console/ in the built site preview.',
     transferId: 'small-cluster-rct',
     status: 'passed',
     run: 'Loaded the selected assignment CSV and do-file through the practice-page handoff; ran import, count, school tabulation, IID OLS, HC1, and school-clustered CR1.',

@@ -189,7 +189,7 @@ if (root) {
       doFile: stataDoFile(file),
       parameters: settings(),
     }));
-    location.href = '/learn/stata/Console/?practice=bdm-inference';
+    location.href = '/learn/econometrics-kit/Console/?practice=bdm-inference';
   });
   start();
 }
