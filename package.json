@@ -38,7 +38,7 @@
   "check:causal-practice": "node --test tests/unit/medicaid-did-model.test.mjs tests/unit/causal-practice-ovb.test.mjs tests/unit/causal-practice-rct.test.mjs tests/unit/causal-practice-designs.test.mjs tests/unit/causal-practice-console.test.mjs tests/unit/causal-practice-bad-controls.test.mjs tests/unit/causal-practice-measurement-error.test.mjs tests/unit/causal-practice-staggered-did.test.mjs tests/unit/causal-practice-dlr-data.test.mjs tests/unit/causal-practice-bdm-inference.test.mjs tests/unit/causal-practice-ak91-qob.test.mjs tests/unit/causal-practice-lee08.test.mjs tests/unit/causal-practice-prop99.test.mjs tests/unit/causal-practice-card-proximity.test.mjs tests/unit/causal-practice-small-cluster.test.mjs tests/unit/causal-practice-did-sensitivity.test.mjs tests/unit/causal-practice-did-rm.test.mjs",
     "check:econ-practice": "node --test tests/unit/econ-*.test.mjs && node scripts/econ-practice/audit-bank.mjs",
     "prepare:econometrics-kit": "node scripts/prepare-econometrics-kit.mjs",
-    "check:econometrics-kit": "node --test tests/unit/econometrics-kit-integration.test.mjs",
+    "check:econometrics-kit": "node --test tests/unit/econometrics-kit-integration.test.mjs tests/unit/econometrics-kit-live-check.test.mjs",
     "check:econometrics-kit:live": "node scripts/check-econometrics-kit-live.mjs",
     "practice:pdf": "node scripts/causal-practice/render-pdfs.mjs",
     "practice:verify-live": "node scripts/causal-practice/check-live-console.mjs",
