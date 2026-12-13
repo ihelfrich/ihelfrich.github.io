@@ -74,7 +74,39 @@ body.ea[data-surface="course"] .ea-lab {
 }
 
 body.ea[data-surface="course"] .ea-lab-readouts {
-  background: color-mix(in srgb, var(--p-kit-flash) 17%, var(--p-figure));
+  background: var(--p-kit-paper);
+}
+
+/* The cover's live model uses the same ink-and-signal frame as Kit practice.
+   Reserve blue for the observed relationship and vermilion for intervention. */
+body.ea[data-surface="course"] .ea-hero .ea-lab {
+  border: 2px solid var(--p-kit-ink);
+  border-top: 5px solid var(--p-kit-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-lab-heading {
+  background: var(--p-kit-ink);
+  color: var(--p-figure);
+  border-bottom-color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-live {
+  color: var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-live::before {
+  background: var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero h1::after {
+  content: "";
+  display: block;
+  width: min(11rem, 30%);
+  height: 9px;
+  margin-top: 0.15em;
+  background: var(--p-kit-flash);
 }
 
 @media print {
@@ -83,5 +115,8 @@ body.ea[data-surface="course"] .ea-lab-readouts {
   }
   body.ea[data-surface="course"] .ea-hero::before {
     display: none;
+  }
+  body.ea[data-surface="course"] .ea-hero .ea-lab {
+    box-shadow: none;
   }
 }

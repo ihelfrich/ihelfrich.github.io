@@ -9,16 +9,16 @@ const px=(x)=>45+(x+3.5)/7*440, py=(y)=>270-(y+5)/10*240;
   <figure class="ea-figure">
     <svg viewBox="0 0 530 310" role="img" aria-label="Observed training D and outcome Y with population association and intervention lines">
       <defs><clipPath id="world-clip"><rect x="45" y="30" width="440" height="240" /></clipPath></defs>
-      {[-4,-2,0,2,4].map(y=><g><line x1="45" x2="485" y1={py(y)} y2={py(y)} stroke="#e3eaf4"/><text x="33" y={py(y)+3} text-anchor="end" font-size="10" fill="#506379">{y}</text></g>)}
-      {[-3,-2,-1,0,1,2,3].map(x=><g><line x1={px(x)} x2={px(x)} y1="30" y2="270" stroke="#e3eaf4"/><text x={px(x)} y="288" text-anchor="middle" font-size="10" fill="#506379">{x}</text></g>)}
+      {[-4,-2,0,2,4].map(y=><g><line x1="45" x2="485" y1={py(y)} y2={py(y)} stroke="var(--p-kit-rule)"/><text x="33" y={py(y)+3} text-anchor="end" font-size="10" fill="var(--p-neutral-40)">{y}</text></g>)}
+      {[-3,-2,-1,0,1,2,3].map(x=><g><line x1={px(x)} x2={px(x)} y1="30" y2="270" stroke="var(--p-kit-rule)"/><text x={px(x)} y="288" text-anchor="middle" font-size="10" fill="var(--p-neutral-40)">{x}</text></g>)}
       <g clip-path="url(#world-clip)">
-        {data.map(p=><circle cx={px(p.x)} cy={py(p.y)} r="2.5" fill="#142b49" opacity=".38"/>)}
-        <line x1={px(-3.5)} x2={px(3.5)} y1={py(-3.5)} y2={py(3.5)} stroke="#2459d3" stroke-width="2.5" />
-        <line data-intervention-line x1={px(-3.5)} x2={px(3.5)} y1={py(-1.75)} y2={py(1.75)} stroke="#ad422e" stroke-width="3" stroke-dasharray="7 5" />
+        {data.map(p=><circle cx={px(p.x)} cy={py(p.y)} r="2.5" fill="var(--p-kit-ink)" opacity=".38"/>)}
+        <line x1={px(-3.5)} x2={px(3.5)} y1={py(-3.5)} y2={py(3.5)} stroke="var(--p-kit-analysis)" stroke-width="2.5" />
+        <line data-intervention-line x1={px(-3.5)} x2={px(3.5)} y1={py(-1.75)} y2={py(1.75)} stroke="var(--p-kit-action)" stroke-width="3" stroke-dasharray="7 5" />
       </g>
-      <text x="48" y="18" fill="#506379" font-size="11">Outcome Y</text><text x="490" y="288" fill="#506379" font-size="11">D</text>
+      <text x="48" y="18" fill="var(--p-neutral-40)" font-size="11">Outcome Y</text><text x="490" y="288" fill="var(--p-neutral-40)" font-size="11">D</text>
     </svg>
-    <figcaption><span style="color:#2459d3">━━ Observed population relationship</span> &nbsp; <span style="color:#ad422e">┄┄ Intervention mean</span><br/>160 synthetic observations · seed 2026 · standardized units</figcaption>
+    <figcaption><span style="color:var(--p-kit-analysis)">━━ Observed population relationship</span> &nbsp; <span style="color:var(--p-kit-action)">┄┄ Intervention mean</span><br/>160 synthetic observations · seed 2026 · standardized units</figcaption>
   </figure>
   <div class="ea-controls"><label class="ea-control">Causal effect per unit of D <output data-b-value for="world-b">0.50</output><input id="world-b" data-world-b type="range" aria-label="Causal effect per unit of D" min="-1" max="2" step=".05" value=".5" /></label></div>
   <div class="ea-lab-readouts" aria-live="polite"><div>Observed population slope<strong>1.00</strong></div><div>Causal slope<strong data-causal-slope>0.50</strong></div></div>
