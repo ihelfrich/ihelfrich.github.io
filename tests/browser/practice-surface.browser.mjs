@@ -134,6 +134,146 @@ test("corn heat and NSW matching carry their analyses into Console and back", wh
   }
 });
 
+test("network assignment, analysis, and return keep the same chosen experiment", when, async () => {
+  const { page, errors } = await phone("network-interference/");
+  try {
+    for (const [selector, value] of [
+      ["[data-ni-direct]", "2.5"],
+      ["[data-ni-spillover]", "1.8"],
+      ["[data-ni-interaction]", "0.5"],
+    ]) {
+      await page.locator(selector).evaluate((input, next) => {
+        input.value = next;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, value);
+    }
+    await page.locator("[data-ni-redraw]").click();
+    await page.locator("[data-ni-cluster]").selectOption("3");
+    await page.locator("[data-ni-console]").click();
+    await page.waitForURL("**/learn/econometrics-kit/Console/?practice=network-interference");
+    const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem("causal-practice.console.transfer")));
+    assert.equal(transfer.csvName, "network-interference-2303.csv");
+    assert.equal(transfer.doName, "network-interference-2303.do");
+    assert.match(transfer.doFile, /import delimited using "network-interference-2303.csv"/);
+    assert.deepEqual(
+      [transfer.parameters.directEffect, transfer.parameters.spilloverEffect, transfer.parameters.interaction],
+      [2.5, 1.8, 0.5],
+    );
+    const bar = page.locator(".sv-transfer");
+    assert.match(await bar.locator("a").first().getAttribute("href"), /seed=2303.*cluster=3/);
+    await bar.locator("button").click();
+    await page.locator('.sv-transfer[data-state="ready"]').waitFor();
+    assert.match(await page.locator("#console-memory").innerText(), /96 observations, 9 variables/);
+    assert.match(await page.locator("#console-source").inputValue(), /margins treated#high_peer/);
+    await page.locator("#console-run").click();
+    await page.waitForFunction(() => document.querySelector("#console-output")?.textContent?.includes("Std. err. adjusted for 12 clusters"));
+    assert.doesNotMatch(await page.locator("#console-status").innerText(), /Stopped at an error/);
+    await bar.locator("a").first().click();
+    await page.waitForURL("**/econometrics/practice/network-interference/?*");
+    assert.match(await page.locator("[data-ni-seed]").innerText(), /2303/);
+    assert.equal(await page.locator("[data-ni-direct]").inputValue(), "2.5");
+    assert.equal(await page.locator("[data-ni-spillover]").inputValue(), "1.8");
+    assert.equal(await page.locator("[data-ni-interaction]").inputValue(), "0.5");
+    assert.equal(await page.locator("[data-ni-cluster]").inputValue(), "3");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("network handoff keeps the exercise usable when browser storage refuses it", when, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "causal-practice.console.transfer")
+        throw new DOMException("storage full", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(`${site.base}/econometrics/practice/network-interference/`, { waitUntil: "networkidle" });
+    await page.locator("[data-ni-console]").click();
+    assert.match(page.url(), /econometrics\/practice\/network-interference/);
+    assert.match(await page.locator("[data-ni-feedback]").innerText(), /could not hold the sample/);
+    assert.ok(await page.locator("[data-ni-download-csv]").isVisible());
+    assert.ok(await page.locator("[data-ni-download-do]").isVisible());
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("an incomplete practice transfer cannot replace Console data or script", when, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(`${site.base}/learn/econometrics-kit/Console/`, { waitUntil: "networkidle" });
+    await page.evaluate(() => sessionStorage.setItem("causal-practice.console.transfer", JSON.stringify({
+      id: "network-interference",
+      csvName: "network-interference.csv",
+      csv: "x\n1\n2\n",
+      doFile: 'import delimited using "network-interference.csv", clear\n',
+    })));
+    await page.goto(`${site.base}/learn/econometrics-kit/Console/?practice=network-interference`, { waitUntil: "networkidle" });
+    await page.locator("#console-source").fill("clear\nset obs 2\ngenerate x = _n\n");
+    await page.locator("#console-run").click();
+    await page.waitForFunction(() => document.querySelector("#console-memory")?.textContent?.includes("2 observations,"));
+    const script = await page.locator("#console-source").inputValue();
+    await page.locator(".sv-transfer button").click();
+    await page.locator('.sv-transfer[data-state="error"]').waitFor();
+    assert.match(await page.locator(".sv-transfer-feedback").innerText(), /did not provide usable data and do-file names/);
+    assert.match(await page.locator("#console-memory").innerText(), /2 observations,/);
+    assert.equal(await page.locator("#console-source").inputValue(), script);
+    assert.equal(await page.locator(".console-tab", { hasText: "undefined" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("other practice samples open and run through their own Console handoffs", when, async () => {
+  for (const item of [
+    { route: "attrition", id: "attrition", button: "[data-at-console]", model: /regress|summarize/ },
+    { route: "card-proximity-iv", id: "card-proximity-iv", button: "[data-card-console]", model: /ivregress/ },
+    { route: "small-cluster-rct", id: "small-cluster-rct", button: "[data-small-cluster-load-console]", model: /regress/ },
+    { route: "acs-wage-selection", id: "acs-wage-selection", button: "[data-acs-console]", model: /regress/ },
+  ]) {
+    const { page, errors } = await phone(`${item.route}/`);
+    try {
+      await page.waitForFunction((selector) => {
+        const button = document.querySelector(selector);
+        return button && !button.disabled;
+      }, item.button);
+      await page.locator(item.button).click();
+      await page.waitForURL(`**/learn/econometrics-kit/Console/?practice=${item.id}`);
+      const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem("causal-practice.console.transfer")));
+      assert.equal(transfer.id, item.id);
+      assert.ok(typeof transfer.csv === "string" || typeof transfer.csvUrl === "string");
+      assert.ok(transfer.csvName.endsWith(".csv"));
+      assert.ok(transfer.doName.endsWith(".do"));
+      assert.match(transfer.doFile, item.model);
+      const bar = page.locator(".sv-transfer");
+      await bar.locator("button").click();
+      await page.locator('.sv-transfer[data-state="ready"]').waitFor();
+      assert.equal(await page.locator("#console-source").inputValue(), transfer.doFile);
+      await page.locator("#console-run").click();
+      await page.waitForFunction(() => /Ran \d+ commands?\b|Stopped at an error/.test(document.querySelector("#console-status")?.textContent || ""));
+      assert.doesNotMatch(await page.locator("#console-status").innerText(), /Stopped at an error/, `${item.id} script runs`);
+      await bar.locator("a").first().click();
+      await page.waitForURL(`**/econometrics/practice/${item.route}/`);
+      assert.deepEqual(errors, [], `${item.id} raised no page errors`);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("the Medicaid handoff keeps the selected year and recovers from storage and fetch failures", when, async () => {
   for (const mode of ["normal", "quota", "blocked", "fetch-fail"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });

@@ -34,6 +34,9 @@ const nav = document.querySelector('.sv-site-nav');
 const hasCsv = typeof transfer?.csv === 'string' ||
   (typeof transfer?.csvUrl === 'string' &&
     /^\/data\/causal-practice\/[a-z0-9-]+\.csv$/.test(transfer.csvUrl));
+const usableName = (name, suffix) =>
+  typeof name === 'string' && name.length > suffix.length && name.length <= 120 &&
+  name.toLowerCase().endsWith(suffix) && !/[\/\\\x00-\x1f]/.test(name);
 if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.doFile === 'string') {
   const bar = document.createElement('nav');
   bar.className = 'sv-transfer';
@@ -87,6 +90,8 @@ if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.d
     load.textContent = 'Loading the sample…';
     feedback.hidden = true;
     try {
+      if (!usableName(transfer.csvName, '.csv') || !usableName(transfer.doName, '.do'))
+        throw new Error('This exercise did not provide usable data and do-file names. Return to the exercise and try the handoff again.');
       let csv = transfer.csv;
       if (typeof csv !== 'string') {
         let response;
