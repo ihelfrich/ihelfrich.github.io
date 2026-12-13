@@ -19,6 +19,7 @@
   --p-kit-rule: #c9cdd1;
   --p-kit-action: #b43e1c;
   --p-kit-flash: #ffca4b;
+  --p-kit-analysis: #284f9b;
   /* 1. Primitives: migrated from the stylesheets by scripts/migrate-colors.mjs.
      Names are hue family + CIE lightness; a letter suffix disambiguates. */
   /* @primitives */
@@ -446,6 +447,7 @@
   --kit-rule: var(--p-kit-rule);
   --kit-action: var(--p-kit-action);
   --kit-flash: var(--p-kit-flash);
+  --kit-analysis: var(--p-kit-analysis);
   /* Map-layer roles (used by the Property Lab; defined here so surfaces only override). */
   --layer-public: var(--p-gold-80);
   --layer-imported: var(--p-blue-80c);
