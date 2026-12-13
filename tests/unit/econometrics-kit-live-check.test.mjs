@@ -85,10 +85,32 @@ test("requires consecutive complete probes after a transient empty response", as
     tries: 3,
     wait: 0,
     stable: 2,
+    minimumObservationMs: 0,
     sleep: async () => {},
     report: (message) => messages.push(message),
   });
   assert.equal(consoleCalls, 3);
   assert.match(messages[0], /empty HTTP 200 response/);
   assert.match(messages[2], /2\/2 stable/);
+});
+
+test("early successes do not certify a release before the observation window", async () => {
+  const expected = await expectedKitRelease(pin, fetcher);
+  let elapsed = 0;
+  const messages = [];
+  await verifyKitSite({
+    pin,
+    expected,
+    site: "https://example.test",
+    fetcher,
+    tries: 4,
+    wait: 1,
+    stable: 2,
+    minimumObservationMs: 3000,
+    now: () => elapsed,
+    sleep: async (ms) => { elapsed += ms; },
+    report: (message) => messages.push(message),
+  });
+  assert.equal(messages.length, 4);
+  assert.equal(elapsed, 3000);
 });

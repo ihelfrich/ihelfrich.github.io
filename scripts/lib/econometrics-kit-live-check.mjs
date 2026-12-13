@@ -72,20 +72,24 @@ export async function verifyKitSite({
   expected,
   site = SITE,
   fetcher = fetch,
-  tries = 20,
+  tries = 40,
   wait = 30,
   stable = 3,
+  minimumObservationMs = 300_000,
+  now = () => Date.now(),
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   report = () => {},
 }) {
   let consecutive = 0;
   let lastError;
+  const started = now();
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
       const result = await probeKitSite({ pin, expected, site, fetcher });
       consecutive++;
       report(`try ${attempt}: ${result.commit.slice(0, 7)}, ${result.pages} pages and ${result.assets} assets match (${consecutive}/${stable} stable)`);
-      if (consecutive >= stable) return result;
+      if (consecutive >= stable && now() - started >= minimumObservationMs)
+        return result;
     } catch (error) {
       consecutive = 0;
       lastError = error;
@@ -93,5 +97,5 @@ export async function verifyKitSite({
     }
     if (attempt < tries) await sleep(wait * 1000);
   }
-  throw new Error(`Public Econometrics Kit verification did not stabilize after ${tries} tries: ${lastError?.message ?? "too few consecutive matches"}`);
+  throw new Error(`Public Econometrics Kit verification did not stabilize after ${tries} tries: ${lastError?.message ?? "observation period or consecutive matches incomplete"}`);
 }

@@ -158,11 +158,11 @@ jobs:
   verify-live-kit:
     needs: deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Verify public Econometrics Kit pages and assets
-        run: node scripts/check-econometrics-kit-live.mjs --tries 20 --wait 30 --stable 3
+        run: node scripts/check-econometrics-kit-live.mjs --tries 40 --wait 30 --stable 3 --observe 300
