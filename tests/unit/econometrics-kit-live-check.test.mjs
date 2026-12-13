@@ -28,8 +28,8 @@ for (const path of [
   "assets/css/method-lab.css",
   "assets/js/method-lab.js",
 ]) {
-  files.set(source + path, `pinned bytes for ${path}`);
-  files.set(live + path, files.get(source + path));
+  files.set(source + path, `pinned bytes for ${path}${path.endsWith(".js") ? "\n//# sourceMappingURL=private.map\n" : ""}`);
+  files.set(live + path, `pinned bytes for ${path}${path.endsWith(".js") ? "\n" : ""}`);
 }
 const fetcher = (url) =>
   Promise.resolve(new Response(files.get(url.split("?")[0]) ?? "", {
