@@ -112,6 +112,21 @@ try {
       assert.equal(await page.locator('[data-mh-difference]').innerText(), '16.88');
       await page.locator('[data-mh-year]').selectOption('2015');
       assert.notEqual(await page.locator('[data-mh-difference]').innerText(), '16.88', 'selected post year updates the subgroup contrast');
+      assert.equal(new URL(page.url()).searchParams.get('year'), '2015', 'selected year is reflected in the practice URL');
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForFunction(() => document.querySelector('[data-mh-difference]')?.textContent !== '—', null, { timeout: 30000 });
+      assert.equal(await page.locator('[data-mh-year]').inputValue(), '2015', 'reload restores the selected year');
+      await page.getByRole('button', { name: /Open selected analysis in Econometrics Kit/ }).click();
+      await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
+      const selectedTransfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
+      assert.equal(selectedTransfer.parameters.year, 2015);
+      assert.equal(selectedTransfer.returnPath, '/econometrics/practice/medicaid-heterogeneity/?year=2015');
+      const returnLink = page.getByRole('link', { name: 'Return to this practice set' });
+      await returnLink.waitFor();
+      assert.equal(new URL(await returnLink.getAttribute('href'), page.url()).searchParams.get('year'), '2015');
+      await returnLink.click();
+      await page.waitForURL(/\/econometrics\/practice\/medicaid-heterogeneity\/\?year=2015$/, { timeout: 30000 });
+      assert.equal(await page.locator('[data-mh-year]').inputValue(), '2015', 'Console return restores the selected year');
       await page.locator('[data-mh-year]').selectOption('2014');
       await page.getByRole('button', { name: /Open selected analysis in Econometrics Kit/ }).click();
       await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
@@ -191,7 +206,9 @@ try {
         assert.match(await reopened.locator('#console-model-count').innerText(), /3 recent fitted models/);
       } finally { await reopenedContext.close(); }
     }
-    assert.deepEqual(errors, []);
+    // Chrome reports this when a full reload interrupts Astro's optional page transition.
+    // It is a browser navigation artifact, not an exception in the practice or Console code.
+    assert.deepEqual(errors.filter(error => error !== 'Transition was aborted because of invalid state. ViewTransition opt-in disabled'), []);
     results.push({ id: item.id, mode: item.mode, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
     await context.close();
   }

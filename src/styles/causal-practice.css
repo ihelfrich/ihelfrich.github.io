@@ -27,3 +27,84 @@
 .ea-mh-lab [data-mh-feedback],.ea-mh-lab [data-mh-controls]>p:last-child{margin:1rem;font-size:.95rem;line-height:1.55}
 .ea-mh-lab [data-mh-console]{margin:0 1rem}
 @media(max-width:620px){.ea-mh-lab .ea-lab-heading{display:block}.ea-mh-lab .ea-live{display:block;margin-top:.65rem}}
+
+/* An editorial field for the Kit-linked panel investigation. The halftone is
+   a quiet reference to plotted observations, while color retains a job:
+   charcoal for structure, vermilion for action, yellow for attention. */
+body.ea[data-surface="kit-practice"] .ea-page-intro {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(4rem, 7vw, 6.5rem) 3rem;
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3rem 0 auto auto;
+  width: min(35%, 28rem);
+  height: 24rem;
+  background: radial-gradient(circle, var(--kit-ink) 0 1px, transparent 1.4px) 0 0 / 13px 13px;
+  opacity: .22;
+  pointer-events: none;
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro h1 {
+  max-width: 15ch;
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro h1::after {
+  content: "";
+  display: block;
+  width: min(11rem, 35%);
+  height: .16em;
+  margin-top: .17em;
+  background: var(--kit-flash);
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro .ea-lead {
+  max-width: 61ch;
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro .ea-button:not(.secondary),
+body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-console] {
+  background: var(--kit-action);
+  border-color: var(--kit-action);
+  color: var(--p-figure) !important;
+}
+body.ea[data-surface="kit-practice"] .ea-page-intro .ea-button:not(.secondary):hover,
+body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-console]:hover {
+  background: var(--kit-ink);
+  border-color: var(--kit-ink);
+}
+body.ea[data-surface="kit-practice"] .ea-equation {
+  background: var(--p-figure);
+  border-left: 5px solid var(--kit-flash);
+  box-shadow: 6px 6px 0 var(--kit-rule);
+}
+body.ea[data-surface="kit-practice"] .ea-mh-lab {
+  border-top: 4px solid var(--kit-flash);
+  box-shadow: 7px 7px 0 var(--kit-rule);
+}
+body.ea[data-surface="kit-practice"] .ea-mh-lab .ea-lab-readouts {
+  background: color-mix(in srgb, var(--kit-flash) 24%, var(--p-figure));
+}
+body.ea[data-surface="kit-practice"] .ea-practice-levels article {
+  border-top-color: var(--kit-ink);
+  background: var(--p-figure);
+}
+body.ea[data-surface="kit-practice"] .ea-practice-aside {
+  border-top: 4px solid var(--kit-ink);
+  background: var(--p-figure);
+  padding: .8rem 1rem;
+}
+@media(max-width:620px) {
+  body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-plot] {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-plot] svg {
+    width: 580px;
+    max-width: none;
+  }
+  body.ea[data-surface="kit-practice"] .ea-page-intro::before {
+    width: 42%;
+    height: 13rem;
+    opacity: .14;
+  }
+}

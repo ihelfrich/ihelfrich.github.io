@@ -15,7 +15,7 @@
   --p-oxide: #9E4D38;
   /* Econometrics Kit mount: match the application's shared shell. */
   --p-kit-ink: #202124;
-  --p-kit-paper: #f2f3f4;
+  --p-kit-paper: #eeeff0;
   --p-kit-rule: #c9cdd1;
   --p-kit-action: #b43e1c;
   --p-kit-flash: #ffca4b;
@@ -582,6 +582,22 @@
   --accent-ink: var(--p-figure);
   --highlight: var(--p-gold-84);        /* #f3cc78 */
   --focus-ring: var(--highlight);
+}
+
+/* Practice pages that hand an analysis to Econometrics Kit use its print-like
+   neutral field, vermilion controls, and yellow signal. */
+[data-surface="kit-practice"] {
+  --surface: var(--p-kit-paper);
+  --surface-raised: var(--p-figure);
+  --surface-sunken: color-mix(in srgb, var(--p-kit-paper) 92%, var(--p-kit-ink));
+  --ink: var(--p-kit-ink);
+  --ink-muted: color-mix(in srgb, var(--p-kit-ink) 72%, var(--p-kit-paper));
+  --rule: var(--p-kit-rule);
+  --rule-strong: var(--p-kit-ink);
+  --accent: var(--p-kit-action);
+  --accent-ink: var(--p-figure);
+  --highlight: var(--p-kit-flash);
+  --focus-ring: var(--p-kit-action);
 }
 
 /* Hidden Rivers: ocean-data surface. */

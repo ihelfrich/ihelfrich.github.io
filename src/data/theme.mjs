@@ -4,5 +4,6 @@
 export const THEME_COLOR = Object.freeze({
   hub: "#F1F3F2",
   course: "#142b49",
+  kitPractice: "#eeeff0",
   lab: "#181e20",
 });

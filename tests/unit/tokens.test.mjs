@@ -30,7 +30,7 @@ test("every role, scale, and alias is declared on bare :root", () => {
 
 test("dark blocks and surfaces redefine only roles that exist on :root, never primitives", () => {
   const root = declared(block("\n:root"));
-  for (const selector of [':root:not([data-theme="light"])', ':root[data-theme="dark"]', '[data-surface="course"]', '[data-surface="lab"]']) {
+  for (const selector of [':root:not([data-theme="light"])', ':root[data-theme="dark"]', '[data-surface="course"]', '[data-surface="lab"]', '[data-surface="kit-practice"]']) {
     const names = declared(block(selector));
     assert.ok(names.size > 0, `${selector} redefines something`);
     for (const name of names) {
@@ -60,4 +60,6 @@ test("theme-color metas match the surface each layout paints", async () => {
   assert.equal(resolve(value("--surface")).toLowerCase(), THEME_COLOR.hub.toLowerCase());
   const course = block('[data-surface="course"]');
   assert.equal(resolve(value("--surface", course), course).toLowerCase(), THEME_COLOR.course.toLowerCase());
+  const kitPractice = block('[data-surface="kit-practice"]');
+  assert.equal(resolve(value("--surface", kitPractice), kitPractice).toLowerCase(), THEME_COLOR.kitPractice.toLowerCase());
 });

@@ -4,6 +4,9 @@ if (root) {
   const source = '/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv';
   const sum = new Map();
   let csvText = '';
+  const selectedYear = new URL(location.href).searchParams.get('year');
+  if (['2014', '2015', '2016', '2017', '2018', '2019'].includes(selectedYear))
+    $('[data-mh-year]').value = selectedYear;
   const key = (year, treated, high) => `${year}:${treated}:${high}`;
   const value = (year, treated, high) => {
     const cell = sum.get(key(year, treated, high));
@@ -23,10 +26,10 @@ if (root) {
 
     const W = 680, H = 290, L = 58, R = 20, T = 18, B = 38;
     const curves = [
-      { treated: 0, high: 0, color: '#467194', dash: '5 4', label: 'Lower baseline · comparison' },
-      { treated: 1, high: 0, color: '#467194', dash: '', label: 'Lower baseline · expansion' },
-      { treated: 0, high: 1, color: '#c16a37', dash: '5 4', label: 'Higher baseline · comparison' },
-      { treated: 1, high: 1, color: '#c16a37', dash: '', label: 'Higher baseline · expansion' },
+      { treated: 0, high: 0, color: 'var(--kit-ink)', dash: '5 4', label: 'Lower baseline · comparison' },
+      { treated: 1, high: 0, color: 'var(--kit-ink)', dash: '', label: 'Lower baseline · expansion' },
+      { treated: 0, high: 1, color: 'var(--kit-action)', dash: '5 4', label: 'Higher baseline · comparison' },
+      { treated: 1, high: 1, color: 'var(--kit-action)', dash: '', label: 'Higher baseline · expansion' },
     ];
     const years = Array.from({ length: 11 }, (_, i) => 2009 + i);
     const all = curves.flatMap(curve => years.map(year => value(year, curve.treated, curve.high)));
@@ -70,7 +73,13 @@ if (root) {
     draw();
   }).catch(error => { $('[data-mh-loading]').textContent = error.message; });
 
-  $('[data-mh-year]').addEventListener('change', draw);
+  $('[data-mh-year]').addEventListener('change', () => {
+    const url = new URL(location.href);
+    if ($('[data-mh-year]').value === '2014') url.searchParams.delete('year');
+    else url.searchParams.set('year', $('[data-mh-year]').value);
+    history.replaceState(history.state, '', url);
+    draw();
+  });
   $('[data-mh-console]').addEventListener('click', () => {
     if (!csvText) return;
     const year = Number($('[data-mh-year]').value);
@@ -93,7 +102,7 @@ if (root) {
       '* A state-clustered standard error does not establish conditional parallel trends.',
       '',
     ].join('\n');
-    sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({ id: 'medicaid-heterogeneity', csvName: 'medicaid-baseline-heterogeneity-v1.csv', csv: csvText, doName: 'medicaid-baseline-heterogeneity.do', doFile: commands }));
+    sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({ id: 'medicaid-heterogeneity', csvName: 'medicaid-baseline-heterogeneity-v1.csv', csv: csvText, doName: 'medicaid-baseline-heterogeneity.do', doFile: commands, parameters: { year }, returnPath: location.pathname + location.search }));
     location.href = '/learn/econometrics-kit/Console/?practice=medicaid-heterogeneity';
   });
 }

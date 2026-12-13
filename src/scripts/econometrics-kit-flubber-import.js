@@ -17,6 +17,15 @@ if (practice && /^[a-z0-9-]{1,50}$/.test(practice)) {
     const nav = document.querySelector(".sv-site-nav");
     const back = document.createElement("a");
     back.href = "/econometrics/practice/" + encodeURIComponent(practice) + "/";
+    if (typeof transfer.returnPath === "string" && transfer.returnPath.length < 300) {
+      try {
+        const target = new URL(transfer.returnPath, location.origin);
+        if (target.origin === location.origin && target.pathname === back.pathname)
+          back.href = target.pathname + target.search + target.hash;
+      } catch {
+        // Keep the known practice route when a saved return path is invalid.
+      }
+    }
     back.textContent = "Return to this practice set";
     const button = document.createElement("button");
     button.type = "button";
