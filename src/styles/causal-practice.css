@@ -145,3 +145,121 @@ body.ea[data-surface="kit-practice"] .ea-practice-list .ea-number {
     opacity: .14;
   }
 }
+
+/* The practice index uses the spare hero field for finding a real exercise.
+   The warm accent draws attention to navigation; blue stays with analysis. */
+body.ea[data-surface="kit-practice"] .ea-practice-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(19rem, .85fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+.ea-practice-intro-copy { min-width: 0; }
+.ea-practice-finder {
+  position: relative;
+  min-width: 0;
+  padding: clamp(1.3rem, 2.5vw, 2rem);
+  border: 2px solid var(--kit-ink);
+  background: var(--p-figure);
+  box-shadow: 9px 9px 0 var(--kit-flash);
+}
+.ea-practice-finder::before {
+  content: "";
+  position: absolute;
+  inset: -2px -2px auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--kit-ink) 0 57%, var(--kit-flash) 57% 78%, var(--kit-action) 78%);
+}
+.ea-practice-finder-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: .35rem 0 1.25rem;
+  font: 600 .72rem/1.4 "Geist Mono Variable", monospace;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--kit-action);
+}
+.ea-practice-finder h2 {
+  margin: 0 0 1.5rem;
+  max-width: 13ch;
+  font: 650 clamp(2rem, 3vw, 3rem)/1.05 "Geist Variable", sans-serif;
+  letter-spacing: -.055em;
+  color: var(--kit-ink);
+}
+.ea-practice-finder label {
+  display: block;
+  margin-bottom: .45rem;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.ea-practice-search-row { display: flex; gap: .5rem; }
+.ea-practice-search-row input {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: .65rem .8rem;
+  border: 1px solid var(--kit-ink);
+  border-radius: 0;
+  background: var(--p-figure);
+  color: var(--kit-ink);
+  font: inherit;
+}
+.ea-practice-search-row input:focus-visible,
+.ea-practice-search-row button:focus-visible,
+.ea-practice-suggestions a:focus-visible {
+  outline: 3px solid var(--kit-analysis);
+  outline-offset: 3px;
+}
+.ea-practice-search-row button {
+  min-height: 46px;
+  padding: .55rem .75rem;
+  border: 1px solid var(--kit-ink);
+  background: var(--kit-flash);
+  color: var(--kit-ink);
+  font: 650 .8rem "Geist Variable", sans-serif;
+  cursor: pointer;
+}
+.ea-practice-search-row button:hover { background: var(--kit-ink); color: var(--p-figure); }
+.ea-practice-search-status {
+  min-height: 1.5em;
+  margin: .65rem 0 1.5rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.ea-practice-suggestions { border-top: 2px solid var(--kit-ink); }
+.ea-practice-suggestions > p {
+  margin: .85rem 0 .3rem;
+  font: 600 .72rem/1.4 "Geist Mono Variable", monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.ea-practice-suggestions ul { list-style: none; margin: 0; padding: 0; }
+.ea-practice-suggestions li { border-top: 1px solid var(--kit-rule); }
+.ea-practice-suggestions a {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 0;
+  color: var(--kit-ink);
+  font-size: .87rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.ea-practice-suggestions a:hover { color: var(--kit-action); text-decoration: underline; }
+.ea-practice-no-results {
+  padding: 1.2rem;
+  border-left: 5px solid var(--kit-flash);
+  background: var(--p-figure);
+}
+body.ea[data-surface="kit-practice"] .ea-practice-list li[hidden],
+body.ea[data-surface="kit-practice"] :is(#practice-sequence, #practice-sequence-more)[hidden],
+.ea-practice-search-row button[hidden],
+.ea-practice-no-results[hidden] { display: none !important; }
+@media(max-width:900px) {
+  body.ea[data-surface="kit-practice"] .ea-practice-intro { grid-template-columns: 1fr; }
+  .ea-practice-finder { max-width: 43rem; }
+}
+@media(max-width:620px) {
+  .ea-practice-finder { box-shadow: 6px 6px 0 var(--kit-flash); }
+}

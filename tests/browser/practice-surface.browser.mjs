@@ -62,6 +62,39 @@ test("the practice index gives questions the phone width", when, async () => {
   }
 });
 
+test("the practice finder searches method context and keeps the sequence usable", when, async () => {
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${site.base}/econometrics/practice/`, {
+        waitUntil: "networkidle",
+      });
+      const cards = page.locator(".ea-practice-list li:visible");
+      assert.equal(await cards.count(), 26);
+      const search = page.locator("#practice-search");
+      await search.fill("difference-in-differences");
+      assert.ok((await cards.count()) >= 5);
+      assert.match(await page.locator("#practice-search-status").innerText(), /of 26 investigations match/);
+      await search.fill("Medicaid");
+      assert.equal(await cards.count(), 2);
+      assert.equal(await page.locator("#practice-sequence").isVisible(), false);
+      assert.equal(await page.locator("#practice-sequence-more").isVisible(), true);
+      await search.fill("no matching design here");
+      assert.equal(await cards.count(), 0);
+      assert.equal(await page.locator("#practice-no-results").isVisible(), true);
+      await page.locator("#practice-search-clear").click();
+      assert.equal(await cards.count(), 26);
+      assert.equal(await page.locator("#practice-no-results").isVisible(), false);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test(
   "foundation plots keep readable, scrollable lines on phones",
   when,
