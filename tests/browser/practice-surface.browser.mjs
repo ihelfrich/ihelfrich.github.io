@@ -59,6 +59,10 @@ test("the Medicaid handoff keeps the selected year and recovers from storage and
         const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem("causal-practice.console.transfer")));
         assert.equal(transfer.parameters.year, 2019);
         assert.equal(typeof transfer.csv === "string", mode === "normal");
+        assert.match(await page.locator(".sv-transfer-title").innerText(), /Medicaid subgroup practice · 2019/);
+        assert.equal(await page.locator(".sv-transfer").evaluate((bar) => getComputedStyle(bar).backgroundColor), "rgb(255, 202, 75)");
+        assert.equal(await page.locator(".sv-transfer button").evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(32, 33, 36)");
+        assert.ok((await page.locator(".sv-transfer button").evaluate((button) => button.getBoundingClientRect().height)) >= 44);
         if (mode === "fetch-fail")
           await page.route("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv", (route) => route.abort());
         await page.locator(".sv-transfer button").click();
@@ -69,9 +73,13 @@ test("the Medicaid handoff keeps the selected year and recovers from storage and
           assert.equal(await page.evaluate(() => !!sessionStorage.getItem("causal-practice.console.transfer")), true);
           await page.unroute("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv");
           await page.locator(".sv-transfer button").click();
-          await page.waitForFunction(() => document.querySelector(".sv-transfer button").textContent.includes("loaded in the Console"));
+          await page.waitForFunction(() => document.querySelector(".sv-transfer button").textContent.includes("Files added to Console"));
         } else
-          assert.match(await page.locator(".sv-transfer button").innerText(), /loaded in the Console/);
+          assert.match(await page.locator(".sv-transfer button").innerText(), /Files added to Console/);
+        assert.match(await page.locator(".sv-transfer-feedback").innerText(), /Review it before you run/);
+        assert.equal(await page.evaluate(() => scrollY), 0, "the handoff receipt is visible after loading");
+        await page.locator(".sv-transfer-review").click();
+        assert.equal(new URL(page.url()).hash, "#console-editor");
         assert.match(await page.locator("#console-source").inputValue(), /year == 2019/);
         assert.equal(await page.evaluate(() => sessionStorage.getItem("causal-practice.console.transfer")), null);
       }

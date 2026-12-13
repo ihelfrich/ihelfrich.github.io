@@ -35,7 +35,8 @@ const hasCsv = typeof transfer?.csv === 'string' ||
 if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.doFile === 'string') {
   const bar = document.createElement('nav');
   bar.className = 'sv-transfer';
-  bar.setAttribute('aria-label', 'Causal practice exercise');
+  bar.setAttribute('aria-label', 'Analysis from practice');
+  bar.dataset.state = 'pending';
   const back = document.createElement('a');
   back.href = returnPaths[id];
   if (typeof transfer.returnPath === 'string' && transfer.returnPath.length < 300) {
@@ -48,9 +49,31 @@ if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.d
     }
   }
   back.textContent = ({ ovb: 'Return to omitted-variable bias', rct: 'Return to the randomized trial', did: 'Return to difference-in-differences', rdd: 'Return to regression discontinuity', dpep: 'Return to the India education reform replication', reverse: 'Return to reverse causality practice', 'bad-controls': 'Return to controls and collider practice', 'measurement-error': 'Return to measurement-error practice', attrition: 'Return to attrition and Lee bounds', 'staggered-did': 'Return to staggered difference-in-differences', 'dlr-minwage': 'Return to the minimum-wage replication', 'bdm-inference': 'Return to DiD inference practice', 'ak91-qob': 'Return to quarter-of-birth IV practice', 'lee08-rdd': 'Return to Lee close-election RDD practice', 'prop99-synthetic': 'Return to the California synthetic-control practice set', 'card-proximity-iv': 'Return to Card college-proximity IV practice', 'small-cluster-rct': 'Return to few-cluster inference practice', 'did-sensitivity': 'Return to DiD trend sensitivity practice', 'did-rm-sensitivity': 'Return to relative-magnitude event-study practice', 'acs-wage-selection': 'Return to ACS wage-selection practice', 'network-interference': 'Return to network spillover practice', 'medicaid-did': 'Return to Medicaid expansion DiD practice', 'hope-small-clusters': 'Return to Georgia HOPE few-treated-state practice', 'medicaid-heterogeneity': 'Return to Medicaid subgroup practice' })[id];
+  const copy = document.createElement('div');
+  copy.className = 'sv-transfer-copy';
+  const kicker = document.createElement('span');
+  kicker.className = 'sv-transfer-kicker';
+  kicker.textContent = 'Practice → Console';
+  const title = document.createElement('strong');
+  title.className = 'sv-transfer-title';
+  const exercise = back.textContent.replace(/^Return to /, '');
+  title.textContent = exercise[0].toUpperCase() + exercise.slice(1);
+  const year = transfer.parameters?.year;
+  if (Number.isInteger(year) && year >= 1900 && year <= 2100)
+    title.textContent += ` · ${year}`;
+  const explanation = document.createElement('p');
+  explanation.textContent = 'The editor below may still show another script. Add these files, then review and run the matching do-file.';
+  copy.append(kicker, title, explanation);
+  const actions = document.createElement('div');
+  actions.className = 'sv-transfer-actions';
   const load = document.createElement('button');
   load.type = 'button';
   load.textContent = 'Load this sample and do-file';
+  const review = document.createElement('a');
+  review.className = 'sv-transfer-review';
+  review.href = '#console-editor';
+  review.textContent = 'Review script ↓';
+  review.hidden = true;
   const feedback = document.createElement('p');
   feedback.className = 'sv-transfer-feedback';
   feedback.setAttribute('role', 'status');
@@ -81,24 +104,33 @@ if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.d
         const received = new Set(result.accepted.map(file => file.sourceName));
         if (!received.has(transfer.csvName) || !received.has(transfer.doName))
           throw new Error(result.notes.join(' ') || 'The Console did not accept both files.');
-        load.textContent = 'Sample and do-file loaded in the Console';
-        const warning = result.notes.find(note => note.includes('could not be kept in this browser'));
-        feedback.textContent = warning || '';
-        feedback.hidden = !warning;
+        load.textContent = 'Files added to Console';
+        bar.dataset.state = 'ready';
+        review.hidden = false;
+        const cautions = result.notes.filter(note =>
+          note.includes('could not be kept in this browser') ||
+          note.includes('data in memory are unchanged') ||
+          note.includes('stopped at an error'));
+        feedback.textContent = [...cautions, 'The matching do-file is open. Review it before you run the analysis.'].join(' ');
+        feedback.hidden = false;
         sessionStorage.removeItem('causal-practice.console.transfer');
+        window.scrollTo(0, 0);
       } else {
         document.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
         load.textContent = 'Files offered to Console; check the file list';
         feedback.textContent = 'This Console version cannot confirm the handoff. Check the file list before running the script.';
         feedback.hidden = false;
+        bar.dataset.state = 'unconfirmed';
       }
     } catch (error) {
       load.disabled = false;
       load.textContent = 'Retry loading sample and do-file';
       feedback.textContent = `The handoff did not finish: ${String(error?.message || error)}`;
       feedback.hidden = false;
+      bar.dataset.state = 'error';
     }
   });
-  bar.append(load, back, feedback);
+  actions.append(load, back, review);
+  bar.append(copy, actions, feedback);
   nav.after(bar);
 }
