@@ -7,6 +7,7 @@ import { PRIMARY, CONTACT, BOOK, withSlash } from "../src/data/navigation.mjs";
 import { availabilityRecord } from "../src/data/public-record.mjs";
 import { placeLabels } from "../src/lib/gravity-field.mjs";
 import { LABEL_HALO_PX, PAINT_ORDER } from "../src/scripts/home-graph.mjs";
+import { THEME_COLOR } from "../src/data/theme.mjs";
 
 const palette = {
   "--ef-ink": "#11131D",
@@ -803,6 +804,20 @@ if (toggle && sheet && navSurface && visibleLabel && backdrop) {
   if (toggle.getAttribute("aria-expanded") !== "false") failures.push("navigation selection does not close mobile navigation");
 }
 window.close();
+
+// The built investigations use the Kit surface. Worksheets and instructor
+// keys retain the course surface so their print layout stays intact.
+const practiceRoot = resolve("dist/econometrics/practice");
+const practiceEntries = await readdir(practiceRoot, { withFileTypes: true });
+for (const route of ["", ...practiceEntries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)]) {
+  const html = await readFile(join(practiceRoot, route, "index.html"), "utf8");
+  const actual = html.match(/<body\b[^>]*\bdata-surface="([^"]+)"/)?.[1];
+  const expected = /(?:-handout|-key)$/.test(route) ? "course" : "kit-practice";
+  if (actual !== expected) failures.push(`practice ${route || "index"} uses ${actual || "no surface"}; expected ${expected}`);
+  const theme = html.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
+  const expectedTheme = expected === "course" ? THEME_COLOR.course : THEME_COLOR.kitPractice;
+  if (theme?.toLowerCase() !== expectedTheme.toLowerCase()) failures.push(`practice ${route || "index"} theme color does not match ${expected}`);
+}
 
 if (failures.length) {
   console.error(`Rendered style check failed:\n- ${[...new Set(failures)].join("\n- ")}`);

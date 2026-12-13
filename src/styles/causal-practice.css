@@ -61,14 +61,12 @@ body.ea[data-surface="kit-practice"] .ea-page-intro h1::after {
 body.ea[data-surface="kit-practice"] .ea-page-intro .ea-lead {
   max-width: 61ch;
 }
-body.ea[data-surface="kit-practice"] .ea-page-intro .ea-button:not(.secondary),
-body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-console] {
+body.ea[data-surface="kit-practice"] .ea-button:not(.secondary) {
   background: var(--kit-action);
   border-color: var(--kit-action);
   color: var(--p-figure) !important;
 }
-body.ea[data-surface="kit-practice"] .ea-page-intro .ea-button:not(.secondary):hover,
-body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-console]:hover {
+body.ea[data-surface="kit-practice"] .ea-button:not(.secondary):hover {
   background: var(--kit-ink);
   border-color: var(--kit-ink);
 }
@@ -77,11 +75,11 @@ body.ea[data-surface="kit-practice"] .ea-equation {
   border-left: 5px solid var(--kit-flash);
   box-shadow: 6px 6px 0 var(--kit-rule);
 }
-body.ea[data-surface="kit-practice"] .ea-mh-lab {
+body.ea[data-surface="kit-practice"] .ea-lab {
   border-top: 4px solid var(--kit-flash);
   box-shadow: 7px 7px 0 var(--kit-rule);
 }
-body.ea[data-surface="kit-practice"] .ea-mh-lab .ea-lab-readouts {
+body.ea[data-surface="kit-practice"] .ea-lab .ea-lab-readouts {
   background: color-mix(in srgb, var(--kit-flash) 24%, var(--p-figure));
 }
 body.ea[data-surface="kit-practice"] .ea-practice-levels article {
@@ -93,7 +91,45 @@ body.ea[data-surface="kit-practice"] .ea-practice-aside {
   background: var(--p-figure);
   padding: .8rem 1rem;
 }
+body.ea[data-surface="kit-practice"] .ea-practice-list li {
+  border-top: 2px solid var(--kit-ink);
+}
+body.ea[data-surface="kit-practice"] .ea-practice-list .ea-number {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2rem;
+  background: var(--kit-flash);
+  color: var(--kit-ink);
+}
+.ea-chart-scroll-hint { display: none; }
 @media(max-width:620px) {
+  body.ea[data-surface="kit-practice"] .ea-practice-list li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: .65rem .8rem;
+  }
+  body.ea[data-surface="kit-practice"] .ea-practice-list li > div { min-width: 0; }
+  body.ea[data-surface="kit-practice"] .ea-practice-list h2 {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    line-height: 1.12;
+  }
+  body.ea[data-surface="kit-practice"] .ea-practice-list li > .ea-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  body.ea[data-surface="kit-practice"] .ea-chart-scroll-hint {
+    display: block;
+    margin: .25rem 0 .4rem;
+    color: var(--muted);
+    font: 600 .75rem/1.4 "Geist Variable", sans-serif;
+  }
+  body.ea[data-surface="kit-practice"] :is([data-ovb-plot], [data-rct-plot], [data-did-plot]) {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  body.ea[data-surface="kit-practice"] :is([data-ovb-plot], [data-rct-plot], [data-did-plot]) svg {
+    width: 580px;
+    max-width: none;
+  }
   body.ea[data-surface="kit-practice"] .ea-mh-lab [data-mh-plot] {
     overflow-x: auto;
     overscroll-behavior-inline: contain;

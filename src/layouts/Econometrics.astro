@@ -6,7 +6,8 @@ import { getCollection } from 'astro:content';
 import SiteBar from '../components/SiteBar.astro';
 import Analytics from '../components/Analytics.astro';
 import { THEME_COLOR } from '../data/theme.mjs';
-const { title = 'The Econometric Argument', description = 'A course in applied econometrics and quantitative reasoning: build a claim, inspect its assumptions, and work out what the evidence permits.', section = 'course', surface = 'course', noindex = false, image = '/og.png', imageAlt = 'Ian Helfrich: applied economist, quantitative research designer, and educator; NMTC raw and within-CDE estimates' } = Astro.props;
+const { title = 'The Econometric Argument', description = 'A course in applied econometrics and quantitative reasoning: build a claim, inspect its assumptions, and work out what the evidence permits.', section = 'course', surface: requestedSurface, noindex = false, image = '/og.png', imageAlt = 'Ian Helfrich: applied economist, quantitative research designer, and educator; NMTC raw and within-CDE estimates' } = Astro.props;
+const surface = requestedSurface ?? (section === 'practice' && !noindex ? 'kit-practice' : 'course');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Social previews need a raster image; LinkedIn, Facebook and X do not render SVG.
 const socialImage = new URL(image, Astro.site);

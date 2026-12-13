@@ -80,6 +80,7 @@ try {
     const exerciseFlow = item.id === 'staggered-did';
     const hopeFlow = item.id === 'hope-small-clusters';
     const medicaidHeterogeneityFlow = item.id === 'medicaid-heterogeneity';
+    const dlrFlow = item.id === 'dlr-minwage';
     const candidateFlow = item.caseId === 'ak91-qob-ar';
     if (exerciseFlow) {
       await page.goto(new URL('/econometrics/practice/staggered-did/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
@@ -134,6 +135,21 @@ try {
       assert.equal(transfer.csv.trim().split(/\r?\n/).length - 1, 24200);
       assert.match(transfer.doFile, /clear asdouble/);
       for (const name of ['pooled', 'subgroup', 'high']) assert.match(transfer.doFile, new RegExp(`estimates store ${name}`));
+    } else if (dlrFlow) {
+      await page.goto(new URL('/econometrics/practice/dlr-minwage/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
+      assert.equal(await page.locator('[data-dlr-estimate]').innerText(), '-0.211');
+      assert.equal(await page.locator('[data-dlr-plot] svg').count(), 1, 'the selected model draws its confidence interval');
+      assert.match(await page.locator('[data-dlr-question]').innerText(), /Total private-sector employment/);
+      await page.locator('[data-dlr-outcome]').selectOption('earnings');
+      assert.equal(await page.locator('[data-dlr-estimate]').innerText(), '0.224');
+      await page.locator('[data-dlr-specification]').selectOption('1');
+      assert.equal(await page.locator('[data-dlr-estimate]').innerText(), '0.217');
+      await page.locator('[data-dlr-outcome]').selectOption('employment');
+      await page.getByRole('button', { name: /Load selected model in Econometrics Kit/ }).click();
+      await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
+      transfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
+      assert.equal(transfer.csvUrl, '/data/causal-practice/dlr-minwage-qcew-v1.csv');
+      assert.match(transfer.doFile, /areg lnemp_rest_both lnMW lnpop i\.period/);
     } else if (candidateFlow) {
       await page.goto(new URL('/econometrics/practice/ak91-qob/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('[data-ak-beta-slider]').press('ArrowRight');
@@ -148,8 +164,8 @@ try {
       await page.evaluate(value => sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(value)), transfer);
     }
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
-    if (!exerciseFlow && !hopeFlow && !medicaidHeterogeneityFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
-    if (exerciseFlow || hopeFlow || medicaidHeterogeneityFlow) await page.waitForTimeout(1200);
+    if (!exerciseFlow && !hopeFlow && !medicaidHeterogeneityFlow && !dlrFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
+    if (exerciseFlow || hopeFlow || medicaidHeterogeneityFlow || dlrFlow) await page.waitForTimeout(1200);
     // Load the exact sample and analysis script handed off from the exercise.
     // The embedded practice panel has a separate button with different behavior.
     try {
