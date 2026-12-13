@@ -1,12 +1,12 @@
 .sv-site-nav,
 .sv-transfer {
   /* The mounted Kit has its own tokens; map the host bridge onto them. */
-  --kit-ink: var(--ink, #202124);
-  --kit-paper: var(--paper, #eeeff0);
-  --kit-rule: var(--line, #c9cdd1);
-  --kit-action: var(--accent, #b43e1c);
-  --kit-flash: var(--flash, #ffca4b);
-  --kit-analysis: var(--analysis, #284f9b);
+  --kit-ink: var(--ink);
+  --kit-paper: var(--paper);
+  --kit-rule: var(--line);
+  --kit-action: var(--accent);
+  --kit-flash: var(--flash);
+  --kit-analysis: var(--analysis);
   --font-display: var(--sans, system-ui, sans-serif);
   --font-data: var(--mono, ui-monospace, monospace);
 }
@@ -58,7 +58,7 @@
   border: 2px solid var(--kit-ink);
   border-radius: 3px;
   background: var(--kit-ink);
-  color: var(--white, #fdfdfc);
+  color: var(--white);
   font: 650 0.85rem/1.25 var(--font-display);
 }
 .sv-transfer button:hover:not(:disabled) { background: var(--kit-action); border-color: var(--kit-action); }
