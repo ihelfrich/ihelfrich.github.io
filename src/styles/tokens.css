@@ -13,6 +13,12 @@
   --p-signal: #3156E8;
   --p-teal: #28706B;
   --p-oxide: #9E4D38;
+  /* Econometrics Kit mount: match the application's shared shell. */
+  --p-kit-ink: #202124;
+  --p-kit-paper: #f2f3f4;
+  --p-kit-rule: #c9cdd1;
+  --p-kit-action: #b43e1c;
+  --p-kit-flash: #ffca4b;
   /* 1. Primitives: migrated from the stylesheets by scripts/migrate-colors.mjs.
      Names are hue family + CIE lightness; a letter suffix disambiguates. */
   /* @primitives */
@@ -435,6 +441,11 @@
   --positive: var(--p-teal);
   --caution: var(--p-oxide);
   --focus-ring: var(--p-signal);
+  --kit-ink: var(--p-kit-ink);
+  --kit-paper: var(--p-kit-paper);
+  --kit-rule: var(--p-kit-rule);
+  --kit-action: var(--p-kit-action);
+  --kit-flash: var(--p-kit-flash);
   /* Map-layer roles (used by the Property Lab; defined here so surfaces only override). */
   --layer-public: var(--p-gold-80);
   --layer-imported: var(--p-blue-80c);
