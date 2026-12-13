@@ -111,13 +111,25 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-mh-low]')?.textContent === '−6.73', null, { timeout: 30000 });
       assert.equal(await page.locator('[data-mh-high]').innerText(), '10.15');
       assert.equal(await page.locator('[data-mh-difference]').innerText(), '16.88');
+      assert.equal(await page.locator('[data-mh-preview-year]').count(), 6);
+      assert.equal(await page.locator('[data-mh-preview-max]').innerText(), '30');
+      // Rounded from an independent R aggregation of the public county panel.
+      for (const [year, expected] of [[2014, '16.88'], [2015, '13.51'], [2016, '26.74'], [2017, '22.09'], [2018, '20.36'], [2019, '14.65']])
+        assert.equal(await page.locator(`[data-mh-preview-year="${year}"] [data-mh-preview-value]`).innerText(), expected);
+      assert.equal(await page.locator('[data-mh-preview-year="2014"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-mh-preview-year="2017"]').click();
+      assert.equal(await page.locator('[data-mh-difference]').innerText(), '22.09', 'hero year selector updates the full analysis');
+      assert.equal(new URL(page.url()).searchParams.get('year'), '2017');
+      assert.equal(await page.locator('[data-mh-preview-year="2017"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-mh-preview-year="2014"]').click();
+      assert.equal(new URL(page.url()).searchParams.get('year'), null);
       await page.locator('[data-mh-year]').selectOption('2015');
       assert.notEqual(await page.locator('[data-mh-difference]').innerText(), '16.88', 'selected post year updates the subgroup contrast');
       assert.equal(new URL(page.url()).searchParams.get('year'), '2015', 'selected year is reflected in the practice URL');
       await page.reload({ waitUntil: 'networkidle' });
       await page.waitForFunction(() => document.querySelector('[data-mh-difference]')?.textContent !== '—', null, { timeout: 30000 });
       assert.equal(await page.locator('[data-mh-year]').inputValue(), '2015', 'reload restores the selected year');
-      await page.getByRole('button', { name: /Open selected analysis in Econometrics Kit/ }).click();
+      await page.getByRole('button', { name: /Analyze selected year in Econometrics Kit/ }).click();
       await page.waitForURL(new URL(`?practice=${item.id}`, consoleUrl).href, { timeout: 30000 });
       const selectedTransfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
       assert.equal(selectedTransfer.parameters.year, 2015);

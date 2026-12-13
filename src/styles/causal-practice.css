@@ -28,9 +28,8 @@
 .ea-mh-lab [data-mh-console]{margin:0 1rem}
 @media(max-width:620px){.ea-mh-lab .ea-lab-heading{display:block}.ea-mh-lab .ea-live{display:block;margin-top:.65rem}}
 
-/* An editorial field for the Kit-linked panel investigation. The halftone is
-   a quiet reference to plotted observations, while color retains a job:
-   charcoal for structure, vermilion for action, yellow for attention. */
+/* Kit practice: charcoal structures the page, vermilion marks choices,
+   yellow draws attention, and blue describes analysis. */
 body.ea[data-surface="kit-practice"] .ea-page-intro {
   position: relative;
   isolation: isolate;
@@ -48,6 +47,81 @@ body.ea[data-surface="kit-practice"] .ea-page-intro::before {
   opacity: .22;
   pointer-events: none;
 }
+.ea-mh-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, .85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+body.ea[data-surface="kit-practice"] .ea-mh-intro::before { content: none; }
+.ea-mh-intro-copy { min-width: 0; }
+body.ea[data-surface="kit-practice"] .ea-mh-intro h1 {
+  font-size: clamp(2.9rem, 5vw, 5rem);
+  max-width: 15ch;
+}
+.ea-mh-preview {
+  min-width: 0;
+  margin: 1.3rem 7px 1.3rem 0;
+  border: 1px solid var(--kit-ink);
+  background: var(--p-figure);
+  box-shadow: 7px 7px 0 var(--kit-flash);
+}
+.ea-mh-preview-head {
+  padding: 1.2rem 1.35rem 1.1rem;
+  background: var(--kit-ink);
+  color: var(--p-figure);
+}
+.ea-mh-preview-head .ea-kicker { color: var(--kit-flash); margin: 0 0 .5rem; }
+.ea-mh-preview-head h2 {
+  margin: 0 0 .35rem;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  letter-spacing: -.035em;
+}
+.ea-mh-preview-head p:last-child { margin: 0; font-size: .78rem; line-height: 1.45; }
+.ea-mh-preview-loading { padding: 1rem 1.35rem; font-size: .82rem; }
+.ea-mh-preview-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: .85rem 4.1rem .25rem 4.8rem;
+  font: 600 .66rem/1.2 "Geist Mono Variable", monospace;
+  color: var(--muted);
+}
+.ea-mh-preview-rows { padding: 0 .7rem .6rem; }
+.ea-mh-preview-rows button {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3.6rem;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  min-height: 43px;
+  padding: .25rem .65rem;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-bottom: 1px solid var(--kit-rule);
+  background: transparent;
+  color: var(--kit-ink);
+  text-align: left;
+  font: 600 .78rem/1.25 "Geist Mono Variable", monospace;
+}
+.ea-mh-preview-rows button:last-child { border-bottom: 0; }
+.ea-mh-preview-rows button:hover { background: color-mix(in srgb, var(--kit-flash) 20%, var(--p-figure)); }
+.ea-mh-preview-rows button[aria-pressed="true"] {
+  border-left-color: var(--kit-action);
+  background: color-mix(in srgb, var(--kit-flash) 35%, var(--p-figure));
+}
+.ea-mh-preview-rows button:focus-visible { outline: 3px solid var(--kit-analysis); outline-offset: -3px; }
+.ea-mh-preview-rows strong { text-align: right; font-variant-numeric: tabular-nums; }
+.ea-mh-preview-track { display: block; height: .55rem; background: var(--p-kit-paper); }
+.ea-mh-preview-bar { display: block; width: var(--mh-bar-length, 0%); height: 100%; background: var(--kit-analysis); }
+.ea-mh-preview-rows button[aria-pressed="true"] .ea-mh-preview-bar { background: var(--kit-action); }
+.ea-mh-preview-foot {
+  margin: 0;
+  padding: .9rem 1.35rem 1.05rem;
+  border-top: 1px solid var(--kit-rule);
+  font-size: .76rem;
+  line-height: 1.5;
+}
+.ea-mh-preview-foot a { color: var(--kit-analysis); font-weight: 650; }
 body.ea[data-surface="kit-practice"] .ea-page-intro h1 {
   max-width: 15ch;
 }
@@ -71,6 +145,10 @@ body.ea[data-surface="kit-practice"] .ea-button:not(.secondary):hover {
   background: var(--kit-ink);
   border-color: var(--kit-ink);
 }
+body.ea[data-surface="kit-practice"] .ea-button:disabled {
+  opacity: .58;
+  cursor: wait;
+}
 body.ea[data-surface="kit-practice"] .ea-equation {
   background: var(--p-figure);
   border-left: 5px solid var(--kit-analysis);
@@ -80,6 +158,8 @@ body.ea[data-surface="kit-practice"] .ea-lab {
   border-top: 4px solid var(--kit-flash);
   box-shadow: 7px 7px 0 var(--kit-rule);
 }
+body.ea[data-surface="kit-practice"] .ea-live { color: var(--kit-analysis); }
+body.ea[data-surface="kit-practice"] .ea-live::before { background: var(--kit-analysis); }
 body.ea[data-surface="kit-practice"] .ea-lab .ea-lab-readouts {
   background: color-mix(in srgb, var(--kit-flash) 24%, var(--p-figure));
 }
@@ -144,6 +224,10 @@ body.ea[data-surface="kit-practice"] .ea-practice-list .ea-number {
     height: 13rem;
     opacity: .14;
   }
+}
+@media(max-width:980px) {
+  .ea-mh-intro { grid-template-columns: 1fr; gap: 1.25rem; }
+  .ea-mh-preview { width: min(100% - 7px, 38rem); }
 }
 
 /* The practice index uses the spare hero field for finding a real exercise.
