@@ -122,7 +122,7 @@ try {
       const selectedTransfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
       assert.equal(selectedTransfer.parameters.year, 2015);
       assert.equal(selectedTransfer.returnPath, '/econometrics/practice/medicaid-heterogeneity/?year=2015');
-      const returnLink = page.getByRole('link', { name: 'Return to this practice set' });
+      const returnLink = page.getByRole('link', { name: 'Return to Medicaid subgroup practice' });
       await returnLink.waitFor();
       assert.equal(new URL(await returnLink.getAttribute('href'), page.url()).searchParams.get('year'), '2015');
       await returnLink.click();
@@ -166,8 +166,8 @@ try {
     const practiceUrl = new URL(`?practice=${item.id}`, consoleUrl).href;
     if (!exerciseFlow && !hopeFlow && !medicaidHeterogeneityFlow && !dlrFlow) await page.goto(practiceUrl, { waitUntil: 'networkidle', timeout: 120000 });
     if (exerciseFlow || hopeFlow || medicaidHeterogeneityFlow || dlrFlow) await page.waitForTimeout(1200);
+    assert.equal(await page.locator('nav.sv-transfer').count(), 1, `${caseId} has one Console handoff`);
     // Load the exact sample and analysis script handed off from the exercise.
-    // The embedded practice panel has a separate button with different behavior.
     try {
       await page.getByRole('button', { name: 'Load this sample and do-file', exact: true }).click();
     } catch (error) {
@@ -216,15 +216,17 @@ try {
         await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('from a project made with Econometrics Kit'), null, { timeout: 30000 });
         assert.match(await reopened.locator('#console-source').inputValue(), /clear asdouble/);
         assert.doesNotMatch(await reopened.locator('#console-source').inputValue(), /sysuse study/);
-        await reopened.locator('#console-run').click();
-        await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('Ran 13 commands'), null, { timeout: 30000 });
+        await reopened.locator('#console-project-next').click();
+        await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('Clean rerun verified:'), null, { timeout: 30000 });
+        await reopened.locator('#console-more > summary').click();
+        await reopened.locator('#console-verify-project').click();
+        await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('Using the verified project:'), null, { timeout: 30000 });
+        assert.match(await reopened.locator('#console-memory').innerText(), /4,400 observations/);
         assert.match(await reopened.locator('#console-output').innerText(), /16\.87637/);
         assert.match(await reopened.locator('#console-model-count').innerText(), /3 recent fitted models/);
       } finally { await reopenedContext.close(); }
     }
-    // Chrome reports this when a full reload interrupts Astro's optional page transition.
-    // It is a browser navigation artifact, not an exception in the practice or Console code.
-    assert.deepEqual(errors.filter(error => error !== 'Transition was aborted because of invalid state. ViewTransition opt-in disabled'), []);
+    assert.deepEqual(errors, [], `${caseId} page errors`);
     results.push({ id: item.id, mode: item.mode, status: await page.locator('#console-status').innerText(), memory, output: output.slice(-2600), errors });
     await context.close();
   }
