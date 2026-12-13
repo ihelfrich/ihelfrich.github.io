@@ -48,6 +48,10 @@ test("the Medicaid handoff keeps the selected year and recovers from storage and
     page.on("pageerror", (error) => errors.push(error.message));
     try {
       await page.goto(`${site.base}/econometrics/practice/medicaid-heterogeneity/`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.querySelector("[data-mh-pre-difference]")?.textContent === "−14.39");
+      assert.equal(await page.locator("[data-mh-pre-low]").innerText(), "−1.78");
+      assert.equal(await page.locator("[data-mh-pre-high]").innerText(), "−16.17");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "pre-period check fits a phone");
       await page.locator("[data-mh-year]").selectOption("2019");
       await page.locator(".ea-mh-intro [data-mh-console]").click();
       if (mode === "blocked") {
@@ -58,10 +62,11 @@ test("the Medicaid handoff keeps the selected year and recovers from storage and
         await page.waitForURL("**/learn/econometrics-kit/Console/?practice=medicaid-heterogeneity");
         const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem("causal-practice.console.transfer")));
         assert.equal(transfer.parameters.year, 2019);
+        assert.match(transfer.doFile, /estimates store pretrend/);
         assert.equal(typeof transfer.csv === "string", mode === "normal");
         assert.match(await page.locator(".sv-transfer-title").innerText(), /Medicaid subgroup practice · 2019/);
-        assert.equal(await page.locator(".sv-transfer").evaluate((bar) => getComputedStyle(bar).backgroundColor), "rgb(255, 202, 75)");
-        assert.equal(await page.locator(".sv-transfer button").evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(32, 33, 36)");
+        assert.equal(await page.locator(".sv-transfer").evaluate((bar) => getComputedStyle(bar).backgroundColor), "rgb(255, 208, 57)");
+        assert.equal(await page.locator(".sv-transfer button").evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(23, 25, 27)");
         assert.ok((await page.locator(".sv-transfer button").evaluate((button) => button.getBoundingClientRect().height)) >= 44);
         if (mode === "fetch-fail")
           await page.route("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv", (route) => route.abort());

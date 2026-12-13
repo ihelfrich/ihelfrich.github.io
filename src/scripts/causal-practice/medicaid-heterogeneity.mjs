@@ -1,3 +1,5 @@
+import { medicaidHeterogeneityDoFile } from '../../lib/causal-practice/medicaid-heterogeneity-script.mjs';
+
 const root = document.querySelector('[data-medicaid-heterogeneity]');
 if (root) {
   const $ = selector => root.querySelector(selector);
@@ -18,12 +20,19 @@ if (root) {
 
   function draw() {
     const selected = Number($('[data-mh-year]').value);
-    const did = (year, high) => value(year, 1, high) - value(2013, 1, high)
-      - value(year, 0, high) + value(2013, 0, high);
+    const contrast = (before, after, high) =>
+      value(after, 1, high) - value(before, 1, high)
+      - value(after, 0, high) + value(before, 0, high);
+    const did = (year, high) => contrast(2013, year, high);
     const low = did(selected, 0), high = did(selected, 1);
+    const preLow = contrast(2012, 2013, 0);
+    const preHigh = contrast(2012, 2013, 1);
     $('[data-mh-low]').textContent = fixed(low);
     $('[data-mh-high]').textContent = fixed(high);
     $('[data-mh-difference]').textContent = fixed(high - low);
+    $('[data-mh-pre-low]').textContent = fixed(preLow);
+    $('[data-mh-pre-high]').textContent = fixed(preHigh);
+    $('[data-mh-pre-difference]').textContent = fixed(preHigh - preLow);
     $('[data-mh-feedback]').textContent = `The ${selected} contrast differs by ${fixed(high - low)} deaths per 100,000 adults across the baseline groups. A causal difference needs a defensible untreated trend within each group.`;
 
     if (preview) {
@@ -56,6 +65,7 @@ if (root) {
     for (let tick = Math.ceil(min / 50) * 50; tick <= max; tick += 50) {
       svg += `<line x1="${L}" x2="${W-R}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--kit-rule)"/><text x="${L-8}" y="${y(tick)+4}" text-anchor="end" font-size="11" fill="var(--kit-ink)">${tick}</text>`;
     }
+    svg += `<text x="${L}" y="${T-5}" font-size="11" fill="var(--kit-ink)">Deaths per 100,000 adults</text>`;
     svg += `<line x1="${x(2014)}" x2="${x(2014)}" y1="${T}" y2="${H-B}" stroke="#555" stroke-dasharray="2 4"/>`;
     for (const curve of curves) {
       const points = years.map(year => `${x(year)},${y(value(year, curve.treated, curve.high))}`).join(' ');
@@ -113,25 +123,7 @@ if (root) {
   const sendSelectedAnalysis = () => {
     if (!csvText) return;
     const year = Number($('[data-mh-year]').value);
-    const commands = [
-      '* Exploratory county subgroup contrast. The high group uses 2009-2011 outcomes.',
-      'import delimited using "medicaid-baseline-heterogeneity-v1.csv", clear asdouble',
-      `keep if year == 2013 | year == ${year}`,
-      `generate post_selected = year == ${year}`,
-      'generate treat_post = treatment_2014 * post_selected',
-      'regress mortality_rate treatment_2014 post_selected treat_post, vce(cluster state_fips)',
-      'estimates store pooled',
-      'generate treat_high = treatment_2014 * high_baseline',
-      'generate post_high = post_selected * high_baseline',
-      'generate triple = treat_post * high_baseline',
-      'regress mortality_rate treatment_2014 post_selected high_baseline treat_post treat_high post_high triple, vce(cluster state_fips)',
-      'estimates store subgroup',
-      'regress mortality_rate treatment_2014 post_selected treat_post if high_baseline == 1, vce(cluster state_fips)',
-      'estimates store high',
-      '* triple is the high-baseline DiD minus the low-baseline DiD.',
-      '* A state-clustered standard error does not establish conditional parallel trends.',
-      '',
-    ].join('\n');
+    const commands = medicaidHeterogeneityDoFile(year);
     const transfer = { id: 'medicaid-heterogeneity', csvName: 'medicaid-baseline-heterogeneity-v1.csv', csv: csvText, csvUrl: source, doName: 'medicaid-baseline-heterogeneity.do', doFile: commands, parameters: { year }, returnPath: location.pathname + location.search };
     const status = document.querySelector('[data-mh-transfer-status]');
     status.hidden = true;

@@ -26,7 +26,15 @@
 .ea-mh-lab .ea-live{flex:0 1 auto;max-width:100%;white-space:normal}
 .ea-mh-lab [data-mh-feedback],.ea-mh-lab [data-mh-controls]>p:last-child{margin:1rem;font-size:.95rem;line-height:1.55}
 .ea-mh-lab [data-mh-console]{margin:0 1rem}
+.ea-mh-precheck{margin:1.5rem 1rem .5rem;padding:1rem 1.15rem;border:1px solid var(--kit-ink);box-shadow:6px 6px 0 var(--kit-analysis);background:var(--p-figure)}
+.ea-mh-precheck .ea-kicker{margin:0;color:var(--kit-analysis)}
+.ea-mh-precheck h3{margin:.35rem 0 .5rem;font-size:1.25rem}
+.ea-mh-precheck>p:not(.ea-kicker){max-width:70ch;margin:.5rem 0 1rem;font-size:.88rem;line-height:1.55}
+.ea-mh-precheck .ea-lab-readouts{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:.75rem 0 0;background:transparent;border:0;border-top:1px solid var(--kit-rule)}
+.ea-mh-precheck .ea-lab-readouts>div{min-width:0}
+.ea-mh-precheck .ea-lab-readouts strong{display:block;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.ea-mh-lab .ea-lab-heading{display:block}.ea-mh-lab .ea-live{display:block;margin-top:.65rem}}
+@media(max-width:620px){.ea-mh-precheck{margin-inline:.65rem}.ea-mh-precheck .ea-lab-readouts{grid-template-columns:1fr;gap:.65rem}}
 
 /* Kit practice: charcoal structures the page, vermilion marks choices,
    yellow draws attention, and blue describes analysis. */

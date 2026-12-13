@@ -59,7 +59,7 @@ try {
     { id: 'dlr-minwage', parameters: {}, rows: { length: dlrRows }, csvUrl: '/data/causal-practice/dlr-minwage-qcew-v1.csv', csvName: 'dlr-minwage-practice.csv', doFile: 'import delimited using "dlr-minwage-practice.csv", clear case(preserve) asdouble\nareg lnemp_rest_both lnMW lnpop i.period, absorb(county_id) vce(cluster state_fips)\n', commands: 2, expected: [/13\s+vars,\s+91,080\s+obs/, /lnMW\s+\|\s+-\.2109127\s+\.0962937/] },
     { id: 'bdm-inference', parameters: { treatedStates: 25, reps: 500, firstYear: 1985, lastYear: 1995, seed: 1 }, rows: { length: bdmRows.length }, csv: bdmCsv, doFile: bdmDoFile('bdm-inference-practice.csv'), commands: 4, expected: [/7\s+vars,\s+1,050\s+obs/, /law_post\s+\|\s+-\.0366965\s+\.008135/, /law_post\s+\|\s+-\.0366965\s+\.00815/, /law_post\s+\|\s+-\.0366965\s+\.0184521/] },
     { id: 'hope-small-clusters', parameters: {}, rows: { length: hopeLines.length }, csv: hopeCsv, csvName: 'hope-georgia-frequency-cells-v1.csv', doFile: 'regress college_rate hope male black asian i.year i.state [fweight=cell_n], vce(cluster state)\nregress college_rate hope male black asian i.year i.state [fweight=cell_n]\n', commands: 2, expected: [/8\s+vars,\s+2,108\s+obs/, /hope\s+\|\s+\.07218\s+\.01072/] },
-    { id: 'medicaid-heterogeneity', parameters: {}, rows: { length: 24200 }, csv: medicaidHeterogeneityCsv, csvName: 'medicaid-baseline-heterogeneity-v1.csv', doFile: medicaidHeterogeneityDo, commands: 13, expected: [/10\s+vars,\s+24,200\s+obs/, /triple\s+\|\s+16\.876/] },
+    { id: 'medicaid-heterogeneity', parameters: {}, rows: { length: 24200 }, csv: medicaidHeterogeneityCsv, csvName: 'medicaid-baseline-heterogeneity-v1.csv', doFile: medicaidHeterogeneityDo, commands: 19, expected: [/10\s+vars,\s+24,200\s+obs/, /triple_pre\s+\|\s+-14\.390/, /triple\s+\|\s+16\.876/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-table-v', parameters: { model: 'table_v_age_adjusted' }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobBrowserDoFile('table_v_age_adjusted'), commands: 4, expected: [/educ\s+\|\s+\.0759995\s+\.0289652/, /Minimum eigenvalue statistic = 1\.61353/] },
     { id: 'ak91-qob', caseId: 'ak91-qob-ar', parameters: { candidateBeta: 0.085 }, rows: { length: ak91Results.n }, csvUrl: '/data/causal-practice/ak91-qob-1930-39-v1.csv', csvName: 'ak91-qob-1930-39-v1.csv', doFile: ak91QobArDoFile(0.085), commands: 6, expected: [/testparm ibn\.yob#ib4\.qob/, /F\(\s*28,\s*329469\)\s*=\s*0\.80/, /Prob > F\s*=\s*0\.7613/] },
     { id: 'lee08-rdd', parameters: { bandwidth: 2, degree: 1 }, rows: { length: lee08Rows.length }, csvUrl: '/data/causal-practice/lee08-close-election-v1.csv', csvName: 'lee08-close-election-v1.csv', doFile: lee08DoFile({ bandwidth: 2, degree: 1 }), commands: 7, expected: [/2\s+vars,\s+6,558\s+obs/, /dem_win\s+\|\s+9\.776309\s+2\.308772/] },
@@ -111,6 +111,9 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-mh-low]')?.textContent === '−6.73', null, { timeout: 30000 });
       assert.equal(await page.locator('[data-mh-high]').innerText(), '10.15');
       assert.equal(await page.locator('[data-mh-difference]').innerText(), '16.88');
+      assert.equal(await page.locator('[data-mh-pre-low]').innerText(), '−1.78');
+      assert.equal(await page.locator('[data-mh-pre-high]').innerText(), '−16.17');
+      assert.equal(await page.locator('[data-mh-pre-difference]').innerText(), '−14.39');
       assert.equal(await page.locator('[data-mh-preview-year]').count(), 6);
       assert.equal(await page.locator('[data-mh-preview-max]').innerText(), '30');
       // Rounded from an independent R aggregation of the public county panel.
@@ -125,6 +128,7 @@ try {
       assert.equal(new URL(page.url()).searchParams.get('year'), null);
       await page.locator('[data-mh-year]').selectOption('2015');
       assert.notEqual(await page.locator('[data-mh-difference]').innerText(), '16.88', 'selected post year updates the subgroup contrast');
+      assert.equal(await page.locator('[data-mh-pre-difference]').innerText(), '−14.39', 'earlier years do not change with the selected post year');
       assert.equal(new URL(page.url()).searchParams.get('year'), '2015', 'selected year is reflected in the practice URL');
       await page.reload({ waitUntil: 'networkidle' });
       await page.waitForFunction(() => document.querySelector('[data-mh-difference]')?.textContent !== '—', null, { timeout: 30000 });
@@ -146,7 +150,7 @@ try {
       transfer = JSON.parse(await page.evaluate(() => sessionStorage.getItem('causal-practice.console.transfer')));
       assert.equal(transfer.csv.trim().split(/\r?\n/).length - 1, 24200);
       assert.match(transfer.doFile, /clear asdouble/);
-      for (const name of ['pooled', 'subgroup', 'high']) assert.match(transfer.doFile, new RegExp(`estimates store ${name}`));
+      for (const name of ['pretrend', 'pooled', 'subgroup', 'high']) assert.match(transfer.doFile, new RegExp(`estimates store ${name}`));
     } else if (dlrFlow) {
       await page.goto(new URL('/econometrics/practice/dlr-minwage/', consoleUrl).href, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(await page.locator('[data-dlr-estimate]').innerText(), '-0.211');
@@ -211,8 +215,9 @@ try {
     if (medicaidHeterogeneityFlow) {
       if (await page.locator('#drawer-models').getAttribute('open') === null)
         await page.locator('#drawer-models > summary').click();
-      assert.match(await page.locator('#console-model-count').innerText(), /3 recent fitted models/);
+      assert.match(await page.locator('#console-model-count').innerText(), /4 recent fitted models/);
       const audit = await page.locator('#console-model-audit').textContent();
+      assert.match(audit, /pretrend and pooled: 2200 shared observations; 2200 only in pretrend; 2200 only in pooled/);
       assert.match(audit, /pooled and subgroup: 4400 shared observations; 0 only in pooled; 0 only in subgroup/);
       assert.match(audit, /pooled and high: 2200 shared observations; 2200 only in pooled; 0 only in high/);
       assert.match(await page.locator('#console-coefficient-table').textContent(), /triple/);
@@ -235,7 +240,7 @@ try {
         await reopened.waitForFunction(() => document.querySelector('#console-status')?.textContent?.includes('Using the verified project:'), null, { timeout: 30000 });
         assert.match(await reopened.locator('#console-memory').innerText(), /4,400 observations/);
         assert.match(await reopened.locator('#console-output').innerText(), /16\.87637/);
-        assert.match(await reopened.locator('#console-model-count').innerText(), /3 recent fitted models/);
+        assert.match(await reopened.locator('#console-model-count').innerText(), /4 recent fitted models/);
       } finally { await reopenedContext.close(); }
     }
     assert.deepEqual(errors, [], `${caseId} page errors`);
