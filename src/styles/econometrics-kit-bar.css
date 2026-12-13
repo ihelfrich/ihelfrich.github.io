@@ -1,3 +1,15 @@
+.sv-site-nav,
+.sv-transfer {
+  /* The mounted Kit has its own tokens; map the host bridge onto them. */
+  --kit-ink: var(--ink);
+  --kit-paper: var(--paper);
+  --kit-rule: var(--line);
+  --kit-action: var(--accent);
+  --kit-flash: var(--flash);
+  --kit-analysis: var(--analysis);
+  --font-display: var(--sans, system-ui, sans-serif);
+  --font-data: var(--mono, ui-monospace, monospace);
+}
 .sv-directory {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
@@ -7,17 +19,72 @@
   cursor: pointer;
 }
 .sv-transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 1rem max(1rem, 3vw);
+  border-bottom: 3px solid var(--kit-ink);
+  background: var(--kit-flash);
+  color: var(--kit-ink);
+  font: 0.875rem/1.4 var(--font-display);
+}
+.sv-transfer-copy { min-width: 0; }
+.sv-transfer-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--kit-ink);
+  font: 700 0.68rem/1.4 var(--font-data);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.sv-transfer-title {
+  display: block;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  letter-spacing: -0.03em;
+}
+.sv-transfer-copy p { margin: 0.25rem 0 0; }
+.sv-transfer-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
   flex-wrap: wrap;
-  padding: 0.65rem max(1rem, 3vw);
-  font: 0.875rem/1.4 var(--font-display);
 }
 .sv-transfer button {
   cursor: pointer;
-  font: inherit;
-  padding: 0.4rem 0.8rem;
+  min-height: 46px;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--kit-ink);
+  border-radius: 3px;
+  background: var(--kit-ink);
+  color: var(--white);
+  font: 650 0.85rem/1.25 var(--font-display);
+}
+.sv-transfer button:hover:not(:disabled) { background: var(--kit-action); border-color: var(--kit-action); }
+.sv-transfer button:disabled { cursor: default; }
+.sv-transfer a { color: var(--kit-ink); text-underline-offset: 0.2em; }
+.sv-transfer a:focus-visible,
+.sv-transfer button:focus-visible { outline: 3px solid var(--kit-analysis); outline-offset: 3px; }
+.sv-transfer-review { font-weight: 650; }
+.sv-transfer-review[hidden] { display: none; }
+.sv-transfer[data-state="ready"] button { background: transparent; color: var(--kit-ink); opacity: 1; }
+.sv-transfer[data-state="ready"] button::before { content: "✓ "; }
+.sv-transfer[data-state="error"] { border-bottom-color: var(--kit-action); }
+.sv-transfer[data-state="error"] .sv-transfer-feedback { font-weight: 600; }
+.sv-transfer[data-state="unconfirmed"] .sv-transfer-feedback { font-weight: 600; }
+.sv-transfer[data-state="ready"] .sv-transfer-feedback { font-weight: 600; }
+.sv-transfer-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--kit-ink);
+}
+.sv-transfer-feedback[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sv-transfer { grid-template-columns: 1fr; padding: 0.85rem 1rem 1rem; }
+  .sv-transfer-actions { justify-content: flex-start; }
 }
 body {
   font-family: var(--font-display);
@@ -36,9 +103,9 @@ code,
   gap: 0.7rem;
   box-sizing: border-box;
   padding: 0.45rem max(1rem, 3vw);
-  border-bottom: 1px solid color-mix(in srgb, var(--sv-ink) 16%, transparent);
-  background: var(--sv-paper);
-  color: var(--sv-ink);
+  border-bottom: 1px solid var(--kit-rule);
+  background: var(--kit-paper);
+  color: var(--kit-ink);
   font: 12px/1.5 var(--font-display);
 }
 .sv-site-nav a {
@@ -50,18 +117,22 @@ code,
 }
 .sv-site-nav a:focus-visible,
 .sv-site-nav summary:focus-visible {
-  outline: 2px solid var(--sv-focus);
+  outline: 2px solid var(--kit-action);
   outline-offset: 3px;
 }
 .sv-site-name {
   font-weight: 650;
   margin-right: 0.5rem;
 }
-.sv-kit-link {
+.sv-site-nav .sv-kit-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--kit-flash);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
 }
 .sv-kit-link img {
   display: block;
@@ -84,9 +155,9 @@ code,
   max-height: 70vh;
   overflow-y: auto;
   padding: 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--sv-ink) 20%, transparent);
-  background: var(--sv-paper);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--sv-ink) 12%, transparent);
+  border: 1px solid var(--kit-rule);
+  background: var(--kit-paper);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--kit-ink) 12%, transparent);
 }
 .sv-site-menu div a {
   display: block;

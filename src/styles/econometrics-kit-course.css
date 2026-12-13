@@ -1,0 +1,122 @@
+/* The book and Kit practice share one visual vocabulary while retaining their
+   separate marks and purposes. Analytical blue remains distinct from actions. */
+body.ea[data-surface="course"] {
+  --surface: var(--p-kit-paper);
+  --surface-raised: var(--p-figure);
+  --ink: var(--p-kit-ink);
+  --ink-muted: var(--p-neutral-40);
+  --paper: var(--p-kit-paper);
+  --muted: var(--p-neutral-40);
+  --line: var(--p-kit-rule);
+  --blue: var(--p-kit-analysis);
+  --orange: var(--p-kit-action);
+  --teal: var(--p-kit-analysis);
+  --accent: var(--p-kit-action);
+  --focus-ring: var(--p-kit-action);
+}
+
+body.ea[data-surface="course"] ::selection {
+  background: var(--p-kit-flash);
+  color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-header {
+  border-bottom-color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-mark {
+  border-radius: 5px;
+  background: var(--p-kit-flash);
+  color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-header nav a[aria-current] {
+  border-bottom-color: var(--p-kit-action);
+  font-weight: 650;
+}
+
+body.ea[data-surface="course"] .ea-hero {
+  position: relative;
+}
+
+body.ea[data-surface="course"] .ea-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--p-kit-ink) 0 70%,
+    var(--p-kit-flash) 70% 88%,
+    var(--p-kit-action) 88% 100%
+  );
+}
+
+body.ea[data-surface="course"] .ea-actions .ea-button:not(.secondary) {
+  background: var(--p-kit-action);
+  border-color: var(--p-kit-action);
+}
+
+body.ea[data-surface="course"] .ea-actions .ea-button:not(.secondary):hover {
+  background: var(--p-kit-ink);
+  border-color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-route-picks button[aria-pressed="true"] {
+  background: var(--p-kit-ink);
+  border-color: var(--p-kit-ink);
+  color: var(--p-figure);
+  box-shadow: inset 0 -4px var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-lab {
+  border-top: 4px solid var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-lab-readouts {
+  background: var(--p-kit-paper);
+}
+
+/* The cover's live model uses the same ink-and-signal frame as Kit practice.
+   Reserve blue for the observed relationship and vermilion for intervention. */
+body.ea[data-surface="course"] .ea-hero .ea-lab {
+  border: 2px solid var(--p-kit-ink);
+  border-top: 5px solid var(--p-kit-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-lab-heading {
+  background: var(--p-kit-ink);
+  color: var(--p-figure);
+  border-bottom-color: var(--p-kit-ink);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-live {
+  color: var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero .ea-live::before {
+  background: var(--p-kit-flash);
+}
+
+body.ea[data-surface="course"] .ea-hero h1::after {
+  content: "";
+  display: block;
+  width: min(11rem, 30%);
+  height: 9px;
+  margin-top: 0.15em;
+  background: var(--p-kit-flash);
+}
+
+@media print {
+  body.ea[data-surface="course"] {
+    --paper: var(--p-figure);
+  }
+  body.ea[data-surface="course"] .ea-hero::before {
+    display: none;
+  }
+  body.ea[data-surface="course"] .ea-hero .ea-lab {
+    box-shadow: none;
+  }
+}

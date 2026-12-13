@@ -7,6 +7,7 @@ import { PRIMARY, CONTACT, BOOK, withSlash } from "../src/data/navigation.mjs";
 import { availabilityRecord } from "../src/data/public-record.mjs";
 import { placeLabels } from "../src/lib/gravity-field.mjs";
 import { LABEL_HALO_PX, PAINT_ORDER } from "../src/scripts/home-graph.mjs";
+import { THEME_COLOR } from "../src/data/theme.mjs";
 
 const palette = {
   "--ef-ink": "#11131D",
@@ -803,6 +804,24 @@ if (toggle && sheet && navSurface && visibleLabel && backdrop) {
   if (toggle.getAttribute("aria-expanded") !== "false") failures.push("navigation selection does not close mobile navigation");
 }
 window.close();
+
+// Investigations use the Kit surface. Worksheets and instructor keys keep
+// their course layout and print rules; the Econometric Argument now shares
+// the Kit's neutral browser-chrome color on both surfaces.
+const practiceRoot = resolve("dist/econometrics/practice");
+const practiceEntries = await readdir(practiceRoot, { withFileTypes: true });
+for (const route of ["", ...practiceEntries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)]) {
+  const html = await readFile(join(practiceRoot, route, "index.html"), "utf8");
+  const actual = html.match(/<body\b[^>]*\bdata-surface="([^"]+)"/)?.[1];
+  const expected = /(?:-handout|-key)$/.test(route) ? "course" : "kit-practice";
+  if (actual !== expected) failures.push(`practice ${route || "index"} uses ${actual || "no surface"}; expected ${expected}`);
+  const theme = html.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
+  if (theme?.toLowerCase() !== THEME_COLOR.kitPractice.toLowerCase()) failures.push(`practice ${route || "index"} theme color does not match Econometrics Kit`);
+}
+
+const bookHtml = await readFile("dist/econometrics/index.html", "utf8");
+const bookTheme = bookHtml.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
+if (bookTheme?.toLowerCase() !== THEME_COLOR.kitPractice.toLowerCase()) failures.push("Econometric Argument theme color does not match Econometrics Kit");
 
 if (failures.length) {
   console.error(`Rendered style check failed:\n- ${[...new Set(failures)].join("\n- ")}`);

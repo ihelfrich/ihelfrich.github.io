@@ -1,12 +1,14 @@
 ---
 import '../styles/tokens.css';
 import '../styles/econometrics.css';
+import '../styles/econometrics-kit-course.css';
 import 'katex/dist/katex.min.css';
 import { getCollection } from 'astro:content';
 import SiteBar from '../components/SiteBar.astro';
 import Analytics from '../components/Analytics.astro';
 import { THEME_COLOR } from '../data/theme.mjs';
-const { title = 'The Econometric Argument', description = 'A course in applied econometrics and quantitative reasoning: build a claim, inspect its assumptions, and work out what the evidence permits.', section = 'course', noindex = false, image = '/og.png', imageAlt = 'Ian Helfrich: applied economist, quantitative research designer, and educator; NMTC raw and within-CDE estimates' } = Astro.props;
+const { title = 'The Econometric Argument', description = 'A course in applied econometrics and quantitative reasoning: build a claim, inspect its assumptions, and work out what the evidence permits.', section = 'course', surface: requestedSurface, noindex = false, image = '/og.png', imageAlt = 'Ian Helfrich: applied economist, quantitative research designer, and educator; NMTC raw and within-CDE estimates' } = Astro.props;
+const surface = requestedSurface ?? (section === 'practice' && !noindex ? 'kit-practice' : 'course');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Social previews need a raster image; LinkedIn, Facebook and X do not render SVG.
 const socialImage = new URL(image, Astro.site);
@@ -16,11 +18,12 @@ const isChapter = (await getCollection('econometrics')).some((chapter) => path =
 <!doctype html>
 <html lang="en" data-pagefind-ignore={noindex ? 'all' : undefined}>
   <head>
+    <style is:inline>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <meta name="theme-color" content={THEME_COLOR.course} />
+    <meta name="theme-color" content={surface === 'kit-practice' || surface === 'course' ? THEME_COLOR.kitPractice : THEME_COLOR.course} />
     <meta name="author" content="Ian Helfrich" />
     <title>{title} · Ian Helfrich</title>
     <link rel="canonical" href={canonical} />
@@ -39,7 +42,7 @@ const isChapter = (await getCollection('econometrics')).some((chapter) => path =
     <meta name="twitter:image:alt" content={imageAlt} />
     <Analytics />
   </head>
-  <body class="ea" data-surface="course">
+  <body class="ea" data-surface={surface}>
     <a class="ea-skip" href="#main-content">Skip to content</a>
     <SiteBar title={title} />
     <header class="ea-header">

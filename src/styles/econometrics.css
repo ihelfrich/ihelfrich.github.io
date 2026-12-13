@@ -17,3 +17,17 @@
 @media print{.ea-prose .katex-display,.ea-prose .ea-scroll{background:none;overflow:visible}.ea-help-row{display:none}.ea-prose a[href^="http"]::after{content:" (" attr(href) ")";overflow-wrap:anywhere;font-size:.85em}}
 .ea-chapters li[data-recommended=optional] a{border-left:3px dashed var(--muted);padding-left:1rem}.ea-chapters li[data-recommended=optional] .ea-number{color:var(--blue)}.ea-chapters [data-path-mark]{font-weight:400;color:var(--muted)}
 .ea-experiments>.ea-help{grid-column:1/-1}@media print{.ea-experiments>.ea-help{display:none}}
+
+/* Bridge the representative practice workflow into the Kit's neutral paper,
+   charcoal type, vermilion actions, and yellow signal. */
+body.ea[data-surface="kit-practice"] {
+  --surface-raised: var(--p-figure);
+  --ink: var(--kit-ink);
+  --paper: var(--kit-paper);
+  --blue: var(--kit-action);
+  --muted: var(--ink-muted);
+  --line: var(--kit-rule);
+  --orange: var(--kit-action);
+  --teal: var(--kit-action);
+  background: var(--paper);
+}

@@ -13,6 +13,13 @@
   --p-signal: #3156E8;
   --p-teal: #28706B;
   --p-oxide: #9E4D38;
+  /* Econometrics Kit mount: match the application's shared shell. */
+  --p-kit-ink: #17191b;
+  --p-kit-paper: #e8e9e6;
+  --p-kit-rule: #a9afb0;
+  --p-kit-action: #b93418;
+  --p-kit-flash: #ffd039;
+  --p-kit-analysis: #006e90;
   /* 1. Primitives: migrated from the stylesheets by scripts/migrate-colors.mjs.
      Names are hue family + CIE lightness; a letter suffix disambiguates. */
   /* @primitives */
@@ -435,6 +442,12 @@
   --positive: var(--p-teal);
   --caution: var(--p-oxide);
   --focus-ring: var(--p-signal);
+  --kit-ink: var(--p-kit-ink);
+  --kit-paper: var(--p-kit-paper);
+  --kit-rule: var(--p-kit-rule);
+  --kit-action: var(--p-kit-action);
+  --kit-flash: var(--p-kit-flash);
+  --kit-analysis: var(--p-kit-analysis);
   /* Map-layer roles (used by the Property Lab; defined here so surfaces only override). */
   --layer-public: var(--p-gold-80);
   --layer-imported: var(--p-blue-80c);
@@ -571,6 +584,22 @@
   --accent-ink: var(--p-figure);
   --highlight: var(--p-gold-84);        /* #f3cc78 */
   --focus-ring: var(--highlight);
+}
+
+/* Practice pages that hand an analysis to Econometrics Kit use its print-like
+   neutral field, vermilion controls, and yellow signal. */
+[data-surface="kit-practice"] {
+  --surface: var(--p-kit-paper);
+  --surface-raised: var(--p-figure);
+  --surface-sunken: color-mix(in srgb, var(--p-kit-paper) 92%, var(--p-kit-ink));
+  --ink: var(--p-kit-ink);
+  --ink-muted: color-mix(in srgb, var(--p-kit-ink) 72%, var(--p-kit-paper));
+  --rule: var(--p-kit-rule);
+  --rule-strong: var(--p-kit-ink);
+  --accent: var(--p-kit-action);
+  --accent-ink: var(--p-figure);
+  --highlight: var(--p-kit-flash);
+  --focus-ring: var(--p-kit-action);
 }
 
 /* Hidden Rivers: ocean-data surface. */

@@ -42,5 +42,15 @@
     "high_minus_low_did": 16.876372,
     "state_clustered_hc1_se_for_difference": 7.036343
   },
+  "preperiod_2012_2013_diagnostic": {
+    "reason_for_years": "The 2009-2011 outcomes define groups; 2012 and 2013 are later pre-expansion years.",
+    "low_baseline_did": -1.783442,
+    "high_baseline_did": -16.173450,
+    "high_minus_low_did": -14.390008,
+    "state_clustered_hc1_se_for_difference": 7.582636,
+    "estimation_rows": 4400,
+    "state_clusters": 39,
+    "limit": "An earlier difference is diagnostic evidence, not a test or proof of the untreated post-expansion trend. Anticipation in 2013 remains possible."
+  },
   "claim_limit": "Observed exploratory subgroup contrasts. A causal heterogeneity interpretation requires conditional parallel trends and attention to baseline-based selection, mean reversion, and policy choice."
 }
