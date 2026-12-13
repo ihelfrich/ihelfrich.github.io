@@ -16,6 +16,13 @@ const PAGES = [
 const decoder = new TextDecoder();
 const stampOf = (html) => /console\.js\?v=([a-z0-9]+)/.exec(html)?.[1] ?? null;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+// The Kit's package-site step removes source-map pointers from public JS.
+// Match that precise transformation before comparing a deployed asset with
+// the committed source. The source-map files themselves are not published.
+const packaged = (path, bytes) =>
+  path.endsWith(".js")
+    ? Buffer.from(decoder.decode(bytes).replace(/\n?\/\/# sourceMappingURL=.*(?:\n|$)/g, "\n"))
+    : bytes;
 
 async function bytesAt(fetcher, url) {
   const response = await fetcher(url, {
@@ -35,7 +42,7 @@ export async function expectedKitRelease(pin, fetcher = fetch) {
   if (!stamp) throw new Error("The pinned Console has no script version stamp.");
   const assets = Object.fromEntries(
     await Promise.all(
-      ASSETS.map(async (path) => [path, digest(await bytesAt(fetcher, source + path))]),
+      ASSETS.map(async (path) => [path, digest(packaged(path, await bytesAt(fetcher, source + path)))]),
     ),
   );
   return { stamp, assets };
