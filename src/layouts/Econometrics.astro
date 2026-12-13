@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/econometrics.css';
+import '../styles/econometrics-kit-course.css';
 import 'katex/dist/katex.min.css';
 import { getCollection } from 'astro:content';
 import SiteBar from '../components/SiteBar.astro';
@@ -21,7 +22,7 @@ const isChapter = (await getCollection('econometrics')).some((chapter) => path =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <meta name="theme-color" content={surface === 'kit-practice' ? THEME_COLOR.kitPractice : THEME_COLOR.course} />
+    <meta name="theme-color" content={surface === 'kit-practice' || surface === 'course' ? THEME_COLOR.kitPractice : THEME_COLOR.course} />
     <meta name="author" content="Ian Helfrich" />
     <title>{title} · Ian Helfrich</title>
     <link rel="canonical" href={canonical} />

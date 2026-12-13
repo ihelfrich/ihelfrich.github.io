@@ -805,8 +805,9 @@ if (toggle && sheet && navSurface && visibleLabel && backdrop) {
 }
 window.close();
 
-// The built investigations use the Kit surface. Worksheets and instructor
-// keys retain the course surface so their print layout stays intact.
+// Investigations use the Kit surface. Worksheets and instructor keys keep
+// their course layout and print rules; the Econometric Argument now shares
+// the Kit's neutral browser-chrome color on both surfaces.
 const practiceRoot = resolve("dist/econometrics/practice");
 const practiceEntries = await readdir(practiceRoot, { withFileTypes: true });
 for (const route of ["", ...practiceEntries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)]) {
@@ -815,9 +816,12 @@ for (const route of ["", ...practiceEntries.filter((entry) => entry.isDirectory(
   const expected = /(?:-handout|-key)$/.test(route) ? "course" : "kit-practice";
   if (actual !== expected) failures.push(`practice ${route || "index"} uses ${actual || "no surface"}; expected ${expected}`);
   const theme = html.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
-  const expectedTheme = expected === "course" ? THEME_COLOR.course : THEME_COLOR.kitPractice;
-  if (theme?.toLowerCase() !== expectedTheme.toLowerCase()) failures.push(`practice ${route || "index"} theme color does not match ${expected}`);
+  if (theme?.toLowerCase() !== THEME_COLOR.kitPractice.toLowerCase()) failures.push(`practice ${route || "index"} theme color does not match Econometrics Kit`);
 }
+
+const bookHtml = await readFile("dist/econometrics/index.html", "utf8");
+const bookTheme = bookHtml.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
+if (bookTheme?.toLowerCase() !== THEME_COLOR.kitPractice.toLowerCase()) failures.push("Econometric Argument theme color does not match Econometrics Kit");
 
 if (failures.length) {
   console.error(`Rendered style check failed:\n- ${[...new Set(failures)].join("\n- ")}`);
