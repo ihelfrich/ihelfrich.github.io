@@ -51,28 +51,54 @@ if (returnPaths[id] && nav && transfer?.id === id && hasCsv && typeof transfer.d
   const load = document.createElement('button');
   load.type = 'button';
   load.textContent = 'Load this sample and do-file';
+  const feedback = document.createElement('p');
+  feedback.className = 'sv-transfer-feedback';
+  feedback.setAttribute('role', 'status');
+  feedback.hidden = typeof transfer.csv === 'string';
+  if (!feedback.hidden)
+    feedback.textContent = 'The sample will be fetched from this site when you load it; a connection may be needed.';
   load.addEventListener('click', async () => {
     load.disabled = true;
     load.textContent = 'Loading the sample…';
+    feedback.hidden = true;
     try {
       let csv = transfer.csv;
       if (typeof csv !== 'string') {
-        const response = await fetch(transfer.csvUrl, { credentials: 'same-origin' });
-        if (!response.ok) throw new Error('The hosted sample returned ' + response.status + '.');
+        let response;
+        try {
+          response = await fetch(transfer.csvUrl, { credentials: 'same-origin' });
+        } catch {
+          throw new Error('The hosted sample could not load. Check your connection and retry, or download the data from the exercise.');
+        }
+        if (!response.ok) throw new Error('The hosted sample returned ' + response.status + '. Retry, or download the data from the exercise.');
         csv = await response.text();
       }
       const files = new DataTransfer();
       files.items.add(new File([csv], transfer.csvName, { type: 'text/csv' }));
       files.items.add(new File([transfer.doFile], transfer.doName, { type: 'text/plain' }));
-      document.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
-      load.textContent = 'Sample and do-file sent to the Console';
-      sessionStorage.removeItem('causal-practice.console.transfer');
+      if (typeof window.econometricsKitImportFiles === 'function') {
+        const result = await window.econometricsKitImportFiles([...files.files]);
+        const received = new Set(result.accepted.map(file => file.sourceName));
+        if (!received.has(transfer.csvName) || !received.has(transfer.doName))
+          throw new Error(result.notes.join(' ') || 'The Console did not accept both files.');
+        load.textContent = 'Sample and do-file loaded in the Console';
+        const warning = result.notes.find(note => note.includes('could not be kept in this browser'));
+        feedback.textContent = warning || '';
+        feedback.hidden = !warning;
+        sessionStorage.removeItem('causal-practice.console.transfer');
+      } else {
+        document.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
+        load.textContent = 'Files offered to Console; check the file list';
+        feedback.textContent = 'This Console version cannot confirm the handoff. Check the file list before running the script.';
+        feedback.hidden = false;
+      }
     } catch (error) {
       load.disabled = false;
       load.textContent = 'Retry loading sample and do-file';
-      load.title = String(error?.message || error);
+      feedback.textContent = `The handoff did not finish: ${String(error?.message || error)}`;
+      feedback.hidden = false;
     }
   });
-  bar.append(load, back);
+  bar.append(load, back, feedback);
   nav.after(bar);
 }

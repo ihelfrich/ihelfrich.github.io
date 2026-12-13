@@ -19,6 +19,14 @@
   font: inherit;
   padding: 0.4rem 0.8rem;
 }
+.sv-transfer-feedback {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--kit-ink);
+}
+.sv-transfer-feedback[hidden] {
+  display: none;
+}
 body {
   font-family: var(--font-display);
 }

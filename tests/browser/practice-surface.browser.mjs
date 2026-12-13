@@ -30,6 +30,58 @@ const phone = async (route) => {
   return { page, errors };
 };
 
+test("the Medicaid handoff keeps the selected year and recovers from storage and fetch failures", when, async () => {
+  for (const mode of ["normal", "quota", "blocked", "fetch-fail"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    if (mode !== "normal")
+      await context.addInitScript((failure) => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "causal-practice.console.transfer" &&
+              (failure === "blocked" || String(value).length > 100_000))
+            throw new DOMException("storage full", "QuotaExceededError");
+          return original.call(this, key, value);
+        };
+      }, mode);
+    const page = await context.newPage();
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${site.base}/econometrics/practice/medicaid-heterogeneity/`, { waitUntil: "networkidle" });
+      await page.locator("[data-mh-year]").selectOption("2019");
+      await page.locator(".ea-mh-intro [data-mh-console]").click();
+      if (mode === "blocked") {
+        assert.match(page.url(), /econometrics\/practice\/medicaid-heterogeneity/);
+        assert.match(await page.locator("[data-mh-transfer-status]").innerText(), /could not store the handoff/);
+        assert.equal(await page.locator("[data-mh-transfer-status] a").getAttribute("download"), "medicaid-baseline-2019.do");
+      } else {
+        await page.waitForURL("**/learn/econometrics-kit/Console/?practice=medicaid-heterogeneity");
+        const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem("causal-practice.console.transfer")));
+        assert.equal(transfer.parameters.year, 2019);
+        assert.equal(typeof transfer.csv === "string", mode === "normal");
+        if (mode === "fetch-fail")
+          await page.route("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv", (route) => route.abort());
+        await page.locator(".sv-transfer button").click();
+        await page.waitForFunction(() => !document.querySelector(".sv-transfer button").textContent.includes("Loading"));
+        if (mode === "fetch-fail") {
+          assert.match(await page.locator(".sv-transfer-feedback").innerText(), /Check your connection and retry/);
+          assert.match(await page.locator(".sv-transfer button").innerText(), /Retry loading/);
+          assert.equal(await page.evaluate(() => !!sessionStorage.getItem("causal-practice.console.transfer")), true);
+          await page.unroute("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv");
+          await page.locator(".sv-transfer button").click();
+          await page.waitForFunction(() => document.querySelector(".sv-transfer button").textContent.includes("loaded in the Console"));
+        } else
+          assert.match(await page.locator(".sv-transfer button").innerText(), /loaded in the Console/);
+        assert.match(await page.locator("#console-source").inputValue(), /year == 2019/);
+        assert.equal(await page.evaluate(() => sessionStorage.getItem("causal-practice.console.transfer")), null);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("the practice index gives questions the phone width", when, async () => {
   const { page, errors } = await phone("");
   try {

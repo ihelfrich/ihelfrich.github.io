@@ -5,6 +5,7 @@ if (root) {
   const source = '/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv';
   const sum = new Map();
   let csvText = '';
+  let fallbackScriptUrl = '';
   const selectedYear = new URL(location.href).searchParams.get('year');
   if (['2014', '2015', '2016', '2017', '2018', '2019'].includes(selectedYear))
     $('[data-mh-year]').value = selectedYear;
@@ -131,7 +132,28 @@ if (root) {
       '* A state-clustered standard error does not establish conditional parallel trends.',
       '',
     ].join('\n');
-    sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({ id: 'medicaid-heterogeneity', csvName: 'medicaid-baseline-heterogeneity-v1.csv', csv: csvText, doName: 'medicaid-baseline-heterogeneity.do', doFile: commands, parameters: { year }, returnPath: location.pathname + location.search }));
+    const transfer = { id: 'medicaid-heterogeneity', csvName: 'medicaid-baseline-heterogeneity-v1.csv', csv: csvText, csvUrl: source, doName: 'medicaid-baseline-heterogeneity.do', doFile: commands, parameters: { year }, returnPath: location.pathname + location.search };
+    const status = document.querySelector('[data-mh-transfer-status]');
+    status.hidden = true;
+    try {
+      sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));
+    } catch {
+      delete transfer.csv;
+      try {
+        sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));
+      } catch {
+        if (fallbackScriptUrl) URL.revokeObjectURL(fallbackScriptUrl);
+        fallbackScriptUrl = URL.createObjectURL(new Blob([commands], { type: 'text/plain' }));
+        const script = document.createElement('a');
+        script.href = fallbackScriptUrl;
+        script.download = `medicaid-baseline-${year}.do`;
+        script.textContent = `Download the ${year} analysis script`;
+        status.textContent = 'This browser could not store the handoff. Download the county panel above and ';
+        status.append(script, ', then open both files in the Console.');
+        status.hidden = false;
+        return;
+      }
+    }
     location.href = '/learn/econometrics-kit/Console/?practice=medicaid-heterogeneity';
   };
   document.querySelectorAll('[data-mh-console]').forEach(button => button.addEventListener('click', sendSelectedAnalysis));
