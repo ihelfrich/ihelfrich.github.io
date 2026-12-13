@@ -190,6 +190,46 @@ body.ea[data-surface="kit-practice"] .ea-practice-list .ea-number {
   background: var(--kit-flash);
   color: var(--kit-ink);
 }
+.ea-md-figure [data-md-plot] { overflow-x: auto; overscroll-behavior-inline: contain; }
+.ea-md-figure [data-md-plot] svg { display: block; width: 100%; min-width: 580px; height: auto; font: 12px "Geist Variable", sans-serif; }
+.ea-md-figure [data-md-plot] text { fill: var(--kit-ink); }
+.ea-md-figure [data-md-plot] .ea-md-selected-year { font-weight: 750; }
+.ea-md-legend { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin-top: .4rem; font-size: .78rem; }
+.ea-md-legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.ea-md-legend i { display: inline-block; width: 1.75rem; border-top: 3px solid var(--kit-action); }
+.ea-md-legend .ea-md-legend-comparison { border-top-color: var(--kit-analysis); border-top-style: dashed; }
+.ea-md-accounting, .ea-md-targets { padding: clamp(1rem, 2vw, 1.5rem); border-top: 1px solid var(--kit-rule); }
+.ea-md-accounting h3, .ea-md-targets h3 { margin: .2rem 0 .45rem; font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.15; }
+.ea-md-accounting-head p:last-child, .ea-md-targets > p { margin: .35rem 0 1rem; font-size: .85rem; line-height: 1.5; }
+.ea-md-table-wrap { max-width: 100%; overflow-x: auto; }
+.ea-md-table { width: 100%; min-width: 31rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ea-md-table caption { text-align: left; padding-bottom: .5rem; color: var(--muted); font-size: .75rem; }
+.ea-md-table :is(th, td) { padding: .65rem .55rem; border-bottom: 1px solid var(--kit-rule); text-align: right; }
+.ea-md-table th:first-child { text-align: left; }
+.ea-md-table thead { background: var(--kit-ink); color: var(--p-figure); font-size: .76rem; }
+.ea-md-table tbody { background: var(--p-figure); font-size: .87rem; }
+.ea-md-table tbody th { font-weight: 650; }
+.ea-md-table tbody td:last-child { font-weight: 750; }
+.ea-md-lab .ea-ovb-feedback { margin: 0; padding: 1rem clamp(1rem, 2vw, 1.5rem); border-top: 1px solid var(--kit-rule); font-size: .85rem; line-height: 1.5; }
+.ea-md-word-equation { margin: .8rem 0 0; padding: .7rem .85rem; border-left: 4px solid var(--kit-flash); background: var(--p-figure); font-size: .87rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.ea-md-targets { background: color-mix(in srgb, var(--kit-flash) 13%, var(--p-figure)); }
+.ea-md-target-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.ea-md-target-grid > div { display: grid; gap: .25rem; min-width: 0; padding: .8rem 1rem; border: 2px solid var(--kit-rule); background: var(--p-figure); }
+.ea-md-target-grid > div[data-selected="true"] { border-color: var(--kit-ink); box-shadow: 4px 4px 0 var(--kit-flash); }
+.ea-md-target-grid span { font-size: .82rem; font-weight: 650; }
+.ea-md-target-grid strong { font: 750 clamp(1.5rem, 4vw, 2.25rem)/1.1 "Geist Mono Variable", monospace; font-variant-numeric: tabular-nums; }
+.ea-md-target-grid small { color: var(--muted); font-size: .74rem; }
+.ea-md-targets > p { margin: 1rem 0 0; }
+[data-md-transfer-status] { max-width: 42rem; padding: .7rem .85rem; border-left: 4px solid var(--kit-action); background: var(--p-figure); font-size: .8rem; }
+@media (max-width: 620px) {
+  .ea-md-lab .ea-lab-heading { display: block; }
+  .ea-md-lab .ea-live { display: inline-block; margin-top: .65rem; }
+  .ea-md-figure [data-md-plot] svg { width: 580px; max-width: none; }
+  .ea-md-table { min-width: 0; font-size: .76rem; }
+  .ea-md-table :is(th, td) { padding: .5rem .2rem; }
+  .ea-md-table th:first-child { width: 38%; }
+  .ea-md-target-grid { grid-template-columns: 1fr; }
+}
 .ea-chart-scroll-hint { display: none; }
 @media(max-width:620px) {
   body.ea[data-surface="kit-practice"] .ea-practice-list li {

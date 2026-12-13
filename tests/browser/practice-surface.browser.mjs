@@ -30,6 +30,43 @@ const phone = async (route) => {
   return { page, errors };
 };
 
+test("the Medicaid DiD lesson exposes its four cells and transfers the chosen analysis", when, async () => {
+  const { page, errors } = await phone("medicaid-did/");
+  try {
+    await page.waitForFunction(() => document.querySelector('[data-md-did]')?.textContent === '0.12');
+    assert.equal(await page.locator('[data-md-expansion-before]').innerText(), '419.23');
+    assert.equal(await page.locator('[data-md-county-did]').innerText(), '+0.12');
+    assert.equal(await page.locator('[data-md-adult-did]').innerText(), '−2.56');
+    await page.locator('[data-md-weight]').selectOption('weighted');
+    assert.equal(await page.locator('[data-md-did]').innerText(), '−2.56');
+    assert.match(await page.locator('[data-md-word-equation]').innerText(), /expansion-state change.*minus the comparison-state change/);
+    await page.locator('[data-md-year]').fill('2019');
+    assert.match(page.url(), /target=adults.*year=2019/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page fits phone width');
+    const table = await page.locator('.ea-md-table').boundingBox();
+    assert.ok(table.width <= 390, 'the four-cell table fits phone width');
+    await page.locator('[data-md-console]').click();
+    await page.waitForURL('**/learn/econometrics-kit/Console/?practice=medicaid-did');
+    const transfer = await page.evaluate(() => JSON.parse(sessionStorage.getItem('causal-practice.console.transfer')));
+    assert.deepEqual(transfer.parameters, { year: 2019, target: 'adults' });
+    assert.match(transfer.doFile, /clear asdouble/);
+    assert.match(transfer.doFile, /year == 2019/);
+    assert.match(transfer.doFile, /\[pweight=population_weight_2013\]/);
+    assert.match(await page.locator('.sv-transfer a').first().getAttribute('href'), /target=adults.*year=2019/);
+    await page.locator('.sv-transfer button').click();
+    await page.locator('.sv-transfer[data-state="ready"]').waitFor();
+    assert.match(await page.locator('#console-source').inputValue(), /pweight=population_weight_2013/);
+    await page.locator('#console-run').click();
+    await page.waitForFunction(() => document.querySelector('#console-output')?.textContent?.includes('Linear regression'));
+    const output = await page.locator('#console-output').innerText();
+    assert.match(output, /Std\. err\. adjusted for 39 clusters in state_fips/);
+    assert.match(output, /1 1\s+\|\s+1\.786656/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("the Medicaid handoff keeps the selected year and recovers from storage and fetch failures", when, async () => {
   for (const mode of ["normal", "quota", "blocked", "fetch-fail"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -209,29 +246,36 @@ test(
         await page.locator(`[data-${name}-plot] svg`).waitFor();
         const plot = await page
           .locator(`[data-${name}-plot]`)
-          .evaluate((node) => ({
-            client: node.clientWidth,
-            scroll: node.scrollWidth,
-            tabIndex: node.tabIndex,
-            colors: [
-              ...new Set(
-                [...node.querySelectorAll("line")].map(
-                  (line) => getComputedStyle(line).stroke,
-                ),
-              ),
-            ],
-          }));
+          .evaluate((node) => {
+            const swatch = document.createElement('span');
+            node.append(swatch);
+            const color = token => {
+              swatch.style.color = `var(${token})`;
+              return getComputedStyle(swatch).color;
+            };
+            const ink = color('--kit-ink');
+            const action = color('--kit-action');
+            swatch.remove();
+            return {
+              client: node.clientWidth,
+              scroll: node.scrollWidth,
+              tabIndex: node.tabIndex,
+              ink,
+              action,
+              colors: [...new Set([...node.querySelectorAll('line')].map(line => getComputedStyle(line).stroke))],
+            };
+          });
         assert.ok(
           plot.scroll > plot.client,
           `${name} chart scrolls within its panel`,
         );
         assert.equal(plot.tabIndex, 0, `${name} chart is keyboard focusable`);
         assert.ok(
-          plot.colors.includes("rgb(32, 33, 36)"),
+          plot.colors.includes(plot.ink),
           `${name} has a charcoal series`,
         );
         assert.ok(
-          plot.colors.includes("rgb(180, 62, 28)"),
+          plot.colors.includes(plot.action),
           `${name} has a vermilion series`,
         );
         assert.equal(
