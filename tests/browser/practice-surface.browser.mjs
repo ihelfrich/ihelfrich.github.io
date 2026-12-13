@@ -126,6 +126,32 @@ test("the practice finder searches method context and keeps the sequence usable"
       const cards = page.locator(".ea-practice-list li:visible");
       assert.equal(await cards.count(), 26);
       const search = page.locator("#practice-search");
+      const entry = await page.evaluate(() => {
+        const finder = document.querySelector(".ea-practice-finder");
+        const detail = document.querySelector(".ea-practice-intro-detail");
+        const label = finder.querySelector('label[for="practice-search"]');
+        const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const luminance = (value) => {
+          const [r, g, b] = parse(value).map((channel) => {
+            const x = channel / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const a = luminance(getComputedStyle(label).color);
+        const b = luminance(getComputedStyle(finder).backgroundColor);
+        return {
+          contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+          searchTop: document.querySelector("#practice-search").getBoundingClientRect().top,
+          finderTop: finder.getBoundingClientRect().top,
+          detailTop: detail.getBoundingClientRect().top,
+        };
+      });
+      assert.ok(entry.contrast >= 4.5, "finder text remains readable on its light card");
+      if (width === 390) {
+        assert.ok(entry.searchTop < 844, "the search field appears on the first phone screen");
+        assert.ok(entry.finderTop < entry.detailTop, "find a question before the long introduction");
+      }
       await search.fill("difference-in-differences");
       assert.ok((await cards.count()) >= 5);
       assert.match(await page.locator("#practice-search-status").innerText(), /of 26 investigations match/);
