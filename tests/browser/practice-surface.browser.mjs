@@ -91,6 +91,29 @@ test("the Medicaid DiD lesson exposes its four cells and transfers the chosen an
   }
 });
 
+test("corn heat and NSW matching carry their analyses into Console and back", when, async () => {
+  for (const item of [
+    { route: "corn-heat", id: "acdc-corn-heat", button: "[data-acdc-console]", command: "areg corn_yield_bu_acre", result: "corn_yield_bu_acre" },
+    { route: "nsw-matching", id: "nsw-matching", button: "[data-nsw-console]", command: "logit treat age educ", result: "Use common support and balance diagnostics" },
+  ]) {
+    const { page, errors } = await phone(`${item.route}/`);
+    try {
+      await page.locator(item.button).click();
+      await page.waitForURL(`**/learn/econometrics-kit/Console/?practice=${item.id}*`);
+      const bar = page.locator('.sv-transfer');
+      assert.equal(await bar.locator('a').first().getAttribute('href'), `/econometrics/practice/${item.route}/`);
+      await bar.locator('button').click();
+      await page.locator('.sv-transfer[data-state="ready"]').waitFor();
+      assert.match(await page.locator('#console-source').inputValue(), new RegExp(item.command));
+      await page.locator('#console-run').click();
+      await page.waitForFunction(marker => document.querySelector('#console-output')?.textContent?.includes(marker), item.result);
+      assert.deepEqual(errors, [], `${item.id} raised no page errors`);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("the Medicaid handoff keeps the selected year and recovers from storage and fetch failures", when, async () => {
   for (const mode of ["normal", "quota", "blocked", "fetch-fail"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
