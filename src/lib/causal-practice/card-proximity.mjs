@@ -203,6 +203,10 @@ export async function mountCardProximityLab(root) {
       }));
       location.href = '/learn/econometrics-kit/Console/?practice=card-proximity-iv';
     });
+    if (consoleButton) {
+      consoleButton.textContent = 'Load the data and do-file in Econometrics Kit command workspace ↗';
+      consoleButton.disabled = false;
+    }
   } catch (error) {
     if (status) status.textContent = `The data could not be loaded: ${error?.message || error}`;
   }

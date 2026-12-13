@@ -134,6 +134,25 @@ test("corn heat and NSW matching carry their analyses into Console and back", wh
   }
 });
 
+test("data-dependent Console handoffs stay unavailable when their dataset fails to load", when, async () => {
+  for (const item of [
+    { route: "card-proximity-iv", file: "card-proximity-v1.csv", button: "[data-card-console]", error: "[data-card-status]" },
+    { route: "corn-heat", file: "acdc-corn-heat-v1.csv", button: "[data-acdc-console]", error: "[data-acdc-error]" },
+    { route: "nsw-matching", file: "nsw-matching-v1.csv", button: "[data-nsw-console]", error: "[data-nsw-status]" },
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.route(`**/data/causal-practice/${item.file}`, (route) => route.fulfill({ status: 503, body: "Temporarily unavailable" }));
+      await page.goto(`${site.base}/econometrics/practice/${item.route}/`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction((selector) => /could not|failed|unavailable/i.test(document.querySelector(selector)?.textContent || ""), item.error);
+      assert.equal(await page.locator(item.button).isDisabled(), true, `${item.route} must not hand off an empty or unready sample`);
+      assert.equal(new URL(page.url()).pathname, `/econometrics/practice/${item.route}/`);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("network assignment, analysis, and return keep the same chosen experiment", when, async () => {
   const { page, errors } = await phone("network-interference/");
   try {
