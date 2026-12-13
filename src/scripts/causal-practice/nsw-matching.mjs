@@ -6,6 +6,12 @@ if (root) {
   const set = (selector, value) => { const node = q(selector); if (node) node.textContent = value; };
   const sampleControl = q('[data-nsw-sample]');
   const caliperControl = q('[data-nsw-caliper]');
+  const saved = new URLSearchParams(location.search);
+  if (saved.get('sample') === 'NSW_CPS3' || saved.get('sample') === 'NSW_RCT')
+    sampleControl.value = saved.get('sample');
+  const savedCaliper = Number(saved.get('caliper'));
+  if (saved.has('caliper') && Number.isFinite(savedCaliper) && savedCaliper >= 0 && savedCaliper <= .5)
+    caliperControl.value = savedCaliper.toFixed(2);
   const caliperValue = q('[data-nsw-caliper-value]');
   const status = q('[data-nsw-status]');
   const csvFilename = sample => sample === 'NSW_RCT' ? 'nsw-matching-rct.csv' : 'nsw-matching-cps3.csv';
@@ -89,6 +95,7 @@ if (root) {
       doName: `nsw-matching-${current.sample.toLowerCase()}.do`,
       doFile: nswMatchingDoFile(current.sample),
       parameters: { sample: current.sample, caliperSd: current.caliperSD },
+      returnPath: `/econometrics/practice/nsw-matching/?${new URLSearchParams({ sample: current.sample, caliper: caliperControl.value })}`,
     };
     try {
       sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify(transfer));

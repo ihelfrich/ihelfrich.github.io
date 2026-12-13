@@ -2,6 +2,13 @@ const root = document.querySelector('[data-acdc-corn-heat]');
 
 if (root) {
   const q = (selector) => root.querySelector(selector);
+  const saved = new URLSearchParams(location.search);
+  const thresholdControl = q('[data-acdc-threshold]');
+  const countyEffectsControl = q('[data-acdc-county-fe]');
+  if (['28.5', '29.5', '30.5'].includes(saved.get('heat')))
+    thresholdControl.value = saved.get('heat');
+  if (saved.get('county_fe') === '0' || saved.get('county_fe') === '1')
+    countyEffectsControl.checked = saved.get('county_fe') === '1';
   const fmt = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : 'not estimated';
   const parse = (text) => {
     const [header, ...lines] = text.trim().split(/\r?\n/);
@@ -196,12 +203,14 @@ if (root) {
     }
   };
   const transfer = () => {
-    const threshold = q('[data-acdc-threshold]').value;
-    const countyEffects = q('[data-acdc-county-fe]').checked;
+    const threshold = thresholdControl.value;
+    const countyEffects = countyEffectsControl.checked;
+    const returnQuery = new URLSearchParams({ heat: threshold, county_fe: countyEffects ? '1' : '0' });
     sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({
       id: 'acdc-corn-heat', csvName: 'acdc-corn-heat-current.csv', csv: csvFor(rows),
       doName: 'acdc-corn-heat-current.do', doFile: doFileFor(threshold, countyEffects),
       parameters: { heatThresholdC: threshold, countyFixedEffects: countyEffects, latePeriodStart: 1998 },
+      returnPath: `/econometrics/practice/corn-heat/?${returnQuery}`,
     }));
     location.href = '/learn/econometrics-kit/Console/?practice=acdc-corn-heat';
   };
