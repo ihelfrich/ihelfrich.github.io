@@ -16,6 +16,24 @@ if (root) {
   let rows = [];
   let analysis;
   let truth;
+  const returnQuery = new URLSearchParams(location.search);
+  const savedSeed = Number(returnQuery.get('seed'));
+  if (returnQuery.has('seed') && Number.isInteger(savedSeed) && savedSeed >= 1 && savedSeed <= 0x7ffffffe)
+    assignmentSeed = savedSeed;
+  for (const [key, selector] of [
+    ['direct', '[data-ni-direct]'],
+    ['spillover', '[data-ni-spillover]'],
+    ['interaction', '[data-ni-interaction]'],
+  ]) {
+    const input = q(selector);
+    const raw = returnQuery.get(key);
+    const value = Number(raw);
+    if (raw !== null && Number.isFinite(value) && value >= Number(input.min) && value <= Number(input.max))
+      input.value = raw;
+  }
+  const savedCluster = Number(returnQuery.get('cluster'));
+  if (returnQuery.has('cluster') && Number.isInteger(savedCluster) && savedCluster >= 1 && savedCluster <= DEFAULT_NETWORK_INTERFERENCE.clusters)
+    selectedCluster = savedCluster;
 
   const numericOptions = () => ({
     ...DEFAULT_NETWORK_INTERFERENCE,
@@ -144,6 +162,7 @@ if (root) {
 
   const clusterSelect = q('[data-ni-cluster]');
   clusterSelect.innerHTML = Array.from({ length: DEFAULT_NETWORK_INTERFERENCE.clusters }, (_, i) => `<option value="${i + 1}">Community ${i + 1}</option>`).join('');
+  clusterSelect.value = String(selectedCluster);
   clusterSelect.addEventListener('change', () => {
     selectedCluster = Number(clusterSelect.value);
     focusedUnit = 1;
@@ -159,14 +178,28 @@ if (root) {
   q('[data-ni-download-csv]').addEventListener('click', () => download(`network-interference-${assignmentSeed}.csv`, networkInterferenceCsv(rows), 'text/csv;charset=utf-8'));
   q('[data-ni-download-do]').addEventListener('click', () => download(`network-interference-${assignmentSeed}.do`, currentDoFile(), 'text/plain;charset=utf-8'));
   q('[data-ni-console]').addEventListener('click', () => {
-    sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({
-      id: 'network-interference',
-      csv: networkInterferenceCsv(rows),
-      csvName: `network-interference-${assignmentSeed}.csv`,
-      doFile: currentDoFile(),
-      assignmentSeed,
-    }));
-    location.href = `/learn/econometrics-kit/Console/?practice=network-interference`;
+    const state = numericOptions();
+    const returnPath = `/econometrics/practice/network-interference/?${new URLSearchParams({
+      seed: String(assignmentSeed),
+      direct: q('[data-ni-direct]').value,
+      spillover: q('[data-ni-spillover]').value,
+      interaction: q('[data-ni-interaction]').value,
+      cluster: String(selectedCluster),
+    })}`;
+    try {
+      sessionStorage.setItem('causal-practice.console.transfer', JSON.stringify({
+        id: 'network-interference',
+        csv: networkInterferenceCsv(rows),
+        csvName: `network-interference-${assignmentSeed}.csv`,
+        doFile: currentDoFile(),
+        doName: `network-interference-${assignmentSeed}.do`,
+        parameters: state,
+        returnPath,
+      }));
+      location.href = `/learn/econometrics-kit/Console/?practice=network-interference`;
+    } catch {
+      q('[data-ni-feedback]').textContent = 'This browser could not hold the sample for Console. Download this assignment and its analysis script below, then open both files in Console.';
+    }
   });
   render();
 }
