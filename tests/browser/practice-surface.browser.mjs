@@ -30,6 +30,30 @@ const phone = async (route) => {
   return { page, errors };
 };
 
+test("the Kit keeps the host breadcrumb to one phone row", when, async () => {
+  for (const width of [320, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    try {
+      await page.goto(`${site.base}/learn/econometrics-kit/Console/`, {
+        waitUntil: "networkidle",
+      });
+      const bar = page.locator(".sv-site-nav");
+      assert.ok((await bar.boundingBox()).height <= 45, `${width}px breadcrumb height`);
+      assert.ok((await page.locator(".app-header").boundingBox()).height <= 70, `${width}px Kit header height`);
+      assert.ok(await bar.getByRole("link", { name: "Ian Helfrich" }).isVisible());
+      assert.ok(await bar.getByRole("link", { name: "Teaching" }).isVisible());
+      assert.ok(await bar.getByText("Site navigation").isVisible());
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+        `${width}px site width`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("the Medicaid DiD lesson exposes its four cells and transfers the chosen analysis", when, async () => {
   const { page, errors } = await phone("medicaid-did/");
   try {

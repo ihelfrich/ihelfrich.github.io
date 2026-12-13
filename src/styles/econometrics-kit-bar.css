@@ -165,13 +165,21 @@ code,
 }
 @media (max-width: 480px) {
   .sv-site-nav {
-    gap: 0.4rem;
-    padding-inline: 0.75rem;
+    min-height: 38px;
+    gap: 0.6rem;
+    padding: 0.35rem 0.75rem;
     font-size: 11px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    border-bottom: 2px solid var(--kit-ink);
+    background: var(--white);
   }
   .sv-site-name {
-    flex-basis: 100%;
+    flex: 0 0 auto;
+    margin-right: 0;
+  }
+  .sv-site-nav > span[aria-hidden="true"],
+  .sv-site-nav .sv-kit-link {
+    display: none;
   }
   .sv-site-menu div {
     right: 0.75rem;
