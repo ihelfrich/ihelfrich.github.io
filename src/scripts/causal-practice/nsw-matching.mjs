@@ -52,6 +52,9 @@ if (root) {
       const maxAfter = Math.max(...current.balance.map(item => item.afterSmd));
       set('[data-nsw-feedback]', `${sampleLabel}: the unadjusted re78 gap is ${money(current.rawDifference)}. The matched estimate is ${money(current.matchedAtt)} using ${current.matchedTreatedN} treated participants and ${current.uniqueControlsN} unique ${matchedLabel}, ${calibration}. The largest measured |SMD| moves from ${maxBefore.toFixed(2)} to ${maxAfter.toFixed(2)}. Balance and the estimate move together here, but neither diagnoses unobserved confounding.`);
       status.textContent = `Loaded ${current.sampleN} observations: ${current.treatedN} treated and ${current.controlN} controls. ${current.commonSupportExcludedN} treated observations fall outside common support; ${current.caliperExcludedN} more do not meet the selected caliper.`;
+      const consoleButton = q('[data-nsw-console]');
+      consoleButton.textContent = 'Load this sample in Econometrics Kit command workspace ↗';
+      consoleButton.disabled = false;
     } catch (error) {
       status.textContent = `Could not compute this design: ${error.message}`;
     }
