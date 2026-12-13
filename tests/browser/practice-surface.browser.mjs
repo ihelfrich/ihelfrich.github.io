@@ -95,6 +95,19 @@ test("the practice finder searches method context and keeps the sequence usable"
   }
 });
 
+test("the practice index keeps direct routes when scripting is unavailable", when, async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${site.base}/econometrics/practice/`);
+    assert.equal(await page.locator(".ea-practice-list li:visible").count(), 26);
+    assert.equal(await page.locator("#practice-suggestions a").count(), 3);
+    assert.equal(await page.locator("#practice-search").isVisible(), false);
+  } finally {
+    await context.close();
+  }
+});
+
 test(
   "foundation plots keep readable, scrollable lines on phones",
   when,

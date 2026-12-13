@@ -254,6 +254,8 @@ body.ea[data-surface="kit-practice"] .ea-practice-intro {
 }
 body.ea[data-surface="kit-practice"] .ea-practice-list li[hidden],
 body.ea[data-surface="kit-practice"] :is(#practice-sequence, #practice-sequence-more)[hidden],
+.ea-practice-finder label[hidden],
+.ea-practice-search-row[hidden],
 .ea-practice-search-row button[hidden],
 .ea-practice-no-results[hidden] { display: none !important; }
 @media(max-width:900px) {

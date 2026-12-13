@@ -14,8 +14,8 @@ import '../../../styles/causal-practice.css';
     <aside class="ea-practice-finder" data-practice-finder aria-labelledby="practice-finder-heading">
       <p class="ea-practice-finder-eyebrow"><span>Find your next investigation</span><span aria-hidden="true">01–26</span></p>
       <h2 id="practice-finder-heading">Start with a question.</h2>
-      <label for="practice-search">Search methods, data, or design choices</label>
-      <div class="ea-practice-search-row"><input id="practice-search" type="search" autocomplete="off" placeholder="Try clusters, Medicaid, or IV" aria-controls="practice-suggestions practice-sequence practice-sequence-more" /><button type="button" id="practice-search-clear" hidden>Clear</button></div>
+      <label for="practice-search" hidden>Search methods, data, or design choices</label>
+      <div class="ea-practice-search-row" hidden><input id="practice-search" type="search" autocomplete="off" placeholder="Try clusters, Medicaid, or IV" aria-controls="practice-suggestions practice-sequence practice-sequence-more" /><button type="button" id="practice-search-clear" hidden>Clear</button></div>
       <p id="practice-search-status" class="ea-practice-search-status" role="status" aria-live="polite">Browse all 26 investigations below.</p>
       <div class="ea-practice-suggestions"><p>Three ways in</p><ul id="practice-suggestions"><li><a href="/econometrics/practice/rct/">Random assignment and take-up <span aria-hidden="true">↗</span></a></li><li><a href="/econometrics/practice/did/">The missing counterfactual trend <span aria-hidden="true">↗</span></a></li><li><a href="/econometrics/practice/medicaid-heterogeneity/">A real county panel <span aria-hidden="true">↗</span></a></li></ul></div>
     </aside>
@@ -49,6 +49,8 @@ import '../../../styles/causal-practice.css';
     });
 
     if (search && clear && status && suggestions && suggestionLabel && noResults && cards.length) {
+      finder.querySelector('label[for="practice-search"]').hidden = false;
+      search.closest('.ea-practice-search-row').hidden = false;
       const update = () => {
         const typed = normalize(search.value);
         const aliases = { 'difference in differences': 'did', 'randomized controlled trial': 'random', rct: 'random', 'instrumental variables': 'instrument' };
