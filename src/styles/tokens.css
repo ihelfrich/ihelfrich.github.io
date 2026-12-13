@@ -573,17 +573,17 @@
 }
 
 [data-surface="course"] {
-  --surface: var(--p-blue-17);          /* #142b49 */
-  --surface-raised: var(--p-blue-12);   /* #0c2235 */
-  --surface-sunken: color-mix(in srgb, var(--p-blue-12) 80%, var(--p-neutral-00));
-  --ink: var(--p-figure);
-  --ink-muted: color-mix(in srgb, var(--p-figure) 70%, var(--p-blue-17));
-  --rule: color-mix(in srgb, var(--p-figure) 18%, var(--p-blue-17));
-  --rule-strong: color-mix(in srgb, var(--p-figure) 38%, var(--p-blue-17));
-  --accent: var(--p-blue-42b);          /* #2459d3 */
+  --surface: var(--p-kit-paper);
+  --surface-raised: var(--p-figure);
+  --surface-sunken: color-mix(in srgb, var(--p-kit-paper) 92%, var(--p-kit-ink));
+  --ink: var(--p-kit-ink);
+  --ink-muted: color-mix(in srgb, var(--p-kit-ink) 72%, var(--p-kit-paper));
+  --rule: var(--p-kit-rule);
+  --rule-strong: var(--p-kit-ink);
+  --accent: var(--p-kit-action);
   --accent-ink: var(--p-figure);
-  --highlight: var(--p-gold-84);        /* #f3cc78 */
-  --focus-ring: var(--highlight);
+  --highlight: var(--p-kit-flash);
+  --focus-ring: var(--p-kit-action);
 }
 
 /* Practice pages that hand an analysis to Econometrics Kit use its print-like

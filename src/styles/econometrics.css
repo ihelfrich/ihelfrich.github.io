@@ -24,10 +24,22 @@ body.ea[data-surface="kit-practice"] {
   --surface-raised: var(--p-figure);
   --ink: var(--kit-ink);
   --paper: var(--kit-paper);
-  --blue: var(--kit-action);
+  --blue: var(--kit-analysis);
   --muted: var(--ink-muted);
   --line: var(--kit-rule);
   --orange: var(--kit-action);
-  --teal: var(--kit-action);
+  --teal: var(--kit-analysis);
   background: var(--paper);
+}
+body.ea[data-surface="kit-practice"] .ea-header nav a[aria-current] {
+  border-bottom-color: var(--kit-action);
+}
+body.ea[data-surface="kit-practice"] .ea-mark {
+  border-radius: 5px;
+  background: var(--kit-flash);
+  color: var(--kit-ink);
+}
+body.ea[data-surface="kit-practice"] .ea-button:not(.secondary):hover {
+  background: var(--kit-ink);
+  border-color: var(--kit-ink);
 }
