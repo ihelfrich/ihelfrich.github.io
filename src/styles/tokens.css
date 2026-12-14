@@ -14,12 +14,12 @@
   --p-teal: #28706B;
   --p-oxide: #9E4D38;
   /* Econometrics Kit mount: match the application's shared shell. */
-  --p-kit-ink: #17191b;
-  --p-kit-paper: #e8e9e6;
-  --p-kit-rule: #a9afb0;
-  --p-kit-action: #b93418;
-  --p-kit-flash: #ffd039;
-  --p-kit-analysis: #006e90;
+  --p-kit-ink: #192328;
+  --p-kit-paper: #e2e6e6;
+  --p-kit-rule: #a5b1b4;
+  --p-kit-action: #b73720;
+  --p-kit-flash: #f4d146;
+  --p-kit-analysis: #006f84;
   /* 1. Primitives: migrated from the stylesheets by scripts/migrate-colors.mjs.
      Names are hue family + CIE lightness; a letter suffix disambiguates. */
   /* @primitives */

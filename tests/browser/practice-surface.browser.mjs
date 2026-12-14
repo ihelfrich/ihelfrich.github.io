@@ -30,6 +30,27 @@ const phone = async (route) => {
   return { page, errors };
 };
 
+test("the course and practice navigation open the working Console on phone", when, async () => {
+  for (const route of ["/econometrics/", "/econometrics/practice/rct/"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${site.base}${route}`, { waitUntil: "networkidle" });
+      const link = page.locator(".ea-header nav .ea-console-link");
+      await link.scrollIntoViewIfNeeded();
+      assert.ok(await link.isVisible(), `${route} exposes Console`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await link.click();
+      await page.waitForURL("**/learn/econometrics-kit/Console/");
+      assert.ok(await page.locator("#console-source").isVisible());
+      assert.deepEqual(errors, [], `${route} raised no page errors`);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("the Kit keeps the host breadcrumb to one phone row", when, async () => {
   for (const width of [320, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
