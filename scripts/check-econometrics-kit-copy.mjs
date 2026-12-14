@@ -18,6 +18,24 @@ const mountedPages = files.filter(
   (file) => path.relative(mountedRoot, file).split(path.sep)[0] !== "..",
 );
 const failures = [];
+const kitTokens = await readFile(
+  path.join(mountedRoot, "assets/css/design-tokens.css"),
+  "utf8",
+);
+const hostTokens = await readFile("src/styles/tokens.css", "utf8");
+const tokenValue = (css, name) =>
+  css.match(new RegExp(`(?:^|\\n)\\s*${name}:\\s*(#[0-9a-f]{6});`, "i"))?.[1]?.toLowerCase();
+for (const [host, kit] of [
+  ["--p-kit-ink", "--ink"],
+  ["--p-kit-paper", "--paper"],
+  ["--p-kit-rule", "--line"],
+  ["--p-kit-action", "--accent"],
+  ["--p-kit-flash", "--flash"],
+  ["--p-kit-analysis", "--analysis"],
+]) {
+  if (tokenValue(hostTokens, host) !== tokenValue(kitTokens, kit))
+    failures.push(`${host} differs from mounted Kit ${kit}.`);
+}
 const retired = /\b(?:stata(?:verse)?|econometrics\s*verse)\b/i;
 for (const file of files) {
   const html = await readFile(file, "utf8");
