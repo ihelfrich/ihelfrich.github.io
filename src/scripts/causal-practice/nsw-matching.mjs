@@ -63,7 +63,7 @@ if (root) {
   async function loadData() {
     status.textContent = 'Loading and checking the two source samples…';
     try {
-      const response = await fetch('/data/causal-practice/nsw-matching-v1.csv', { cache: 'force-cache' });
+      const response = await fetch('/data/causal-practice/nsw-matching-v1.csv');
       if (!response.ok) throw new Error(`The data request returned ${response.status}.`);
       rows = parseNswMatchingCsv(await response.text());
       update();

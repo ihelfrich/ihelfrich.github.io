@@ -138,11 +138,11 @@ test("data-dependent Console handoffs stay unavailable when their dataset fails 
   for (const item of [
     { route: "card-proximity-iv", file: "card-proximity-v1.csv", button: "[data-card-console]", error: "[data-card-status]" },
     { route: "corn-heat", file: "acdc-corn-heat-v1.csv", button: "[data-acdc-console]", error: "[data-acdc-error]" },
-    { route: "nsw-matching", file: "nsw-matching-v1.csv", button: "[data-nsw-console]", error: "[data-nsw-status]" },
+    { route: "nsw-matching", file: "nsw-matching-v1.csv", button: "[data-nsw-console]", error: "[data-nsw-status]", status: 200, body: "" },
   ]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
-      await page.route(`**/data/causal-practice/${item.file}`, (route) => route.fulfill({ status: 503, body: "Temporarily unavailable" }));
+      await page.route(`**/data/causal-practice/${item.file}`, (route) => route.fulfill({ status: item.status || 503, body: item.body ?? "Temporarily unavailable" }));
       await page.goto(`${site.base}/econometrics/practice/${item.route}/`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction((selector) => /could not|failed|unavailable/i.test(document.querySelector(selector)?.textContent || ""), item.error);
       assert.equal(await page.locator(item.button).isDisabled(), true, `${item.route} must not hand off an empty or unready sample`);

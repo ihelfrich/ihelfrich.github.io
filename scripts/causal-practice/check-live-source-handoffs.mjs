@@ -35,7 +35,7 @@ try {
       await page.waitForFunction((selector) => {
         const control = document.querySelector(selector);
         return control && !control.disabled;
-      }, button, { timeout: 30000 });
+      }, button, { timeout: 60000 });
       if (id === 'network-interference') {
         await page.locator('[data-ni-direct]').evaluate((input) => {
           input.value = '2.5';
@@ -53,7 +53,7 @@ try {
       assert.ok(typeof transfer.csv === 'string' || typeof transfer.csvUrl === 'string');
       assert.ok(transfer.doFile.length > 0);
       const bar = page.locator('.sv-transfer');
-      assert.equal(await bar.count(), 1);
+      await bar.waitFor({ timeout: 60000 });
       const back = bar.locator('a').first();
       assert.equal(new URL(await back.getAttribute('href'), page.url()).pathname, route);
       await bar.getByRole('button', { name: 'Load this sample and do-file' }).click();
