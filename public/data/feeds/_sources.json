@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T02:13:16.587318+00:00",
+  "generated_at": "2026-12-14T02:28:47.586482+00:00",
   "sources": [
     {
       "name": "NBER — New Working Papers",
@@ -8,7 +8,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: <urlopen error timed out>",
-      "fetched_at": "2026-12-14T02:12:46.519393+00:00"
+      "fetched_at": "2026-12-14T02:28:19.288696+00:00"
     },
     {
       "name": "World Bank — Development Impact",
@@ -17,7 +17,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 404: Not Found",
-      "fetched_at": "2026-12-14T02:13:07.542026+00:00"
+      "fetched_at": "2026-12-14T02:28:40.047869+00:00"
     },
     {
       "name": "VoxDev",
@@ -26,7 +26,7 @@
       "ok": true,
       "item_count": 20,
       "error": null,
-      "fetched_at": "2026-12-14T02:13:08.215168+00:00"
+      "fetched_at": "2026-12-14T02:28:40.818137+00:00"
     },
     {
       "name": "VoxEU / CEPR",
@@ -35,7 +35,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 403: Forbidden",
-      "fetched_at": "2026-12-14T02:13:08.938442+00:00"
+      "fetched_at": "2026-12-14T02:28:41.428099+00:00"
     },
     {
       "name": "Center for Global Development",
@@ -44,7 +44,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 403: Forbidden",
-      "fetched_at": "2026-12-14T02:13:09.649697+00:00"
+      "fetched_at": "2026-12-14T02:28:42.026320+00:00"
     },
     {
       "name": "Marginal Revolution",
@@ -53,7 +53,7 @@
       "ok": true,
       "item_count": 15,
       "error": null,
-      "fetched_at": "2026-12-14T02:13:10.357461+00:00"
+      "fetched_at": "2026-12-14T02:28:42.645608+00:00"
     },
     {
       "name": "Bruegel",
@@ -62,7 +62,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 403: Forbidden",
-      "fetched_at": "2026-12-14T02:13:10.906110+00:00"
+      "fetched_at": "2026-12-14T02:28:43.320930+00:00"
     },
     {
       "name": "J-PAL — Latest",
@@ -71,7 +71,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 404: Not Found",
-      "fetched_at": "2026-12-14T02:13:11.617242+00:00"
+      "fetched_at": "2026-12-14T02:28:43.903886+00:00"
     },
     {
       "name": "IPA — News",
@@ -80,7 +80,7 @@
       "ok": true,
       "item_count": 10,
       "error": null,
-      "fetched_at": "2026-12-14T02:13:12.372856+00:00"
+      "fetched_at": "2026-12-14T02:28:44.506772+00:00"
     },
     {
       "name": "IFS — Publications",
@@ -89,7 +89,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 403: Forbidden",
-      "fetched_at": "2026-12-14T02:13:12.928645+00:00"
+      "fetched_at": "2026-12-14T02:28:45.158829+00:00"
     },
     {
       "name": "Bank for International Settlements — Working Papers",
@@ -98,7 +98,7 @@
       "ok": true,
       "item_count": 0,
       "error": null,
-      "fetched_at": "2026-12-14T02:13:13.469786+00:00"
+      "fetched_at": "2026-12-14T02:28:45.736290+00:00"
     },
     {
       "name": "IMF — Working Papers",
@@ -107,7 +107,7 @@
       "ok": false,
       "item_count": 0,
       "error": "network: HTTP Error 404: Not Found",
-      "fetched_at": "2026-12-14T02:13:15.968079+00:00"
+      "fetched_at": "2026-12-14T02:28:46.911499+00:00"
     }
   ]
 }
