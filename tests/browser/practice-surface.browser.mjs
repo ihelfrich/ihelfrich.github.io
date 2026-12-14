@@ -138,6 +138,7 @@ test("data-dependent Console handoffs stay unavailable when their dataset fails 
   for (const item of [
     { route: "card-proximity-iv", file: "card-proximity-v1.csv", button: "[data-card-console]", error: "[data-card-status]" },
     { route: "corn-heat", file: "acdc-corn-heat-v1.csv", button: "[data-acdc-console]", error: "[data-acdc-error]" },
+    { route: "acs-wage-selection", file: "acs-wage-selection-v1.csv", button: "[data-acs-console]", error: "[data-acs-error]" },
     { route: "nsw-matching", file: "nsw-matching-v1.csv", button: "[data-nsw-console]", error: "[data-nsw-status]", status: 200, body: "" },
   ]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

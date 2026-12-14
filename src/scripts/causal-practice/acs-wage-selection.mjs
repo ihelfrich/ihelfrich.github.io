@@ -183,6 +183,13 @@ if (root) {
   q('[data-acs-console]').addEventListener('click', transfer);
   fetch('/data/causal-practice/acs-wage-selection-v1.csv')
     .then(response => { if (!response.ok) throw new Error(`Dataset request failed (${response.status}).`); return response.text(); })
-    .then(text => { rows = parse(text); render(); })
+    .then(text => {
+      rows = parse(text);
+      if (!rows.length) throw new Error('The selected-sample data file is empty.');
+      render();
+      const consoleButton = q('[data-acs-console]');
+      consoleButton.textContent = 'Open current sample in Econometrics Kit command workspace ↗';
+      consoleButton.disabled = false;
+    })
     .catch(error => { q('[data-acs-error]').textContent = error.message; });
 }
