@@ -17,6 +17,9 @@ const mountedRoot = path.join(root, "learn", "econometrics-kit");
 const mountedPages = files.filter(
   (file) => path.relative(mountedRoot, file).split(path.sep)[0] !== "..",
 );
+const coursePages = files.filter(
+  (file) => path.relative(root, file).split(path.sep)[0] === "econometrics",
+);
 const failures = [];
 const kitTokens = await readFile(
   path.join(mountedRoot, "assets/css/design-tokens.css"),
@@ -77,6 +80,28 @@ for (const file of mountedPages) {
       `${path.relative(root, file)}: missing the Econometrics Kit favicon.`,
     );
   }
+  const mainNavigation = html.match(
+    /<nav\b[^>]*aria-label="Main navigation"[^>]*>([\s\S]*?)<\/nav>/,
+  )?.[1];
+  if (
+    path.relative(mountedRoot, file) !== path.join("Console", "index.html") &&
+    !/href="[^"]*Console\//.test(mainNavigation ?? "")
+  )
+    failures.push(
+      `${path.relative(root, file)}: no direct Console navigation link.`,
+    );
+}
+
+for (const file of coursePages) {
+  const html = await readFile(file, "utf8");
+  if (
+    !/<a\b[^>]*class="ea-console-link"[^>]*href="\/learn\/econometrics-kit\/Console\/"/.test(
+      html,
+    )
+  )
+    failures.push(
+      `${path.relative(root, file)}: course navigation does not reach Console.`,
+    );
 }
 
 if (!files.length)
@@ -85,11 +110,18 @@ if (!mountedPages.length)
   failures.push(
     "No rendered Econometrics Kit pages were found under the canonical mount.",
   );
+if (!coursePages.length)
+  failures.push("No rendered econometrics course pages were found.");
+try {
+  await readFile(path.join(mountedRoot, "Console", "index.html"));
+} catch {
+  failures.push("The mounted Console destination is missing.");
+}
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
 } else {
   console.log(
-    `Econometrics Kit naming check passed across ${files.length} rendered pages.`,
+    `Econometrics Kit naming and Console navigation check passed across ${files.length} rendered pages, including ${coursePages.length} course routes.`,
   );
 }
