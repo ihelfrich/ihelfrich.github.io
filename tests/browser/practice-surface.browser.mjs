@@ -350,8 +350,8 @@ test("the Medicaid handoff keeps the selected year and recovers from storage and
         assert.match(transfer.doFile, /estimates store pretrend/);
         assert.equal(typeof transfer.csv === "string", mode === "normal");
         assert.match(await page.locator(".sv-transfer-title").innerText(), /Medicaid subgroup practice · 2019/);
-        assert.equal(await page.locator(".sv-transfer").evaluate((bar) => getComputedStyle(bar).backgroundColor), "rgb(255, 208, 57)");
-        assert.equal(await page.locator(".sv-transfer button").evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(23, 25, 27)");
+        assert.equal(await page.locator(".sv-transfer").evaluate((bar) => getComputedStyle(bar).backgroundColor), "rgb(244, 209, 70)");
+        assert.equal(await page.locator(".sv-transfer button").evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(25, 35, 40)");
         assert.ok((await page.locator(".sv-transfer button").evaluate((button) => button.getBoundingClientRect().height)) >= 44);
         if (mode === "fetch-fail")
           await page.route("**/data/causal-practice/medicaid-baseline-heterogeneity-v1.csv", (route) => route.abort());

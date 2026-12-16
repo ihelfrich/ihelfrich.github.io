@@ -1,3 +1,4 @@
+import { findRetiredCopy } from "./econometrics-kit-copy-policy.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -39,7 +40,6 @@ for (const [host, kit] of [
   if (tokenValue(hostTokens, host) !== tokenValue(kitTokens, kit))
     failures.push(`${host} differs from mounted Kit ${kit}.`);
 }
-const retired = /\b(?:stata(?:verse)?|econometrics\s*verse)\b/i;
 for (const file of files) {
   const html = await readFile(file, "utf8");
   const visibleText = html
@@ -52,10 +52,10 @@ for (const file of files) {
     .replace(/<[^>]*>/g, " ")
     .replace(/&(?:#\d+|#x[\da-f]+|amp|lt|gt|quot|apos|nbsp);/gi, " ")
     .replace(/\s+/g, " ");
-  const match = visibleText.match(retired);
+  const match = findRetiredCopy(visibleText, path.relative(root, file));
   if (match)
     failures.push(
-      `${path.relative(root, file)}: visitor-facing copy contains “${match[0]}”.`,
+      `${path.relative(root, file)}: visitor-facing copy contains “${match}”.`,
     );
 }
 
