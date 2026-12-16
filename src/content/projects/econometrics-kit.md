@@ -14,3 +14,5 @@ Econometrics Kit helps students move from a research question to a defensible an
 Interactive labs make the central ideas visible: omitted-variable bias, reverse causality, measurement error, instrumental variables, regression discontinuity, and difference-in-differences. Real-data investigations connect those ideas to published research and replication projects. Student worksheets and instructor keys make each exercise useful on screen, in a seminar, or as a problem set.
 
 The workspace accepts DTA files and exports portable analysis scripts. The public site hosts teaching datasets, source notes, and reproducible exercises alongside the interactive lessons.
+
+Five [short worksheets](/learn/econometrics-kit/Learn/Worksheets/) use synthetic examples to practice identification and interpretation.
