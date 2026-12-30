@@ -1,0 +1,646 @@
+{
+  "as_of": "2026-12-30",
+  "captured_utc": "2026-12-30T22:00:00+00:00",
+  "stocks": [
+    {
+      "symbol": "DOMH",
+      "volume_median": 109973.5,
+      "volumes": [
+        {
+          "date": "2026-12-24",
+          "shares": 85618,
+          "relative_to_median": 0.7785330102251906,
+          "close_microunits": 720800
+        },
+        {
+          "date": "2026-12-28",
+          "shares": 307626,
+          "relative_to_median": 2.7972738887095527,
+          "close_microunits": 754000
+        },
+        {
+          "date": "2026-12-29",
+          "shares": 157677,
+          "relative_to_median": 1.4337726816005674,
+          "close_microunits": 769000
+        },
+        {
+          "date": "2026-12-30",
+          "shares": 142730,
+          "relative_to_median": 1.2978581203653607,
+          "close_microunits": 756700
+        }
+      ],
+      "capture_date": "2026-12-30",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "baseline_session": "2026-12-24",
+      "first_event_session": "2026-12-28",
+      "last_event_session": "2026-12-30",
+      "sources": [
+        {
+          "symbol": "DOMH",
+          "url": "https://stockanalysis.com/stocks/domh/history/",
+          "adjustment": "Unadjusted close"
+        },
+        {
+          "symbol": "QQQ",
+          "url": "https://stockanalysis.com/etf/qqq/history/",
+          "adjustment": "Provider-adjusted close"
+        },
+        {
+          "symbol": "IWM",
+          "url": "https://stockanalysis.com/etf/iwm/history/",
+          "adjustment": "Provider-adjusted close"
+        }
+      ],
+      "sessions_after_fit": [
+        {
+          "date": "2026-12-16",
+          "returns_pct": [
+            -2.9991431019708656,
+            1.9807510988693848,
+            0.767821647113848
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "returns_pct": [
+            1.3881877839475012,
+            4.452687237559189,
+            2.4677032567494392
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "returns_pct": [
+            2.1409011700273837,
+            1.574791381610904,
+            0.7134229201268307
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "returns_pct": [
+            -2.4981720692176457,
+            0.18784907686692134,
+            0.29234286570968104
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "returns_pct": [
+            -1.249843769528809,
+            -1.2979542471127892,
+            -0.7511491460816921
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "returns_pct": [
+            -3.8096443488166054,
+            1.2059355340037956,
+            0.4480759093305219
+          ]
+        },
+        {
+          "date": "2026-12-24",
+          "returns_pct": [
+            -5.157894736842105,
+            0.5286005374597643,
+            0.4873111669228174
+          ]
+        },
+        {
+          "date": "2026-12-28",
+          "returns_pct": [
+            4.605993340732519,
+            -0.3187239292638505,
+            -0.3208117282799269
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "returns_pct": [
+            1.9893899204244032,
+            -0.5820207169905846,
+            -0.23576961940047153
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "returns_pct": [
+            -1.5994798439531859,
+            -0.7543870049798435,
+            -1.5492535073899016
+          ]
+        }
+      ],
+      "first_cumulative_pct": [
+        4.605993340732519,
+        -0.3187239292638505,
+        -0.3208117282799269
+      ],
+      "last_cumulative_pct": [
+        4.980577136514984,
+        -1.6464955055519652,
+        -2.0964673406199874
+      ],
+      "fits": [
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -1.3790354474464719,
+            "qqq_beta": -0.016678992018999975,
+            "iwm_beta": 1.2694080483632673
+          },
+          "training_mae_pct": 4.672117043033837,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 4.388639482599223,
+          "first_expected_pct": -1.7809604434618846,
+          "first_difference_pp": 6.386953784194404,
+          "through_last_expected_pct": -6.638959840036652,
+          "through_last_difference_pp": 11.619536976551636
+        },
+        {
+          "first_training_session": "2026-10-20",
+          "last_training_session": "2026-12-15",
+          "training_returns": 40,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -1.5202418919218788,
+            "qqq_beta": 0.020210436681277213,
+            "iwm_beta": 1.317902791234462
+          },
+          "training_mae_pct": 5.3056047284257755,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 4.290564839699551,
+          "first_expected_pct": -1.949482113873941,
+          "first_difference_pp": 6.55547545460646,
+          "through_last_expected_pct": -7.19916678262067,
+          "through_last_difference_pp": 12.179743919135653
+        },
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 1,
+          "coefficients": {
+            "alpha_pct": -1.4017969384650657,
+            "qqq_beta": 0.6878808231744872,
+            "iwm_beta": 0.0
+          },
+          "training_mae_pct": 4.957550144425136,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 4.119711971215338,
+          "first_expected_pct": -1.6210410172924903,
+          "first_difference_pp": 6.227034358025009,
+          "through_last_expected_pct": -5.2495212897374905,
+          "through_last_difference_pp": 10.230098426252475
+        }
+      ]
+    },
+    {
+      "symbol": "DJT",
+      "volume_median": 8360693.0,
+      "volumes": [
+        {
+          "date": "2026-12-24",
+          "shares": 15146479,
+          "relative_to_median": 1.8116296101292082,
+          "close_microunits": 2070000
+        },
+        {
+          "date": "2026-12-28",
+          "shares": 25286652,
+          "relative_to_median": 3.0244684262417003,
+          "close_microunits": 1880000
+        },
+        {
+          "date": "2026-12-29",
+          "shares": 32196067,
+          "relative_to_median": 3.850884968506797,
+          "close_microunits": 1830000
+        },
+        {
+          "date": "2026-12-30",
+          "shares": 26032894,
+          "relative_to_median": 3.113724424518398,
+          "close_microunits": 1625000
+        }
+      ],
+      "capture_date": "2026-12-30",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "baseline_session": "2026-12-24",
+      "first_event_session": "2026-12-28",
+      "last_event_session": "2026-12-30",
+      "sources": [
+        {
+          "symbol": "DJT",
+          "url": "https://stockanalysis.com/stocks/djt/history/",
+          "adjustment": "Unadjusted close"
+        },
+        {
+          "symbol": "QQQ",
+          "url": "https://stockanalysis.com/etf/qqq/history/",
+          "adjustment": "Provider-adjusted close"
+        },
+        {
+          "symbol": "IWM",
+          "url": "https://stockanalysis.com/etf/iwm/history/",
+          "adjustment": "Provider-adjusted close"
+        }
+      ],
+      "sessions_after_fit": [
+        {
+          "date": "2026-12-16",
+          "returns_pct": [
+            3.7542662116040955,
+            1.9807510988693848,
+            0.767821647113848
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "returns_pct": [
+            -5.592105263157895,
+            4.452687237559189,
+            2.4677032567494392
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "returns_pct": [
+            4.181184668989547,
+            1.574791381610904,
+            0.7134229201268307
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "returns_pct": [
+            -9.698996655518394,
+            0.18784907686692134,
+            0.29234286570968104
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "returns_pct": [
+            -10.37037037037037,
+            -1.2979542471127892,
+            -0.7511491460816921
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "returns_pct": [
+            -12.396694214876034,
+            1.2059355340037956,
+            0.4480759093305219
+          ]
+        },
+        {
+          "date": "2026-12-24",
+          "returns_pct": [
+            -2.358490566037736,
+            0.5286005374597643,
+            0.4873111669228174
+          ]
+        },
+        {
+          "date": "2026-12-28",
+          "returns_pct": [
+            -9.178743961352657,
+            -0.3187239292638505,
+            -0.3208117282799269
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "returns_pct": [
+            -2.6595744680851063,
+            -0.5820207169905846,
+            -0.23576961940047153
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "returns_pct": [
+            -11.202185792349727,
+            -0.7543870049798435,
+            -1.5492535073899016
+          ]
+        }
+      ],
+      "first_cumulative_pct": [
+        -9.178743961352657,
+        -0.3187239292638505,
+        -0.3208117282799269
+      ],
+      "last_cumulative_pct": [
+        -21.497584541062803,
+        -1.6464955055519652,
+        -2.0964673406199874
+      ],
+      "fits": [
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -1.3024753274282879,
+            "qqq_beta": 1.4805774255452087,
+            "iwm_beta": -0.10462711820028936
+          },
+          "training_mae_pct": 3.670740403753192,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 12.832818924628345,
+          "first_expected_pct": -1.74080517546263,
+          "first_difference_pp": -7.437938785890027,
+          "through_last_expected_pct": -6.013653446415523,
+          "through_last_difference_pp": -15.48393109464728
+        },
+        {
+          "first_training_session": "2026-10-20",
+          "last_training_session": "2026-12-15",
+          "training_returns": 40,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -1.1656084483436286,
+            "qqq_beta": 1.841513483184454,
+            "iwm_beta": -0.6941221757350785
+          },
+          "training_mae_pct": 4.5294469021316,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 13.140812887172663,
+          "first_expected_pct": -1.5298603266615438,
+          "first_difference_pp": -7.6488836346911135,
+          "through_last_expected_pct": -4.998496023456822,
+          "through_last_difference_pp": -16.499088517605983
+        },
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 1,
+          "coefficients": {
+            "alpha_pct": -1.3005992803886557,
+            "qqq_beta": 1.4225062141971554,
+            "iwm_beta": 0.0
+          },
+          "training_mae_pct": 3.6566080594033497,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 12.811545725528942,
+          "first_expected_pct": -1.7539860503798177,
+          "first_difference_pp": -7.424757910972839,
+          "through_last_expected_pct": -6.127625056014341,
+          "through_last_difference_pp": -15.369959485048462
+        }
+      ]
+    },
+    {
+      "symbol": "ABTC",
+      "volume_median": 1196864.5,
+      "volumes": [
+        {
+          "date": "2026-12-24",
+          "shares": 727695,
+          "relative_to_median": 0.608001156354792,
+          "close_microunits": 4720000
+        },
+        {
+          "date": "2026-12-28",
+          "shares": 1065168,
+          "relative_to_median": 0.8899654054406326,
+          "close_microunits": 4490000
+        },
+        {
+          "date": "2026-12-29",
+          "shares": 993526,
+          "relative_to_median": 0.8301073346230923,
+          "close_microunits": 4170000
+        },
+        {
+          "date": "2026-12-30",
+          "shares": 892408,
+          "relative_to_median": 0.7456215803877548,
+          "close_microunits": 3940000
+        }
+      ],
+      "capture_date": "2026-12-30",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "baseline_session": "2026-12-24",
+      "first_event_session": "2026-12-28",
+      "last_event_session": "2026-12-30",
+      "sources": [
+        {
+          "symbol": "ABTC",
+          "url": "https://stockanalysis.com/stocks/abtc/history/",
+          "adjustment": "Unadjusted close"
+        },
+        {
+          "symbol": "QQQ",
+          "url": "https://stockanalysis.com/etf/qqq/history/",
+          "adjustment": "Provider-adjusted close"
+        },
+        {
+          "symbol": "IWM",
+          "url": "https://stockanalysis.com/etf/iwm/history/",
+          "adjustment": "Provider-adjusted close"
+        }
+      ],
+      "sessions_after_fit": [
+        {
+          "date": "2026-12-16",
+          "returns_pct": [
+            5.011933174224343,
+            1.9807510988693848,
+            0.767821647113848
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "returns_pct": [
+            2.9545454545454546,
+            4.452687237559189,
+            2.4677032567494392
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "returns_pct": [
+            -2.4282560706401766,
+            1.574791381610904,
+            0.7134229201268307
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "returns_pct": [
+            -3.6199095022624435,
+            0.18784907686692134,
+            0.29234286570968104
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "returns_pct": [
+            2.5821596244131455,
+            -1.2979542471127892,
+            -0.7511491460816921
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "returns_pct": [
+            5.2631578947368425,
+            1.2059355340037956,
+            0.4480759093305219
+          ]
+        },
+        {
+          "date": "2026-12-24",
+          "returns_pct": [
+            2.608695652173913,
+            0.5286005374597643,
+            0.4873111669228174
+          ]
+        },
+        {
+          "date": "2026-12-28",
+          "returns_pct": [
+            -4.872881355932203,
+            -0.3187239292638505,
+            -0.3208117282799269
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "returns_pct": [
+            -7.12694877505568,
+            -0.5820207169905846,
+            -0.23576961940047153
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "returns_pct": [
+            -5.5155875299760195,
+            -0.7543870049798435,
+            -1.5492535073899016
+          ]
+        }
+      ],
+      "first_cumulative_pct": [
+        -4.872881355932203,
+        -0.3187239292638505,
+        -0.3208117282799269
+      ],
+      "last_cumulative_pct": [
+        -16.52542372881356,
+        -1.6464955055519652,
+        -2.0964673406199874
+      ],
+      "fits": [
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -0.49446727429970866,
+            "qqq_beta": 2.09054099312527,
+            "iwm_beta": 0.6041350388967063
+          },
+          "training_mae_pct": 4.4222148170829865,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 7.350338473839891,
+          "first_expected_pct": -1.35458631985866,
+          "first_difference_pp": -3.5182950360735434,
+          "through_last_expected_pct": -6.094889434706518,
+          "through_last_difference_pp": -10.430534294107042
+        },
+        {
+          "first_training_session": "2026-10-20",
+          "last_training_session": "2026-12-15",
+          "training_returns": 40,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": -0.2496197598974993,
+            "qqq_beta": 2.434540190396867,
+            "iwm_beta": -0.0041613786888706076
+          },
+          "training_mae_pct": 5.247935568401701,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 7.6258117729190005,
+          "first_expected_pct": -1.0242309562423475,
+          "first_difference_pp": -3.8486503996898556,
+          "through_last_expected_pct": -4.696934119211171,
+          "through_last_difference_pp": -11.82848960960239
+        },
+        {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 1,
+          "coefficients": {
+            "alpha_pct": -0.5052998937080977,
+            "qqq_beta": 2.4258541904110373,
+            "iwm_beta": 0.0
+          },
+          "training_mae_pct": 4.488945428208734,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 7.341724645569153,
+          "first_expected_pct": -1.2784776730970804,
+          "first_difference_pp": -3.594403682835123,
+          "through_last_expected_pct": -5.432439561021907,
+          "through_last_difference_pp": -11.092984167791654
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "DOMH": {
+      "symbol": "DOMH",
+      "url": "https://stockanalysis.com/stocks/domh/history/",
+      "adjustment": "Unadjusted close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "d05da4c5debdc1a1a299fe2cd114bcf167b077379d8fcd2edbbe20b255a15885"
+    },
+    "DJT": {
+      "symbol": "DJT",
+      "url": "https://stockanalysis.com/stocks/djt/history/",
+      "adjustment": "Unadjusted close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "a5f5b7409fbc92da0b2404602ad38b8fb997bc3ef7a77c00cd8dedb9226eba42"
+    },
+    "ABTC": {
+      "symbol": "ABTC",
+      "url": "https://stockanalysis.com/stocks/abtc/history/",
+      "adjustment": "Unadjusted close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "66e7e4f53264f55ae985da1e0c0da3f5e775ceae2b020a613060a1d5e6f8ced9"
+    },
+    "QQQ": {
+      "symbol": "QQQ",
+      "url": "https://stockanalysis.com/etf/qqq/history/",
+      "adjustment": "Provider-adjusted close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "667846aed057de9b9b268cd419e99c39842ea9b243dbfcbada735f0621f92164"
+    },
+    "IWM": {
+      "symbol": "IWM",
+      "url": "https://stockanalysis.com/etf/iwm/history/",
+      "adjustment": "Provider-adjusted close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "343661f51e82e0a72c0498de770e4462e6f80e60b74155aaa486194ef8b8cdec"
+    }
+  }
+}

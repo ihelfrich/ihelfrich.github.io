@@ -270,6 +270,116 @@ function renderMarketBenchmark(result, through, container) {
   update(false);
 }
 
+function renderVenueActivity(result, through, container) {
+  const region = el("section", null, "ce-venue-activity");
+  const heading = el("h3", "Trading around the Cuba strike");
+  heading.id = "ce-venue-activity-title";
+  region.setAttribute("aria-labelledby", heading.id);
+  region.append(heading);
+  container.append(region);
+  if (through < result.as_of) {
+    region.append(el("p", "The trading audit had yet to be captured by this date."));
+    return;
+  }
+  const field = el("label", "Contract");
+  const contract = el("select");
+  for (const venue of ["Polymarket", "Kalshi"]) {
+    const group = el("optgroup");
+    group.label = venue;
+    for (const market of result.markets.filter((entry) => entry.venue === venue)) {
+      group.append(new Option(market.title, market.id));
+    }
+    contract.append(group);
+  }
+  field.append(contract);
+  const readout = el("p", null, "ce-venue-readout");
+  readout.setAttribute("aria-live", "polite");
+  const rows = el("ul", null, "ce-venue-windows");
+  const details = el("details", null, "ce-chart-table");
+  const detailsTitle = el("summary");
+  const comparisons = el("ul", null, "ce-venue-comparisons");
+  const citation = el("p");
+  details.append(detailsTitle, comparisons, citation);
+  region.append(field, rows, readout, details);
+  const localTime = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
+  });
+  const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const price = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
+
+  function update() {
+    const market = result.markets.find(({ id }) => id === contract.value);
+    if (!market) return;
+    const windows = market.windows.slice(-3);
+    const max = Math.max(1, ...windows.map(({ yes_buy_notional }) => yes_buy_notional));
+    rows.replaceChildren();
+    for (const [index, window] of windows.entries()) {
+      const row = el("li");
+      row.dataset.stage = String(index);
+      const bar = el("span", null, "ce-venue-track");
+      bar.setAttribute("aria-hidden", "true");
+      const mark = el("span");
+      mark.style.inlineSize = `${100 * window.yes_buy_notional / max}%`;
+      bar.append(mark);
+      const amount = decimal.format(window.yes_buy_notional);
+      const time = `${localTime.format(new Date(window.start * 1000))} to ${localTime.format(new Date(window.end * 1000))} Eastern`;
+      const closing = window.last_yes_price == null ? "" : ` · last Yes price ${price.format(window.last_yes_price)}`;
+      row.append(el("strong", window.label), el("span", `${amount} ${market.currency} in Yes buys`), bar,
+        el("small", `${time} · ${number.format(window.fills)} fills${closing}`));
+      rows.append(row);
+    }
+    const baseline = market.windows.slice(0, -3);
+    readout.textContent = market.baseline_days
+      ? `${market.baseline_days_at_least_as_high} of ${market.baseline_days} prior nights reached this pre-impact Yes buying total in the same midnight-to-1:57 a.m. window.`
+      : "This contract opened too late for a full overnight comparison before the event.";
+    detailsTitle.textContent = baseline.length ? "Prior nights and source" : "Source";
+    comparisons.replaceChildren();
+    for (const window of [...baseline].sort((a, b) => b.yes_buy_notional - a.yes_buy_notional).slice(0, 5)) {
+      comparisons.append(el("li", `${formatDay(window.label)} · ${decimal.format(window.yes_buy_notional)} ${market.currency} in Yes buys`));
+    }
+    citation.replaceChildren();
+    appendLink(citation, "Contract", market.url);
+    citation.append(document.createTextNode(" · "));
+    appendLink(citation, "Trading feed", market.source);
+  }
+  contract.addEventListener("change", update);
+  update();
+}
+
+function renderSecuritiesScreen(result, through, container) {
+  const section = el("section", null, "ce-venue-activity");
+  const heading = el("h3", "U.S. shares around the strike");
+  heading.id = "ce-us-equities-title";
+  section.append(heading);
+  section.setAttribute("aria-labelledby", heading.id);
+  container.append(section);
+  if (through < result.as_of) {
+    section.append(el("p", "The U.S. share comparison had yet to be captured by this date."));
+    return;
+  }
+  const symbols = { DOMH: "Dominari", DJT: "Trump Media", ABTC: "American Bitcoin" };
+  section.append(el("p", "Closing moves from December 24. The benchmark uses Nasdaq-100 and Russell 2000 funds."));
+  const rows = el("ul", null, "ce-securities-list");
+  for (const stock of result.stocks) {
+    const row = el("li");
+    const first = stock.first_cumulative_pct[0];
+    const last = stock.last_cumulative_pct[0];
+    const details = el("details");
+    details.append(el("summary", `${symbols[stock.symbol] ?? stock.symbol} · ${signedReturn.format(last)}% through Dec 30`));
+    const volume = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const second = stock.volumes[2];
+    details.append(el("p", `Dec 28 close ${signedReturn.format(first)}%. Dec 29 volume was ${volume.format(second.relative_to_median)} times its median over the 20 sessions before Dec 24.`));
+    const gap = stock.fits[0].through_last_difference_pp;
+    details.append(el("p", `Through Dec 30 the close was ${volume.format(Math.abs(gap))} percentage points ${gap < 0 ? "below" : "above"} the 60-session benchmark. The fit ends Dec 15.`));
+    const citation = el("p");
+    appendLink(citation, "Historical closing prices", result.sources[stock.symbol].url);
+    details.append(citation);
+    row.append(details);
+    rows.append(row);
+  }
+  section.append(rows);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   const cuba = caseId === "cuba";
   const result = await load(cuba ? "cuba-grid-daily.json" : "korea-aluminium-review.json");
@@ -277,13 +387,15 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    try {
-      const market = await load("tsx-return-benchmark.json");
-      if (container.isConnected) renderMarketBenchmark(market, through, container);
-    } catch {
-      if (container.isConnected) {
-        container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
-      }
-    }
+    const [market, activity, securities] = await Promise.allSettled([
+      load("tsx-return-benchmark.json"), load("venue-activity.json"), load("us-equities.json"),
+    ]);
+    if (!container.isConnected) return;
+    if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
+    else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
+    else container.append(el("p", "The trading audit could not load. The audit download is available below."));
+    if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, container);
+    else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
   } else renderTariffs(result, through, ledger, container);
 }
