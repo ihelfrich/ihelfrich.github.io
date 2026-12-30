@@ -69,7 +69,7 @@ const recordCount = (count) => `${String(count).padStart(2, "0")} ${count === 1 
     </aside>
   </section>
 
-  <nav class="page-guide route-shell" aria-label="Research page guide"><span>Browse research</span>{maturityGroups.map(group=><a href={`#stage-${group.key}`}>{group.heading}</a>)}<a href="#research-map">Topic map</a></nav>
+  <nav class="page-guide route-shell" aria-label="Research page guide"><span>Browse research</span>{maturityGroups.map(group=><a href={`#stage-${group.key}`}>{group.heading}</a>)}<a href="#research-map">Topic map</a><a href="/research/cuba-evidence/">Cuba evidence</a></nav>
   <div class="maturity-register">
     {maturityGroups.map((group, groupIndex) => {
       const records = recordsByMaturity.get(group.key) ?? [];

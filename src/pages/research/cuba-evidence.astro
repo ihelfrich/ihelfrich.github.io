@@ -1,0 +1,139 @@
+---
+import Base from "../../layouts/Base.astro";
+import "../../styles/cuba-evidence.css";
+
+const files = "/data/cuba-evidence/";
+const title = "Who could profit from U.S. pressure on Cuba?";
+---
+
+<Base wide hideFooter title={title} description="Search the public evidence on U.S. policy toward Cuba and other countries, follow ownership and payment trails, and see where records still leave a question open." pageClass="cuba-evidence-page">
+  <div class="cuba-evidence route-shell" data-evidence-app data-ledger={files + "ledger.json"}>
+    <header class="ce-intro">
+      <div>
+        <h1>{title}</h1>
+        <p>An agreement gave Gillon Capital a right to a board nominee if Treasury authorized a restart of Cuba’s Moa mine. Whether private interests entered the December decision to strike Cuba remains open.</p>
+      </div>
+      <nav aria-label="Research files">
+        <a href={files + "research.pdf"}>Read the report</a>
+        <a href={files + "ledger.json"} download>Download the evidence ledger</a>
+      </nav>
+    </header>
+
+    <section class="ce-explorer" aria-label="Explore the evidence">
+      <div data-ce-interactive hidden>
+        <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
+          <label class="ce-search">Search evidence
+            <input type="search" name="q" placeholder="Name, company, payment, or document" autocomplete="off" />
+          </label>
+          <label>Case
+            <select name="case" aria-label="Case"></select>
+          </label>
+          <label>Source
+            <select name="kind" aria-label="Source">
+              <option value="all">All sources</option>
+              <option value="primary">Primary records</option>
+              <option value="company">Company records</option>
+              <option value="reporting">Reporting</option>
+              <option value="research">Research</option>
+            </select>
+          </label>
+          <label>Known by
+            <input type="date" name="through" aria-label="Known by date" />
+          </label>
+          <button type="button" data-ce-clear>Clear filters</button>
+        </form>
+        <nav class="ce-start" aria-label="Starting points">
+          <button type="button" data-ce-preset="moa">The Moa deal</button>
+          <button type="button" data-ce-preset="strike">The strike decision</button>
+          <button type="button" data-ce-preset="market">Strike-related trades</button>
+          <button type="button" data-ce-preset="korea">The fee from Base Co.</button>
+        </nav>
+
+        <div class="ce-workspace">
+          <section class="ce-map" aria-labelledby="ce-map-title">
+            <div class="ce-map-head">
+              <div>
+                <h2 id="ce-map-title">Relationships in 3D</h2>
+                <p data-ce-map-caption></p>
+              </div>
+              <div class="ce-map-actions" aria-label="Graph controls">
+                <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
+                <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
+                <button type="button" data-ce-fit>Reset view</button>
+                <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
+              </div>
+            </div>
+            <div class="ce-scene" data-ce-scene>
+              <svg data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
+              <span class="ce-orbit-hint" aria-hidden="true">Drag to orbit</span>
+              <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
+            </div>
+            <div class="ce-map-key">
+              <div class="ce-legend" aria-label="Relationship status">
+                <span data-ce-status="documented">Documented</span>
+                <span data-ce-status="reported">Reported</span>
+                <span data-ce-status="conditional">Conditional</span>
+                <span data-ce-status="historical">Historical</span>
+              </div>
+              <label>Go to entity <select data-ce-entity aria-label="Go to entity"></select></label>
+            </div>
+            <details class="ce-trace" data-ce-trace>
+              <summary>Trace a path from the selected entity</summary>
+              <form data-ce-route aria-label="Trace a relationship path">
+                <label>Destination <select name="destination" aria-label="Path destination"></select></label>
+                <label class="ce-direction"><input type="checkbox" name="directed" /> Follow arrow direction</label>
+                <button type="submit">Trace path</button>
+              </form>
+            </details>
+          </section>
+
+          <section class="ce-inspector" aria-labelledby="ce-detail-title">
+            <div class="ce-inspector-head">
+              <h2 id="ce-detail-title">Examine a connection</h2>
+              <button data-ce-share type="button">Copy link</button>
+            </div>
+            <div data-ce-detail></div>
+            <p class="ce-feedback" data-ce-feedback role="status"></p>
+          </section>
+        </div>
+        <p class="ce-method">Drag the background to orbit. Pinch to zoom or use the buttons. The arrows follow the direction recorded in the evidence. The rings guide placement by the number of links from the selected entity. Nearness carries no evidentiary weight.</p>
+
+        <section class="ce-register" aria-labelledby="ce-register-title">
+          <div class="ce-register-head">
+            <div>
+              <h2 id="ce-register-title">Evidence and open questions</h2>
+              <p class="ce-result" data-ce-results role="status"></p>
+            </div>
+            <div class="ce-register-actions">
+              <button type="button" data-ce-tab="records" aria-pressed="true">Evidence</button>
+              <button type="button" data-ce-tab="questions" aria-pressed="false">Questions</button>
+              <button type="button" data-ce-tab="data" aria-pressed="false" hidden>Data</button>
+              <button type="button" data-ce-csv>Download matching evidence</button>
+            </div>
+          </div>
+          <div data-ce-list></div>
+          <button type="button" data-ce-more hidden>Show more</button>
+        </section>
+      </div>
+      <p data-ce-loading role="status">Loading the public evidence ledger…</p>
+      <noscript><p>The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-loading]{display:none}</style></noscript>
+    </section>
+
+    <section class="ce-data" aria-labelledby="ce-data-title">
+      <div>
+        <h2 id="ce-data-title">Work with the data</h2>
+        <p>The ledger links observations to dated sources, relationships and the records a claim would still require. For a historical view, “Known by” requires both the event and the source publication to fall on or before the selected date.</p>
+      </div>
+      <dl>
+        <div><dt><a href={files + "cuba-grid-notices.json"} download>Cuba electricity notices</a></dt><dd>Daily forecasts and reported losses in megawatts, with notice dates and source URLs.</dd></div>
+        <div><dt><a href={files + "cuba-us-fuel.json"} download>U.S. fuel exports to Cuba</a></dt><dd>Monthly volumes by product and a comparable period across years.</dd></div>
+        <div><dt><a href={files + "cuba-humanitarian-awards.json"} download>U.S. humanitarian awards for Cuba</a></dt><dd>Federal award amounts, reported outlays and dated transactions.</dd></div>
+        <div><dt><a href={files + "korea-aluminium-review.json"} download>Korea Aluminium duty reviews</a></dt><dd>Separate notices for each period under review, including the final and preliminary figures.</dd></div>
+      </dl>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/cuba-evidence.mjs";
+</script>

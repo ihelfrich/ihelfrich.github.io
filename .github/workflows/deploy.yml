@@ -109,6 +109,8 @@ jobs:
         run: node --test tests/unit/flubber.test.mjs tests/unit/flubber-labs.test.mjs tests/unit/flubber-console.test.mjs tests/browser/flubber.browser.mjs
       - name: Exercise rendered booking entry points
         run: node --test tests/browser/booking-entry.browser.mjs
+      - name: Exercise the Cuba evidence explorer
+        run: node --test tests/browser/cuba-evidence.browser.mjs
       - name: Report built asset sizes
         run: du -sk dist dist/st-louis dist/_astro >> "$GITHUB_STEP_SUMMARY"
       - name: Verify homepage interactions and portrait

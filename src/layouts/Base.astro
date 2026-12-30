@@ -31,6 +31,7 @@ const {
   omitCanonical = false,
   excludeFromSearch = false,
   pageClass = "",
+  hideFooter = false,
   // Open Graph object type; research records with Scholar metadata pass "article".
   ogType = "website",
 } = Astro.props;
@@ -180,7 +181,7 @@ const personSchema = {
 
   <FieldRail />
 
-  <footer class="site-footer">
+  {!hideFooter && <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="footer-intro">
         <a href="/" class="footer-brand">Ian Helfrich, PhD</a>
@@ -211,7 +212,7 @@ const personSchema = {
       <span>© {year} Ian Helfrich</span>
       <button type="button" data-index-open>Search</button>
     </div>
-  </footer>
+  </footer>}
 
   <script is:inline>
     const navToggle = document.querySelector('.nav-toggle');

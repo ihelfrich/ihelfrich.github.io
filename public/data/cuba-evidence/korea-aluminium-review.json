@@ -1,0 +1,23 @@
+{
+  "as_of": "2026-12-30",
+  "order": "A-570-053",
+  "exporter": "Korea Aluminium Co., Ltd.",
+  "periods": [
+    {
+      "start": "2023-04-01",
+      "end": "2024-03-31",
+      "notices": [
+        {"publication":"2025-08-08","stage":"preliminary","designation":"separate rate","rate_bps":2694,"source":"korea-foil-2025-preliminary"},
+        {"publication":"2026-04-16","stage":"final","designation":"separate rate","rate_bps":2719,"source":"korea-foil-2026-final"},
+        {"publication":"2026-05-27","stage":"amended_final","designation":"separate rate","rate_bps":2801,"source":"korea-foil-2026-amended"}
+      ]
+    },
+    {
+      "start": "2024-04-01",
+      "end": "2025-03-31",
+      "notices": [
+        {"publication":"2026-07-13","stage":"preliminary","designation":"China-wide entity","rate_bps":10580,"source":"korea-foil-2026-preliminary"}
+      ]
+    }
+  ]
+}

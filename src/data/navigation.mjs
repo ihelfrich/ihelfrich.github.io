@@ -50,6 +50,7 @@ export const RECORDS = freezeAll([
 
 /** Pages that belong in the command-K index but not in the header or footer. */
 export const SECONDARY_PAGES = freezeAll([
+  { label: "Cuba evidence", href: "/research/cuba-evidence", detail: "Public evidence on U.S. pressure on Cuba, related conflicts of interest, and the records that could resolve them" },
   { label: "Spring Lab", href: "/teaching/spring-lab", detail: "Differential equations, damping, resonance, phase portraits, and characteristic roots" },
   { label: "Probability Flubber", href: "/teaching/flubber", detail: "Jelly Lab, statistical experiments, probability pinball, simulation, and analysis scripts" },
   { label: "Econometrics Kit", href: "/learn/econometrics-kit", detail: "Interactive practice in regression, research design, data preparation, and reproducible analysis, with lessons from introductory through doctoral levels" },

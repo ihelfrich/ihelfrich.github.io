@@ -1,0 +1,359 @@
+import { select } from "d3";
+import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { stateNames } from "../lib/cuba-evidence.mjs";
+import { seedEvidencePosition, settleEvidenceSpace } from "../lib/cuba-evidence-space.mjs";
+
+function arc(link) {
+  const { source, target, bend } = link;
+  const dx = target.screenX - source.screenX;
+  const dy = target.screenY - source.screenY;
+  const length = Math.hypot(dx, dy) || 1;
+  const start = Math.min(0.4, (source.screenRadius + 2) / length);
+  const end = Math.min(0.4, (target.screenRadius + 5) / length);
+  const x0 = source.screenX + dx * start;
+  const y0 = source.screenY + dy * start;
+  const x1 = target.screenX - dx * end;
+  const y1 = target.screenY - dy * end;
+  const cx = (x0 + x1) / 2 - bend * dy / length;
+  const cy = (y0 + y1) / 2 + bend * dx / length;
+  return `M${x0},${y0} Q${cx},${cy} ${x1},${y1}`;
+}
+
+export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
+  const root = select(svg);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const camera = new PerspectiveCamera(36, 1, 5, 4000);
+  const homeAngle = new Vector3(0.43, 0.29, 1).normalize();
+  const scratch = new Vector3();
+  const cameraDirection = new Vector3();
+  const bounds = new Vector3();
+  const dragPlane = new Plane();
+  const ray = new Raycaster();
+  const pointer = new Vector2();
+  const hit = new Vector3();
+  const positions = new Map();
+  let activeDrag = null;
+  let ignoreClickUntil = 0;
+  let width = 600;
+  let height = 400;
+  let spacing = 78;
+  let layoutKey = "";
+  let nodes = [];
+  let links = [];
+  let paused = reduced.matches;
+  let frame = 0;
+  let remaining = 0;
+  let motionListener = null;
+  let selection = "";
+  let ringPaths = [];
+  camera.position.copy(homeAngle).multiplyScalar(470);
+  camera.lookAt(0, 0, 0);
+
+  // Keep wheel scrolling available through the page. The stage owns pinch and orbit gestures.
+  svg.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
+  }, { capture: true });
+  const orbit = new OrbitControls(camera, svg);
+  orbit.enableDamping = false;
+  orbit.rotateSpeed = 0.72;
+  orbit.zoomSpeed = 0.9;
+  orbit.minDistance = 120;
+  orbit.maxDistance = 2200;
+  orbit.minPolarAngle = 0.085;
+  orbit.maxPolarAngle = Math.PI - 0.085;
+  orbit.update();
+
+  const defs = root.append("defs");
+  for (const status of Object.keys(stateNames)) {
+    defs.append("marker").attr("id", `ce-arrow-${status}`)
+      .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
+      .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
+      .append("path").attr("d", "M0 0L10 5L0 10Z")
+      .attr("class", "ce-arrow").attr("data-state", status);
+  }
+  const field = root.append("g");
+  const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
+  const edgeLayer = field.append("g").attr("aria-hidden", "true");
+  const nodeLayer = field.append("g");
+  let edgeMarks = edgeLayer.selectAll(".ce-edge-group");
+  let nodeMarks = nodeLayer.selectAll(".ce-node");
+
+  function project(position, result) {
+    const screen = scratch.copy(position).project(camera);
+    result.screenX = (screen.x + 1) * width / 2;
+    result.screenY = (1 - screen.y) * height / 2;
+  }
+
+  function ringPath({ radius, axis }) {
+    const segments = [];
+    const projection = {};
+    for (let i = 0; i < 54; i += 1) {
+      const angle = i * Math.PI * 2 / 54;
+      const a = radius * Math.cos(angle);
+      const b = radius * Math.sin(angle);
+      bounds.set(a, axis === "upright" ? b : 0, axis === "upright" ? 0 : b);
+      project(bounds, projection);
+      segments.push(`${projection.screenX.toFixed(1)},${projection.screenY.toFixed(1)}`);
+    }
+    return "M" + segments.join("L") + "Z";
+  }
+
+  function draw() {
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(cameraDirection);
+    const targetDistance = camera.position.distanceTo(orbit.target);
+    svg.dataset.distance = targetDistance.toFixed(3);
+    for (const node of nodes) {
+      project(node.position, node);
+      node.depth = bounds.subVectors(node.position, camera.position).dot(cameraDirection);
+      const ratio = targetDistance / Math.max(55, node.depth);
+      node.screenRadius = node.radius * Math.max(0.53, Math.min(1.6, ratio));
+      node.screenOpacity = Math.max(0.42, Math.min(1, 0.72 + (ratio - 1) * 0.68));
+    }
+
+    rings.selectAll("path").attr("d", ringPath);
+    edgeMarks.selectAll("path").attr("d", arc);
+    edgeMarks.attr("opacity", (edge) => 0.5 + 0.5 * Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
+    nodeMarks.attr("transform", (node) => `translate(${node.screenX},${node.screenY})`)
+      .attr("opacity", (node) => node.id === selection ? 1 : node.screenOpacity)
+      .attr("data-depth", (node) => node.depth.toFixed(2));
+    nodeMarks.select(".ce-node-dot").attr("r", (node) => node.screenRadius);
+    nodeMarks.select(".ce-node-halo").attr("r", (node) => node.screenRadius + 7);
+    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(12, node.screenRadius + 4));
+
+    const labels = [];
+    const candidates = [...nodes].sort((a, b) =>
+      Number(b.id === selection) - Number(a.id === selection) || a.hops - b.hops || b.degree - a.degree);
+    for (const node of candidates) {
+      const leftward = node.screenX > width * 0.62;
+      const start = node.screenX + (node.screenRadius + 6) * (leftward ? -1 : 1);
+      const measure = 6.05 * node.label.length;
+      const left = leftward ? start - measure : start;
+      const right = left + measure;
+      const free = !labels.some((other) =>
+        Math.abs(other.y - node.screenY) < 16 && left < other.right + 8 && right > other.left - 8);
+      node.labelVisible = node.id === selection || (free && (node.hops === 1 || node.degree >= 4));
+      node.labelLeftward = leftward;
+      if (node.labelVisible) labels.push({ y: node.screenY, left, right });
+    }
+    nodeMarks.select("text").attr("text-anchor", (node) => node.labelLeftward ? "end" : "start")
+      .attr("x", (node) => (node.screenRadius + 6) * (node.labelLeftward ? -1 : 1))
+      .classed("ce-secondary-label", (node) => !node.labelVisible);
+  }
+
+  function placeCamera(distance, direction) {
+    const clamped = Math.min(orbit.maxDistance, Math.max(orbit.minDistance, distance));
+    camera.position.copy(orbit.target).addScaledVector(direction, clamped);
+    orbit.update();
+    draw();
+  }
+
+  function frameView(reset = false) {
+    const size = Math.max(spacing * 1.2, ...nodes.map((node) => node.position.length()));
+    const halfY = camera.fov * Math.PI / 360;
+    const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
+    const direction = reset ? homeAngle : camera.position.clone().sub(orbit.target).normalize();
+    orbit.target.set(0, 0, 0);
+    placeCamera(size / Math.sin(Math.min(halfX, halfY)) * 1.03, direction);
+  }
+
+  function zoom(factor) {
+    const direction = camera.position.clone().sub(orbit.target);
+    placeCamera(direction.length() / factor, direction.normalize());
+  }
+
+  function animate() {
+    frame = 0;
+    if (!paused && remaining > 0 && nodes.length) {
+      settleEvidenceSpace(nodes, links, spacing, 2);
+      remaining -= 1;
+      draw();
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  function wake(ticks) {
+    if (paused || !nodes.length) return;
+    remaining = Math.max(remaining, ticks);
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
+
+  function resize() {
+    width = Math.max(200, svg.clientWidth);
+    height = Math.max(200, svg.clientHeight);
+    root.attr("viewBox", `0 0 ${width} ${height}`);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    frameView();
+  }
+
+  orbit.addEventListener("change", draw);
+  const sizeObserver = new ResizeObserver(resize);
+  sizeObserver.observe(svg);
+  resize();
+
+  function pointOnDragPlane(event) {
+    const box = svg.getBoundingClientRect();
+    pointer.set((event.clientX - box.x) / box.width * 2 - 1,
+      1 - (event.clientY - box.y) / box.height * 2);
+    ray.setFromCamera(pointer, camera);
+    return ray.ray.intersectPlane(dragPlane, hit);
+  }
+
+  function startNodeDrag(event, node) {
+    if (event.button !== 0 || activeDrag) return;
+    event.stopPropagation();
+    svg.setPointerCapture(event.pointerId);
+    dragPlane.setFromNormalAndCoplanarPoint(cameraDirection, node.position);
+    const point = pointOnDragPlane(event);
+    activeDrag = { node, id: event.pointerId, x: event.clientX, y: event.clientY, moved: false,
+      offset: point ? node.position.clone().sub(point) : new Vector3() };
+    node.held = true;
+    node.velocity.set(0, 0, 0);
+  }
+
+  svg.addEventListener("pointermove", (event) => {
+    if (!activeDrag || activeDrag.id !== event.pointerId) return;
+    if (!activeDrag.moved && Math.hypot(event.clientX - activeDrag.x, event.clientY - activeDrag.y) < 4) return;
+    activeDrag.moved = true;
+    const point = pointOnDragPlane(event);
+    if (!point) return;
+    activeDrag.node.position.copy(point).add(activeDrag.offset);
+    draw();
+    wake(32);
+  });
+
+  function finishNodeDrag(event, clicked) {
+    if (!activeDrag || activeDrag.id !== event.pointerId) return;
+    const { node, moved } = activeDrag;
+    activeDrag = null;
+    if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+    node.held = false;
+    if (moved) { ignoreClickUntil = performance.now() + 250; wake(37); }
+    else if (clicked) selectEntity(node.id);
+  }
+  svg.addEventListener("pointerup", (event) => finishNodeDrag(event, true));
+  svg.addEventListener("pointercancel", (event) => finishNodeDrag(event, false));
+  svg.addEventListener("lostpointercapture", (event) => finishNodeDrag(event, false));
+  svg.addEventListener("keydown", (event) => {
+    if (event.target !== svg) return;
+    if (event.key === "Home") {
+      event.preventDefault();
+      frameView(true);
+      return;
+    }
+    if (event.key === "+" || event.key === "-") {
+      event.preventDefault();
+      zoom(event.key === "+" ? 1.2 : 1 / 1.2);
+      return;
+    }
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const vector = camera.position.clone().sub(orbit.target);
+    const distance = vector.length();
+    const azimuth = Math.atan2(vector.x, vector.z) +
+      (event.key === "ArrowLeft" ? -0.14 : event.key === "ArrowRight" ? 0.14 : 0);
+    const elevation = Math.max(-1.45, Math.min(1.45, Math.asin(vector.y / distance) +
+      (event.key === "ArrowUp" ? 0.13 : event.key === "ArrowDown" ? -0.13 : 0)));
+    placeCamera(distance, vector.set(Math.cos(elevation) * Math.sin(azimuth), Math.sin(elevation),
+      Math.cos(elevation) * Math.cos(azimuth)));
+  });
+
+  function update(graph, selectedEntity, selectedEdge, pathIds = new Set()) {
+    selection = selectedEntity;
+    const key = [graph.focusId, ...graph.edges.map(({ id }) => id)].join("|");
+    if (key !== layoutKey) {
+      layoutKey = key;
+      for (const node of nodes) positions.set(node.id, node.position.clone());
+      const byId = new Map();
+      nodes = graph.nodes.map((node, index) => {
+        const prior = positions.get(node.id);
+        const position = node.hops === 0 ? new Vector3()
+          : prior && prior.length() > 1 ? prior.clone() : seedEvidencePosition(index, graph.nodes.length, node.hops, spacing);
+        const next = { ...node, position, index, velocity: new Vector3(),
+          radius: node.hops === 0 ? 9.5 : 5.4 + Math.min(3, node.degree / 5) };
+        byId.set(node.id, next);
+        return next;
+      });
+      const grouped = new Map();
+      for (const edge of graph.edges) {
+        const endpoints = [edge.from, edge.to].sort().join("|");
+        const group = grouped.get(endpoints) ?? [];
+        group.push(edge);
+        grouped.set(endpoints, group);
+      }
+      links = [...grouped.values()].flatMap((group) => group.map((edge, index) => ({
+        ...edge, source: byId.get(edge.from), target: byId.get(edge.to),
+        bend: (index - (group.length - 1) / 2) * 20 * (edge.from < edge.to ? 1 : -1),
+      })));
+      const levels = Math.min(3, Math.max(0, ...nodes.map(({ hops }) => hops)));
+      ringPaths = Array.from({ length: levels }, (_, i) => ({ radius: spacing * (i + 1), axis: "ground" }));
+      if (levels) ringPaths.push({ radius: spacing, axis: "upright" });
+      rings.selectAll("path").data(ringPaths).join("path").attr("data-axis", ({ axis }) => axis);
+
+      edgeMarks = edgeLayer.selectAll(".ce-edge-group").data(links, ({ id }) => id).join((enter) => {
+        const group = enter.append("g").attr("class", "ce-edge-group");
+        group.append("path").attr("class", "ce-edge-visible");
+        group.append("path").attr("class", "ce-edge-hit");
+        group.append("title");
+        return group;
+      });
+      edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ state }) => `url(#ce-arrow-${state})`)
+        .attr("data-state", ({ state }) => state);
+      edgeMarks.select(".ce-edge-hit").on("pointerdown", (event) => event.stopPropagation())
+        .on("click", (event, link) => {
+          event.stopPropagation();
+          if (performance.now() > ignoreClickUntil) selectEdge(link.id);
+        });
+      edgeMarks.select("title").text((link) => `${link.fromName} → ${link.toName}. ${link.relation}`);
+
+      nodeMarks = nodeLayer.selectAll(".ce-node").data(nodes, ({ id }) => id).join((enter) => {
+        const group = enter.append("g").attr("class", "ce-node").attr("tabindex", 0).attr("role", "button");
+        group.append("circle").attr("class", "ce-node-target");
+        group.append("circle").attr("class", "ce-node-halo");
+        group.append("circle").attr("class", "ce-node-dot");
+        group.append("text");
+        group.append("title");
+        return group;
+      }).attr("data-entity", ({ id }) => id).attr("aria-label", ({ label }) => label);
+      nodeMarks.select("text").text(({ label }) => label).attr("y", 4);
+      nodeMarks.select("title").text(({ label }) => label);
+      nodeMarks.on("pointerdown", startNodeDrag)
+        .on("click", (event, node) => {
+          if (event.detail === 0 && performance.now() > ignoreClickUntil) selectEntity(node.id);
+        })
+        .on("keydown", (event, node) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            selectEntity(node.id);
+          }
+        });
+      settleEvidenceSpace(nodes, links, spacing, paused ? 115 : 58);
+      frameView();
+      wake(38);
+    }
+    nodeMarks.classed("is-selected", ({ id }) => id === selectedEntity)
+      .attr("aria-pressed", ({ id }) => String(id === selectedEntity));
+    edgeMarks.classed("is-selected", ({ id }) => id === selectedEdge)
+      .classed("is-path", ({ id }) => pathIds.has(id));
+    draw();
+  }
+
+  function setMotion(value) {
+    paused = value;
+    if (paused && frame) { cancelAnimationFrame(frame); frame = 0; }
+    if (!paused) wake(30);
+    motionListener?.(paused);
+  }
+
+  reduced.addEventListener("change", ({ matches }) => setMotion(matches));
+  return {
+    update, zoom, setMotion, fit: () => frameView(true),
+    onMotion: (callback) => {
+      motionListener = callback;
+      motionListener(paused);
+    },
+  };
+}

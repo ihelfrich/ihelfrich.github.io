@@ -1,0 +1,149 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { serve } from "../helpers/serve-dist.mjs";
+
+const browser = await chromium.launch({ channel: "chrome" });
+const built = process.env.CUBA_EVIDENCE_TEST_ORIGIN ? null : await serve();
+const base = process.env.CUBA_EVIDENCE_TEST_ORIGIN || built.base;
+const path = "/research/cuba-evidence/";
+
+async function open(options = {}, query = "") {
+  const context = await browser.newContext({ reducedMotion: "reduce", ...options });
+  await context.route(/^https?:/, (route) => new URL(route.request().url()).origin === base
+    ? route.continue() : route.abort());
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(base + path + query, { waitUntil: "domcontentloaded" });
+  await page.locator("[data-ce-interactive]").waitFor({ state: "visible" });
+  return { context, page, errors };
+}
+
+test.after(async () => { await browser.close(); built?.server.close(); });
+
+test("A dated source and its qualifications are visible, and graph controls move the view", async () => {
+  const { context, page, errors } = await open();
+  try {
+    const inspector = page.locator(".ce-inspector");
+    assert.match(await inspector.innerText(), /Board nominee right/);
+    assert.match(await inspector.innerText(), /Conditional/);
+    assert.ok(await inspector.getByRole("link").count());
+    assert.equal(await page.locator(".site-footer").count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Resume motion" }).getAttribute("aria-pressed"), "true");
+    const viewport = page.locator("[data-ce-svg]");
+    const before = Number(await viewport.getAttribute("data-distance"));
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    assert.ok(Number(await viewport.getAttribute("data-distance")) < before);
+    const focus = page.locator(".ce-node[data-entity='gillon-capital']");
+    const priorDepth = await focus.getAttribute("data-depth");
+    await viewport.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
+    await page.locator(".ce-node[data-entity='sherritt']").focus();
+    await page.keyboard.press("Enter");
+    assert.match(await inspector.innerText(), /Sherritt International/);
+    const origin = await page.locator(".ce-node[data-entity='sherritt']").getAttribute("transform");
+    const circle = page.locator(".ce-node[data-entity='sherritt'] .ce-node-dot");
+    await circle.scrollIntoViewIfNeeded();
+    const box = await circle.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 39, box.y + box.height / 2 + 24, { steps: 7 });
+    await page.mouse.up();
+    assert.notEqual(await page.locator(".ce-node[data-entity='sherritt']").getAttribute("transform"), origin);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("A directed two-step path survives a reload and retains both sources", async () => {
+  const { context, page } = await open();
+  try {
+    await page.getByRole("button", { name: "The fee from Base Co." }).click();
+    await page.locator("[data-ce-trace] summary").click();
+    await page.getByRole("combobox", { name: "Path destination" }).selectOption("korea-aluminium");
+    await page.getByLabel("Follow arrow direction").check();
+    await page.getByRole("button", { name: "Trace path" }).click();
+    const inspector = page.locator(".ce-inspector");
+    assert.match(await inspector.innerText(), /Base Co\. → Camus E&C/);
+    assert.match(await inspector.innerText(), /Camus E&C → Korea Aluminium/);
+    assert.equal(await page.locator(".ce-edge-group.is-path").count(), 2);
+    assert.match(page.url(), /to=korea-aluminium/);
+    await page.reload();
+    await page.getByRole("heading", { name: "Path through the evidence" }).waitFor();
+    assert.equal(await inspector.getByRole("link").count(), 2);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Historical cutoffs omit later publications and exports contain the filtered rows", async () => {
+  const { context, page } = await open({ acceptDownloads: true },
+    "?case=south-korea&q=separate%20rate&through=2026-05-26");
+  try {
+    const list = page.locator("[data-ce-list]");
+    const report = await list.innerText();
+    assert.match(report, /27\.19/);
+    assert.doesNotMatch(report, /28\.01|105\.80/);
+    const awaited = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download matching evidence" }).click();
+    assert.equal((await awaited).suggestedFilename(), "cuba-evidence-2026-05-26.csv");
+    await page.getByRole("button", { name: "Data", exact: true }).click();
+    await page.getByRole("heading", { name: "Korea Aluminium’s published antidumping rates" }).waitFor();
+    assert.match(await list.innerText(), /27\.19/);
+    assert.doesNotMatch(await list.innerText(), /28\.01|105\.80/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The mobile chart separates reports from forecasts and the page fits its viewport", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.getByRole("button", { name: "Data", exact: true }).tap();
+    await page.getByRole("heading", { name: "Cuba’s evening electricity shortfall" }).waitFor();
+    await page.locator(".ce-chart-hit[aria-label='Dec 28']").tap();
+    assert.match(await page.locator(".ce-chart-detail").innerText(), /reported|forecast/);
+    await page.getByText("View the daily figures").tap();
+    assert.ok(await page.locator(".ce-chart-table tbody tr").count() > 25);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("A one-finger orbit on mobile changes depth and a two-finger pinch changes distance", async () => {
+  const { context, page } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    const scene = page.locator("[data-ce-svg]");
+    await scene.scrollIntoViewIfNeeded();
+    const bounds = await scene.boundingBox();
+    const node = page.locator(".ce-node[data-entity='gillon-capital']");
+    const depth = await node.getAttribute("data-depth");
+    const mouse = await context.newCDPSession(page);
+    const event = async (type, points) => mouse.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+    const point = (offsetX, offsetY, id = 1) =>
+      ({ x: Math.round(bounds.x + offsetX), y: Math.round(bounds.y + offsetY), id });
+    await event("touchStart", [point(22, 31)]);
+    await event("touchMove", [point(65, 36)]);
+    await event("touchMove", [point(103, 47)]);
+    await event("touchEnd", []);
+    assert.notEqual(await node.getAttribute("data-depth"), depth);
+    const distance = Number(await scene.getAttribute("data-distance"));
+    await event("touchStart", [point(60, 35), point(bounds.width - 60, 35, 2)]);
+    await event("touchMove", [point(42, 35), point(bounds.width - 42, 35, 2)]);
+    await event("touchMove", [point(24, 35), point(bounds.width - 24, 35, 2)]);
+    await event("touchEnd", []);
+    assert.ok(Number(await scene.getAttribute("data-distance")) < distance);
+  } finally {
+    await context.close();
+  }
+});

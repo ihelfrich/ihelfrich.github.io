@@ -1,0 +1,231 @@
+{
+  "retrieved_on": "2026-12-30",
+  "packages": [
+    {
+      "id": "hurricane-melissa-response",
+      "announced": {
+        "date": "2026-02-05",
+        "source": "https://www.state.gov/releases/office-of-the-spokesman/2026/02/delivering-additional-humanitarian-support-directly-to-the-cuban-people",
+        "locator": "February statement, adding $6 million to the initial $3 million"
+      },
+      "announced_cents": 900000000,
+      "awards": [
+        {
+          "number": "SPRMCO26GR0033",
+          "recipient": "CATHOLIC RELIEF SERVICES - UNITED STATES CONFERENCE OF CATHOLIC BISHOPS",
+          "start_date": "2025-12-06",
+          "end_date": "2027-03-05",
+          "obligation_cents": 900000000,
+          "outlay_cents": null,
+          "award_source": "https://api.usaspending.gov/api/v2/awards/ASST_NON_SPRMCO26GR0033_019/",
+          "actions_source": "https://api.usaspending.gov/api/v2/transactions/",
+          "actions": [
+            {
+              "id": "ASST_TX_1900_SPRMCO26GR0033_-NONE-_19.517_-NONE-",
+              "date": "2025-12-10",
+              "obligation_cents": 300000000,
+              "description": "HURRICANE-AFFECTED HOUSEHOLDS IN EASTERN CUBA MEET THEIR IMMEDIATE BASIC NEEDS WITH DIGNITY"
+            },
+            {
+              "id": "ASST_TX_1900_SPRMCO26GR0033_-NONE-_19.517_1",
+              "date": "2026-02-27",
+              "obligation_cents": 600000000,
+              "description": "COST MODIFICATION WITH EXTENSION TO PERIOD OF PERFORMANCE."
+            },
+            {
+              "id": "ASST_TX_1900_SPRMCO26GR0033_-NONE-_19.517_2",
+              "date": "2026-12-04",
+              "obligation_cents": 0,
+              "description": "MODIFICATION TO AWARD FOR A NO-COST-EXTENSTION (NCE) AND BUDGET REALIGNMENT."
+            }
+          ],
+          "flows": [
+            {
+              "id": "392527",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 131868000,
+              "description": "Cuba Food Assistance",
+              "source": "https://fts.unocha.org/flows/392527"
+            },
+            {
+              "id": "392528",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 116766000,
+              "description": "Cuba Water, Sanitation, and Hygiene",
+              "source": "https://fts.unocha.org/flows/392528"
+            },
+            {
+              "id": "392530",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 51366000,
+              "description": "Cuba Core Relief Items",
+              "source": "https://fts.unocha.org/flows/392530"
+            },
+            {
+              "id": "392531",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 204294000,
+              "description": "Cuba Food Assistance",
+              "source": "https://fts.unocha.org/flows/392531"
+            },
+            {
+              "id": "392532",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 296527100,
+              "description": "Cuba Water, Sanitation, and Hygiene",
+              "source": "https://fts.unocha.org/flows/392532"
+            },
+            {
+              "id": "392534",
+              "award_number": "SPRMCO26GR0033",
+              "reported_on": "2026-06-12",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 99178900,
+              "description": "Cuba Core Relief Items",
+              "source": "https://fts.unocha.org/flows/392534"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expanded-cuba-humanitarian-commitment",
+      "announced": {
+        "date": "2026-05-13",
+        "source": "https://www.state.gov/translations/spanish/ee-uu-esta-dispuesto-a-proporcionar-asistencia-directa-al-pueblo-cubano-por-valor-de-100-millones-de-dolares-si-el-regimen-cubano-lo-permite",
+        "locator": "May statement of readiness to provide $100 million in direct assistance"
+      },
+      "announced_cents": 10000000000,
+      "awards": [
+        {
+          "number": "SFEXFA26CA0070",
+          "recipient": "CATHOLIC RELIEF SERVICES - UNITED STATES CONFERENCE OF CATHOLIC BISHOPS",
+          "start_date": "2026-07-09",
+          "end_date": "2027-12-31",
+          "obligation_cents": 6000000000,
+          "outlay_cents": null,
+          "award_source": "https://api.usaspending.gov/api/v2/awards/ASST_NON_SFEXFA26CA0070_019/",
+          "actions_source": "https://api.usaspending.gov/api/v2/transactions/",
+          "actions": [
+            {
+              "id": "ASST_TX_1900_SFEXFA26CA0070_-NONE-_19.045_-NONE-",
+              "date": "2026-07-10",
+              "obligation_cents": 6000000000,
+              "description": "CRS/CARITAS CUBA CRISIS-RESPONSE"
+            }
+          ],
+          "flows": [
+            {
+              "id": "409386",
+              "award_number": "SFEXFA26CA0070",
+              "reported_on": "2026-12-17",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 2342010400,
+              "description": "Food Assistance",
+              "source": "https://fts.unocha.org/flows/409386"
+            },
+            {
+              "id": "409387",
+              "award_number": "SFEXFA26CA0070",
+              "reported_on": "2026-12-17",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 2854368100,
+              "description": "Water, Sanitation, and Hygiene",
+              "source": "https://fts.unocha.org/flows/409387"
+            },
+            {
+              "id": "409388",
+              "award_number": "SFEXFA26CA0070",
+              "reported_on": "2026-12-17",
+              "reported_by": "United States Department of State",
+              "report_class": "Primary",
+              "status": "paid",
+              "amount_cents": 803621500,
+              "description": "Shelter & Settlements",
+              "source": "https://fts.unocha.org/flows/409388"
+            }
+          ]
+        },
+        {
+          "number": "SFEXFA26CA0098",
+          "recipient": "SAMARITANS PURSE",
+          "start_date": "2026-08-01",
+          "end_date": "2027-07-31",
+          "obligation_cents": 4000000000,
+          "outlay_cents": null,
+          "award_source": "https://api.usaspending.gov/api/v2/awards/ASST_NON_SFEXFA26CA0098_019/",
+          "actions_source": "https://api.usaspending.gov/api/v2/transactions/",
+          "actions": [
+            {
+              "id": "ASST_TX_1900_SFEXFA26CA0098_-NONE-_19.045_-NONE-",
+              "date": "2026-07-29",
+              "obligation_cents": 4000000000,
+              "description": "TO PROVIDE EMERGENCY HUMANITARIAN ASSISTANCE IN ORDER TO ALLEVIATE CRITICAL FOOD INSECURITY, HEALTH AND WASH NEEDS OF VULNERABLE POPULATIONS IN CUBA AND MITIGATE THE IMPACTS OF EXTREME FUEL SHORTAGES."
+            }
+          ],
+          "flows": [
+            {
+              "id": "409664",
+              "award_number": "SFEXFA26CA0098",
+              "reported_on": "2026-12-18",
+              "reported_by": "United States Department of State",
+              "report_class": "Secondary",
+              "status": "paid",
+              "amount_cents": 2124919200,
+              "description": "Food Assistance",
+              "source": "https://fts.unocha.org/flows/409664"
+            },
+            {
+              "id": "409665",
+              "award_number": "SFEXFA26CA0098",
+              "reported_on": "2026-12-18",
+              "reported_by": "United States Department of State",
+              "report_class": "Secondary",
+              "status": "paid",
+              "amount_cents": 424700900,
+              "description": "Water, Sanitation, and Hygiene",
+              "source": "https://fts.unocha.org/flows/409665"
+            },
+            {
+              "id": "409666",
+              "award_number": "SFEXFA26CA0098",
+              "reported_on": "2026-12-18",
+              "reported_by": "United States Department of State",
+              "report_class": "Secondary",
+              "status": "paid",
+              "amount_cents": 1450379900,
+              "description": "Core Relief Items",
+              "source": "https://fts.unocha.org/flows/409666"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

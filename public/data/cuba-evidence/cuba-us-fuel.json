@@ -1,0 +1,201 @@
+{
+  "baseline_year": 2025,
+  "comparison_year": 2026,
+  "through_month": 9,
+  "series": [
+    {
+      "id": "total-crude-and-products",
+      "source": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=MTTEX_NUS-NCU_1&f=M",
+      "release_date": "2026-11-30",
+      "observations": [
+        {
+          "year": 2025,
+          "month": 1,
+          "thousand_barrels": 0
+        },
+        {
+          "year": 2025,
+          "month": 4,
+          "thousand_barrels": 0
+        },
+        {
+          "year": 2025,
+          "month": 5,
+          "thousand_barrels": 0
+        },
+        {
+          "year": 2025,
+          "month": 7,
+          "thousand_barrels": 0
+        },
+        {
+          "year": 2025,
+          "month": 8,
+          "thousand_barrels": 1
+        },
+        {
+          "year": 2025,
+          "month": 9,
+          "thousand_barrels": 0
+        },
+        {
+          "year": 2026,
+          "month": 1,
+          "thousand_barrels": 1
+        },
+        {
+          "year": 2026,
+          "month": 2,
+          "thousand_barrels": 19
+        },
+        {
+          "year": 2026,
+          "month": 3,
+          "thousand_barrels": 190
+        },
+        {
+          "year": 2026,
+          "month": 4,
+          "thousand_barrels": 210
+        },
+        {
+          "year": 2026,
+          "month": 5,
+          "thousand_barrels": 476
+        },
+        {
+          "year": 2026,
+          "month": 6,
+          "thousand_barrels": 778
+        },
+        {
+          "year": 2026,
+          "month": 7,
+          "thousand_barrels": 3222
+        },
+        {
+          "year": 2026,
+          "month": 8,
+          "thousand_barrels": 562
+        },
+        {
+          "year": 2026,
+          "month": 9,
+          "thousand_barrels": 343
+        }
+      ]
+    },
+    {
+      "id": "finished-motor-gasoline",
+      "source": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=MGFEX_NUS-NCU_1&f=M",
+      "release_date": "2026-11-30",
+      "observations": [
+        {
+          "year": 2026,
+          "month": 2,
+          "thousand_barrels": 1
+        },
+        {
+          "year": 2026,
+          "month": 3,
+          "thousand_barrels": 6
+        },
+        {
+          "year": 2026,
+          "month": 4,
+          "thousand_barrels": 161
+        },
+        {
+          "year": 2026,
+          "month": 5,
+          "thousand_barrels": 154
+        },
+        {
+          "year": 2026,
+          "month": 6,
+          "thousand_barrels": 108
+        },
+        {
+          "year": 2026,
+          "month": 7,
+          "thousand_barrels": 554
+        },
+        {
+          "year": 2026,
+          "month": 8,
+          "thousand_barrels": 315
+        },
+        {
+          "year": 2026,
+          "month": 9,
+          "thousand_barrels": 166
+        }
+      ]
+    },
+    {
+      "id": "distillate-fuel-oil",
+      "source": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=MDIEX_NUS-NCU_1&f=M",
+      "release_date": "2026-11-30",
+      "observations": [
+        {
+          "year": 2026,
+          "month": 1,
+          "thousand_barrels": 1
+        },
+        {
+          "year": 2026,
+          "month": 2,
+          "thousand_barrels": 18
+        },
+        {
+          "year": 2026,
+          "month": 3,
+          "thousand_barrels": 183
+        },
+        {
+          "year": 2026,
+          "month": 4,
+          "thousand_barrels": 43
+        },
+        {
+          "year": 2026,
+          "month": 5,
+          "thousand_barrels": 187
+        },
+        {
+          "year": 2026,
+          "month": 6,
+          "thousand_barrels": 648
+        },
+        {
+          "year": 2026,
+          "month": 7,
+          "thousand_barrels": 2654
+        },
+        {
+          "year": 2026,
+          "month": 8,
+          "thousand_barrels": 210
+        },
+        {
+          "year": 2026,
+          "month": 9,
+          "thousand_barrels": 122
+        }
+      ]
+    }
+  ],
+  "comparison_hold": {
+    "source": "https://www.census.gov/foreign-trade/statistics/corrections/Corrections_to_2026_Data.xlsx",
+    "locator": "2026 Summary - Exports rows 9 and 12\u201314 and Detail - Exports. Census reports applicable quantity and classification changes in February\u2013August; EIA series has not been reconciled to the source corrections.",
+    "months": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  }
+}

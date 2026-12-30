@@ -1,0 +1,179 @@
+export const cases = {
+  cuba: "Cuba", venezuela: "Venezuela", "south-korea": "South Korea",
+  honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola",
+  uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
+  gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
+  "truth-api": "Truth Social data access", vulcan: "Vulcan Elements",
+  "cross-country": "Cross-country evidence",
+};
+
+const displayNames = {
+  sherritt: "Sherritt International",
+  "base-co": "Base Co.",
+  "camus-enc": "Camus E&C",
+  "drc-government": "DR Congo",
+  "gillon-capital": "Gillon Capital",
+  "judgment-premium-advisors": "Judgment Premium Advisors",
+  "moa-bay-mining": "Moa Bay Mining Co.",
+  "korea-aluminium": "Korea Aluminium",
+  "trump-acquisition-llc": "Trump Acquisition, LLC",
+  "us-treasury": "U.S. Treasury",
+  "us-commerce": "U.S. Commerce Department",
+  "commerce-department": "Commerce Department",
+  "trump-media": "Trump Media",
+  "donald-trump-jr": "Donald Trump Jr.",
+};
+
+const abbreviations = { llc: "LLC", api: "API", ofac: "OFAC", us: "U.S.", uae: "UAE", dfc: "DFC",
+  ngl: "NGL", oid: "OID", sec: "SEC", inc: "Inc.", drc: "DRC", ny: "NY", ppp: "PPP",
+  qia: "QIA", DoD: "DoD", llp: "LLP", cbd: "CBD", icsid: "ICSID", fsoc: "FSOC" };
+
+export function entityName(id) {
+  return displayNames[id] ?? id.split("-").map((part) =>
+    abbreviations[part] ?? part.charAt(0).toUpperCase() + part.slice(1)
+  ).join(" ");
+}
+
+export const stateNames = { documented: "Documented", reported: "Reported", conditional: "Conditional", historical: "Historical" };
+export const sourceNames = { primary: "Primary record", company: "Company record", reporting: "Reporting", research: "Research" };
+export const formatCase = (id) => cases[id] ?? entityName(id);
+
+export function prepareLedger(ledger) {
+  const sources = new Map(ledger.sources.map((source) => [source.id, source]));
+  const evidence = new Map(ledger.evidence.map((row) => [row.id, {
+    ...row,
+    citation: sources.get(row.source),
+  }]));
+  const relationships = ledger.relationships.map((edge) => ({
+    ...edge, record: evidence.get(edge.evidence), fromName: entityName(edge.from), toName: entityName(edge.to),
+  }));
+  const text = (...parts) => parts.join(" ").normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const edgesByEvidence = new Map();
+  for (const edge of relationships) {
+    const lines = edgesByEvidence.get(edge.evidence) ?? [];
+    lines.push(text(edge.fromName, edge.toName, edge.terms, edge.relation));
+    edgesByEvidence.set(edge.evidence, lines);
+  }
+  for (const row of evidence.values()) {
+    const citation = row.citation;
+    row.search = text(formatCase(row.case_id), row.observation, row.qualification, row.locator,
+      citation?.title, citation?.publisher, citation?.url, ...(edgesByEvidence.get(row.id) ?? []));
+  }
+  return { ...ledger, sourceById: sources, evidenceById: evidence, relationships };
+}
+
+export function filteredLedger(ledger, { caseId, through, kind, query }) {
+  const words = query.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().split(/\s+/u).filter(Boolean);
+  const eligible = [...ledger.evidenceById.values()].filter((row) =>
+    (caseId === "all" || row.case_id === caseId) && row.date <= through &&
+    row.citation?.published <= through && (kind === "all" || row.citation.kind === kind));
+  const evidence = eligible.filter((row) => words.every((word) => row.search.includes(word)))
+    .sort((left, right) => right.date.localeCompare(left.date) || left.id.localeCompare(right.id));
+  const evidenceIds = new Set(evidence.map((row) => row.id));
+  const available = new Set(eligible.map((row) => row.id));
+  const relationships = ledger.relationships.filter((edge) => evidenceIds.has(edge.evidence));
+  const claims = ledger.claims.filter((claim) =>
+    (caseId === "all" || claim.case_id === caseId) && (!words.length ||
+      claim.links.some((link) => evidenceIds.has(link.evidence)) ||
+      words.every((word) => claim.question.toLowerCase().includes(word))));
+  return { evidence, evidenceIds, available, relationships, claims };
+}
+
+export function claimRequirements(claim, available) {
+  return claim.requirements.map((requirement) => {
+    const links = claim.links.filter((link) => link.requirement === requirement.id && available.has(link.evidence));
+    const direct = links.some((link) => link.relation === "direct");
+    const counter = links.some((link) => link.relation === "counter");
+    return { ...requirement, links, direct, counter };
+  });
+}
+
+export function relationshipGraph(relationships, focusId, limit = 26, path = []) {
+  const adjacent = new Map();
+  for (const edge of relationships) {
+    for (const id of [edge.from, edge.to]) {
+      const bucket = adjacent.get(id) ?? [];
+      bucket.push(edge);
+      adjacent.set(id, bucket);
+    }
+  }
+  const entities = [...adjacent.keys()].sort((a, b) => entityName(a).localeCompare(entityName(b)));
+  if (!entities.length) return { entities, nodes: [], edges: [], focusId: "" };
+  if (!adjacent.has(focusId)) {
+    focusId = entities.reduce((best, id) => adjacent.get(id).length > adjacent.get(best).length ? id : best);
+  }
+  const walking = path.length ? [path[0].start, ...path.map(({ end }) => end)] : [];
+  const discovered = new Map(walking.map((id, hops) => [id, hops]));
+  const visited = new Set();
+  const queue = [{ id: focusId, hops: 0 }, ...walking.slice(1).map((id, index) => ({ id, hops: index + 1 }))];
+  for (const { id, hops } of queue) {
+    if (discovered.size >= limit) break;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    if (!discovered.has(id)) discovered.set(id, hops);
+    const neighbors = [...adjacent.get(id)].sort((a, b) => {
+      const byState = Number(b.state === "documented") - Number(a.state === "documented");
+      return byState || b.record.date.localeCompare(a.record.date) || a.id.localeCompare(b.id);
+    });
+    for (const edge of neighbors) {
+      const other = edge.from === id ? edge.to : edge.from;
+      if (!discovered.has(other)) queue.push({ id: other, hops: hops + 1 });
+    }
+  }
+  const nodes = [...discovered].map(([id, hops]) => ({
+    id, hops, label: entityName(id), degree: adjacent.get(id).length,
+  }));
+  const edges = relationships.filter((edge) => discovered.has(edge.from) && discovered.has(edge.to));
+  return { entities, focusId, nodes, edges };
+}
+
+export function evidenceCsv(rows) {
+  const cell = (value) => {
+    const content = value == null ? "" : String(value);
+    const safe = /^\s*[=+@-]/.test(content) ? "'" + content : content;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
+  const header = ["evidence_id", "case", "event_date", "source_id", "published", "source_kind",
+    "source_title", "source_url", "locator", "observation", "qualification", "origin"];
+  return [header.join(","), ...rows.map((row) => [
+    row.id, row.case_id, row.date, row.source, row.citation?.published, row.citation?.kind,
+    row.citation?.title, row.citation?.url, row.locator, row.observation, row.qualification, row.origin,
+  ].map(cell).join(","))].join("\r\n") + "\r\n";
+}
+
+export function shortestEvidencePath(relationships, from, to, directed = false) {
+  if (!from || !to || from === to) return [];
+  const adjacent = new Map();
+  function add(start, end, edge, reverse) {
+    const choices = adjacent.get(start) ?? [];
+    choices.push({ end, edge, reverse });
+    adjacent.set(start, choices);
+  }
+  const priority = { documented: 0, historical: 1, reported: 2, conditional: 3 };
+  const sorted = [...relationships].sort((left, right) =>
+    priority[left.state] - priority[right.state] ||
+    right.record.date.localeCompare(left.record.date) || left.id.localeCompare(right.id));
+  for (const edge of sorted) {
+    add(edge.from, edge.to, edge, false);
+    if (!directed) add(edge.to, edge.from, edge, true);
+  }
+  const previous = new Map([[from, null]]);
+  const queue = [from];
+  for (const current of queue) {
+    for (const step of adjacent.get(current) ?? []) {
+      if (previous.has(step.end)) continue;
+      previous.set(step.end, { ...step, start: current });
+      if (step.end === to) {
+        const path = [];
+        for (let next = to; next !== from;) {
+          const hop = previous.get(next);
+          path.unshift(hop);
+          next = hop.start;
+        }
+        return path;
+      }
+      queue.push(step.end);
+    }
+  }
+  return [];
+}

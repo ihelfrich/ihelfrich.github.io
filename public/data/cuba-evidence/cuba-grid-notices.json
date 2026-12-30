@@ -1,0 +1,481 @@
+{
+  "as_of": "2026-12-30",
+  "source_snapshot": "https://elalambique.net/datos/apagones-une.json",
+  "source_snapshot_updated": "2026-12-30T19:02:11.893Z",
+  "source_credit": "El Alambique (elalambique.net), from the Unión Eléctrica's daily reports",
+  "source_license": "https://creativecommons.org/licenses/by/4.0/",
+  "notices": [
+    {
+      "date": "2026-12-01",
+      "forecast": {
+        "unserved_mw": 1752,
+        "demand_mw": 2780,
+        "available_mw": 1058,
+        "stated_deficit_mw": 1722,
+        "source": "https://www.granma.cu/cuba/2026-12-01/afectaciones-al-servicio-electrico-para-hoy-martes-01-12-2026-08-12-27"
+      },
+      "yesterday": {
+        "unserved_mw": 1821,
+        "local_time": "18:10",
+        "source": "https://www.granma.cu/cuba/2026-12-01/afectaciones-al-servicio-electrico-para-hoy-martes-01-12-2026-08-12-27"
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "forecast": {
+        "unserved_mw": 1695,
+        "demand_mw": 2800,
+        "available_mw": 1135,
+        "stated_deficit_mw": 1665,
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-02/union-electrica-estima-una-afectacion-de-1-695-mw"
+      },
+      "yesterday": {
+        "unserved_mw": 1715,
+        "local_time": "18:50",
+        "source": "https://www.cibercuba.com/apagones/sen/partes/2026/12/02/"
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "forecast": {
+        "unserved_mw": 1730,
+        "demand_mw": 2800,
+        "available_mw": 1090,
+        "stated_deficit_mw": 1710,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/03/la-une-pronostica-una-afectacion-de-1730-mw-en-horario-pico/"
+      },
+      "yesterday": {
+        "unserved_mw": 1622,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/03/la-une-pronostica-una-afectacion-de-1730-mw-en-horario-pico/"
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "forecast": {
+        "unserved_mw": 1625,
+        "demand_mw": 2850,
+        "available_mw": 1255,
+        "stated_deficit_mw": 1595,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/04/la-une-pronostica-una-afectacion-de-1625-mw-en-horario-pico-de-este-viernes/"
+      },
+      "yesterday": {
+        "unserved_mw": 1732,
+        "local_time": "19:40",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/04/la-une-pronostica-una-afectacion-de-1625-mw-en-horario-pico-de-este-viernes/"
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "forecast": {
+        "unserved_mw": 1680,
+        "demand_mw": 2800,
+        "available_mw": 1150,
+        "stated_deficit_mw": 1650,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/05/une-se-preve-una-afectacion-de-1680-mw-en-el-horario-pico/"
+      },
+      "yesterday": {
+        "unserved_mw": 1640,
+        "local_time": "19:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/05/une-se-preve-una-afectacion-de-1680-mw-en-el-horario-pico/"
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "forecast": {
+        "unserved_mw": 1708,
+        "demand_mw": 2850,
+        "available_mw": 1172,
+        "stated_deficit_mw": 1678,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/06/une-se-preve-una-afectacion-de-1708-mw-en-el-horario-pico-de-este-domingo/"
+      },
+      "yesterday": {
+        "unserved_mw": 1674,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/06/une-se-preve-una-afectacion-de-1708-mw-en-el-horario-pico-de-este-domingo/"
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "forecast": {
+        "unserved_mw": 1825,
+        "demand_mw": 2750,
+        "available_mw": 1055,
+        "stated_deficit_mw": 1795,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/07/para-el-horario-de-maxima-demanda-se-estima-un-deficit-de-1825-mw/"
+      },
+      "yesterday": {
+        "unserved_mw": 1666,
+        "local_time": "18:30",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/07/para-el-horario-de-maxima-demanda-se-estima-un-deficit-de-1825-mw/"
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "forecast": {
+        "unserved_mw": 1806,
+        "demand_mw": 2800,
+        "available_mw": 1024,
+        "stated_deficit_mw": 1776,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/08/union-electrica-estima-1806-de-afectacion-para-la-maxima-demanda-de-hoy/"
+      },
+      "yesterday": {
+        "unserved_mw": 1733,
+        "local_time": "18:30",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/08/union-electrica-estima-1806-de-afectacion-para-la-maxima-demanda-de-hoy/"
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "forecast": {
+        "unserved_mw": 1720,
+        "demand_mw": 2800,
+        "available_mw": 1110,
+        "stated_deficit_mw": 1690,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/09/une-preve-afectacion-de-1-720-mw-durante-la-noche-de-este-miercoles/"
+      },
+      "yesterday": {
+        "unserved_mw": 1826,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/09/une-preve-afectacion-de-1-720-mw-durante-la-noche-de-este-miercoles/"
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "forecast": {
+        "unserved_mw": 1675,
+        "demand_mw": 2850,
+        "available_mw": 1205,
+        "stated_deficit_mw": 1645,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/10/la-une-pronostica-una-afectacion-de-1675-mw-en-horario-pico/"
+      },
+      "yesterday": {
+        "unserved_mw": 1765,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/10/la-une-pronostica-una-afectacion-de-1675-mw-en-horario-pico/"
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "forecast": {
+        "unserved_mw": 1710,
+        "demand_mw": 2750,
+        "available_mw": 1070,
+        "stated_deficit_mw": 1680,
+        "source": "https://www.granma.cu/cuba/2026-12-11/afectaciones-al-servicio-electrico-para-hoy-viernes-11-12-2026-11-12-05"
+      },
+      "yesterday": {
+        "unserved_mw": 1680,
+        "local_time": "18:20",
+        "source": "https://www.granma.cu/cuba/2026-12-11/afectaciones-al-servicio-electrico-para-hoy-viernes-11-12-2026-11-12-05"
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "forecast": {
+        "unserved_mw": 1823,
+        "demand_mw": 2770,
+        "available_mw": 977,
+        "stated_deficit_mw": 1793,
+        "source": "https://www.granma.cu/cultura/2026-12-12/afectaciones-al-servicio-electrico-para-hoy-sabado-12-12-2026-09-12-38"
+      },
+      "yesterday": {
+        "unserved_mw": 1711,
+        "local_time": "18:50",
+        "source": "https://www.granma.cu/cultura/2026-12-12/afectaciones-al-servicio-electrico-para-hoy-sabado-12-12-2026-09-12-38"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "forecast": {
+        "unserved_mw": 1708,
+        "demand_mw": 2700,
+        "available_mw": 1022,
+        "stated_deficit_mw": 1678,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/13/con-la-salida-de-cespedes-4-la-une-pronostica-un-deficit-de-1708-mw-en-pico-nocturno/"
+      },
+      "yesterday": {
+        "unserved_mw": 1618,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/13/con-la-salida-de-cespedes-4-la-une-pronostica-un-deficit-de-1708-mw-en-pico-nocturno/"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "forecast": {
+        "unserved_mw": 1755,
+        "demand_mw": 2800,
+        "available_mw": 1075,
+        "stated_deficit_mw": 1725,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/14/se-pronostica-una-afectacion-de-1-755-mw-en-el-horario-de-maxima-demanda/"
+      },
+      "yesterday": {
+        "unserved_mw": 1853,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/14/se-pronostica-una-afectacion-de-1-755-mw-en-el-horario-de-maxima-demanda/"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "forecast": {
+        "unserved_mw": 1735,
+        "demand_mw": 2750,
+        "available_mw": 1045,
+        "stated_deficit_mw": 1705,
+        "source": "https://www.granma.cu/cuba/2026-12-15/afectaciones-al-servicio-electrico-para-hoy-martes-15-12-2026-08-12-38"
+      },
+      "yesterday": {
+        "unserved_mw": 1695,
+        "local_time": "18:50",
+        "source": "https://www.granma.cu/cuba/2026-12-15/afectaciones-al-servicio-electrico-para-hoy-martes-15-12-2026-08-12-38"
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "forecast": {
+        "unserved_mw": 1715,
+        "demand_mw": 2750,
+        "available_mw": 1065,
+        "stated_deficit_mw": 1685,
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-16/situacion-del-sen-para-el-16-de-diciembre-de-2026"
+      },
+      "yesterday": {
+        "unserved_mw": 1679,
+        "local_time": "18:50",
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-16/situacion-del-sen-para-el-16-de-diciembre-de-2026"
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "forecast": {
+        "unserved_mw": 1665,
+        "demand_mw": 2720,
+        "available_mw": 1085,
+        "stated_deficit_mw": 1635,
+        "source": "https://www.granma.cu/cuba/2026-12-17/afectaciones-al-servicio-electrico-para-hoy-jueves-17-12-2026-07-12-17"
+      },
+      "yesterday": {
+        "unserved_mw": 1614,
+        "local_time": "18:00",
+        "source": "https://www.granma.cu/cuba/2026-12-17/afectaciones-al-servicio-electrico-para-hoy-jueves-17-12-2026-07-12-17"
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "forecast": {
+        "unserved_mw": 1660,
+        "demand_mw": 2760,
+        "available_mw": 1130,
+        "stated_deficit_mw": 1630,
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-18/preve-union-electrica-deficit-de-1-660-mw-para-el-pico-nocturno"
+      },
+      "yesterday": {
+        "unserved_mw": 1715,
+        "local_time": "18:50",
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-18/preve-union-electrica-deficit-de-1-660-mw-para-el-pico-nocturno"
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "forecast": {
+        "unserved_mw": 1735,
+        "demand_mw": 2750,
+        "available_mw": 1045,
+        "stated_deficit_mw": 1705,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/19/une-preve-una-afectacion-de-1-735-mw-en-el-horario-pico-de-esta-jornada/"
+      },
+      "yesterday": {
+        "unserved_mw": 1640,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/19/une-preve-una-afectacion-de-1-735-mw-en-el-horario-pico-de-esta-jornada/"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "forecast": {
+        "unserved_mw": 1726,
+        "demand_mw": 2750,
+        "available_mw": 1054,
+        "stated_deficit_mw": 1696,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/20/union-electrica-estima-1726-mw-de-afectacion-para-la-maxima-demanda-de-hoy/"
+      },
+      "yesterday": {
+        "unserved_mw": 1702,
+        "local_time": "18:30",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/20/union-electrica-estima-1726-mw-de-afectacion-para-la-maxima-demanda-de-hoy/"
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "forecast": {
+        "unserved_mw": 1620,
+        "demand_mw": 2700,
+        "available_mw": 1110,
+        "stated_deficit_mw": 1590,
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-21/union-electrica-de-cuba-pronostica-una-afectacion-de-1620-mw-en-el-horario-pico"
+      },
+      "yesterday": {
+        "unserved_mw": 1495,
+        "local_time": "18:50",
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-21/union-electrica-de-cuba-pronostica-una-afectacion-de-1620-mw-en-el-horario-pico"
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "forecast": {
+        "unserved_mw": 1490,
+        "demand_mw": 2750,
+        "available_mw": 1290,
+        "stated_deficit_mw": 1460,
+        "source": "https://www.granma.cu/cuba/2026-12-22/afectaciones-al-servicio-electrico-para-hoy-martes-22-12-2026-08-12-58"
+      },
+      "yesterday": {
+        "unserved_mw": 1712,
+        "local_time": "18:50",
+        "source": "https://www.granma.cu/cuba/2026-12-22/afectaciones-al-servicio-electrico-para-hoy-martes-22-12-2026-08-12-58"
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "forecast": {
+        "unserved_mw": 1627,
+        "demand_mw": 2800,
+        "available_mw": 1203,
+        "stated_deficit_mw": 1597,
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-23/union-electrica-de-cuba-pronostica-una-afectacion-de-1627-mw-en-el-horario-pico"
+      },
+      "yesterday": {
+        "unserved_mw": 1626,
+        "local_time": "18:50",
+        "source": "https://www.juventudrebelde.cu/cuba/2026-12-23/union-electrica-de-cuba-pronostica-una-afectacion-de-1627-mw-en-el-horario-pico"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "forecast": {
+        "unserved_mw": 1020,
+        "demand_mw": 2730,
+        "available_mw": 1740,
+        "stated_deficit_mw": 990,
+        "source": "https://www.granma.cu/cuba/2026-12-24/afectaciones-al-servicio-electrico-para-hoy-jueves-24-12-2026-09-12-21"
+      },
+      "yesterday": {
+        "unserved_mw": 1638,
+        "local_time": "18:50",
+        "source": "https://www.granma.cu/cuba/2026-12-24/afectaciones-al-servicio-electrico-para-hoy-jueves-24-12-2026-09-12-21"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "forecast": {
+        "unserved_mw": 1400,
+        "demand_mw": 2750,
+        "available_mw": 1380,
+        "stated_deficit_mw": 1370,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/25/une-pronostica-una-afectacion-de-1-400-mw-en-el-horario-pico/"
+      },
+      "yesterday": {
+        "unserved_mw": 1205,
+        "local_time": "18:40",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/25/une-pronostica-una-afectacion-de-1-400-mw-en-el-horario-pico/"
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "forecast": {
+        "unserved_mw": 1260,
+        "demand_mw": 2550,
+        "available_mw": 1320,
+        "stated_deficit_mw": 1230,
+        "source": "https://juventudrebelde.cu/cuba/2026-12-26/union-electrica-de-cuba-pronostica-una-afectacion-de-1260-mw-en-el-horario-pico"
+      },
+      "yesterday": {
+        "unserved_mw": 1139,
+        "local_time": "18:10",
+        "source": "https://juventudrebelde.cu/cuba/2026-12-26/union-electrica-de-cuba-pronostica-una-afectacion-de-1260-mw-en-el-horario-pico"
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "forecast": {
+        "unserved_mw": 1400,
+        "demand_mw": 2700,
+        "available_mw": 1335,
+        "stated_deficit_mw": 1365,
+        "source": "https://www.cubadebate.cu/noticias/2026/12/27/une-preve-deficit-de-1400-mw-durante-pico-nocturno/"
+      },
+      "yesterday": {
+        "unserved_mw": 1387,
+        "local_time": "18:50",
+        "source": "https://www.cubadebate.cu/noticias/2026/12/27/une-preve-deficit-de-1400-mw-durante-pico-nocturno/"
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "forecast": {
+        "unserved_mw": 1555,
+        "demand_mw": 2750,
+        "available_mw": 1225,
+        "stated_deficit_mw": 1525,
+        "source": "https://www.cibercuba.com/apagones/sen/partes/2026/12/28/"
+      },
+      "yesterday": {
+        "unserved_mw": 1407,
+        "local_time": "18:30",
+        "source": "https://www.cibercuba.com/apagones/sen/partes/2026/12/28/"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "forecast": {
+        "unserved_mw": 1335,
+        "demand_mw": 2650,
+        "available_mw": 1345,
+        "stated_deficit_mw": 1305,
+        "source": "https://www.cibercuba.com/apagones/sen/partes/2026/12/29/"
+      },
+      "yesterday": {
+        "unserved_mw": 1349,
+        "local_time": "18:40",
+        "source": "https://www.cibercuba.com/apagones/sen/partes/2026/12/29/"
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "forecast": {
+        "unserved_mw": 1470,
+        "demand_mw": 2750,
+        "available_mw": 1310,
+        "stated_deficit_mw": 1440,
+        "source": "https://t.me/elecholguin/39439"
+      },
+      "yesterday": {
+        "unserved_mw": 1532,
+        "local_time": "18:50",
+        "source": "https://t.me/elecholguin/39439"
+      }
+    }
+  ],
+  "windows": [
+    {
+      "label": "December before the strike",
+      "first": "2026-12-01",
+      "last": "2026-12-27"
+    },
+    {
+      "label": "Week immediately before the strike",
+      "first": "2026-12-21",
+      "last": "2026-12-27"
+    },
+    {
+      "label": "Last completed days including the strike",
+      "first": "2026-12-28",
+      "last": "2026-12-29"
+    },
+    {
+      "label": "From the strike through the snapshot date",
+      "first": "2026-12-28",
+      "last": "2026-12-30"
+    }
+  ]
+}

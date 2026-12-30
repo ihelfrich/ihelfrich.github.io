@@ -1,0 +1,193 @@
+const svgNamespace = "http://www.w3.org/2000/svg";
+const number = new Intl.NumberFormat("en-US");
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const labels = { preliminary: "Preliminary", final: "Final", amended_final: "Amended final" };
+const formatDay = (value) => day.format(new Date(value + "T00:00:00Z"));
+const resource = "/data/cuba-evidence/";
+const cache = new Map();
+
+async function load(name) {
+  if (!cache.has(name)) {
+    cache.set(name, fetch(resource + name).then((response) => {
+      if (!response.ok) throw new Error(`Data returned ${response.status}`);
+      return response.json();
+    }).catch((error) => {
+      cache.delete(name);
+      throw error;
+    }));
+  }
+  return cache.get(name);
+}
+
+function el(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function svg(tag, attrs, text) {
+  const element = document.createElementNS(svgNamespace, tag);
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  if (text) element.textContent = text;
+  return element;
+}
+
+function appendLink(parent, text, href) {
+  const link = el("a", text);
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener";
+  parent.append(link);
+}
+
+function gridChart(rows, width, detail) {
+  const height = 238;
+  const left = 46;
+  const right = width - 19;
+  const top = 15;
+  const bottom = height - 30;
+  const max = 2250;
+  const x = (index) => left + (right - left) * index / Math.max(1, rows.length - 1);
+  const y = (mw) => bottom - (bottom - top) * mw / max;
+  const graphic = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "group",
+    "aria-label": "Reported and forecast peak electricity shortfall in Cuba. Select a date for the figures and source." });
+  for (const level of [0, 500, 1000, 1500, 2000]) {
+    graphic.append(svg("line", { x1: left, y1: y(level), x2: right, y2: y(level), class: "ce-axis-rule" }),
+      svg("text", { x: left - 7, y: y(level) + 4, "text-anchor": "end" }, number.format(level)));
+  }
+  const dateTicks = new Set([0, Math.round((rows.length - 1) / 2), rows.length - 1]);
+  for (const index of dateTicks) {
+    graphic.append(svg("text", { x: x(index), y: height - 7, "text-anchor": index === 0 ? "start" :
+      (index === rows.length - 1 ? "end" : "middle") }, formatDay(rows[index].date)));
+  }
+  const strike = rows.findIndex((row) => row.date === "2026-12-28");
+  if (strike >= 0) graphic.append(svg("line", {
+    x1: x(strike), x2: x(strike), y1: top, y2: bottom, class: "ce-strike-rule",
+  }));
+
+  function series(field, measurement) {
+    let path = "";
+    let before = false;
+    for (const [index, row] of rows.entries()) {
+      const value = row[field]?.[measurement];
+      if (value == null) { before = false; continue; }
+      path += `${before ? "L" : "M"}${x(index)},${y(value)} `;
+      before = true;
+    }
+    graphic.append(svg("path", { d: path, class: `ce-chart-${field}` }));
+  }
+  series("forecast", "unserved_mw");
+  series("observed", "unserved_mw");
+  const positions = [];
+  function describe(index) {
+    for (const [i, marker] of positions.entries()) marker.setAttribute("aria-pressed", String(i === index));
+    const row = rows[index];
+    const obs = row.observed;
+    const fc = row.forecast;
+    detail.replaceChildren(el("strong", formatDay(row.date)));
+    const values = [];
+    if (obs) values.push(`${number.format(obs.unserved_mw)} MW reported${obs.local_time ? " at " + obs.local_time + " local time" : ""}`);
+    if (fc) values.push(`${number.format(fc.unserved_mw)} MW forecast`);
+    detail.append(document.createTextNode(values.length ? " · " + values.join(" · ") + " " : " · No public figure in this extract."));
+    if (obs) appendLink(detail, "Observed notice", obs.source);
+    if (obs && fc) detail.append(document.createTextNode(" · "));
+    if (fc) appendLink(detail, "Forecast notice", fc.source);
+  }
+  for (const [index, row] of rows.entries()) {
+    const value = row.observed?.unserved_mw ?? row.forecast?.unserved_mw;
+    if (value == null) { positions.push(svg("g", {})); continue; }
+    const marker = svg("g", { role: "button", tabindex: "0", "aria-label": formatDay(row.date), class: "ce-chart-hit" });
+    marker.append(svg("circle", { cx: x(index), cy: y(value), r: 9, class: "ce-chart-halo" }),
+      svg("circle", { cx: x(index), cy: y(value), r: 3.1, class: row.observed ? "ce-point-observed" : "ce-point-forecast" }));
+    marker.addEventListener("click", () => describe(index));
+    marker.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); describe(index); }
+    });
+    marker.addEventListener("focus", () => describe(index));
+    positions.push(marker);
+    graphic.append(marker);
+  }
+  describe(strike >= 0 ? strike : rows.length - 1);
+  return graphic;
+}
+
+function renderGrid(result, through, container) {
+  // Blood resolves the previous day's outcome against the following notice.
+  const rows = result.daily.filter((row) => row.date <= through).map((row) => ({
+    ...row, observed: row.observed_notice_date && row.observed_notice_date <= through ? row.observed : null,
+  }));
+  container.append(el("h3", "Cuba’s evening electricity shortfall"));
+  container.append(el("p", "Observed and forecast loss of service in megawatts. The dashed vertical line marks December 28. The series is descriptive and includes the weeks before the strike."));
+  if (!rows.length) {
+    container.append(el("p", "No grid notices were available by this date."));
+    return;
+  }
+  const legend = el("p", null, "ce-chart-legend");
+  legend.append(el("span", "Reported", "ce-legend-observed"), el("span", "Forecast", "ce-legend-forecast"));
+  const detail = el("p", null, "ce-chart-detail");
+  detail.setAttribute("aria-live", "polite");
+  container.append(legend, gridChart(rows, Math.max(315, Math.round(container.clientWidth)), detail), detail);
+  const table = el("details", null, "ce-chart-table");
+  table.append(el("summary", "View the daily figures"));
+  const data = el("table");
+  const header = el("thead");
+  const head = el("tr");
+  for (const column of ["Operating day", "Observed MW", "Forecast MW", "Source"]) {
+    const th = el("th", column);
+    th.scope = "col";
+    head.append(th);
+  }
+  header.append(head);
+  const body = el("tbody");
+  for (const row of rows) {
+    const item = el("tr");
+    item.append(el("td", formatDay(row.date)), el("td", row.observed ? number.format(row.observed.unserved_mw) : "—"),
+      el("td", row.forecast ? number.format(row.forecast.unserved_mw) : "—"));
+    const sourceCell = el("td");
+    if (row.observed) appendLink(sourceCell, "Observed", row.observed.source);
+    if (row.observed && row.forecast) sourceCell.append(document.createTextNode(" · "));
+    if (row.forecast) appendLink(sourceCell, "Forecast", row.forecast.source);
+    item.append(sourceCell);
+    body.append(item);
+  }
+  data.append(header, body);
+  table.append(data);
+  container.append(table);
+}
+
+function renderTariffs(result, through, ledger, container) {
+  container.append(el("h3", "Korea Aluminium’s published antidumping rates"));
+  container.append(el("p", "Commerce reviewed two different groups of entries. The later China-wide classification is preliminary. These figures are rates in the notices and do not measure an importer’s payment."));
+  const grid = el("div", null, "ce-tariff-notices");
+  for (const period of result.periods) {
+    const region = el("section");
+    region.append(el("h4", `${formatDay(period.start)}, ${period.start.slice(0, 4)} to ${formatDay(period.end)}, ${period.end.slice(0, 4)}`));
+    for (const notice of period.notices.filter(({ publication }) => publication <= through)) {
+      const item = el("div", null, "ce-rate");
+      const label = el("p");
+      label.append(el("strong", (notice.rate_bps / 100).toFixed(2) + "%"), document.createTextNode(` ${labels[notice.stage]}`));
+      const meter = el("meter");
+      meter.min = 0;
+      meter.max = 120;
+      meter.value = notice.rate_bps / 100;
+      meter.setAttribute("aria-label", labels[notice.stage] + " rate in percent");
+      const receipt = el("p", `${formatDay(notice.publication)}, ${notice.publication.slice(0, 4)} · ${notice.designation} · `, "ce-note");
+      appendLink(receipt, "Commerce notice", ledger.sourceById.get(notice.source).url);
+      item.append(label, meter, receipt);
+      region.append(item);
+    }
+    if (region.children.length === 1) region.append(el("p", "No notice had been published."));
+    grid.append(region);
+  }
+  container.append(grid);
+}
+
+export async function renderQuantitative(caseId, through, ledger, container) {
+  const cuba = caseId === "cuba";
+  const result = await load(cuba ? "cuba-grid-daily.json" : "korea-aluminium-review.json");
+  if (!container.isConnected) return;
+  container.replaceChildren();
+  if (cuba) renderGrid(result, through, container);
+  else renderTariffs(result, through, ledger, container);
+}
