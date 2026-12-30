@@ -75,6 +75,37 @@ test("A dated source and its qualifications are visible, and graph controls move
   }
 });
 
+test("The phone map expands and returns to the current evidence selection", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const map = page.locator("[data-ce-svg]");
+    const initial = await map.boundingBox();
+    await page.getByRole("button", { name: "Expand view" }).tap();
+    const dialog = page.getByRole("dialog", { name: "Relationships in 3D" });
+    assert.equal(await dialog.isVisible(), true);
+    assert.ok((await map.boundingBox()).width > initial.width);
+    const distance = Number(await map.getAttribute("data-distance"));
+    await dialog.getByRole("button", { name: "Zoom in" }).tap();
+    assert.ok(Number(await map.getAttribute("data-distance")) < distance);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await page.locator("[data-ce-expand]:focus").waitFor();
+    await page.getByRole("button", { name: "Expand view" }).tap();
+    await dialog.getByRole("button", { name: "Read selection" }).tap();
+    await dialog.waitFor({ state: "hidden" });
+    await page.locator("#ce-detail-title:focus").waitFor();
+    assert.match(await page.locator(".ce-inspector").innerText(), /Board nominee right/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A directed two-step path survives a reload and retains both sources", async () => {
   const { context, page } = await open();
   try {

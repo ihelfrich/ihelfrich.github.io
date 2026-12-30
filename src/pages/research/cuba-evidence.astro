@@ -11,62 +11,70 @@ const title = "Who could profit from U.S. pressure on Cuba?";
     <section class="ce-field" aria-label="Explore the evidence">
       <header class="ce-intro">
         <h1>{title}</h1>
-        <p>Gillon Capital secured a conditional right to a board nominee if Treasury authorized a restart of Cuba’s Moa mine. Whether private interests entered the decision to strike Cuba remains open.</p>
-        <p class="ce-scope" data-ce-scope></p>
-        <nav aria-label="Research files">
-          <a href={files + "research.pdf"}>Read the report</a>
-          <a href={files + "ledger.json"} download>Download the ledger</a>
-        </nav>
+        <div class="ce-intro-copy">
+          <p>Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
+          <nav aria-label="Research files">
+            <a href={files + "research.pdf"}>Read the report</a>
+            <a href={files + "ledger.json"} download>Download the ledger</a>
+          </nav>
+        </div>
       </header>
 
-      <section class="ce-map" aria-labelledby="ce-map-title" data-ce-interactive hidden>
-        <div class="ce-map-head">
-          <div>
-            <h2 id="ce-map-title">Relationships in 3D</h2>
-            <p data-ce-map-caption></p>
+      <div class="ce-map-slot" data-ce-map-slot data-ce-interactive hidden>
+        <section class="ce-map" aria-labelledby="ce-map-title">
+          <div class="ce-map-head">
+            <div>
+              <h2 id="ce-map-title">Relationships in 3D</h2>
+              <p data-ce-map-caption></p>
+            </div>
+            <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
           </div>
-          <div class="ce-map-actions" aria-label="Graph controls">
-            <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
-            <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
-            <button type="button" data-ce-fit>Reset view</button>
-            <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
+          <div class="ce-scene" data-ce-scene>
+            <svg data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
+            <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to orbit</span><span>Pinch to zoom</span></span>
+            <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
-        </div>
-        <div class="ce-scene" data-ce-scene>
-          <svg data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
-          <span class="ce-orbit-hint" aria-hidden="true">Drag to orbit</span>
-          <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
-        </div>
-        <div class="ce-focus-strip">
-          <div class="ce-focus-key">
-            <p data-ce-focus></p>
-            <p data-ce-focus-context></p>
+          <div class="ce-focus-strip">
+            <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
+              <p data-ce-focus></p>
+              <p data-ce-focus-context></p>
+            </div>
+            <button type="button" data-ce-inspect>Read selection</button>
           </div>
-          <button type="button" data-ce-inspect>Read selection</button>
-        </div>
-        <div class="ce-map-key">
-          <div class="ce-legend" aria-label="Relationship status">
-            <span data-ce-status="documented">Documented</span>
-            <span data-ce-status="reported">Reported</span>
-            <span data-ce-status="conditional">Conditional</span>
-            <span data-ce-status="historical">Historical</span>
+          <div class="ce-map-key">
+            <div class="ce-legend" aria-label="Relationship status">
+              <span data-ce-status="documented">Documented</span>
+              <span data-ce-status="reported">Reported</span>
+              <span data-ce-status="conditional">Conditional</span>
+              <span data-ce-status="historical">Historical</span>
+            </div>
+            <div class="ce-map-actions" aria-label="Graph controls">
+              <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
+              <button type="button" data-ce-fit>Reset view</button>
+              <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
+            </div>
           </div>
-          <label>Go to entity <select data-ce-entity aria-label="Go to entity"></select></label>
-        </div>
-        <details class="ce-trace" data-ce-trace>
-          <summary>Trace a path from the selected entity</summary>
-          <form data-ce-route aria-label="Trace a relationship path">
-            <label>Destination <select name="destination" aria-label="Path destination"></select></label>
-            <label class="ce-direction"><input type="checkbox" name="directed" /> Follow arrow direction</label>
-            <button type="submit">Trace path</button>
-          </form>
-        </details>
-      </section>
+          <div class="ce-map-navigation">
+            <label>Go to entity <select data-ce-entity aria-label="Go to entity"></select></label>
+            <details class="ce-trace" data-ce-trace>
+              <summary>Trace a path from the selected entity</summary>
+              <form data-ce-route aria-label="Trace a relationship path">
+                <label>Destination <select name="destination" aria-label="Path destination"></select></label>
+                <label class="ce-direction"><input type="checkbox" name="directed" /> Follow arrow direction</label>
+                <button type="submit">Trace path</button>
+              </form>
+            </details>
+          </div>
+        </section>
+      </div>
 
       <div class="ce-controls" data-ce-interactive hidden>
+        <h2>Search the records</h2>
+        <p class="ce-scope" data-ce-scope></p>
         <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
           <label class="ce-search">Search evidence
-            <input type="search" name="q" placeholder="Company, person, payment, or document" autocomplete="off" />
+            <input type="search" name="q" placeholder="Company, person, or document" autocomplete="off" />
           </label>
           <label>Case
             <select name="case" aria-label="Case"></select>
@@ -96,6 +104,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
       <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
       <noscript><p class="ce-field-loading">The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-loading]{display:none}</style></noscript>
     </section>
+    <dialog class="ce-expanded" aria-labelledby="ce-map-title" data-ce-expanded></dialog>
 
     <section class="ce-workspace" aria-label="Evidence and open questions" data-ce-interactive hidden>
       <section class="ce-inspector" aria-labelledby="ce-detail-title">
@@ -131,10 +140,10 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <h2 id="ce-data-title">Work with the data</h2>
         <p>The ledger links observations to dated sources, relationships and the records a claim would still require. For a historical view, “Known by” requires both the event and the source publication to fall on or before the selected date.</p>
         <details class="ce-method">
-          <summary>Reading the field</summary>
-          <p>Drag the background to rotate and pinch to zoom. The rings guide placement by distance in links from the selected entity. Each arrow preserves the direction recorded in the source. The position of a point carries no evidentiary weight.</p>
-          <p>Follow the gold line to read the selected connection. The surrounding lines use blue-green for documented, lavender for reported and coral for conditional relationships. The stroke pattern carries the same distinction at small sizes. Labels make room for the selected entities as you turn the graph.</p>
-          <p>The design draws on <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8965574/">Wolfe’s work on visual search</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments on color in visualization</a>, and <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian’s review of neuroaesthetics</a>.</p>
+          <summary>How to read the map</summary>
+          <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. Arrows follow the direction recorded in the source. The rings give a sense of depth. A node’s position and size carry no evidentiary weight.</p>
+          <p>The line turns gold when you select it and keeps its stroke pattern. Solid blue-green lines are documented, dotted lavender lines are reported, dashed peach lines are conditional, and dash-dot slate lines are historical.</p>
+          <p>The graph dims distant links and gives selected labels room so the connection you are reading stays easy to track. This follows <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney’s work on visual attention</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments on color and mark size</a>. Connecting perception with the meaning of each link draws on <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian’s review of neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>

@@ -747,3 +747,43 @@
   --topic-teaching: var(--p-pink-vivid);
   --topic-profile: var(--p-graphite-45);
 }
+
+/* Cuba evidence map and register. */
+:root {
+  --cuba-background: #f0edf6;
+  --cuba-ink: #241c36;
+  --cuba-muted: #58516c;
+  --cuba-action: #57419c;
+  --cuba-link: #473284;
+  --cuba-paper: #faf8fc;
+  --cuba-graph: #19152f;
+  --cuba-graph-text: #f5f0fc;
+  --cuba-graph-muted: #c7bbdc;
+  --cuba-rule: #c8bfd8;
+  --cuba-selection: #ffe28c;
+  --cuba-documented: #9ce9da;
+  --cuba-reported: #d0b9ff;
+  --cuba-conditional: #ffbda6;
+  --cuba-historical: #afbedc;
+  --cuba-search-rule: #5d478c;
+  --cuba-active-text: #3e2b69;
+  --cuba-active-fill: #e8e0f5;
+  --cuba-active-line: #6a51a6;
+  --cuba-graph-control: #2c2546;
+  --cuba-graph-rule: #6c5d86;
+  --cuba-frame: #382753;
+  --cuba-graph-light: #392b5e;
+  --cuba-graph-mid: #282043;
+  --cuba-guide: #a99bc8;
+  --cuba-node-outline: #dcd3f0;
+  --cuba-backdrop: #171026d9;
+  --cuba-source-pane: #ebe4f4;
+  --cuba-selection-pane: #302443;
+  --cuba-selection-ink: #281e18;
+  --cuba-selection-hover: #fff0b9;
+  --cuba-node-highlight: #f4ebff;
+  --cuba-node-mid: #a999c2;
+  --cuba-node-shadow: #5e4f7c;
+  --cuba-selected-highlight: #fff5cc;
+  --cuba-selected-shadow: #d59a49;
+}

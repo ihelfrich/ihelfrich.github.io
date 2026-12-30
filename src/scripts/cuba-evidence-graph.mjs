@@ -35,8 +35,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const positions = new Map();
   let activeDrag = null;
   let ignoreClickUntil = 0;
-  let width = 600;
-  let height = 400;
+  let width = 0;
+  let height = 0;
   let spacing = 78;
   let layoutKey = "";
   let nodes = [];
@@ -67,7 +67,17 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   orbit.update();
 
   const defs = root.append("defs");
-  for (const status of Object.keys(stateNames)) {
+  for (const [key, colors] of [
+    ["neutral", ["var(--cuba-node-highlight)", "var(--cuba-node-mid)", "var(--cuba-node-shadow)"]],
+    ["selected", ["var(--cuba-selected-highlight)", "var(--cuba-selection)", "var(--cuba-selected-shadow)"]],
+  ]) {
+    defs.append("radialGradient").attr("id", `ce-node-${key}`)
+      .attr("cx", "38%").attr("cy", "32%").attr("r", "67%")
+      .selectAll("stop").data(colors).join("stop")
+      .attr("offset", (_, index) => ["0%", "58%", "100%"][index])
+      .style("stop-color", (color) => color);
+  }
+  for (const status of [...Object.keys(stateNames), "selected"]) {
     defs.append("marker").attr("id", `ce-arrow-${status}`)
       .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
       .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
@@ -111,21 +121,22 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       node.depth = bounds.subVectors(node.position, camera.position).dot(cameraDirection);
       const ratio = targetDistance / Math.max(55, node.depth);
       node.screenRadius = node.radius * Math.max(0.53, Math.min(1.6, ratio));
-      node.screenOpacity = Math.max(0.42, Math.min(1, 0.72 + (ratio - 1) * 0.68));
+      node.screenOpacity = Math.max(0.66, Math.min(1, 0.87 + (ratio - 1) * 0.72));
     }
 
     rings.selectAll("path").attr("d", ringPath);
     edgeMarks.selectAll("path").attr("d", arc);
-    edgeMarks.attr("opacity", (edge) => 0.5 + 0.5 * Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
+    edgeMarks.attr("opacity", (edge) => Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
     nodeMarks.attr("transform", (node) => `translate(${node.screenX},${node.screenY})`)
-      .attr("opacity", (node) => node.id === selection ? 1 : node.screenOpacity)
+      .attr("opacity", (node) => node.id === selection || node.id === otherEndpoint ? 1 : node.screenOpacity)
       .attr("data-depth", (node) => node.depth.toFixed(2));
     nodeMarks.select(".ce-node-dot").attr("r", (node) => node.screenRadius);
     nodeMarks.select(".ce-node-halo").attr("r", (node) => node.screenRadius + 7);
-    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(12, node.screenRadius + 4));
+    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(13, node.screenRadius + 5));
 
     const labels = [];
     const priority = (node) => node.id === selection ? 2 : Number(node.id === otherEndpoint);
+    const labelBudget = width < 500 ? 7 : 13;
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
       const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
@@ -141,7 +152,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         !nodes.some((other) => other !== node && Math.abs(other.screenY - y) < other.screenRadius + 5 &&
           left < other.screenX + other.screenRadius + 3 && right > other.screenX - other.screenRadius - 3);
       const placement = placements.find(clear) ?? (priority(node) ? placements.find(clearOfLabels) : undefined);
-      node.labelVisible = Boolean(placement && (priority(node) || node.hops === 1 || node.degree >= 4));
+      node.labelVisible = Boolean(placement && (priority(node) ||
+        (labels.length < labelBudget && (node.hops === 1 || node.degree >= 4))));
       node.labelPlacement = placement ?? placements[0];
       if (node.labelVisible) labels.push(placement);
     }
@@ -164,7 +176,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = reset ? homeAngle : camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    placeCamera(size / Math.sin(Math.min(halfX, halfY)) * 1.03, direction);
+    placeCamera(size / Math.sin(Math.min(halfX, halfY)), direction);
   }
 
   function zoom(factor) {
@@ -189,8 +201,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
 
   function resize() {
-    width = Math.max(200, svg.clientWidth);
-    height = Math.max(200, svg.clientHeight);
+    const nextWidth = Math.max(200, svg.clientWidth);
+    const nextHeight = Math.max(200, svg.clientHeight);
+    if (nextWidth === width && nextHeight === height) return;
+    width = nextWidth;
+    height = nextHeight;
     root.attr("viewBox", `0 0 ${width} ${height}`);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -316,8 +331,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         group.append("title");
         return group;
       });
-      edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ state }) => `url(#ce-arrow-${state})`)
-        .attr("data-state", ({ state }) => state);
+      edgeMarks.select(".ce-edge-visible").attr("data-state", ({ state }) => state);
       edgeMarks.select(".ce-edge-hit").on("pointerdown", (event) => event.stopPropagation())
         .on("click", (event, link) => {
           event.stopPropagation();
@@ -369,7 +383,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("aria-pressed", ({ id }) => String(id === selectedEntity));
     edgeMarks.classed("is-selected", ({ id }) => id === selectedEdge)
       .classed("is-path", ({ id }) => pathIds.has(id));
-    edgeMarks.order().filter(({ id }) => id === selectedEdge).raise();
+    edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ id, state }) =>
+      `url(#ce-arrow-${id === selectedEdge || pathIds.has(id) ? "selected" : state})`);
+    edgeMarks.order().filter(({ id }) => id === selectedEdge || pathIds.has(id)).raise();
     nodeMarks.order().filter(({ id }) => id === otherEndpoint).raise();
     nodeMarks.filter(({ id }) => id === selectedEntity).raise();
     draw();
@@ -384,7 +400,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   reduced.addEventListener("change", ({ matches }) => setMotion(matches));
   return {
-    update, zoom, setMotion, fit: () => frameView(true),
+    update, zoom, resize, setMotion, fit: () => frameView(true),
     onMotion: (callback) => {
       motionListener = callback;
       motionListener(paused);

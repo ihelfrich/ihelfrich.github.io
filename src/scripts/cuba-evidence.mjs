@@ -83,6 +83,10 @@ function initialize(root, raw) {
   const form = root.querySelector("[data-ce-filters]");
   const controls = form.elements;
   const graphCaption = root.querySelector("[data-ce-map-caption]");
+  const mapSlot = root.querySelector("[data-ce-map-slot]");
+  const map = mapSlot.querySelector(".ce-map");
+  const expanded = root.querySelector("[data-ce-expanded]");
+  const expand = map.querySelector("[data-ce-expand]");
   const currentFocus = root.querySelector("[data-ce-focus]");
   const currentContext = root.querySelector("[data-ce-focus-context]");
   const inspectorLink = root.querySelector("[data-ce-inspect]");
@@ -111,6 +115,7 @@ function initialize(root, raw) {
   let paused;
   let graph;
   let route = [];
+  let inspectAfterClose = false;
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -164,6 +169,11 @@ function initialize(root, raw) {
   }
 
   function focusDetail() {
+    if (expanded.open) {
+      inspectAfterClose = true;
+      expanded.close();
+      return;
+    }
     detailTitle.tabIndex = -1;
     detailTitle.focus({ preventScroll: true });
     root.querySelector(".ce-inspector").scrollIntoView({ block: "nearest" });
@@ -400,6 +410,28 @@ function initialize(root, raw) {
     state.item = "path";
     render();
     focusDetail();
+  });
+  expanded.addEventListener("close", () => {
+    mapSlot.append(map);
+    graph.resize();
+    expand.textContent = "Expand view";
+    if (inspectAfterClose) {
+      inspectAfterClose = false;
+      focusDetail();
+    } else {
+      expand.focus({ preventScroll: true });
+    }
+  });
+  expand.addEventListener("click", () => {
+    if (expanded.open) {
+      expanded.close();
+      return;
+    }
+    expanded.append(map);
+    expand.textContent = "Close view";
+    expanded.showModal();
+    graph.resize();
+    expand.focus({ preventScroll: true });
   });
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", () => {
