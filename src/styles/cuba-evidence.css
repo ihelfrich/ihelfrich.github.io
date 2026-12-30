@@ -185,7 +185,7 @@
 .ce-edge-visible {
   fill: none;
   stroke-width: 1.28;
-  opacity: 0.76;
+  opacity: 0.65;
   vector-effect: non-scaling-stroke;
 }
 .ce-edge-visible[data-state="documented"], .ce-arrow[data-state="documented"] { color: var(--ce-documented); }
@@ -197,8 +197,11 @@
 .ce-edge-visible[data-state="reported"] { stroke-dasharray: 2 3; }
 .ce-edge-visible[data-state="conditional"] { stroke-dasharray: 7 3; }
 .ce-edge-visible[data-state="historical"] { stroke-dasharray: 1 5; opacity: 0.53; }
+.ce-edge-underlay { fill: none; stroke: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ce-edge-group.is-selected .ce-edge-underlay { stroke: var(--ce-plot); stroke-width: 6; }
 .ce-edge-group:hover .ce-edge-visible,
 .ce-edge-group.is-selected .ce-edge-visible { opacity: 1; stroke: var(--ce-selected); stroke-width: 2.6; }
+.ce-edge-group.is-selected, .ce-edge-group.is-path { opacity: 1; }
 .ce-edge-hit { fill: none; stroke: transparent; stroke-width: 13; cursor: pointer; }
 .ce-node { cursor: pointer; touch-action: none; }
 .ce-node-target { fill: transparent; }
@@ -230,18 +233,20 @@
   fill: var(--ce-selected);
   stroke: var(--ce-selected);
 }
+.ce-node.is-endpoint { opacity: 1; }
+.ce-node.is-endpoint .ce-node-dot { stroke: var(--ce-selected); }
 .ce-node text {
   pointer-events: none;
   font: 600 12px/1 var(--font-sans);
   fill: var(--ce-plot-text);
   paint-order: stroke;
   stroke: var(--ce-plot);
-  stroke-width: 3px;
+  stroke-width: 3.5px;
   stroke-linejoin: round;
 }
 .ce-node .ce-secondary-label { opacity: 0; }
 .ce-node:hover .ce-secondary-label, .ce-node:focus-visible .ce-secondary-label, .ce-node.is-selected .ce-secondary-label { opacity: 1; }
-.ce-node.is-selected text { fill: var(--ce-selected); }
+.ce-node.is-selected text, .ce-node.is-endpoint text { fill: var(--ce-selected); }
 .ce-map-key {
   display: flex;
   align-items: end;
@@ -465,3 +470,17 @@
 .has-ce-path .ce-edge-group:not(.is-path, .is-selected) .ce-edge-visible { opacity: 0.36; }
 .has-ce-path .ce-node.is-on-path .ce-node-dot { stroke: var(--ce-selected); }
 .has-ce-path .ce-node:not(.is-on-path, .is-selected) .ce-node-dot { stroke: var(--ce-historical); }
+
+.ce-market-benchmark { border-block-start: 1px solid var(--ce-line); margin-block: 1.7rem 0.6rem; padding-block-start: 1rem; }
+.ce-market-benchmark > p, .ce-market-fits p { margin-block: 0.45rem 0.8rem; }
+.ce-market-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.5rem; }
+.ce-market-controls:empty { display: none; }
+.ce-market-bars, .ce-market-fits { list-style: none; padding: 0; }
+.ce-market-bars li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr) 5.25rem; align-items: center; gap: 0.45rem; min-block-size: 1.85rem; font: 0.82rem var(--font-sans); }
+.ce-market-bars strong { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ce-market-track { position: relative; align-self: stretch; border-block-end: 1px solid var(--ce-line); }
+.ce-market-track::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: var(--ce-zero); border-inline-start: 1px solid var(--ink-muted); }
+.ce-market-track > span { position: absolute; inset-inline-start: var(--ce-start); inline-size: var(--ce-span); inset-block: 32%; background: var(--accent); }
+.ce-market-track > .ce-market-negative { background: var(--ink-muted); }
+.ce-market-subject .ce-market-track > span { background: var(--ce-selected); border: 1px solid var(--ink-muted); }
+.ce-market-fits li { padding-block: 0.25rem; }

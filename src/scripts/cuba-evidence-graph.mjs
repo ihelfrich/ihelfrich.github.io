@@ -41,11 +41,13 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   let layoutKey = "";
   let nodes = [];
   let links = [];
+  let springs = [];
   let paused = reduced.matches;
   let frame = 0;
   let remaining = 0;
   let motionListener = null;
   let selection = "";
+  let otherEndpoint = "";
   let ringPaths = [];
   camera.position.copy(homeAngle).multiplyScalar(470);
   camera.lookAt(0, 0, 0);
@@ -123,22 +125,28 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(12, node.screenRadius + 4));
 
     const labels = [];
-    const candidates = [...nodes].sort((a, b) =>
-      Number(b.id === selection) - Number(a.id === selection) || a.hops - b.hops || b.degree - a.degree);
+    const priority = (node) => node.id === selection ? 2 : Number(node.id === otherEndpoint);
+    const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
-      const leftward = node.screenX > width * 0.62;
-      const start = node.screenX + (node.screenRadius + 6) * (leftward ? -1 : 1);
-      const measure = 6.55 * node.label.length;
-      const left = leftward ? start - measure : start;
-      const right = left + measure;
-      const free = !labels.some((other) =>
-        Math.abs(other.y - node.screenY) < 16 && left < other.right + 8 && right > other.left - 8);
-      node.labelVisible = node.id === selection || (free && (node.hops === 1 || node.degree >= 4));
-      node.labelLeftward = leftward;
-      if (node.labelVisible) labels.push({ y: node.screenY, left, right });
+      const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
+      const placements = [preferredSide, -preferredSide].map((side) => {
+        const offset = side * (node.screenRadius + 7);
+        const left = node.screenX + offset - (side < 0 ? node.labelWidth : 0);
+        return { side, offset, left, right: left + node.labelWidth, y: node.screenY };
+      });
+      const inBounds = ({ left, right, y }) => left >= 5 && right <= width - 5 && y >= 10 && y <= height - 9;
+      const clearOfLabels = ({ left, right, y }) => inBounds({ left, right, y }) &&
+        !labels.some((other) => Math.abs(other.y - y) < 17 && left < other.right + 7 && right > other.left - 7);
+      const clear = ({ left, right, y }) => clearOfLabels({ left, right, y }) &&
+        !nodes.some((other) => other !== node && Math.abs(other.screenY - y) < other.screenRadius + 5 &&
+          left < other.screenX + other.screenRadius + 3 && right > other.screenX - other.screenRadius - 3);
+      const placement = placements.find(clear) ?? (priority(node) ? placements.find(clearOfLabels) : undefined);
+      node.labelVisible = Boolean(placement && (priority(node) || node.hops === 1 || node.degree >= 4));
+      node.labelPlacement = placement ?? placements[0];
+      if (node.labelVisible) labels.push(placement);
     }
-    nodeMarks.select("text").attr("text-anchor", (node) => node.labelLeftward ? "end" : "start")
-      .attr("x", (node) => (node.screenRadius + 6) * (node.labelLeftward ? -1 : 1))
+    nodeMarks.select("text").attr("text-anchor", (node) => node.labelPlacement.side < 0 ? "end" : "start")
+      .attr("x", (node) => node.labelPlacement.offset)
       .classed("ce-secondary-label", (node) => !node.labelVisible);
   }
 
@@ -167,7 +175,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   function animate() {
     frame = 0;
     if (!paused && remaining > 0 && nodes.length) {
-      settleEvidenceSpace(nodes, links, spacing, 2);
+      settleEvidenceSpace(nodes, springs, spacing, 2);
       remaining -= 1;
       draw();
       frame = requestAnimationFrame(animate);
@@ -268,10 +276,16 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       layoutKey = key;
       for (const node of nodes) positions.set(node.id, node.position.clone());
       const byId = new Map();
+      const shellSizes = new Map();
+      const shellIndices = new Map();
+      for (const { hops } of graph.nodes) shellSizes.set(hops, (shellSizes.get(hops) ?? 0) + 1);
       nodes = graph.nodes.map((node, index) => {
         const prior = positions.get(node.id);
+        const shellIndex = shellIndices.get(node.hops) ?? 0;
+        shellIndices.set(node.hops, shellIndex + 1);
         const position = node.hops === 0 ? new Vector3()
-          : prior && prior.length() > 1 ? prior.clone() : seedEvidencePosition(index, graph.nodes.length, node.hops, spacing);
+          : prior && prior.length() > 1 ? prior.clone()
+          : seedEvidencePosition(shellIndex, shellSizes.get(node.hops), node.hops, spacing);
         const next = { ...node, position, index, velocity: new Vector3(),
           radius: node.hops === 0 ? 9.5 : 5.4 + Math.min(3, node.degree / 5) };
         byId.set(node.id, next);
@@ -288,6 +302,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         ...edge, source: byId.get(edge.from), target: byId.get(edge.to),
         bend: (index - (group.length - 1) / 2) * 20 * (edge.from < edge.to ? 1 : -1),
       })));
+      springs = [...grouped.values()].map(([{ from, to }]) => ({ source: byId.get(from), target: byId.get(to) }));
       const levels = Math.min(3, Math.max(0, ...nodes.map(({ hops }) => hops)));
       ringPaths = Array.from({ length: levels }, (_, i) => ({ radius: spacing * (i + 1), axis: "ground" }));
       if (levels) ringPaths.push({ radius: spacing, axis: "upright" });
@@ -295,6 +310,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
       edgeMarks = edgeLayer.selectAll(".ce-edge-group").data(links, ({ id }) => id).join((enter) => {
         const group = enter.append("g").attr("class", "ce-edge-group");
+        group.append("path").attr("class", "ce-edge-underlay");
         group.append("path").attr("class", "ce-edge-visible");
         group.append("path").attr("class", "ce-edge-hit");
         group.append("title");
@@ -318,7 +334,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         group.append("title");
         return group;
       }).attr("data-entity", ({ id }) => id).attr("aria-label", ({ label }) => label);
-      nodeMarks.select("text").text(({ label }) => label).attr("y", 4);
+      nodeMarks.select("text").text(({ label }) => label).attr("y", 4).each(function (node) {
+        node.labelWidth = this.getComputedTextLength() || node.label.length * 6;
+      });
       nodeMarks.select("title").text(({ label }) => label);
       nodeMarks.on("pointerdown", startNodeDrag)
         .on("click", (event, node) => {
@@ -331,7 +349,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
             selectEntity(node.id);
           }
         });
-      settleEvidenceSpace(nodes, links, spacing, paused ? 115 : 58);
+      settleEvidenceSpace(nodes, springs, spacing, paused ? 115 : 58);
       frameView();
       wake(38);
     }
@@ -342,12 +360,18 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         onPath.add(link.to);
       }
     }
+    const focusLink = links.find(({ id, from, to }) => id === selectedEdge && (from === selection || to === selection));
+    otherEndpoint = focusLink ? (focusLink.from === selection ? focusLink.to : focusLink.from) : "";
     root.classed("has-ce-path", onPath.size > 0);
     nodeMarks.classed("is-selected", ({ id }) => id === selectedEntity)
+      .classed("is-endpoint", ({ id }) => id === otherEndpoint)
       .classed("is-on-path", ({ id }) => onPath.has(id))
       .attr("aria-pressed", ({ id }) => String(id === selectedEntity));
     edgeMarks.classed("is-selected", ({ id }) => id === selectedEdge)
       .classed("is-path", ({ id }) => pathIds.has(id));
+    edgeMarks.order().filter(({ id }) => id === selectedEdge).raise();
+    nodeMarks.order().filter(({ id }) => id === otherEndpoint).raise();
+    nodeMarks.filter(({ id }) => id === selectedEntity).raise();
     draw();
   }
 

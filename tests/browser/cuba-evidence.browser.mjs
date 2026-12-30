@@ -43,6 +43,7 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.match(await inspector.innerText(), /Conditional/);
     assert.ok(await inspector.getByRole("link").count());
     assert.match(await page.locator("[data-ce-focus]").innerText(), /Sherritt International → Gillon Capital/);
+    assert.equal(await page.locator(".ce-node.is-endpoint").getAttribute("data-entity"), "gillon-capital");
     await page.getByRole("button", { name: "Read selection" }).click();
     assert.equal(await inspector.locator("h2").evaluate((heading) => heading === document.activeElement), true);
     assert.equal(await page.locator(".site-footer").count(), 0);
@@ -128,6 +129,14 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     assert.match(await page.locator(".ce-chart-detail").innerText(), /reported|forecast/);
     await page.getByText("View the daily figures").tap();
     assert.ok(await page.locator(".ce-chart-table tbody tr").count() > 25);
+    const benchmark = page.getByRole("region", { name: "Sherritt and the Toronto benchmarks" });
+    await benchmark.getByText("+75.00%", { exact: true }).waitFor();
+    assert.match(await benchmark.locator(".ce-market-readout").innerText(), /74\.96 percentage points/);
+    await benchmark.getByText("Market model and sources").tap();
+    assert.match(await benchmark.locator(".ce-market-fits").innerText(), /60 sessions · XBM and XIC · forecast \+0\.04%/);
+    await page.getByLabel("Known by date").fill("2026-12-29");
+    await benchmark.getByText("The audited price panel had yet to be captured by this date.").waitFor();
+    assert.equal(await benchmark.locator(".ce-market-bars").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
@@ -145,6 +154,9 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const bounds = await scene.boundingBox();
     const beforeFilters = await page.locator(".ce-controls").boundingBox();
     assert.ok(bounds.y < beforeFilters.y, "the mobile graph should come before its filters");
+    const focusLabels = await scene.locator(".ce-node.is-selected text, .ce-node.is-endpoint text")
+      .evaluateAll((labels) => labels.map((label) => Number(getComputedStyle(label).opacity)));
+    assert.deepEqual(focusLabels, [1, 1]);
     const node = page.locator(".ce-node[data-entity='gillon-capital']");
     const depth = await node.getAttribute("data-depth");
     const mouse = await context.newCDPSession(page);

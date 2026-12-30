@@ -183,11 +183,106 @@ function renderTariffs(result, through, ledger, container) {
   container.append(grid);
 }
 
+const signedReturn = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2, minimumFractionDigits: 2, signDisplay: "exceptZero",
+});
+const marketLabels = {
+  S: "Sherritt", XBM: "Base metals", XIC: "Canada stocks", FM: "First Quantum", LUN: "Lundin Mining",
+};
+
+function renderMarketBenchmark(result, through, container) {
+  const region = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Sherritt and the Toronto benchmarks");
+  heading.id = "tsx-benchmark-title";
+  region.setAttribute("aria-labelledby", heading.id);
+  region.append(heading);
+  container.append(region);
+  if (through < result.capture_date) {
+    region.append(el("p", "The audited price panel had yet to be captured by this date."));
+    return;
+  }
+
+  region.append(el("p", "Matched closing returns from December 24. Toronto was closed on December 28. The chart uses completed sessions in the audit."));
+  const latest = result.last_event_session > result.first_event_session && result.last_event_session <= through;
+  const controls = el("div", null, "ce-market-controls");
+  const rows = el("ul", null, "ce-market-bars");
+  const readout = el("p", null, "ce-market-readout");
+  const details = el("details", null, "ce-chart-table");
+  const fits = el("ul", null, "ce-market-fits");
+  details.append(el("summary", "Market model and sources"), fits);
+  region.append(controls, rows, readout, details);
+
+  function update(useLatest) {
+    const data = useLatest ? result.last_cumulative_pct : result.first_cumulative_pct;
+    const date = useLatest ? result.last_event_session : result.first_event_session;
+    const maximum = Math.max(...data, 1);
+    const minimum = Math.min(...data, -1);
+    const span = maximum - minimum;
+    const zero = -minimum / span * 100;
+    rows.setAttribute("aria-label", `Cumulative returns through ${formatDay(date)}`);
+    rows.replaceChildren();
+    for (const [index, { symbol }] of result.sources.entries()) {
+      const row = el("li", null, index === 0 ? "ce-market-subject" : undefined);
+      const value = data[index];
+      const track = el("span", null, "ce-market-track");
+      track.setAttribute("aria-hidden", "true");
+      track.style.setProperty("--ce-zero", `${zero}%`);
+      const bar = el("span", null, value < 0 ? "ce-market-negative" : "");
+      bar.style.setProperty("--ce-start", `${(Math.min(0, value) - minimum) / span * 100}%`);
+      bar.style.setProperty("--ce-span", `${Math.abs(value) / span * 100}%`);
+      track.append(bar);
+      row.append(el("span", marketLabels[symbol] ?? symbol), track,
+        el("strong", `${signedReturn.format(value)}%`));
+      rows.append(row);
+    }
+    const primary = result.fits[0];
+    const difference = useLatest ? primary.through_last_difference_pp : primary.first_difference_pp;
+    readout.textContent = `Through ${formatDay(date)}, Sherritt was ${number.format(Math.abs(Math.round(difference * 100) / 100))} percentage points ${difference >= 0 ? "above" : "below"} the 60-session benchmark forecast. The difference measures unusual repricing around the strike and contemporaneous company news.`;
+    for (const control of controls.querySelectorAll("button")) {
+      control.setAttribute("aria-pressed", String(control.dataset.latest === String(useLatest)));
+    }
+    fits.replaceChildren();
+    for (const fit of result.fits) {
+      const expected = useLatest ? fit.through_last_expected_pct : fit.first_expected_pct;
+      const gap = useLatest ? fit.through_last_difference_pp : fit.first_difference_pp;
+      fits.append(el("li", `${fit.training_returns} sessions · ${fit.factors === 1 ? "XBM" : "XBM and XIC"} · forecast ${signedReturn.format(expected)}% · gap ${signedReturn.format(gap)} pp`));
+    }
+    const note = el("li", `Fits end ${formatDay(primary.last_training_session)}, before the financing updates in the last week before the strike. Peer closes and benchmark inputs come from the S&P Global Market Intelligence series.`);
+    const citations = el("p");
+    for (const [index, source] of result.sources.entries()) {
+      if (index) citations.append(document.createTextNode(" · "));
+      appendLink(citations, source.symbol, source.url);
+    }
+    note.append(citations);
+    fits.append(note);
+  }
+
+  if (latest) {
+    for (const [label, useLatest] of [[formatDay(result.first_event_session), false], [`Through ${formatDay(result.last_event_session)}`, true]]) {
+      const button = el("button", label);
+      button.type = "button";
+      button.dataset.latest = String(useLatest);
+      button.addEventListener("click", () => update(useLatest));
+      controls.append(button);
+    }
+  }
+  update(false);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   const cuba = caseId === "cuba";
   const result = await load(cuba ? "cuba-grid-daily.json" : "korea-aluminium-review.json");
   if (!container.isConnected) return;
   container.replaceChildren();
-  if (cuba) renderGrid(result, through, container);
-  else renderTariffs(result, through, ledger, container);
+  if (cuba) {
+    renderGrid(result, through, container);
+    try {
+      const market = await load("tsx-return-benchmark.json");
+      if (container.isConnected) renderMarketBenchmark(market, through, container);
+    } catch {
+      if (container.isConnected) {
+        container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+      }
+    }
+  } else renderTariffs(result, through, ledger, container);
 }
