@@ -385,7 +385,9 @@ function initialize(root, raw) {
       const passage = reader.querySelector(`[data-ce-passage="${anchor}"]`);
       if (passage) {
         passage.focus({ preventScroll: true });
-        passage.scrollIntoView({ block: "center" });
+        const match = passage.querySelector("mark");
+        if (match) match.scrollIntoView({ block: "center" });
+        else passage.scrollIntoView({ block: "start" });
       }
     }
   }

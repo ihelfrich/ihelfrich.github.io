@@ -563,6 +563,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-document-reader h3 { margin-block: 0 0.35rem; }
 .ce-document-passage {
+  scroll-margin-block-start: 7rem;
   padding-block: 0.75rem 0.85rem;
   border-block-end: 1px solid var(--ce-line);
 }
