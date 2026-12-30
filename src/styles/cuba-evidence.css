@@ -307,6 +307,19 @@
 .ce-register-head { margin-block-end: 0.55rem; }
 .ce-register-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .ce-register-actions button, .ce-register > button { min-block-size: 2.25rem; font: 0.83rem/1.25 var(--font-sans); }
+.ce-document {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  background: color-mix(in srgb, var(--ce-paper) 89%, var(--ce-documented));
+  border-inline-start: 2px solid var(--accent);
+  margin-block-start: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  font: 0.82rem/1.4 var(--font-sans);
+}
+.ce-document p { flex: 1 1 12rem; margin: 0; overflow-wrap: anywhere; }
+.ce-document button { min-block-size: 2.15rem; }
 .ce-register li { padding-block: 0.75rem; border-block-end: 1px solid var(--ce-line); }
 .ce-register li button {
   display: block;

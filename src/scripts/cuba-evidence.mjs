@@ -47,7 +47,7 @@ function recordDetails(record, container) {
   cite.append(sourceLink(record.citation),
     document.createTextNode(` (${record.citation.publisher}, ${dateLabel(record.citation.published)})`));
   if (record.locator) cite.append(document.createElement("br"), document.createTextNode(record.locator));
-  container.append(cite);
+  container.append(cite, button("Browse this document", "document", record.id));
 }
 
 function claimDetails(claim, scoped, ledger, container) {
@@ -89,6 +89,8 @@ function initialize(root, raw) {
   const detail = root.querySelector("[data-ce-detail]");
   const detailTitle = root.querySelector("#ce-detail-title");
   const result = root.querySelector("[data-ce-results]");
+  const registerTitle = root.querySelector("#ce-register-title");
+  const documentFilter = root.querySelector("[data-ce-document]");
   const list = root.querySelector("[data-ce-list]");
   const entity = root.querySelector("[data-ce-entity]");
   const graphEmpty = root.querySelector("[data-ce-graph-empty]");
@@ -114,9 +116,11 @@ function initialize(root, raw) {
   function readAddress() {
     const params = new URLSearchParams(location.search);
     const requestedItem = params.get("item");
+    const requestedDocument = params.get("document");
+    state.documentId = ledger.sourceById.has(requestedDocument) ? requestedDocument : "";
     const itemCase = claimById.get(requestedItem)?.case_id ?? ledger.evidenceById.get(requestedItem)?.case_id ??
       edgeById.get(requestedItem)?.record.case_id;
-    const requestedCase = params.get("case") ?? itemCase ?? "cuba";
+    const requestedCase = params.get("case") ?? (state.documentId ? "all" : itemCase ?? "cuba");
     state.caseId = allCases.has(requestedCase) || requestedCase === "all" ? requestedCase : "cuba";
     state.focus = params.get("entity") ?? (state.caseId === "cuba" ? "sherritt" : "");
     state.item = requestedItem ?? (state.caseId === "cuba" && !params.size ? presets.moa.item : "");
@@ -136,7 +140,7 @@ function initialize(root, raw) {
     const params = url.searchParams;
     for (const [key, value] of [
       ["case", state.caseId], ["entity", state.focus], ["item", state.item],
-      ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query],
+      ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query], ["document", state.documentId],
       ["through", state.through === ledger.as_of ? "" : state.through],
       ["view", state.tab === "records" ? "" : state.tab],
       ["to", state.destination], ["direction", state.destination && state.directed ? "forward" : ""],
@@ -163,6 +167,12 @@ function initialize(root, raw) {
     detailTitle.tabIndex = -1;
     detailTitle.focus({ preventScroll: true });
     root.querySelector(".ce-inspector").scrollIntoView({ block: "nearest" });
+  }
+
+  function focusRegister() {
+    registerTitle.tabIndex = -1;
+    registerTitle.focus({ preventScroll: true });
+    registerTitle.scrollIntoView({ block: "nearest" });
   }
 
   function showCurrentSelection() {
@@ -279,6 +289,13 @@ function initialize(root, raw) {
     const total = showingClaims ? scoped.claims.length : scoped.evidence.length;
     result.textContent = `${total} ${showingClaims ? (total === 1 ? "question" : "questions") :
       (total === 1 ? "record" : "records")} · through ${dateLabel(state.through)}`;
+    const source = ledger.sourceById.get(state.documentId);
+    documentFilter.hidden = !source;
+    if (source) {
+      const label = source.published <= state.through
+        ? source.title : "This document was unavailable on the selected date.";
+      documentFilter.replaceChildren(element("p", label), button("Clear document", "clear-document", ""));
+    }
     for (const tab of root.querySelectorAll("[data-ce-tab]")) {
       tab.setAttribute("aria-pressed", String(tab.dataset.ceTab === state.tab));
     }
@@ -312,7 +329,8 @@ function initialize(root, raw) {
     } else {
       for (const record of scoped.evidence.slice(0, state.visible)) {
         const row = element("li");
-        row.append(button(record.citation.title, "record", record.id));
+        const label = source && record.locator ? record.locator : record.citation.title;
+        row.append(button(label, "record", record.id));
         row.append(element("p", `${formatCase(record.case_id)} · ${dateLabel(record.date)} · ${sourceNames[record.citation.kind]}`, "ce-record-meta"));
         row.append(element("p", record.observation));
         items.append(row);
@@ -328,7 +346,7 @@ function initialize(root, raw) {
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
     const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route) : initial;
-    dataTab.hidden = !["cuba", "south-korea"].includes(state.caseId);
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;
@@ -408,15 +426,28 @@ function initialize(root, raw) {
     const trigger = event.target.closest("button");
     if (!trigger) return;
     if (trigger.dataset.cePreset) {
-      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
+      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", documentId: "", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
+    } else if (trigger.dataset.ceAction === "document") {
+      const record = ledger.evidenceById.get(trigger.dataset.id);
+      if (!record) return;
+      Object.assign(state, { caseId: "all", kind: "all", query: "", documentId: record.source,
+        item: record.id, tab: "records", visible: pageSize, destination: "" });
+      syncForm();
+      render();
+      focusRegister();
+    } else if (trigger.dataset.ceAction === "clear-document") {
+      state.documentId = "";
+      state.visible = pageSize;
+      render();
+      focusRegister();
     } else if (trigger.dataset.ceAction) {
       choose(trigger.dataset.ceAction, trigger.dataset.id, list.contains(trigger));
     } else if (trigger === inspectorLink) {
       focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
-      Object.assign(state, { ...presets.moa, query: "", kind: "all", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
+      Object.assign(state, { ...presets.moa, query: "", kind: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceTab) {

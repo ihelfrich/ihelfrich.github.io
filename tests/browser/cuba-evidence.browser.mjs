@@ -97,6 +97,33 @@ test("A directed two-step path survives a reload and retains both sources", asyn
   }
 });
 
+test("A source link narrows the register to that document and retains the date cutoff", async () => {
+  const { context, page, errors } = await open();
+  try {
+    await page.locator(".ce-inspector").getByRole("button", { name: "Browse this document" }).click();
+    const filter = page.locator("[data-ce-document]");
+    const register = page.locator("[data-ce-list]");
+    assert.match(await filter.innerText(), /Management information circular/);
+    assert.equal(new URL(page.url()).searchParams.get("document"), "circular");
+    assert.deepEqual(await register.locator("li button").evaluateAll(
+      (buttons) => buttons.map(({ dataset }) => dataset.id)), ["board-right", "kyma-ahg-board", "rival"]);
+    assert.match(await register.locator("li button").first().innerText(), /Printed pp\. 12/);
+    await page.reload();
+    await filter.getByRole("button", { name: "Clear document" }).waitFor();
+    assert.equal(await register.locator("li").count(), 3);
+    await page.getByLabel("Known by date").fill("2026-12-06");
+    assert.match(await filter.innerText(), /unavailable on the selected date/);
+    assert.equal(await register.locator("li").count(), 0);
+    await filter.getByRole("button", { name: "Clear document" }).click();
+    assert.equal(new URL(page.url()).searchParams.has("document"), false);
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-06");
+    assert.ok(await register.locator("li").count());
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Historical cutoffs omit later publications and exports contain the filtered rows", async () => {
   const { context, page } = await open({ acceptDownloads: true },
     "?case=south-korea&q=separate%20rate&through=2026-05-26");

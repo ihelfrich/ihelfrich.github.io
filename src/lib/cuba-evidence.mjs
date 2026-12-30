@@ -9,6 +9,8 @@ export const cases = {
 
 const displayNames = {
   sherritt: "Sherritt International",
+  "mellon-national-bank-and-trust": "Mellon National Bank and Trust Co.",
+  "chemical-bank-new-york-trust": "Chemical Bank New York Trust Co.",
   "base-co": "Base Co.",
   "camus-enc": "Camus E&C",
   "drc-government": "DR Congo",
@@ -62,20 +64,21 @@ export function prepareLedger(ledger) {
   return { ...ledger, sourceById: sources, evidenceById: evidence, relationships };
 }
 
-export function filteredLedger(ledger, { caseId, through, kind, query }) {
+export function filteredLedger(ledger, { caseId, through, kind, query, documentId }) {
   const words = query.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().split(/\s+/u).filter(Boolean);
   const eligible = [...ledger.evidenceById.values()].filter((row) =>
     (caseId === "all" || row.case_id === caseId) && row.date <= through &&
     row.citation?.published <= through && (kind === "all" || row.citation.kind === kind));
-  const evidence = eligible.filter((row) => words.every((word) => row.search.includes(word)))
+  const evidence = eligible.filter((row) => (!documentId || row.source === documentId) &&
+    words.every((word) => row.search.includes(word)))
     .sort((left, right) => right.date.localeCompare(left.date) || left.id.localeCompare(right.id));
   const evidenceIds = new Set(evidence.map((row) => row.id));
   const available = new Set(eligible.map((row) => row.id));
   const relationships = ledger.relationships.filter((edge) => evidenceIds.has(edge.evidence));
   const claims = ledger.claims.filter((claim) =>
-    (caseId === "all" || claim.case_id === caseId) && (!words.length ||
+    (caseId === "all" || claim.case_id === caseId) && ((!documentId && !words.length) ||
       claim.links.some((link) => evidenceIds.has(link.evidence)) ||
-      words.every((word) => claim.question.toLowerCase().includes(word))));
+      (!documentId && words.every((word) => claim.question.toLowerCase().includes(word)))));
   return { evidence, evidenceIds, available, relationships, claims };
 }
 
