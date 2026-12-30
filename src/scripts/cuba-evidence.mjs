@@ -15,6 +15,7 @@ const presets = {
   korea: { focus: "base-co", caseId: "south-korea", item: "korea-base-foil-influence" },
 };
 const pageSize = 18;
+const passagesPerView = 16;
 const dates = new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
 });
@@ -343,7 +344,10 @@ function initialize(root, raw) {
   }
 
   function renderDocumentReader(entry) {
-    result.textContent = `Document text · through ${dateLabel(state.through)}`;
+    const anchor = Math.min(Number(state.passage || 0), entry.passages.length - 1);
+    const first = Math.floor(anchor / passagesPerView) * passagesPerView;
+    const end = Math.min(first + passagesPerView, entry.passages.length);
+    result.textContent = `Passages ${first + 1}–${end} of ${entry.passages.length} · through ${dateLabel(state.through)}`;
     const reader = element("article", null, "ce-document-reader");
     const actions = element("div", null, "ce-document-actions");
     actions.append(button("Back to documents", "back-to-documents", ""),
@@ -354,7 +358,7 @@ function initialize(root, raw) {
     if (entry.ocr) header.append(element("p", "Text extracted from a scan. Check the original for exact wording.", "ce-note"));
     header.append(originalDocumentLink(entry));
     reader.append(actions, header);
-    for (const passage of entry.passages) {
+    for (const passage of entry.passages.slice(first, end)) {
       const section = element("section", null, "ce-document-passage");
       section.dataset.cePassage = passage.index;
       section.tabIndex = -1;
@@ -367,10 +371,18 @@ function initialize(root, raw) {
       section.append(locator, copy);
       reader.append(section);
     }
+    if (entry.passages.length > passagesPerView) {
+      const navigation = element("div", null, "ce-document-actions");
+      navigation.setAttribute("role", "group");
+      navigation.setAttribute("aria-label", "Browse document passages");
+      if (first > 0) navigation.append(button("Previous passages", "passage-page", first - passagesPerView));
+      if (end < entry.passages.length) navigation.append(button("Next passages", "passage-page", end));
+      reader.append(navigation);
+    }
     list.append(reader);
     if (jumpToPassage) {
       jumpToPassage = false;
-      const passage = reader.querySelector(`[data-ce-passage="${state.passage}"]`);
+      const passage = reader.querySelector(`[data-ce-passage="${anchor}"]`);
       if (passage) {
         passage.focus({ preventScroll: true });
         passage.scrollIntoView({ block: "center" });
@@ -389,6 +401,10 @@ function initialize(root, raw) {
     if (state.documentId) {
       const document = documents.find(({ source }) => source === state.documentId);
       if (document && eligibleDocuments.has(document.source) && document.edition_date <= state.through) {
+        if (terms.length && !state.passage) {
+          const hit = documentHits.find(({ document }) => document.source === state.documentId);
+          if (hit?.passage) state.passage = String(hit.passage.index);
+        }
         renderDocumentReader(document);
       } else {
         jumpToPassage = false;
@@ -593,7 +609,13 @@ function initialize(root, raw) {
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (state.tab === "documents") focusRegister();
+    if (state.tab !== "documents") return;
+    if (state.documentId && state.passage && list.querySelector(".ce-document-reader")) {
+      jumpToPassage = true;
+      renderRegister();
+    } else {
+      focusRegister();
+    }
   });
   form.addEventListener("input", () => {
     if (controls.case.value !== state.caseId) {
@@ -630,6 +652,11 @@ function initialize(root, raw) {
       jumpToPassage = Boolean(state.passage);
       render();
       if (!state.passage) focusRegister();
+    } else if (trigger.dataset.ceAction === "passage-page") {
+      state.passage = trigger.dataset.id;
+      jumpToPassage = true;
+      renderRegister();
+      writeAddress();
     } else if (trigger.dataset.ceAction === "back-to-documents") {
       Object.assign(state, { documentId: "", passage: "", visible: pageSize });
       render();

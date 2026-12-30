@@ -23,25 +23,24 @@ export function prepareDocuments(snapshot) {
       ...passage, index, search: padded(searchText(passage.text)),
     }));
     const title = padded(searchText(document.title));
-    const body = passages.map(({ search }) => search.trim()).join(" ");
-    return { ...document, passages, titleSearch: title, bodySearch: padded(body) };
+    return { ...document, passages, titleSearch: title };
   });
 }
 
 export function searchDocuments(documents, eligible, through, terms) {
+  const wanted = terms.map(padded);
   return documents.flatMap((document) => {
     if (!eligible.has(document.source) || document.edition_date > through) return [];
-    const wanted = terms.map(padded);
-    const titleHits = wanted.filter((term) => document.titleSearch.includes(term)).length;
-    const bodyHits = wanted.filter((term) => document.bodySearch.includes(term)).length;
-    if (!wanted.every((term) => document.titleSearch.includes(term) || document.bodySearch.includes(term))) return [];
+    const matchingTitle = wanted.filter((term) => document.titleSearch.includes(term));
+    const matchingText = wanted.filter((term) => document.passages.some(({ search }) => search.includes(term)));
+    if (new Set([...matchingTitle, ...matchingText]).size < wanted.length) return [];
 
     const matches = document.passages.map((passage) => ({
       passage,
       hits: wanted.filter((term) => passage.search.includes(term)).length,
     })).filter(({ hits }) => hits > 0)
       .sort((left, right) => right.hits - left.hits || left.passage.index - right.passage.index);
-    return [{ document, passage: matches[0]?.passage, score: bodyHits * 2 + titleHits + (matches[0]?.hits ?? 0) }];
+    return [{ document, passage: matches[0]?.passage, score: matchingText.length * 2 + matchingTitle.length + (matches[0]?.hits ?? 0) }];
   }).sort((left, right) => right.score - left.score ||
     right.document.published.localeCompare(left.document.published) ||
     left.document.title.localeCompare(right.document.title));

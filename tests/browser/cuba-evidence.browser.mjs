@@ -194,6 +194,43 @@ test("Full-text document search links a passage to the original and to the same 
   }
 });
 
+test("The certified claims register opens directly to a match without loading every passage", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?view=documents");
+  try {
+    const search = page.getByRole("searchbox", { name: "Search document text" });
+    await search.fill('"Moa Bay Mining"');
+    await page.getByRole("button", { name: "Certified Cuban claims register (FCSC)" }).tap();
+    const hit = page.locator("[data-ce-passage]:focus");
+    assert.match(await hit.locator("mark").innerText(), /Moa Bay Mining/i);
+    const original = hit.getByRole("link", { name: "Original PDF page 41" });
+    assert.match(await original.getAttribute("href"), /ccp-listofclaims\.pdf#page=41$/);
+    const initial = Number(new URL(page.url()).searchParams.get("passage"));
+    assert.ok(initial > 16);
+    assert.equal(await page.locator("[data-ce-passage]").count(), 16);
+    await page.reload();
+    await hit.locator("mark").waitFor();
+    await page.getByRole("button", { name: "Next passages" }).tap();
+    const next = Number(new URL(page.url()).searchParams.get("passage"));
+    assert.ok(next > initial && next % 16 === 0);
+    assert.equal(await hit.getAttribute("data-ce-passage"), String(next));
+    await page.getByRole("button", { name: "Previous passages" }).tap();
+    assert.equal(Number(await hit.getAttribute("data-ce-passage")), next - 16);
+    await search.fill('"Starwood Hotels"');
+    await search.press("Enter");
+    await hit.getByRole("link", { name: "Original PDF page 109" }).waitFor();
+    assert.match(await hit.locator("mark").innerText(), /Starwood Hotels/i);
+    await page.getByRole("button", { name: "Browse linked evidence" }).tap();
+    await page.locator("[data-ce-list]").getByText(/8,821|88,349/).first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "fcscindex");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A source link narrows the register to that document and retains the date cutoff", async () => {
   const { context, page, errors } = await open();
   try {
