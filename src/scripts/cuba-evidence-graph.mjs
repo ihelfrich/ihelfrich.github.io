@@ -21,7 +21,7 @@ function arc(link) {
 }
 
 export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
-  const root = select(svg);
+  const root = select(svg).classed("ce-spotlight", true);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const camera = new PerspectiveCamera(36, 1, 5, 4000);
   const homeAngle = new Vector3(0.43, 0.29, 1).normalize();
@@ -380,9 +380,15 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     nodeMarks.classed("is-selected", ({ id }) => id === selectedEntity)
       .classed("is-endpoint", ({ id }) => id === otherEndpoint)
       .classed("is-on-path", ({ id }) => onPath.has(id))
+      .classed("is-context", ({ id, hops }) =>
+        id !== selectedEntity && id !== otherEndpoint && !onPath.has(id) && (onPath.size > 0 || hops > 1))
       .attr("aria-pressed", ({ id }) => String(id === selectedEntity));
     edgeMarks.classed("is-selected", ({ id }) => id === selectedEdge)
-      .classed("is-path", ({ id }) => pathIds.has(id));
+      .classed("is-path", ({ id }) => pathIds.has(id))
+      .classed("is-context", ({ id, from, to }) => {
+        if (id === selectedEdge || pathIds.has(id)) return false;
+        return onPath.size > 0 || Boolean(focusLink) || (from !== selectedEntity && to !== selectedEntity);
+      });
     edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ id, state }) =>
       `url(#ce-arrow-${id === selectedEdge || pathIds.has(id) ? "selected" : state})`);
     edgeMarks.order().filter(({ id }) => id === selectedEdge || pathIds.has(id)).raise();
@@ -400,7 +406,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   reduced.addEventListener("change", ({ matches }) => setMotion(matches));
   return {
-    update, zoom, resize, setMotion, fit: () => frameView(true),
+    update, zoom, resize, setMotion,
+    setSpotlight: (active) => root.classed("ce-spotlight", active),
+    fit: () => frameView(true),
     onMotion: (callback) => {
       motionListener = callback;
       motionListener(paused);

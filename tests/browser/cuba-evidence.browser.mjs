@@ -106,6 +106,34 @@ test("The phone map expands and returns to the current evidence selection", asyn
   }
 });
 
+test("The phone opens on the graph and can bring surrounding links forward", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
+  try {
+    const graph = page.locator("[data-ce-svg]");
+    const selected = graph.locator(".ce-edge-group.is-selected .ce-edge-visible");
+    const other = graph.locator(".ce-edge-group.is-context .ce-edge-visible").first();
+    const lens = page.getByRole("button", { name: "Dim other links" });
+    const original = await selected.evaluate((line) => getComputedStyle(line).strokeDasharray);
+    assert.equal(original, "7px, 4px");
+    const initialLinks = await graph.locator(".ce-edge-group").count();
+    const originalDim = await other.evaluate((line) => Number(getComputedStyle(line).opacity));
+    const selection = await page.getByRole("button", { name: "Read selection" }).boundingBox();
+    assert.ok(selection.y >= 0 && selection.y + selection.height < 844);
+    assert.ok(originalDim < 0.5);
+    assert.equal(await lens.getAttribute("aria-pressed"), "true");
+    await lens.tap();
+    assert.equal(await lens.getAttribute("aria-pressed"), "false");
+    assert.ok(await other.evaluate((line) => Number(getComputedStyle(line).opacity)) > originalDim);
+    assert.equal(await selected.evaluate((line) => getComputedStyle(line).strokeDasharray), original);
+    assert.equal(await graph.locator(".ce-edge-group").count(), initialLinks);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A directed two-step path survives a reload and retains both sources", async () => {
   const { context, page } = await open();
   try {
@@ -236,10 +264,10 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     assert.equal(await benchmark.getByRole("button", { name: "Through Dec 30" }).getAttribute("aria-pressed"), "true");
     const trading = page.getByRole("region", { name: "Trading around the Cuba strike" });
     await trading.getByText("4,801.77 USDC in Yes buys", { exact: true }).waitFor();
-    assert.match(await trading.locator("[aria-live]").innerText(), /^2 of 218 prior nights/);
+    assert.match(await trading.locator(".ce-venue-readout").innerText(), /^2 of 218 prior nights/);
     await trading.getByLabel("Contract").selectOption("KXTRADEDEALCUBA-27-B270101");
     await trading.getByText("44.28 USD in Yes buys", { exact: true }).waitFor();
-    assert.match(await trading.locator("[aria-live]").innerText(), /^1 of 14 prior nights/);
+    assert.match(await trading.locator(".ce-venue-readout").innerText(), /^1 of 14 prior nights/);
     const equities = page.getByRole("region", { name: "U.S. shares around the strike" });
     await equities.getByText("Trump Media · -21.50% through Dec 30", { exact: true }).tap();
     assert.match(await equities.innerText(), /3\.85 times its median/);
@@ -249,6 +277,29 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     await equities.getByText("The U.S. share comparison had yet to be captured by this date.").waitFor();
     assert.equal(await benchmark.locator(".ce-market-bars").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The wallet chart compares equally broad Polymarket nights and respects the venue data", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data");
+  try {
+    const region = page.getByRole("region", { name: "Trading around the Cuba strike" });
+    const detail = region.getByText("Compare wallet concentration", { exact: true });
+    await detail.tap();
+    await region.getByText("1 of 10 prior nights", { exact: false }).waitFor();
+    assert.match(await region.innerText(), /72\.85% · 32 buyers/);
+    assert.match(await region.innerText(), /74\.12% · 42 buyers/);
+    assert.match(await region.innerText(), /18 of the buyers first appeared/);
+    await region.getByRole("combobox", { name: "Compare with" }).selectOption("active");
+    await region.getByText("44 of 58 prior nights", { exact: false }).waitFor();
+    await region.getByRole("combobox", { name: "Contract", exact: true }).selectOption("KXTRADEDEALCUBA-27-B270101");
+    assert.equal(await detail.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

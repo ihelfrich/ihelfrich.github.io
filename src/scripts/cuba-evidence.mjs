@@ -672,6 +672,10 @@ function initialize(root, raw) {
       renderRegister();
     } else if (trigger === motion) {
       graph.setMotion(!paused);
+    } else if (trigger.matches("[data-ce-lens]")) {
+      const active = trigger.getAttribute("aria-pressed") !== "true";
+      trigger.setAttribute("aria-pressed", String(active));
+      graph.setSpotlight(active);
     } else if (trigger.matches("[data-ce-fit]")) {
       graph.fit();
     } else if (trigger.dataset.ceZoom) {
@@ -716,6 +720,6 @@ if (app) {
     for (const panel of app.querySelectorAll("[data-ce-interactive]")) panel.hidden = true;
     const loading = app.querySelector("[data-ce-loading]");
     loading.hidden = false;
-    loading.textContent = "The evidence explorer could not load. Use the report or ledger download above.";
+    loading.textContent = "The evidence explorer could not load. Use the report or the ledger download.";
   });
 }

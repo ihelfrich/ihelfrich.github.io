@@ -270,6 +270,59 @@ function renderMarketBenchmark(result, through, container) {
   update(false);
 }
 
+function mountWalletComparison() {
+  const details = el("details", null, "ce-wallet-comparison");
+  const summary = el("summary", "Compare wallet concentration");
+  const label = el("label", "Compare with");
+  const coverage = el("select");
+  coverage.append(new Option("Nights with as many buyers", "same-breadth"),
+    new Option("All nights with Yes buying", "active"));
+  label.append(coverage);
+  const readout = el("p");
+  readout.setAttribute("aria-live", "polite");
+  const rows = el("ul", null, "ce-wallet-rows");
+  const note = el("p", null, "ce-note");
+  details.append(summary, label, readout, rows, note);
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  let market;
+
+  function redraw() {
+    const event = market?.windows.at(-3);
+    if (event?.wallets?.top_five_share == null) {
+      details.hidden = true;
+      return;
+    }
+    details.hidden = false;
+    const { yes_buying_proxies: buyers, top_five_share: share } = event.wallets;
+    const matched = market.windows.slice(0, -3).filter((window) => window.wallets?.top_five_share != null &&
+      (coverage.value === "active" || window.wallets.yes_buying_proxies >= buyers));
+    matched.sort((left, right) => right.wallets.top_five_share - left.wallets.top_five_share);
+    const atLeast = matched.filter((window) => window.wallets.top_five_share >= share).length;
+    readout.textContent = `${atLeast} of ${matched.length} prior nights in this comparison reached the pre-impact top-five share of ${percent.format(share)}.`;
+    rows.replaceChildren();
+    for (const [index, window] of [event, ...matched.slice(0, 3)].entries()) {
+      const row = el("li");
+      row.dataset.event = String(index === 0);
+      const title = index === 0 ? "Dec 28, before impact" : formatDay(window.label);
+      const band = el("span", null, "ce-wallet-band");
+      band.setAttribute("aria-hidden", "true");
+      const topFive = el("span");
+      topFive.style.inlineSize = `${window.wallets.top_five_share * 100}%`;
+      band.append(topFive);
+      row.append(el("strong", title), el("span", `${percent.format(window.wallets.top_five_share)} · ${number.format(window.wallets.yes_buying_proxies)} buyers`), band);
+      rows.append(row);
+    }
+    const recent = market.windows.slice(0, -3).slice(-90)
+      .filter((window) => window.wallets?.first_seen_share != null);
+    const novelty = recent.filter((window) => window.wallets.first_seen_share >= event.wallets.first_seen_share).length;
+    note.textContent = `Before impact, ${event.wallets.first_seen_proxies} of the buyers first appeared in this feed during that window and supplied ${percent.format(event.wallets.first_seen_share)} of its Yes purchases. In the preceding 90 nights, ${novelty} of ${recent.length} windows with Yes buying reached that share. The one-contract tape starts ${day.format(new Date(market.wallet_observed_from * 1000))}.`;
+  }
+
+  coverage.addEventListener("change", redraw);
+  return { details, update(next) { market = next; redraw(); } };
+}
+
 function renderVenueActivity(result, through, container) {
   const region = el("section", null, "ce-venue-activity");
   const heading = el("h3", "Trading around the Cuba strike");
@@ -296,11 +349,12 @@ function renderVenueActivity(result, through, container) {
   readout.setAttribute("aria-live", "polite");
   const rows = el("ul", null, "ce-venue-windows");
   const details = el("details", null, "ce-chart-table");
+  const walletComparison = mountWalletComparison();
   const detailsTitle = el("summary");
   const comparisons = el("ul", null, "ce-venue-comparisons");
   const citation = el("p");
   details.append(detailsTitle, comparisons, citation);
-  region.append(field, rows, readout, details);
+  region.append(field, rows, readout, walletComparison.details, details);
   const localTime = new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
   });
@@ -324,14 +378,16 @@ function renderVenueActivity(result, through, container) {
       const amount = decimal.format(window.yes_buy_notional);
       const time = `${localTime.format(new Date(window.start * 1000))} to ${localTime.format(new Date(window.end * 1000))} Eastern`;
       const closing = window.last_yes_price == null ? "" : ` · last Yes price ${price.format(window.last_yes_price)}`;
+      const wallets = window.wallets ? ` · ${number.format(window.wallets.yes_buying_proxies)} Yes-buying wallets` : "";
       row.append(el("strong", window.label), el("span", `${amount} ${market.currency} in Yes buys`), bar,
-        el("small", `${time} · ${number.format(window.fills)} fills${closing}`));
+        el("small", `${time} · ${number.format(window.fills)} fills${wallets}${closing}`));
       rows.append(row);
     }
     const baseline = market.windows.slice(0, -3);
     readout.textContent = market.baseline_days
       ? `${market.baseline_days_at_least_as_high} of ${market.baseline_days} prior nights reached this pre-impact Yes buying total in the same midnight-to-1:57 a.m. window.`
       : "This contract opened too late for a full overnight comparison before the event.";
+    walletComparison.update(market);
     detailsTitle.textContent = baseline.length ? "Prior nights and source" : "Source";
     comparisons.replaceChildren();
     for (const window of [...baseline].sort((a, b) => b.yes_buy_notional - a.yes_buy_notional).slice(0, 5)) {

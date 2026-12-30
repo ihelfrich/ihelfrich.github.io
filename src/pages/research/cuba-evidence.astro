@@ -11,15 +11,13 @@ const title = "Who could profit from U.S. pressure on Cuba?";
     <section class="ce-field" aria-label="Explore the evidence">
       <header class="ce-intro">
         <h1>{title}</h1>
-        <div class="ce-intro-copy">
-          <p>Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
-          <nav aria-label="Research files">
-            <a href={"?case=cuba&view=documents"} data-ce-documents-link data-ce-interactive hidden>Search documents</a>
-            <a href={files + "research.pdf"}>Read the report</a>
-            <a href={files + "ledger.json"} download>Download the ledger</a>
-          </nav>
-        </div>
+        <nav aria-label="Research files">
+          <a href={"?case=cuba&view=documents"} data-ce-documents-link data-ce-interactive hidden>Search documents</a>
+          <a href={files + "research.pdf"}>Read the report</a>
+        </nav>
       </header>
+
+      <p class="ce-lede">Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
 
       <div class="ce-map-slot" data-ce-map-slot data-ce-interactive hidden>
         <section class="ce-map" aria-labelledby="ce-map-title">
@@ -31,8 +29,8 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
           </div>
           <div class="ce-scene" data-ce-scene>
-            <svg data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
-            <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to orbit</span><span>Pinch to zoom</span></span>
+            <svg id="ce-graph" data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
+            <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to rotate</span><span>Pinch to zoom</span></span>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
           <div class="ce-focus-strip">
@@ -53,6 +51,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
               <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
               <button type="button" data-ce-fit>Reset view</button>
+              <button type="button" data-ce-lens aria-pressed="true" aria-controls="ce-graph">Dim other links</button>
               <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
             </div>
           </div>
@@ -70,42 +69,43 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         </section>
       </div>
 
-      <div class="ce-controls" data-ce-interactive hidden>
-        <h2>Search the records</h2>
-        <p class="ce-scope" data-ce-scope></p>
-        <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
-          <label class="ce-search"><span data-ce-search-label>Search evidence</span>
-            <input type="search" name="q" placeholder="Company, person, or document" autocomplete="off" />
-          </label>
-          <label>Case
-            <select name="case" aria-label="Case"></select>
-          </label>
-          <label>Source
-            <select name="kind" aria-label="Source">
-              <option value="all">All sources</option>
-              <option value="primary">Primary records</option>
-              <option value="company">Company records</option>
-              <option value="reporting">Reporting</option>
-              <option value="research">Research</option>
-            </select>
-          </label>
-          <label>Known by
-            <input type="date" name="through" aria-label="Known by date" />
-          </label>
-          <button type="button" data-ce-clear>Clear filters</button>
-        </form>
-        <nav class="ce-start" aria-label="Starting points">
-          <button type="button" data-ce-preset="moa">The Moa deal</button>
-          <button type="button" data-ce-preset="strike">The strike decision</button>
-          <button type="button" data-ce-preset="market">Strike-related trades</button>
-          <button type="button" data-ce-preset="korea">The fee from Base Co.</button>
-        </nav>
-      </div>
+      <nav class="ce-start" aria-label="Starting points" data-ce-interactive hidden>
+        <button type="button" data-ce-preset="moa">The Moa deal</button>
+        <button type="button" data-ce-preset="strike">The strike decision</button>
+        <button type="button" data-ce-preset="market">Strike-related trades</button>
+        <button type="button" data-ce-preset="korea">The fee from Base Co.</button>
+      </nav>
 
       <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
       <noscript><p class="ce-field-loading">The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-loading]{display:none}</style></noscript>
     </section>
     <dialog class="ce-expanded" aria-labelledby="ce-map-title" data-ce-expanded></dialog>
+
+    <div class="ce-controls" data-ce-interactive hidden>
+      <h2>Search the records</h2>
+      <p class="ce-scope" data-ce-scope></p>
+      <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
+        <label class="ce-search"><span data-ce-search-label>Search evidence</span>
+          <input type="search" name="q" placeholder="Company, person, or document" autocomplete="off" />
+        </label>
+        <label>Case
+          <select name="case" aria-label="Case"></select>
+        </label>
+        <label>Source
+          <select name="kind" aria-label="Source">
+            <option value="all">All sources</option>
+            <option value="primary">Primary records</option>
+            <option value="company">Company records</option>
+            <option value="reporting">Reporting</option>
+            <option value="research">Research</option>
+          </select>
+        </label>
+        <label>Known by
+          <input type="date" name="through" aria-label="Known by date" />
+        </label>
+        <button type="button" data-ce-clear>Clear filters</button>
+      </form>
+    </div>
 
     <section class="ce-workspace" aria-label="Evidence and open questions" data-ce-interactive hidden>
       <section class="ce-inspector" aria-labelledby="ce-detail-title">
@@ -144,11 +144,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. Arrows follow the direction recorded in the source. The rings give a sense of depth. A node’s position and size carry no evidentiary weight.</p>
-          <p>The line turns gold when you select it and keeps its stroke pattern. Solid blue-green lines are documented, dotted lavender lines are reported, dashed peach lines are conditional, and dash-dot slate lines are historical.</p>
-          <p>The graph dims distant links and gives selected labels room so the connection you are reading stays easy to track. This follows <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney’s work on visual attention</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments on color and mark size</a>. Connecting perception with the meaning of each link draws on <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian’s review of neuroaesthetics</a>.</p>
+          <p>The line turns gold when you select it and keeps its stroke pattern. Solid mint lines are documented, dotted lavender lines are reported, dashed coral lines are conditional, and dash-dot blue lines are historical.</p>
+          <p>When several relationships cross, dimming the surrounding lines helps you follow the one you selected. Turn off “Dim other links” to bring them forward. The label placement and line styles draw on <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney’s work on visual attention</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments on color and mark size</a>. Connecting perception with the meaning of each link draws on <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian’s review of neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>
+        <div><dt><a href={files + "ledger.json"} download>Download the evidence ledger</a></dt><dd>Source citations, observations, relationships and open questions.</dd></div>
         <div><dt><a href={files + "cuba-grid-notices.json"} download>Cuba electricity notices</a></dt><dd>Daily forecasts and reported losses in megawatts, with notice dates and source URLs.</dd></div>
         <div><dt><a href={files + "cuba-us-fuel.json"} download>U.S. fuel exports to Cuba</a></dt><dd>Monthly volumes by product and a comparable period across years.</dd></div>
         <div><dt><a href={files + "cuba-humanitarian-awards.json"} download>U.S. humanitarian awards for Cuba</a></dt><dd>Federal award amounts, reported outlays and dated transactions.</dd></div>
