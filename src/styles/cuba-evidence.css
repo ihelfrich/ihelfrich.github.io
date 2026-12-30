@@ -510,3 +510,31 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   .ce-venue-windows li { grid-template-columns: minmax(0, 1fr); }
   .ce-venue-windows li > span { text-align: start; }
 }
+
+.ce-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.65rem 1rem;
+  font: 0.84rem/1.35 var(--font-sans);
+}
+.ce-document-reader header {
+  padding-block-end: 0.9rem;
+  border-block-end: 1px solid var(--ce-line);
+}
+.ce-document-reader h3 { margin-block: 0 0.35rem; }
+.ce-document-passage {
+  padding-block: 0.75rem 0.85rem;
+  border-block-end: 1px solid var(--ce-line);
+}
+.ce-document-passage:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0.24rem;
+}
+.ce-document-passage > p { margin-block: 0.3rem; white-space: pre-line; }
+.ce-document-excerpt { padding-inline-start: 0.65rem; border-inline-start: 2px solid var(--ce-line); }
+.ce-document-passage mark, .ce-document-excerpt mark {
+  padding-inline: 0.08em;
+  color: var(--cuba-ink);
+  background: var(--ce-selected);
+}

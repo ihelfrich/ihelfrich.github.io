@@ -14,6 +14,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <div class="ce-intro-copy">
           <p>Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
           <nav aria-label="Research files">
+            <a href={"?case=cuba&view=documents"} data-ce-documents-link data-ce-interactive hidden>Search documents</a>
             <a href={files + "research.pdf"}>Read the report</a>
             <a href={files + "ledger.json"} download>Download the ledger</a>
           </nav>
@@ -73,7 +74,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <h2>Search the records</h2>
         <p class="ce-scope" data-ce-scope></p>
         <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
-          <label class="ce-search">Search evidence
+          <label class="ce-search"><span data-ce-search-label>Search evidence</span>
             <input type="search" name="q" placeholder="Company, person, or document" autocomplete="off" />
           </label>
           <label>Case
@@ -124,6 +125,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
           </div>
           <div class="ce-register-actions">
             <button type="button" data-ce-tab="records" aria-pressed="true">Evidence</button>
+            <button type="button" data-ce-tab="documents" aria-pressed="false">Documents</button>
             <button type="button" data-ce-tab="questions" aria-pressed="false">Questions</button>
             <button type="button" data-ce-tab="data" aria-pressed="false" hidden>Data</button>
             <button type="button" data-ce-csv>Download matching evidence</button>
@@ -154,6 +156,10 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <div><dt><a href={files + "venue-activity.json"} download>Prediction-market trading audit</a></dt><dd>Fills and Yes buying across the strike and announcement windows, with prior-night comparisons.</dd></div>
         <div><dt><a href={files + "us-equities.json"} download>U.S. share-price comparison</a></dt><dd>Dominari, Trump Media and American Bitcoin closes, trading volume and benchmark forecasts.</dd></div>
         <div><dt><a href={files + "mateen-abtc-ownership.json"} download>American Bitcoin ownership filings</a></dt><dd>Justin Mateen’s purchase and filing dates, split-adjusted shares and the reconciliation with his Schedule 13D.</dd></div>
+        <div>
+          <dt><a href={files + "document-search.sqlite"} download>Searchable documents in SQLite</a></dt>
+          <dd>Selected U.S. federal records with edition dates, passage locators and links to observations. <a href={files + "public-documents.json"} download>Download the document text as JSON</a>.</dd>
+        </div>
         <div><dt><a href={files + "korea-aluminium-review.json"} download>Korea Aluminium duty reviews</a></dt><dd>Separate notices for each period under review, including the final and preliminary figures.</dd></div>
       </dl>
     </section>

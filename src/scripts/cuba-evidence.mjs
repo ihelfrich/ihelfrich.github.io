@@ -1,6 +1,9 @@
 import { mountEvidenceGraph } from "./cuba-evidence-graph.mjs";
 import { renderQuantitative } from "./cuba-evidence-data.mjs";
 import {
+  documentExcerpt, documentHighlights, documentTerms, prepareDocuments, searchDocuments,
+} from "../lib/cuba-evidence-documents.mjs";
+import {
   claimRequirements, entityName, evidenceCsv, filteredLedger, formatCase,
   prepareLedger, relationshipGraph, shortestEvidencePath, sourceNames, stateNames,
 } from "../lib/cuba-evidence.mjs";
@@ -38,6 +41,22 @@ function sourceLink(source) {
   link.rel = "noopener";
   link.target = "_blank";
   return link;
+}
+
+function highlightText(node, text, terms) {
+  let position = 0;
+  for (const [start, end] of documentHighlights(text, terms)) {
+    node.append(document.createTextNode(text.slice(position, start)), element("mark", text.slice(start, end)));
+    position = end;
+  }
+  node.append(document.createTextNode(text.slice(position)));
+}
+
+function originalDocumentLink(document, passage) {
+  if (passage?.image_url) return sourceLink({ title: "Open " + passage.section, url: passage.image_url });
+  const url = new URL(document.url);
+  if (passage?.pdf_page) url.hash = `page=${passage.pdf_page}`;
+  return sourceLink({ title: passage?.pdf_page ? `Original PDF page ${passage.pdf_page}` : "Open original document", url: url.href });
 }
 
 function recordDetails(record, container) {
@@ -82,6 +101,7 @@ function initialize(root, raw) {
   const edgeById = new Map(ledger.relationships.map((edge) => [edge.id, edge]));
   const form = root.querySelector("[data-ce-filters]");
   const controls = form.elements;
+  const searchLabel = form.querySelector("[data-ce-search-label]");
   const graphCaption = root.querySelector("[data-ce-map-caption]");
   const mapSlot = root.querySelector("[data-ce-map-slot]");
   const map = mapSlot.querySelector(".ce-map");
@@ -116,6 +136,13 @@ function initialize(root, raw) {
   let graph;
   let route = [];
   let inspectAfterClose = false;
+  let documents = null;
+  let documentsLoading = false;
+  let documentsError = false;
+  let documentHits = [];
+  let eligibleDocuments = new Set();
+  let terms = [];
+  let jumpToPassage = false;
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -133,7 +160,10 @@ function initialize(root, raw) {
     state.query = params.get("q")?.slice(0, 220) ?? "";
     const cutoff = params.get("through");
     state.through = /^\d{4}-\d{2}-\d{2}$/.test(cutoff) && cutoff <= ledger.as_of ? cutoff : ledger.as_of;
-    state.tab = ["data", "questions"].includes(params.get("view")) ? params.get("view") : "records";
+    state.tab = ["data", "questions", "documents"].includes(params.get("view")) ? params.get("view") : "records";
+    state.passage = state.documentId && /^\d{1,5}$/.test(params.get("passage") ?? "")
+      ? params.get("passage") : "";
+    jumpToPassage = state.tab === "documents" && Boolean(state.passage);
     state.destination = params.get("to") ?? "";
     state.directed = params.get("direction") === "forward";
     if (state.destination) routeDetails.open = true;
@@ -148,6 +178,7 @@ function initialize(root, raw) {
       ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query], ["document", state.documentId],
       ["through", state.through === ledger.as_of ? "" : state.through],
       ["view", state.tab === "records" ? "" : state.tab],
+      ["passage", state.tab === "documents" && state.documentId ? state.passage : ""],
       ["to", state.destination], ["direction", state.destination && state.directed ? "forward" : ""],
     ]) {
       if (value) params.set(key, value);
@@ -294,14 +325,117 @@ function initialize(root, raw) {
     detail.append(element("p", "Choose a record below to see its source and what it can establish."));
   }
 
+  function loadPublicDocuments() {
+    if (documents || documentsLoading || documentsError) return;
+    documentsLoading = true;
+    const url = new URL("public-documents.json", new URL(root.dataset.ledger, location.href));
+    fetch(url).then((response) => {
+      if (!response.ok) throw new Error("Document index unavailable");
+      return response.json();
+    }).then((snapshot) => {
+      documents = prepareDocuments(snapshot);
+    }).catch(() => {
+      documentsError = true;
+    }).finally(() => {
+      documentsLoading = false;
+      if (state.tab === "documents") render();
+    });
+  }
+
+  function renderDocumentReader(entry) {
+    result.textContent = `Document text · through ${dateLabel(state.through)}`;
+    const reader = element("article", null, "ce-document-reader");
+    const actions = element("div", null, "ce-document-actions");
+    actions.append(button("Back to documents", "back-to-documents", ""),
+      button("Browse linked evidence", "document-evidence", entry.source));
+    const header = element("header");
+    header.append(element("h3", entry.title), element("p",
+      `${entry.publisher} · ${dateLabel(entry.published)} · ${entry.coverage}`, "ce-record-meta"));
+    if (entry.edition_date > entry.published) {
+      header.append(element("p", `Text edition available ${dateLabel(entry.edition_date)}`, "ce-record-meta"));
+    }
+    if (entry.ocr) header.append(element("p", "Text extracted from a scan. Check the original for exact wording.", "ce-note"));
+    header.append(originalDocumentLink(entry));
+    reader.append(actions, header);
+    for (const passage of entry.passages) {
+      const section = element("section", null, "ce-document-passage");
+      section.dataset.cePassage = passage.index;
+      section.tabIndex = -1;
+      const locator = element("p", null, "ce-record-meta");
+      if (passage.section && !passage.image_url) locator.append(document.createTextNode(passage.section + " · "));
+      if (passage.pdf_page || passage.image_url) locator.append(originalDocumentLink(entry, passage), document.createTextNode(" · "));
+      locator.append(document.createTextNode(`Archived text lines ${passage.extraction_lines.join("–")}`));
+      const copy = element("p");
+      highlightText(copy, passage.text, terms);
+      section.append(locator, copy);
+      reader.append(section);
+    }
+    list.append(reader);
+    if (jumpToPassage) {
+      jumpToPassage = false;
+      const passage = reader.querySelector(`[data-ce-passage="${state.passage}"]`);
+      if (passage) {
+        passage.focus({ preventScroll: true });
+        passage.scrollIntoView({ block: "center" });
+      }
+    }
+  }
+
+  function renderDocuments() {
+    list.replaceChildren();
+    more.hidden = true;
+    if (!documents) {
+      result.textContent = documentsError ? "Document text unavailable" : "Loading document text…";
+      if (documentsError) list.append(button("Retry document search", "retry-documents", ""));
+      return;
+    }
+    if (state.documentId) {
+      const document = documents.find(({ source }) => source === state.documentId);
+      if (document && eligibleDocuments.has(document.source) && document.edition_date <= state.through) {
+        renderDocumentReader(document);
+      } else {
+        jumpToPassage = false;
+        result.textContent = "Document text unavailable in this view";
+        const source = ledger.sourceById.get(state.documentId);
+        list.append(element("p", document ? "The archived edition is outside these filters."
+          : "This source is linked in the ledger but has no text in the public document index."),
+        button("Back to documents", "back-to-documents", ""));
+        if (source?.published <= state.through) list.append(sourceLink(source));
+      }
+      return;
+    }
+    const count = documentHits.length;
+    result.textContent = `${count} ${count === 1 ? "document" : "documents"} · through ${dateLabel(state.through)}`;
+    if (!count) {
+      list.append(element("p", "No indexed documents match these filters."));
+      return;
+    }
+    more.hidden = count <= state.visible;
+    const items = element("ul", null, "ce-document-results");
+    for (const { document, passage } of documentHits.slice(0, state.visible)) {
+      const row = element("li");
+      const open = button(document.title, "read-document", document.source);
+      if (passage) open.dataset.passage = passage.index;
+      row.append(open, element("p", `${document.publisher} · ${dateLabel(document.published)}`, "ce-record-meta"));
+      if (passage) {
+        const snippet = element("p", null, "ce-document-excerpt");
+        highlightText(snippet, documentExcerpt(passage.text, terms), terms);
+        row.append(snippet);
+      }
+      items.append(row);
+    }
+    list.append(items);
+  }
+
   function renderRegister() {
     const showingClaims = state.tab === "questions";
+    const showingDocuments = state.tab === "documents";
     const total = showingClaims ? scoped.claims.length : scoped.evidence.length;
     result.textContent = `${total} ${showingClaims ? (total === 1 ? "question" : "questions") :
       (total === 1 ? "record" : "records")} · through ${dateLabel(state.through)}`;
     const source = ledger.sourceById.get(state.documentId);
-    documentFilter.hidden = !source;
-    if (source) {
+    documentFilter.hidden = !source || showingDocuments;
+    if (!documentFilter.hidden) {
       const label = source.published <= state.through
         ? source.title : "This document was unavailable on the selected date.";
       documentFilter.replaceChildren(element("p", label), button("Clear document", "clear-document", ""));
@@ -310,7 +444,11 @@ function initialize(root, raw) {
       tab.setAttribute("aria-pressed", String(tab.dataset.ceTab === state.tab));
     }
     csv.disabled = scoped.evidence.length === 0;
-    csv.hidden = state.tab === "data";
+    csv.hidden = state.tab === "data" || showingDocuments;
+    if (showingDocuments) {
+      renderDocuments();
+      return;
+    }
     if (state.tab === "data") {
       result.textContent = `Figures through ${dateLabel(state.through)}`;
       more.hidden = true;
@@ -350,7 +488,23 @@ function initialize(root, raw) {
   }
 
   function render() {
-    scoped = filteredLedger(ledger, state);
+    const searchingDocuments = state.tab === "documents";
+    searchLabel.textContent = searchingDocuments ? "Search document text" : "Search evidence";
+    controls.q.placeholder = searchingDocuments ? 'Words or "an exact phrase"' : "Company, person, or document";
+    if (searchingDocuments) {
+      loadPublicDocuments();
+      const eligible = filteredLedger(ledger, { ...state, documentId: "", query: "" });
+      eligibleDocuments = new Set(eligible.evidence.map(({ source }) => source));
+      terms = documentTerms(state.query);
+      documentHits = documents ? searchDocuments(documents, eligibleDocuments, state.through, terms) : [];
+      const documentSources = documents && terms.length && !state.documentId
+        ? new Set(documentHits.map(({ document }) => document.source)) : undefined;
+      scoped = filteredLedger(ledger, { ...state, query: "", documentSources });
+      const selectedRecord = edgeById.get(state.item)?.evidence ?? ledger.evidenceById.get(state.item)?.id;
+      if (selectedRecord && !scoped.evidenceIds.has(selectedRecord)) state.item = "";
+    } else {
+      scoped = filteredLedger(ledger, state);
+    }
     const limit = root.querySelector("[data-ce-svg]").clientWidth < 520 ? 18 : 25;
     const initial = relationshipGraph(scoped.relationships, state.focus, limit);
     state.focus = initial.focusId;
@@ -433,7 +587,17 @@ function initialize(root, raw) {
     graph.resize();
     expand.focus({ preventScroll: true });
   });
-  form.addEventListener("submit", (event) => event.preventDefault());
+  root.querySelector("[data-ce-documents-link]").addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    Object.assign(state, { tab: "documents", documentId: "", passage: "", visible: pageSize });
+    render();
+    controls.q.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (state.tab === "documents") focusRegister();
+  });
   form.addEventListener("input", () => {
     if (controls.case.value !== state.caseId) {
       state.focus = "";
@@ -442,7 +606,9 @@ function initialize(root, raw) {
     }
     state.caseId = controls.case.value;
     state.kind = controls.kind.value;
-    state.query = controls.q.value.slice(0, 220);
+    const query = controls.q.value.slice(0, 220);
+    if (query !== state.query) state.passage = "";
+    state.query = query;
     state.through = controls.through.value && controls.through.value <= ledger.as_of
       ? controls.through.value : ledger.as_of;
     state.visible = pageSize;
@@ -460,6 +626,24 @@ function initialize(root, raw) {
     if (trigger.dataset.cePreset) {
       Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", documentId: "", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
       syncForm();
+      render();
+    } else if (trigger.dataset.ceAction === "read-document") {
+      Object.assign(state, { documentId: trigger.dataset.id, passage: trigger.dataset.passage ?? "",
+        item: "", destination: "" });
+      jumpToPassage = Boolean(state.passage);
+      render();
+      if (!state.passage) focusRegister();
+    } else if (trigger.dataset.ceAction === "back-to-documents") {
+      Object.assign(state, { documentId: "", passage: "", visible: pageSize });
+      render();
+      focusRegister();
+    } else if (trigger.dataset.ceAction === "document-evidence") {
+      Object.assign(state, { query: "", passage: "", tab: "records", visible: pageSize });
+      syncForm();
+      render();
+      focusRegister();
+    } else if (trigger.dataset.ceAction === "retry-documents") {
+      documentsError = false;
       render();
     } else if (trigger.dataset.ceAction === "document") {
       const record = ledger.evidenceById.get(trigger.dataset.id);
@@ -485,8 +669,7 @@ function initialize(root, raw) {
     } else if (trigger.dataset.ceTab) {
       state.tab = trigger.dataset.ceTab;
       state.visible = pageSize;
-      renderRegister();
-      writeAddress();
+      render();
     } else if (trigger === more) {
       state.visible += pageSize;
       renderRegister();

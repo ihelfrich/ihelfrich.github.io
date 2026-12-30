@@ -128,6 +128,43 @@ test("A directed two-step path survives a reload and retains both sources", asyn
   }
 });
 
+test("Full-text document search links a passage to the original and to the same evidence graph", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    const phrase = '"valuation of mining concessions"';
+    await page.getByRole("link", { name: "Search documents", exact: true }).tap();
+    const search = page.getByRole("searchbox", { name: "Search document text" });
+    assert.equal(await search.evaluate((input) => input === document.activeElement), true);
+    await search.fill(phrase);
+    const button = page.getByRole("button", { name: "Moa Bay Mining and Cuban American Nickel, FCSC decision CU-6049" });
+    await button.waitFor();
+    assert.match(await page.locator(".ce-document-excerpt mark").innerText(), /valuation of mining concessions/i);
+    await button.tap();
+    const original = page.getByRole("link", { name: "Original PDF page 198", exact: true });
+    assert.match(await original.getAttribute("href"), /final-report-cuba-1972\.pdf#page=198$/);
+    assert.equal(new URL(page.url()).searchParams.get("passage"), "0");
+    await page.reload();
+    await page.locator("[data-ce-passage='0']:focus mark").waitFor();
+    await page.getByRole("button", { name: "Browse linked evidence" }).tap();
+    assert.equal(new URL(page.url()).searchParams.has("view"), false);
+    assert.equal(new URL(page.url()).searchParams.get("document"), "fcsc-cuba-final-report");
+    await page.locator("[data-ce-list]").getByText(/88,349,000/).first().waitFor();
+    assert.ok(await page.locator(".ce-edge-group").count());
+    await page.getByRole("button", { name: "Clear document" }).tap();
+    await page.getByRole("button", { name: "Documents", exact: true }).tap();
+    await search.fill(phrase);
+    await page.getByLabel("Known by date").fill("2026-12-29");
+    await page.getByText("No indexed documents match these filters.").waitFor();
+    assert.equal(await button.count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A source link narrows the register to that document and retains the date cutoff", async () => {
   const { context, page, errors } = await open();
   try {
