@@ -1,0 +1,112 @@
+{
+  "through": "2026-12-30",
+  "person": "Justin Mateen",
+  "issuer": "American Bitcoin",
+  "start": "2026-03-03",
+  "end": "2026-12-04",
+  "rows": [
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-092459 · Table I, row 1",
+        "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526092459/xslF345X05/ownership.xml",
+        "date": "2026-03-03",
+        "filed": "2026-03-05",
+        "shares": 1800000,
+        "price_ten_thousandths": 10300,
+        "split_divisor": 15
+      },
+      "normalized_shares": 120000,
+      "reported_value_ten_thousandths": 18540000000,
+      "cumulative_shares": 120000
+    },
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-340270 · Table I, row 1",
+        "source": "https://www.sec.gov/Archives/edgar/data/1755953/000119312526340270/xslF345X03/ownership.xml",
+        "date": "2026-08-05",
+        "filed": "2026-08-07",
+        "shares": 144543,
+        "price_ten_thousandths": 63964,
+        "split_divisor": 1
+      },
+      "normalized_shares": 144543,
+      "reported_value_ten_thousandths": 9245548452,
+      "cumulative_shares": 264543
+    },
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-340270 · Table I, row 2",
+        "source": "https://www.sec.gov/Archives/edgar/data/1755953/000119312526340270/xslF345X03/ownership.xml",
+        "date": "2026-08-06",
+        "filed": "2026-08-07",
+        "shares": 162438,
+        "price_ten_thousandths": 61873,
+        "split_divisor": 1
+      },
+      "normalized_shares": 162438,
+      "reported_value_ten_thousandths": 10050526374,
+      "cumulative_shares": 426981
+    },
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-485881 · Table I, row 1",
+        "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526485881/xslF345X06/ownership.xml",
+        "date": "2026-12-02",
+        "filed": "2026-12-03",
+        "shares": 675000,
+        "price_ten_thousandths": 59831,
+        "split_divisor": 1
+      },
+      "normalized_shares": 675000,
+      "reported_value_ten_thousandths": 40385925000,
+      "cumulative_shares": 1101981
+    },
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-490050 · Table I, row 1",
+        "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526490050/xslF345X06/ownership.xml",
+        "date": "2026-12-03",
+        "filed": "2026-12-07",
+        "shares": 395000,
+        "price_ten_thousandths": 50643,
+        "split_divisor": 1
+      },
+      "normalized_shares": 395000,
+      "reported_value_ten_thousandths": 20003985000,
+      "cumulative_shares": 1496981
+    },
+    {
+      "purchase": {
+        "accession_row": "0001193125-26-490050 · Table I, row 2",
+        "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526490050/xslF345X06/ownership.xml",
+        "date": "2026-12-04",
+        "filed": "2026-12-07",
+        "shares": 25000,
+        "price_ten_thousandths": 47448,
+        "split_divisor": 1
+      },
+      "normalized_shares": 25000,
+      "reported_value_ten_thousandths": 1186200000,
+      "cumulative_shares": 1521981
+    }
+  ],
+  "summed_purchases": 1521981,
+  "summed_reported_value_ten_thousandths": 99412184826,
+  "statement": {
+    "source": "https://www.sec.gov/Archives/edgar/data/1755953/000119312526490053/xslSCHEDULE_13D_X02/primary_doc.xml",
+    "filed": "2026-12-07",
+    "purchases": 1101981,
+    "purchase_cost_approx_usd": 7800000,
+    "merger_shares": 48331,
+    "vested_shares": 16985,
+    "unvested_units": 46404,
+    "beneficial_shares": 1633701,
+    "last_form4_direct_shares": 1587297
+  },
+  "computed_direct_shares": 1587297,
+  "computed_beneficial_shares": 1633701,
+  "purchase_share_difference": 420000,
+  "direct_share_difference": 0,
+  "beneficial_share_difference": 0,
+  "statement_share_count_matches_through": "2026-12-02"
+}

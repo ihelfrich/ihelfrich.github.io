@@ -346,7 +346,7 @@ function renderVenueActivity(result, through, container) {
   update();
 }
 
-function renderSecuritiesScreen(result, through, container) {
+function renderSecuritiesScreen(result, through, ledger, container) {
   const section = el("section", null, "ce-venue-activity");
   const heading = el("h3", "U.S. shares around the strike");
   heading.id = "ce-us-equities-title";
@@ -358,6 +358,11 @@ function renderSecuritiesScreen(result, through, container) {
     return;
   }
   const symbols = { DOMH: "Dominari", DJT: "Trump Media", ABTC: "American Bitcoin" };
+  const filings = {
+    DOMH: ["cuba-domh-devall-tax-withholding"],
+    DJT: ["cuba-djt-schwab-tae-exchange", "cuba-djt-binderbauer-tae-withholding"],
+    ABTC: ["cuba-abtc-hut8-public-deal"],
+  };
   section.append(el("p", "Closing moves from December 24. The benchmark uses Nasdaq-100 and Russell 2000 funds."));
   const rows = el("ul", null, "ce-securities-list");
   for (const stock of result.stocks) {
@@ -374,10 +379,58 @@ function renderSecuritiesScreen(result, through, container) {
     const citation = el("p");
     appendLink(citation, "Historical closing prices", result.sources[stock.symbol].url);
     details.append(citation);
+    for (const id of filings[stock.symbol] ?? []) {
+      const record = ledger.evidenceById.get(id);
+      if (!record || record.citation.published > through) continue;
+      const disclosure = el("p", record.observation + " ");
+      appendLink(disclosure, record.citation.title, record.citation.url);
+      details.append(disclosure);
+    }
     row.append(details);
     rows.append(row);
   }
   section.append(rows);
+}
+
+function renderOwnershipReconciliation(audit, through, container) {
+  const section = el("section", null, "ce-venue-activity");
+  const heading = el("h3", "American Bitcoin ownership filings");
+  heading.id = "ce-abtc-filings";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const rows = audit.rows.filter(({ purchase }) => purchase.filed <= through);
+  if (!rows.length) {
+    section.append(el("p", "The first purchase in this comparison had yet to be filed by the selected date."));
+    return;
+  }
+
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const shares = rows.reduce((total, row) => total + row.normalized_shares, 0);
+  const cost = rows.reduce((total, row) => total + row.reported_value_ten_thousandths, 0) / 10_000;
+  section.append(el("p", `Justin Mateen’s Forms 4 show ${number.format(shares)} split-adjusted shares purchased for about ${dollars.format(cost)} at reported prices.`));
+  if (audit.statement && audit.statement.filed <= through) {
+    const statement = audit.statement;
+    const comparison = el("p");
+    appendLink(comparison, "His Schedule 13D", statement.source);
+    comparison.append(document.createTextNode(
+      ` reports ${number.format(statement.purchases)} shares purchased through ${formatDay(audit.end)}. Its count matches the Forms 4 through ${formatDay(audit.statement_share_count_matches_through)}. The next two purchases add ${number.format(audit.purchase_share_difference)} shares.`
+    ));
+    section.append(comparison, el("p", `The ending count of ${number.format(audit.computed_beneficial_shares)} beneficial shares reconciles after including those purchases, the merger shares and the compensation awards.`));
+  }
+  const details = el("details");
+  details.append(el("summary", "Trade dates, reporting dates, and source filings"));
+  const list = el("ul", null, "ce-securities-list");
+  for (const row of rows) {
+    const { purchase } = row;
+    const line = el("li");
+    appendLink(line, formatDay(purchase.date) + " Form 4 transaction", purchase.source);
+    line.append(el("p", `${number.format(row.normalized_shares)} split-adjusted shares for about ${dollars.format(row.reported_value_ten_thousandths / 10_000)}. Filed ${formatDay(purchase.filed)}.`));
+    list.append(line);
+  }
+  details.append(list);
+  section.append(details);
 }
 
 export async function renderQuantitative(caseId, through, ledger, container) {
@@ -387,15 +440,18 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [market, activity, securities] = await Promise.allSettled([
+    const [market, activity, securities, ownership] = await Promise.allSettled([
       load("tsx-return-benchmark.json"), load("venue-activity.json"), load("us-equities.json"),
+      load("mateen-abtc-ownership.json"),
     ]);
     if (!container.isConnected) return;
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
-    if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, container);
+    if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
+    if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
+    else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
   } else renderTariffs(result, through, ledger, container);
 }

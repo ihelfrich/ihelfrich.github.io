@@ -217,6 +217,26 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
   }
 });
 
+test("The ownership reconciliation uses filing dates and links to the underlying Form 4s", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true },
+    "?case=cuba&view=data&through=2026-12-06");
+  try {
+    const ownership = page.getByRole("region", { name: "American Bitcoin ownership filings" });
+    await ownership.getByText(/1,101,981 split-adjusted shares/).waitFor();
+    assert.equal(await ownership.getByRole("link", { name: "His Schedule 13D" }).count(), 0);
+    await page.getByLabel("Known by date").fill("2026-12-07");
+    await ownership.getByText(/1,521,981 split-adjusted shares/).waitFor();
+    assert.match(await ownership.innerText(), /add 420,000 shares/);
+    await ownership.getByText("Trade dates, reporting dates, and source filings", { exact: true }).click();
+    const transaction = ownership.getByRole("link", { name: "Dec 4 Form 4 transaction", exact: true });
+    assert.match(await transaction.getAttribute("href"), /490050/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A one-finger orbit on mobile changes depth and a two-finger pinch changes distance", async () => {
   const { context, page } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
