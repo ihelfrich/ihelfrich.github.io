@@ -16,7 +16,7 @@ async function open(options = {}, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base + path + query, { waitUntil: "domcontentloaded" });
-  await page.locator("[data-ce-interactive]").waitFor({ state: "visible" });
+  await page.locator(".ce-map").waitFor({ state: "visible" });
   return { context, page, errors };
 }
 
@@ -26,9 +26,25 @@ test("A dated source and its qualifications are visible, and graph controls move
   const { context, page, errors } = await open();
   try {
     const inspector = page.locator(".ce-inspector");
+    const layout = await page.evaluate(() => {
+      const active = document.querySelector(".ce-node.is-selected .ce-node-dot").getBoundingClientRect();
+      const scene = document.querySelector("[data-ce-svg]").getBoundingClientRect();
+      const types = ["documented", "reported", "conditional"].map((status) => {
+        const mark = document.querySelector(`.ce-legend [data-ce-status="${status}"]`);
+        const style = getComputedStyle(mark, "::before");
+        return [style.borderTopColor, style.borderTopStyle];
+      });
+      return { center: (active.x + active.width / 2 - scene.x) / scene.width, types };
+    });
+    assert.ok(layout.center > 0.32 && layout.center < 0.68, "the selected entity should start near the center");
+    assert.equal(new Set(layout.types.map(([color]) => color)).size, 3);
+    assert.deepEqual(layout.types.map(([, dash]) => dash), ["solid", "dotted", "dashed"]);
     assert.match(await inspector.innerText(), /Board nominee right/);
     assert.match(await inspector.innerText(), /Conditional/);
     assert.ok(await inspector.getByRole("link").count());
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Sherritt International → Gillon Capital/);
+    await page.getByRole("button", { name: "Read selection" }).click();
+    assert.equal(await inspector.locator("h2").evaluate((heading) => heading === document.activeElement), true);
     assert.equal(await page.locator(".site-footer").count(), 0);
     assert.equal(await page.getByRole("button", { name: "Resume motion" }).getAttribute("aria-pressed"), "true");
     const viewport = page.locator("[data-ce-svg]");
@@ -70,6 +86,7 @@ test("A directed two-step path survives a reload and retains both sources", asyn
     assert.match(await inspector.innerText(), /Base Co\. → Camus E&C/);
     assert.match(await inspector.innerText(), /Camus E&C → Korea Aluminium/);
     assert.equal(await page.locator(".ce-edge-group.is-path").count(), 2);
+    assert.equal(await page.locator(".ce-node.is-on-path").count(), 3);
     assert.match(page.url(), /to=korea-aluminium/);
     await page.reload();
     await page.getByRole("heading", { name: "Path through the evidence" }).waitFor();
@@ -126,6 +143,8 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const scene = page.locator("[data-ce-svg]");
     await scene.scrollIntoViewIfNeeded();
     const bounds = await scene.boundingBox();
+    const beforeFilters = await page.locator(".ce-controls").boundingBox();
+    assert.ok(bounds.y < beforeFilters.y, "the mobile graph should come before its filters");
     const node = page.locator(".ce-node[data-entity='gillon-capital']");
     const depth = await node.getAttribute("data-depth");
     const mouse = await context.newCDPSession(page);

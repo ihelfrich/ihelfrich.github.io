@@ -83,6 +83,9 @@ function initialize(root, raw) {
   const form = root.querySelector("[data-ce-filters]");
   const controls = form.elements;
   const graphCaption = root.querySelector("[data-ce-map-caption]");
+  const currentFocus = root.querySelector("[data-ce-focus]");
+  const currentContext = root.querySelector("[data-ce-focus-context]");
+  const inspectorLink = root.querySelector("[data-ce-inspect]");
   const detail = root.querySelector("[data-ce-detail]");
   const detailTitle = root.querySelector("#ce-detail-title");
   const result = root.querySelector("[data-ce-results]");
@@ -160,6 +163,37 @@ function initialize(root, raw) {
     detailTitle.tabIndex = -1;
     detailTitle.focus({ preventScroll: true });
     root.querySelector(".ce-inspector").scrollIntoView({ block: "nearest" });
+  }
+
+  function showCurrentSelection() {
+    const edge = edgeById.get(state.item);
+    const record = ledger.evidenceById.get(state.item);
+    const claim = claimById.get(state.item);
+    let text = state.focus ? entityName(state.focus) : "No matching entities";
+    let context = state.focus ? "Selected entity" : "";
+    let status = "";
+    if (edge && scoped.available.has(edge.evidence)) {
+      text = `${edge.fromName} → ${edge.toName}`;
+      context = `${edge.relation} · ${stateNames[edge.state]}`;
+      status = edge.state;
+    } else if (record && scoped.available.has(record.id)) {
+      text = record.citation.title;
+      context = sourceNames[record.citation.kind];
+    } else if (claim && (state.caseId === "all" || claim.case_id === state.caseId)) {
+      text = claim.question;
+      context = "Open question";
+    } else if (state.item === "path" && state.destination) {
+      text = `${entityName(state.focus)} to ${entityName(state.destination)}`;
+      context = route.length ? `${route.length} links in the path` : "No path in this view";
+    }
+    currentFocus.textContent = text;
+    currentContext.textContent = context;
+    currentContext.dataset.status = status;
+    inspectorLink.disabled = !state.focus && !record && !claim;
+    for (const shortcut of root.querySelectorAll("[data-ce-preset]")) {
+      const preset = presets[shortcut.dataset.cePreset];
+      shortcut.setAttribute("aria-pressed", String(state.caseId === preset.caseId && state.item === preset.item));
+    }
   }
 
   function renderDetail() {
@@ -310,6 +344,7 @@ function initialize(root, raw) {
     populateOptions(routeControls.destination, destinations.map((id) => [id, entityName(id)]), state.destination || suggested);
     routeForm.querySelector("button").disabled = !destinations.some(Boolean);
     graph.update(network, state.focus, state.item, new Set(route.map(({ edge }) => edge.id)));
+    showCurrentSelection();
     renderDetail();
     renderRegister();
     writeAddress();
@@ -329,6 +364,7 @@ function initialize(root, raw) {
     if (jump) focusDetail();
   }
 
+  for (const panel of root.querySelectorAll("[data-ce-interactive]")) panel.hidden = false;
   graph = mountEvidenceGraph(root.querySelector("[data-ce-svg]"), {
     selectEntity: (id) => choose("entity", id), selectEdge: (id) => choose("edge", id),
   });
@@ -377,6 +413,8 @@ function initialize(root, raw) {
       render();
     } else if (trigger.dataset.ceAction) {
       choose(trigger.dataset.ceAction, trigger.dataset.id, list.contains(trigger));
+    } else if (trigger === inspectorLink) {
+      focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
       Object.assign(state, { ...presets.moa, query: "", kind: "all", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
       syncForm();
@@ -418,8 +456,10 @@ function initialize(root, raw) {
 
   readAddress();
   syncForm();
+  const totals = new Intl.NumberFormat("en-US");
+  root.querySelector("[data-ce-scope]").textContent =
+    `${totals.format(ledger.evidence.length)} observations from ${totals.format(ledger.sources.length)} public sources`;
   root.querySelector("[data-ce-loading]").hidden = true;
-  root.querySelector("[data-ce-interactive]").hidden = false;
   render();
 }
 
@@ -430,7 +470,7 @@ if (app) {
     return response.json();
   }).then((ledger) => initialize(app, ledger)).catch((error) => {
     console.error(error);
-    app.querySelector("[data-ce-interactive]").hidden = true;
+    for (const panel of app.querySelectorAll("[data-ce-interactive]")) panel.hidden = true;
     const loading = app.querySelector("[data-ce-loading]");
     loading.hidden = false;
     loading.textContent = "The evidence explorer could not load. Use the report or ledger download above.";

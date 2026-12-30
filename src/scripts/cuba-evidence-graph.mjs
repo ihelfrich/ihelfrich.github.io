@@ -128,7 +128,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     for (const node of candidates) {
       const leftward = node.screenX > width * 0.62;
       const start = node.screenX + (node.screenRadius + 6) * (leftward ? -1 : 1);
-      const measure = 6.05 * node.label.length;
+      const measure = 6.55 * node.label.length;
       const left = leftward ? start - measure : start;
       const right = left + measure;
       const free = !labels.some((other) =>
@@ -150,11 +150,12 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
 
   function frameView(reset = false) {
-    const size = Math.max(spacing * 1.2, ...nodes.map((node) => node.position.length()));
+    const center = nodes[0]?.position ?? new Vector3();
+    const size = Math.max(spacing * 1.2, ...nodes.map((node) => node.position.distanceTo(center)));
     const halfY = camera.fov * Math.PI / 360;
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = reset ? homeAngle : camera.position.clone().sub(orbit.target).normalize();
-    orbit.target.set(0, 0, 0);
+    orbit.target.copy(center);
     placeCamera(size / Math.sin(Math.min(halfX, halfY)) * 1.03, direction);
   }
 
@@ -334,7 +335,16 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       frameView();
       wake(38);
     }
+    const onPath = new Set();
+    for (const link of links) {
+      if (pathIds.has(link.id)) {
+        onPath.add(link.from);
+        onPath.add(link.to);
+      }
+    }
+    root.classed("has-ce-path", onPath.size > 0);
     nodeMarks.classed("is-selected", ({ id }) => id === selectedEntity)
+      .classed("is-on-path", ({ id }) => onPath.has(id))
       .attr("aria-pressed", ({ id }) => String(id === selectedEntity));
     edgeMarks.classed("is-selected", ({ id }) => id === selectedEdge)
       .classed("is-path", ({ id }) => pathIds.has(id));

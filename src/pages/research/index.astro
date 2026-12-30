@@ -59,6 +59,7 @@ const recordCount = (count) => `${String(count).padStart(2, "0")} ${count === 1 
       <p class="record-label">Research</p>
       <h1>Research by current stage</h1>
       <p>Research in trade, spatial measurement, place-based policy, labor and AI, and economic theory.</p>
+      <p><a href="/research/cuba-evidence/">Explore the Cuba evidence</a></p>
     </div>
     <aside role="note" class="research-hero__key" aria-label="Status definitions">
       <details class="record-detail"><summary>What the stages mean</summary><dl>
@@ -69,7 +70,7 @@ const recordCount = (count) => `${String(count).padStart(2, "0")} ${count === 1 
     </aside>
   </section>
 
-  <nav class="page-guide route-shell" aria-label="Research page guide"><span>Browse research</span>{maturityGroups.map(group=><a href={`#stage-${group.key}`}>{group.heading}</a>)}<a href="#research-map">Topic map</a><a href="/research/cuba-evidence/">Cuba evidence</a></nav>
+  <nav class="page-guide route-shell" aria-label="Research page guide"><span>Browse research</span>{maturityGroups.map(group=><a href={`#stage-${group.key}`}>{group.heading}</a>)}<a href="#research-map">Topic map</a></nav>
   <div class="maturity-register">
     {maturityGroups.map((group, groupIndex) => {
       const records = recordsByMaturity.get(group.key) ?? [];
