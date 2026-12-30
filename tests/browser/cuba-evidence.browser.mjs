@@ -204,6 +204,7 @@ test("The certified claims register opens directly to a match without loading ev
     await page.getByRole("button", { name: "Certified Cuban claims register (FCSC)" }).tap();
     const hit = page.locator("[data-ce-passage]:focus");
     assert.match(await hit.locator("mark").innerText(), /Moa Bay Mining/i);
+    assert.match(await hit.innerText(), /CU-2619 6049 MOA Bay Mining Company .*88,349,000\.00/);
     const original = hit.getByRole("link", { name: "Original PDF page 41" });
     assert.match(await original.getAttribute("href"), /ccp-listofclaims\.pdf#page=41$/);
     const initial = Number(new URL(page.url()).searchParams.get("passage"));
