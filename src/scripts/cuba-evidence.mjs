@@ -350,10 +350,7 @@ function initialize(root, raw) {
       button("Browse linked evidence", "document-evidence", entry.source));
     const header = element("header");
     header.append(element("h3", entry.title), element("p",
-      `${entry.publisher} · ${dateLabel(entry.published)} · ${entry.coverage}`, "ce-record-meta"));
-    if (entry.edition_date > entry.published) {
-      header.append(element("p", `Text edition available ${dateLabel(entry.edition_date)}`, "ce-record-meta"));
-    }
+      `${entry.publisher} · Text available by ${dateLabel(entry.edition_date)} · ${entry.coverage}`, "ce-record-meta"));
     if (entry.ocr) header.append(element("p", "Text extracted from a scan. Check the original for exact wording.", "ce-note"));
     header.append(originalDocumentLink(entry));
     reader.append(actions, header);
@@ -416,7 +413,7 @@ function initialize(root, raw) {
       const row = element("li");
       const open = button(document.title, "read-document", document.source);
       if (passage) open.dataset.passage = passage.index;
-      row.append(open, element("p", `${document.publisher} · ${dateLabel(document.published)}`, "ce-record-meta"));
+      row.append(open, element("p", `${document.publisher} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
       if (passage) {
         const snippet = element("p", null, "ce-document-excerpt");
         highlightText(snippet, documentExcerpt(passage.text, terms), terms);

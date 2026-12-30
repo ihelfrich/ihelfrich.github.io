@@ -142,6 +142,7 @@ test("Full-text document search links a passage to the original and to the same 
     await button.waitFor();
     assert.match(await page.locator(".ce-document-excerpt mark").innerText(), /valuation of mining concessions/i);
     await button.tap();
+    assert.match(await page.locator(".ce-document-reader header").innerText(), /Text available by Dec 30, 2026/);
     const original = page.getByRole("link", { name: "Original PDF page 198", exact: true });
     assert.match(await original.getAttribute("href"), /final-report-cuba-1972\.pdf#page=198$/);
     assert.equal(new URL(page.url()).searchParams.get("passage"), "0");
