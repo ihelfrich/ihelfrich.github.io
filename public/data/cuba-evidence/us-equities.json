@@ -1,6 +1,6 @@
 {
   "as_of": "2026-12-30",
-  "captured_utc": "2026-12-30T22:00:00+00:00",
+  "captured_utc": "2026-12-30T23:48:03+00:00",
   "stocks": [
     {
       "symbol": "DOMH",
@@ -41,7 +41,7 @@
         {
           "symbol": "DOMH",
           "url": "https://stockanalysis.com/stocks/domh/history/",
-          "adjustment": "Unadjusted close"
+          "adjustment": "Split-normalized close"
         },
         {
           "symbol": "QQQ",
@@ -201,6 +201,1160 @@
           "through_last_expected_pct": -5.2495212897374905,
           "through_last_difference_pp": 10.230098426252475
         }
+      ],
+      "rolling": [
+        {
+          "horizon_sessions": 1,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-28",
+            "actual_pct": 4.605993340732528,
+            "expected_pct": -1.7809604434618875,
+            "gap_pp": 6.386953784194416
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-09",
+              "actual_pct": 0.9302325581395321,
+              "expected_pct": 0.4680449144961685,
+              "gap_pp": 0.4621876436433636
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-12",
+              "actual_pct": -1.8433179723502335,
+              "expected_pct": -1.249893145675185,
+              "gap_pp": -0.5934248266750486
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-13",
+              "actual_pct": -4.694835680751175,
+              "expected_pct": -0.9842776160203237,
+              "gap_pp": -3.710558064730851
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-14",
+              "actual_pct": -1.4778325123152691,
+              "expected_pct": -3.5101706337527294,
+              "gap_pp": 2.0323381214374603
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-15",
+              "actual_pct": 2.0000000000000018,
+              "expected_pct": -0.03724468534714864,
+              "gap_pp": 2.0372446853471504
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-16",
+              "actual_pct": -3.9215686274509776,
+              "expected_pct": -3.944516087416794,
+              "gap_pp": 0.022947459965816375
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-19",
+              "actual_pct": -4.081632653061229,
+              "expected_pct": 1.073174879084693,
+              "gap_pp": -5.154807532145922
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-20",
+              "actual_pct": -0.5319148936170248,
+              "expected_pct": -0.5743869761576481,
+              "gap_pp": 0.04247208254062329
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-21",
+              "actual_pct": 2.941176470588225,
+              "expected_pct": 0.8530346213766249,
+              "gap_pp": 2.0881418492116
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-22",
+              "actual_pct": -0.7792207792207795,
+              "expected_pct": -3.9937366000664998,
+              "gap_pp": 3.2145158208457203
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-23",
+              "actual_pct": -9.424083769633507,
+              "expected_pct": -0.5965709797842833,
+              "gap_pp": -8.827512789849223
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-26",
+              "actual_pct": 0.0,
+              "expected_pct": 0.8555801318264056,
+              "gap_pp": -0.8555801318264056
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-27",
+              "actual_pct": 0.0,
+              "expected_pct": 1.258186744846923,
+              "gap_pp": -1.258186744846923
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-28",
+              "actual_pct": 4.6242774566473965,
+              "expected_pct": 0.326667406652259,
+              "gap_pp": 4.2976100499951375
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-29",
+              "actual_pct": -3.314917127071826,
+              "expected_pct": -1.3679900298600334,
+              "gap_pp": -1.9469270972117925
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-10-30",
+              "actual_pct": -6.285714285714283,
+              "expected_pct": -4.055015262514838,
+              "gap_pp": -2.230699023199445
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-02",
+              "actual_pct": 1.8292682926829285,
+              "expected_pct": -1.3650733133282023,
+              "gap_pp": 3.1943416060111307
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-03",
+              "actual_pct": -0.5988023952095856,
+              "expected_pct": 0.3380014705886447,
+              "gap_pp": -0.9368038657982303
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-04",
+              "actual_pct": -1.2048192771084376,
+              "expected_pct": 1.0111473222542688,
+              "gap_pp": -2.2159665993627065
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-05",
+              "actual_pct": -11.890243902439025,
+              "expected_pct": -5.438965764065173,
+              "gap_pp": -6.4512781383738504
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-06",
+              "actual_pct": -3.114186851211076,
+              "expected_pct": 0.5624994008839534,
+              "gap_pp": -3.6766862520950294
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-09",
+              "actual_pct": -17.85714285714286,
+              "expected_pct": 3.6401948758009395,
+              "gap_pp": -21.497337732943798
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-10",
+              "actual_pct": -30.426086956521736,
+              "expected_pct": -1.1674548772085624,
+              "gap_pp": -29.258632079313173
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-11",
+              "actual_pct": 7.6115485564304475,
+              "expected_pct": 1.4828327480739478,
+              "gap_pp": 6.1287158083565
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-12",
+              "actual_pct": -7.758420441347269,
+              "expected_pct": -1.9461773598216991,
+              "gap_pp": -5.81224308152557
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-13",
+              "actual_pct": -1.674641148325362,
+              "expected_pct": -1.5061933860989196,
+              "gap_pp": -0.16844776222644242
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-16",
+              "actual_pct": -9.20732488154693,
+              "expected_pct": -3.6950444694912488,
+              "gap_pp": -5.512280412055681
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-17",
+              "actual_pct": 12.552891396332866,
+              "expected_pct": -2.628798953194522,
+              "gap_pp": 15.181690349527388
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-18",
+              "actual_pct": 21.52882205513784,
+              "expected_pct": -0.21194980222505322,
+              "gap_pp": 21.740771857362894
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-19",
+              "actual_pct": -10.507321097133426,
+              "expected_pct": -2.651313625744156,
+              "gap_pp": -7.856007471389271
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-20",
+              "actual_pct": -6.671275492568274,
+              "expected_pct": -5.671978559168222,
+              "gap_pp": -0.9992969334000512
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-23",
+              "actual_pct": 2.320987654320983,
+              "expected_pct": 4.604206338092109,
+              "gap_pp": -2.2832186837711266
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-24",
+              "actual_pct": 4.295366795366795,
+              "expected_pct": -3.0623928796126743,
+              "gap_pp": 7.357759674979469
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-25",
+              "actual_pct": -0.6709856547894466,
+              "expected_pct": -2.016098499534358,
+              "gap_pp": 1.3451128447449112
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-27",
+              "actual_pct": 10.10948054973213,
+              "expected_pct": 0.9274082357225266,
+              "gap_pp": 9.182072314009604
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-11-30",
+              "actual_pct": -4.008885127988149,
+              "expected_pct": -0.4697910800945393,
+              "gap_pp": -3.5390940478936095
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-01",
+              "actual_pct": -8.672176308539948,
+              "expected_pct": 0.6093436531744434,
+              "gap_pp": -9.281519961714391
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-02",
+              "actual_pct": 3.0405405405405483,
+              "expected_pct": -1.7724974291948414,
+              "gap_pp": 4.81303796973539
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-03",
+              "actual_pct": -3.864168618266983,
+              "expected_pct": -0.3931089231502538,
+              "gap_pp": -3.4710596951167294
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-04",
+              "actual_pct": -0.10962241169305553,
+              "expected_pct": -3.693216631915075,
+              "gap_pp": 3.5835942202220195
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-07",
+              "actual_pct": -0.670649920741373,
+              "expected_pct": -2.950120770974629,
+              "gap_pp": 2.279470850233256
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-08",
+              "actual_pct": 1.902774367787874,
+              "expected_pct": -0.7571799676191593,
+              "gap_pp": 2.659954335407033
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-09",
+              "actual_pct": 5.047584628358037,
+              "expected_pct": -0.09742395264222825,
+              "gap_pp": 5.1450085810002655
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-10",
+              "actual_pct": -5.84862385321101,
+              "expected_pct": -5.04736016044498,
+              "gap_pp": -0.8012636927660299
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-11",
+              "actual_pct": -4.421437271619977,
+              "expected_pct": -0.7001991161499244,
+              "gap_pp": -3.7212381554700524
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-14",
+              "actual_pct": 8.767681916656045,
+              "expected_pct": -2.36685006197882,
+              "gap_pp": 11.134531978634865
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-15",
+              "actual_pct": -4.288224956063269,
+              "expected_pct": -2.4323236689442806,
+              "gap_pp": -1.8559012871189884
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-16",
+              "actual_pct": -2.999143101970869,
+              "expected_pct": 0.4040445217964095,
+              "gap_pp": -3.4031876237672787
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-17",
+              "actual_pct": 1.388187783947492,
+              "expected_pct": 2.622081201020099,
+              "gap_pp": -1.2338934170726068
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-18",
+              "actual_pct": 2.1409011700273872,
+              "expected_pct": 0.037960850865248474,
+              "gap_pp": 2.1029403191621387
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-21",
+              "actual_pct": -2.4981720692176412,
+              "expected_pct": -0.7900967146903803,
+              "gap_pp": -1.708075354527261
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-22",
+              "actual_pct": -1.2498437695288134,
+              "expected_pct": -2.33744728532006,
+              "gap_pp": 1.0876035157912467
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-23",
+              "actual_pct": -3.80964434881661,
+              "expected_pct": -0.7203345516116011,
+              "gap_pp": -3.0893097972050088
+            },
+            {
+              "start_session": "2026-12-24",
+              "end_session": "2026-12-24",
+              "actual_pct": -5.157894736842106,
+              "expected_pct": -0.677396300997124,
+              "gap_pp": -4.480498435844982
+            }
+          ],
+          "earlier_abs_at_least": 11
+        },
+        {
+          "horizon_sessions": 2,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-29",
+            "actual_pct": 6.687014428412885,
+            "expected_pct": -3.41985883742868,
+            "gap_pp": 10.106873265841564
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-12",
+              "actual_pct": -0.9302325581395432,
+              "expected_pct": -0.7399216571134404,
+              "gap_pp": -0.19031090102610282
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-13",
+              "actual_pct": -6.451612903225811,
+              "expected_pct": -2.1205673251629698,
+              "gap_pp": -4.331045578062842
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-14",
+              "actual_pct": -6.103286384976525,
+              "expected_pct": -4.334739196904403,
+              "gap_pp": -1.7685471880721226
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-15",
+              "actual_pct": 0.49261083743843415,
+              "expected_pct": -3.1878029103262318,
+              "gap_pp": 3.680413747764666
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-16",
+              "actual_pct": -1.9999999999999907,
+              "expected_pct": -3.8101669328149734,
+              "gap_pp": 1.8101669328149828
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-19",
+              "actual_pct": -7.843137254901967,
+              "expected_pct": -3.0932547202272676,
+              "gap_pp": -4.749882534674699
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-20",
+              "actual_pct": -4.591836734693889,
+              "expected_pct": 0.6762695449942457,
+              "gap_pp": -5.2681062796881335
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-21",
+              "actual_pct": 2.393617021276584,
+              "expected_pct": 0.26789720641904324,
+              "gap_pp": 2.1257198148575407
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-22",
+              "actual_pct": 2.1390374331550666,
+              "expected_pct": -3.0743673508357494,
+              "gap_pp": 5.213404783990816
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-23",
+              "actual_pct": -10.129870129870133,
+              "expected_pct": -4.461804039765871,
+              "gap_pp": -5.668066090104262
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-26",
+              "actual_pct": -9.424083769633507,
+              "expected_pct": 0.25384044045848597,
+              "gap_pp": -9.677924210091993
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-27",
+              "actual_pct": 0.0,
+              "expected_pct": 1.9652908340299202,
+              "gap_pp": -1.9652908340299202
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-28",
+              "actual_pct": 4.6242774566473965,
+              "expected_pct": 1.5768500636562433,
+              "gap_pp": 3.0474273929911533
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-29",
+              "actual_pct": 1.156069364161838,
+              "expected_pct": -1.2835197846359336,
+              "gap_pp": 2.4395891487977717
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-30",
+              "actual_pct": -9.392265193370164,
+              "expected_pct": -5.625215747994328,
+              "gap_pp": -3.7670494453758363
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-02",
+              "actual_pct": -4.571428571428571,
+              "expected_pct": -5.470772810101643,
+              "gap_pp": 0.8993442386730721
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-03",
+              "actual_pct": 1.2195121951219523,
+              "expected_pct": -1.0471105295915883,
+              "gap_pp": 2.2666227247135406
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-04",
+              "actual_pct": -1.7964071856287456,
+              "expected_pct": 1.72145212895769,
+              "gap_pp": -3.5178593145864356
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-05",
+              "actual_pct": -12.95180722891567,
+              "expected_pct": -4.517892590758688,
+              "gap_pp": -8.433914638156981
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-06",
+              "actual_pct": -14.634146341463417,
+              "expected_pct": -4.857501235914219,
+              "gap_pp": -9.776645105549198
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-09",
+              "actual_pct": -20.41522491349481,
+              "expected_pct": 3.3801198039353553,
+              "gap_pp": -23.79534471743017
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-10",
+              "actual_pct": -42.85,
+              "expected_pct": 2.413097080193749,
+              "gap_pp": -45.263097080193745
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-11",
+              "actual_pct": -25.130434782608692,
+              "expected_pct": 0.007300278781618985,
+              "gap_pp": -25.13773506139031
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-12",
+              "actual_pct": -0.7374078240219961,
+              "expected_pct": -0.40310201321471784,
+              "gap_pp": -0.3343058108072783
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-13",
+              "actual_pct": -9.303135888501746,
+              "expected_pct": -3.1543069228063825,
+              "gap_pp": -6.148828965695364
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-16",
+              "actual_pct": -10.727776378745912,
+              "expected_pct": -5.020010732913782,
+              "gap_pp": -5.70776564583213
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-17",
+              "actual_pct": 2.1897810218978186,
+              "expected_pct": -5.959370496394268,
+              "gap_pp": 8.149151518292086
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-18",
+              "actual_pct": 36.78420310296191,
+              "expected_pct": -2.7429217609817202,
+              "gap_pp": 39.52712486394363
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-19",
+              "actual_pct": 8.75939849624061,
+              "expected_pct": -4.552743461643482,
+              "gap_pp": 13.312141957884094
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-20",
+              "actual_pct": -16.477624252423183,
+              "expected_pct": -7.191237176014398,
+              "gap_pp": -9.286387076408786
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-23",
+              "actual_pct": -4.505127318815538,
+              "expected_pct": -2.5022974901310002,
+              "gap_pp": -2.002829828684538
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-24",
+              "actual_pct": 6.716049382716038,
+              "expected_pct": 1.5259455067202277,
+              "gap_pp": 5.190103875995811
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-25",
+              "actual_pct": 3.595559845559859,
+              "expected_pct": -5.0365241090420625,
+              "gap_pp": 8.63208395460192
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-27",
+              "actual_pct": 9.370661730680263,
+              "expected_pct": -1.2538109774626327,
+              "gap_pp": 10.624472708142896
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-30",
+              "actual_pct": 5.695317959468915,
+              "expected_pct": 0.04219930245681347,
+              "gap_pp": 5.653118657012102
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-01",
+              "actual_pct": -12.333403850222124,
+              "expected_pct": -0.35502933219463406,
+              "gap_pp": -11.97837451802749
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-02",
+              "actual_pct": -5.895316804407713,
+              "expected_pct": -1.1867175414012832,
+              "gap_pp": -4.70859926300643
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-03",
+              "actual_pct": -0.9411196911196851,
+              "expected_pct": -2.1797647735562142,
+              "gap_pp": 1.2386450824365292
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-04",
+              "actual_pct": -3.9695550351288134,
+              "expected_pct": -4.342357658147278,
+              "gap_pp": 0.37280262301846445
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-07",
+              "actual_pct": -0.7795371498172887,
+              "expected_pct": -6.520604499852034,
+              "gap_pp": 5.741067350034745
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-08",
+              "actual_pct": 1.2193634922570418,
+              "expected_pct": -3.7240392548742896,
+              "gap_pp": 4.943402747131332
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-09",
+              "actual_pct": 7.046403142646707,
+              "expected_pct": -1.1592857544300839,
+              "gap_pp": 8.20568889707679
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-10",
+              "actual_pct": -1.096253463438135,
+              "expected_pct": -5.0727405418904965,
+              "gap_pp": 3.976487078452362
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-11",
+              "actual_pct": -10.011467889908253,
+              "expected_pct": -5.424806566122653,
+              "gap_pp": -4.586661323785601
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-14",
+              "actual_pct": 3.9585870889159436,
+              "expected_pct": -3.1570825507341027,
+              "gap_pp": 7.115669639650046
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-15",
+              "actual_pct": 4.103479036574487,
+              "expected_pct": -4.7347681962581545,
+              "gap_pp": 8.838247232832641
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-16",
+              "actual_pct": -7.158758055067372,
+              "expected_pct": -1.9388007615926073,
+              "gap_pp": -5.219957293474764
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-17",
+              "actual_pct": -1.6525890561880363,
+              "expected_pct": 3.3861659836353697,
+              "gap_pp": -5.038755039823406
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-18",
+              "actual_pct": 3.558808682483594,
+              "expected_pct": 2.629552514064537,
+              "gap_pp": 0.929256168419057
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-21",
+              "actual_pct": -0.4107542942494269,
+              "expected_pct": -0.856009404245528,
+              "gap_pp": 0.4452551099961011
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-22",
+              "actual_pct": -3.7167925907872323,
+              "expected_pct": -3.0927514859015903,
+              "gap_pp": -0.624041104885642
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-23",
+              "actual_pct": -5.011873515810528,
+              "expected_pct": -2.5708899135697183,
+              "gap_pp": -2.4409836022408093
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-24",
+              "actual_pct": -8.771041640298705,
+              "expected_pct": -1.5035264114237945,
+              "gap_pp": -7.26751522887491
+            }
+          ],
+          "earlier_abs_at_least": 7
+        },
+        {
+          "horizon_sessions": 3,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-30",
+            "actual_pct": 4.980577136514985,
+            "expected_pct": -6.638959840036652,
+            "gap_pp": 11.619536976551636
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-13",
+              "actual_pct": -5.581395348837215,
+              "expected_pct": -1.4972075953084696,
+              "gap_pp": -4.084187753528745
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-14",
+              "actual_pct": -7.834101382488479,
+              "expected_pct": -5.336220907882616,
+              "gap_pp": -2.4978804746058625
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-15",
+              "actual_pct": -4.225352112676051,
+              "expected_pct": -4.277314947300537,
+              "gap_pp": 0.05196283462448603
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-16",
+              "actual_pct": -3.44827586206895,
+              "expected_pct": -6.978185954032934,
+              "gap_pp": 3.5299100919639836
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-19",
+              "actual_pct": -5.999999999999995,
+              "expected_pct": -2.871117558813041,
+              "gap_pp": -3.128882441186953
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-20",
+              "actual_pct": -8.333333333333337,
+              "expected_pct": -2.816030161982841,
+              "gap_pp": -5.5173031713504965
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-21",
+              "actual_pct": -1.7857142857143016,
+              "expected_pct": 1.5665702856933361,
+              "gap_pp": -3.3522845714076377
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-22",
+              "actual_pct": 1.5957446808510412,
+              "expected_pct": -3.770926303794986,
+              "gap_pp": 5.366670984646027
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-23",
+              "actual_pct": -7.4866310160427885,
+              "expected_pct": -3.5307058100121025,
+              "gap_pp": -3.955925206030686
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-26",
+              "actual_pct": -10.129870129870133,
+              "expected_pct": -3.5757842178258836,
+              "gap_pp": -6.55408591204425
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-27",
+              "actual_pct": -9.424083769633507,
+              "expected_pct": 1.3909615441265677,
+              "gap_pp": -10.815045313760073
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-28",
+              "actual_pct": 4.6242774566473965,
+              "expected_pct": 2.2121950924380185,
+              "gap_pp": 2.412082364209378
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-29",
+              "actual_pct": 1.156069364161838,
+              "expected_pct": -0.17874837148956768,
+              "gap_pp": 1.3348177356514057
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-30",
+              "actual_pct": -5.202312138728338,
+              "expected_pct": -5.8386925513185695,
+              "gap_pp": 0.6363804125902317
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-11-02",
+              "actual_pct": -7.734806629834246,
+              "expected_pct": -7.271360817102557,
+              "gap_pp": -0.4634458127316887
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-03",
+              "actual_pct": -5.1428571428571495,
+              "expected_pct": -5.233970663234189,
+              "gap_pp": 0.09111352037703968
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-04",
+              "actual_pct": 0.0,
+              "expected_pct": 0.344071922617073,
+              "gap_pp": -0.344071922617073
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-05",
+              "actual_pct": -13.47305389221557,
+              "expected_pct": -5.266117227178224,
+              "gap_pp": -8.206936665037345
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-06",
+              "actual_pct": -15.662650602409645,
+              "expected_pct": -3.8427096454025755,
+              "gap_pp": -11.81994095700707
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-09",
+              "actual_pct": -29.87804878048781,
+              "expected_pct": -2.073102937820537,
+              "gap_pp": -27.804945842667273
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-10",
+              "actual_pct": -44.62975778546713,
+              "expected_pct": 2.175031679673989,
+              "gap_pp": -46.80478946514112
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-11",
+              "actual_pct": -38.5,
+              "expected_pct": 3.5213552204308884,
+              "gap_pp": -42.02135522043089
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-12",
+              "actual_pct": -30.9391304347826,
+              "expected_pct": -1.7156193338948578,
+              "gap_pp": -29.223511100887745
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-13",
+              "actual_pct": -2.3997000374953115,
+              "expected_pct": -1.7705726198403826,
+              "gap_pp": -0.6291274176549289
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-16",
+              "actual_pct": -17.653890824622533,
+              "expected_pct": -6.155845083815903,
+              "gap_pp": -11.498045740806628
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-17",
+              "actual_pct": 0.4784688995215225,
+              "expected_pct": -7.356146412449149,
+              "gap_pp": 7.834615311970672
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-18",
+              "actual_pct": 24.19003713663721,
+              "expected_pct": -6.307738654875161,
+              "gap_pp": 30.49777579151237
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-19",
+              "actual_pct": 22.41184767277855,
+              "expected_pct": -7.061050822502413,
+              "gap_pp": 29.472898495280965
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-20",
+              "actual_pct": 1.5037593984962516,
+              "expected_pct": -11.748926611206812,
+              "gap_pp": 13.252686009703062
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-23",
+              "actual_pct": -14.53908022272634,
+              "expected_pct": -4.393489224523883,
+              "gap_pp": -10.145590998202458
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-24",
+              "actual_pct": -0.40327226639014224,
+              "expected_pct": -5.0341839990060695,
+              "gap_pp": 4.630911732615928
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-25",
+              "actual_pct": 5.999999999999983,
+              "expected_pct": -0.39584016714914183,
+              "gap_pp": 6.3958401671491245
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-27",
+              "actual_pct": 14.06853281853284,
+              "expected_pct": -4.284435335152548,
+              "gap_pp": 18.35296815368539
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-30",
+              "actual_pct": 4.986117538176793,
+              "expected_pct": -2.134185049373283,
+              "gap_pp": 7.120302587550076
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-12-01",
+              "actual_pct": -3.470766363848121,
+              "expected_pct": -0.055178693328328254,
+              "gap_pp": -3.415587670519793
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-02",
+              "actual_pct": -9.66786545377617,
+              "expected_pct": -2.659658554830935,
+              "gap_pp": -7.008206898945235
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-03",
+              "actual_pct": -9.53168044077135,
+              "expected_pct": -1.505120152565942,
+              "gap_pp": -8.02656028820541
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-04",
+              "actual_pct": -1.049710424710415,
+              "expected_pct": -6.1245375038045164,
+              "gap_pp": 5.074827079094102
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-07",
+              "actual_pct": -4.613583138173305,
+              "expected_pct": -7.310030129173639,
+              "gap_pp": 2.696446991000334
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-08",
+              "actual_pct": 1.1084043848964775,
+              "expected_pct": -7.092674393128851,
+              "gap_pp": 8.201078778025328
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-09",
+              "actual_pct": 6.3284965248140645,
+              "expected_pct": -4.146273544660151,
+              "gap_pp": 10.474770069474214
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-10",
+              "actual_pct": 0.7856616744414513,
+              "expected_pct": -5.7391244425091354,
+              "gap_pp": 6.524786116950587
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-11",
+              "actual_pct": -5.469220575834233,
+              "expected_pct": -5.384270612604702,
+              "gap_pp": -0.0849499632295303
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-14",
+              "actual_pct": -2.1215596330275255,
+              "expected_pct": -7.7130689594631985,
+              "gap_pp": 5.591509326435673
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-15",
+              "actual_pct": -0.4993909866017221,
+              "expected_pct": -5.557822754343,
+              "gap_pp": 5.058431767741278
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-16",
+              "actual_pct": 0.9812667261373642,
+              "expected_pct": -4.202902160160771,
+              "gap_pp": 5.184168886298135
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-17",
+              "actual_pct": -5.869947275922682,
+              "expected_pct": 1.0179276966992612,
+              "gap_pp": -6.887874972621944
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-18",
+              "actual_pct": 0.45293181539967087,
+              "expected_pct": 3.5893458510666054,
+              "gap_pp": -3.1364140356669346
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-21",
+              "actual_pct": 0.9717314487632578,
+              "expected_pct": 1.7390552464173314,
+              "gap_pp": -0.7673237976540737
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-22",
+              "actual_pct": -1.6554642768234928,
+              "expected_pct": -3.218845198184306,
+              "gap_pp": 1.563380921360813
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-23",
+              "actual_pct": -7.384840360711687,
+              "expected_pct": -3.326401791899092,
+              "gap_pp": -4.058438568812594
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-24",
+              "actual_pct": -9.911261092363455,
+              "expected_pct": -3.033057876749301,
+              "gap_pp": -6.878203215614153
+            }
+          ],
+          "earlier_abs_at_least": 9
+        }
       ]
     },
     {
@@ -242,7 +1396,7 @@
         {
           "symbol": "DJT",
           "url": "https://stockanalysis.com/stocks/djt/history/",
-          "adjustment": "Unadjusted close"
+          "adjustment": "Split-normalized close"
         },
         {
           "symbol": "QQQ",
@@ -402,6 +1556,1160 @@
           "through_last_expected_pct": -6.127625056014341,
           "through_last_difference_pp": -15.369959485048462
         }
+      ],
+      "rolling": [
+        {
+          "horizon_sessions": 1,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-28",
+            "actual_pct": -9.178743961352653,
+            "expected_pct": -1.7408051754626341,
+            "gap_pp": -7.437938785890019
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-09",
+              "actual_pct": -1.097560975609757,
+              "expected_pct": 1.2738805604759484,
+              "gap_pp": -2.3714415360857055
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-12",
+              "actual_pct": -1.7262638717632561,
+              "expected_pct": -0.31676967733965666,
+              "gap_pp": -1.4094941944235995
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-13",
+              "actual_pct": -2.7603513174404015,
+              "expected_pct": -0.5585438429160039,
+              "gap_pp": -2.2018074745243976
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-14",
+              "actual_pct": -6.838709677419352,
+              "expected_pct": -3.5103496711899496,
+              "gap_pp": -3.3283600062294028
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-15",
+              "actual_pct": 2.4930747922437657,
+              "expected_pct": 2.839562061694756,
+              "gap_pp": -0.3464872694509902
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-16",
+              "actual_pct": -5.5405405405405395,
+              "expected_pct": -3.039119199586182,
+              "gap_pp": -2.5014213409543573
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-19",
+              "actual_pct": -8.01144492131617,
+              "expected_pct": 0.6164958763443584,
+              "gap_pp": -8.627940797660527
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-20",
+              "actual_pct": 0.6220839813374734,
+              "expected_pct": 2.987634245387505,
+              "gap_pp": -2.3655502640500314
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-21",
+              "actual_pct": 2.9366306027820643,
+              "expected_pct": 0.4608686085566971,
+              "gap_pp": 2.4757619942253672
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-22",
+              "actual_pct": -0.7507507507507505,
+              "expected_pct": -0.4755328066138209,
+              "gap_pp": -0.27521794413692957
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-23",
+              "actual_pct": -3.17700453857791,
+              "expected_pct": -0.768702573465041,
+              "gap_pp": -2.408301965112869
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-26",
+              "actual_pct": -4.062500000000002,
+              "expected_pct": 0.8599613182917576,
+              "gap_pp": -4.922461318291759
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-27",
+              "actual_pct": 3.583061889250816,
+              "expected_pct": 2.208587796710315,
+              "gap_pp": 1.3744740925405008
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-28",
+              "actual_pct": -6.132075471698117,
+              "expected_pct": 0.7318843295678557,
+              "gap_pp": -6.863959801265973
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-29",
+              "actual_pct": -3.1825795644891075,
+              "expected_pct": 1.9895172806286165,
+              "gap_pp": -5.172096845117724
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-10-30",
+              "actual_pct": -3.287197231833905,
+              "expected_pct": -3.9423527022231175,
+              "gap_pp": 0.6551554703892126
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-02",
+              "actual_pct": 1.2522361359570633,
+              "expected_pct": -1.3349248475662656,
+              "gap_pp": 2.587160983523329
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-03",
+              "actual_pct": 5.123674911660769,
+              "expected_pct": 0.047238585917175335,
+              "gap_pp": 5.076436325743594
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-04",
+              "actual_pct": -24.537815126050422,
+              "expected_pct": 1.8503226525300454,
+              "gap_pp": -26.388137778580468
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-05",
+              "actual_pct": -10.467706013363031,
+              "expected_pct": -9.15188064924103,
+              "gap_pp": -1.315825364122003
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-06",
+              "actual_pct": -0.7462686567164201,
+              "expected_pct": 1.3366085813209416,
+              "gap_pp": -2.0828772380373617
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-09",
+              "actual_pct": 1.7543859649122862,
+              "expected_pct": 4.899517994406732,
+              "gap_pp": -3.1451320294944463
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-10",
+              "actual_pct": 5.418719211822665,
+              "expected_pct": -1.8649740387449154,
+              "gap_pp": 7.28369325056758
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-11",
+              "actual_pct": 21.261682242990652,
+              "expected_pct": 1.327402587449833,
+              "gap_pp": 19.93427965554082
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-12",
+              "actual_pct": -4.238921001926787,
+              "expected_pct": -2.7324760374178414,
+              "gap_pp": -1.5064449645089462
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-13",
+              "actual_pct": -6.639839034205231,
+              "expected_pct": -1.4212279161904373,
+              "gap_pp": -5.218611118014794
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-16",
+              "actual_pct": -12.06896551724138,
+              "expected_pct": -2.483907830031451,
+              "gap_pp": -9.58505768720993
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-17",
+              "actual_pct": -0.6127450980392135,
+              "expected_pct": -1.9245496447884536,
+              "gap_pp": 1.31180454674924
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-18",
+              "actual_pct": -0.12330456226880004,
+              "expected_pct": -0.5041305801293361,
+              "gap_pp": 0.38082601786053605
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-19",
+              "actual_pct": 0.9876543209876631,
+              "expected_pct": -3.1677749506128117,
+              "gap_pp": 4.155429271600475
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-20",
+              "actual_pct": -8.801955990220044,
+              "expected_pct": -5.594468227537053,
+              "gap_pp": -3.2074877626829923
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-23",
+              "actual_pct": 4.1554959785522705,
+              "expected_pct": 8.144687503126002,
+              "gap_pp": -3.989191524573732
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-24",
+              "actual_pct": -5.7915057915057915,
+              "expected_pct": -3.033705720863611,
+              "gap_pp": -2.75780007064218
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-25",
+              "actual_pct": -0.2732240437158473,
+              "expected_pct": -1.5312257865062961,
+              "gap_pp": 1.2580017427904489
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-27",
+              "actual_pct": 8.493150684931505,
+              "expected_pct": 2.7988936270746168,
+              "gap_pp": 5.6942570578568885
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-11-30",
+              "actual_pct": 3.535353535353525,
+              "expected_pct": 0.5871358050755227,
+              "gap_pp": 2.948217730278002
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-01",
+              "actual_pct": 15.243902439024382,
+              "expected_pct": 1.543990372462889,
+              "gap_pp": 13.699912066561492
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-02",
+              "actual_pct": -0.7407407407407418,
+              "expected_pct": -2.002861269163847,
+              "gap_pp": 1.2621205284231052
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-03",
+              "actual_pct": -7.569296375266521,
+              "expected_pct": 0.21908440700992848,
+              "gap_pp": -7.78838078227645
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-04",
+              "actual_pct": -9.1118800461361,
+              "expected_pct": -4.552321722548658,
+              "gap_pp": -4.559558323587442
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-07",
+              "actual_pct": -12.436548223350252,
+              "expected_pct": -3.0295018363016513,
+              "gap_pp": -9.4070463870486
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-08",
+              "actual_pct": -3.1884057971014457,
+              "expected_pct": 0.05257976363295391,
+              "gap_pp": -3.2409855607343996
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-09",
+              "actual_pct": -2.095808383233533,
+              "expected_pct": -0.3588654928406654,
+              "gap_pp": -1.7369428903928674
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-10",
+              "actual_pct": -3.0581039755351647,
+              "expected_pct": -4.894632683284772,
+              "gap_pp": 1.8365287077496073
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-11",
+              "actual_pct": 0.3154574132492094,
+              "expected_pct": 1.2677022828775142,
+              "gap_pp": -0.9522448696283048
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-14",
+              "actual_pct": -4.0880503144654075,
+              "expected_pct": -2.6628232403414054,
+              "gap_pp": -1.4252270741240025
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-15",
+              "actual_pct": -3.934426229508192,
+              "expected_pct": -1.775151297407307,
+              "gap_pp": -2.1592749321008853
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-16",
+              "actual_pct": 3.754266211604085,
+              "expected_pct": 1.9155014230671785,
+              "gap_pp": 1.8387647885369063
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-17",
+              "actual_pct": -5.592105263157898,
+              "expected_pct": 5.445023906494262,
+              "gap_pp": -11.037129169652161
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-18",
+              "actual_pct": 4.181184668989557,
+              "expected_pct": 1.1023115239522374,
+              "gap_pp": 3.0788731450373197
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-21",
+              "actual_pct": -9.698996655518389,
+              "expected_pct": -0.9868103230391667,
+              "gap_pp": -8.712186332479222
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-22",
+              "actual_pct": -10.370370370370374,
+              "expected_pct": -3.05853074822916,
+              "gap_pp": -7.311839622141214
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-23",
+              "actual_pct": -12.396694214876035,
+              "expected_pct": 0.530442153260835,
+              "gap_pp": -12.927136368136871
+            },
+            {
+              "start_session": "2026-12-24",
+              "end_session": "2026-12-24",
+              "actual_pct": -2.358490566037741,
+              "expected_pct": -0.5525553914042192,
+              "gap_pp": -1.8059351746335217
+            }
+          ],
+          "earlier_abs_at_least": 10
+        },
+        {
+          "horizon_sessions": 2,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-29",
+            "actual_pct": -11.594202898550721,
+            "expected_pct": -3.843094220330856,
+            "gap_pp": -7.751108678219865
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-12",
+              "actual_pct": -2.8048780487804903,
+              "expected_pct": 0.7932571739958538,
+              "gap_pp": -3.598135222776344
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-13",
+              "actual_pct": -4.4389642416769455,
+              "expected_pct": -0.6924819173793284,
+              "gap_pp": -3.7464823242976175
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-14",
+              "actual_pct": -9.41028858218318,
+              "expected_pct": -3.9734104329406272,
+              "gap_pp": -5.436878149242553
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-15",
+              "actual_pct": -4.516129032258065,
+              "expected_pct": -0.5910315960180879,
+              "gap_pp": -3.925097436239977
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-16",
+              "actual_pct": -3.185595567867039,
+              "expected_pct": -0.21749636407049078,
+              "gap_pp": -2.968099203796548
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-19",
+              "actual_pct": -13.108108108108107,
+              "expected_pct": -2.2240877231727185,
+              "gap_pp": -10.88402038493539
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-20",
+              "actual_pct": -7.439198855507878,
+              "expected_pct": 4.0862757832518914,
+              "gap_pp": -11.52547463875977
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-21",
+              "actual_pct": 3.5769828926905056,
+              "expected_pct": 3.4873440197690453,
+              "gap_pp": 0.08963887292146033
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-22",
+              "actual_pct": 2.163833075734156,
+              "expected_pct": 0.22711558889143557,
+              "gap_pp": 1.9367174868427206
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-23",
+              "actual_pct": -3.9039039039039047,
+              "expected_pct": -1.1651733967163125,
+              "gap_pp": -2.7387305071875923
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-26",
+              "actual_pct": -7.110438729198187,
+              "expected_pct": -0.021373874190644404,
+              "gap_pp": -7.089064855007543
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-27",
+              "actual_pct": -0.6249999999999978,
+              "expected_pct": 3.110801492724269,
+              "gap_pp": -3.7358014927242666
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-28",
+              "actual_pct": -2.7687296416938123,
+              "expected_pct": 2.9313434129658367,
+              "gap_pp": -5.700073054659649
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-29",
+              "actual_pct": -9.11949685534591,
+              "expected_pct": 2.261317127977769,
+              "gap_pp": -11.380813983323678
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-30",
+              "actual_pct": -6.365159128978215,
+              "expected_pct": -1.2622306652328885,
+              "gap_pp": -5.102928463745327
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-02",
+              "actual_pct": -2.076124567474047,
+              "expected_pct": -4.924161049229947,
+              "gap_pp": 2.8480364817559
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-03",
+              "actual_pct": 6.440071556350624,
+              "expected_pct": -1.2803134819219797,
+              "gap_pp": 7.720385038272603
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-04",
+              "actual_pct": -20.671378091872793,
+              "expected_pct": 2.0309608754490505,
+              "gap_pp": -22.702338967321843
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-05",
+              "actual_pct": -32.43697478991597,
+              "expected_pct": -7.798301149394293,
+              "gap_pp": -24.63867364052168
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-06",
+              "actual_pct": -11.1358574610245,
+              "expected_pct": -8.081711338814813,
+              "gap_pp": -3.054146122209689
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-09",
+              "actual_pct": 0.995024875621886,
+              "expected_pct": 6.708970892095456,
+              "gap_pp": -5.71394601647357
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-10",
+              "actual_pct": 7.268170426065179,
+              "expected_pct": 2.937497880917306,
+              "gap_pp": 4.330672545147873
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-11",
+              "actual_pct": 27.832512315270954,
+              "expected_pct": -0.45760750058476685,
+              "gap_pp": 28.290119815855718
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-12",
+              "actual_pct": 16.121495327102785,
+              "expected_pct": -1.462178762865718,
+              "gap_pp": 17.583674089968504
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-13",
+              "actual_pct": -10.597302504816962,
+              "expected_pct": -4.2569573558302265,
+              "gap_pp": -6.340345148986737
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-16",
+              "actual_pct": -17.907444668008054,
+              "expected_pct": -4.851397717545192,
+              "gap_pp": -13.056046950462862
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-17",
+              "actual_pct": -12.607758620689658,
+              "expected_pct": -3.930487140543204,
+              "gap_pp": -8.677271480146453
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-18",
+              "actual_pct": -0.7352941176470562,
+              "expected_pct": -2.3802481714174872,
+              "gap_pp": 1.644954053770431
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-19",
+              "actual_pct": 0.8631319358816336,
+              "expected_pct": -3.730318736409588,
+              "gap_pp": 4.593450672291222
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-20",
+              "actual_pct": -7.901234567901227,
+              "expected_pct": -8.849510883326362,
+              "gap_pp": 0.9482763154251339
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-23",
+              "actual_pct": -5.01222493887531,
+              "expected_pct": -0.8158724760017888,
+              "gap_pp": -4.19635246287352
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-24",
+              "actual_pct": -1.8766756032171705,
+              "expected_pct": 4.938237345774876,
+              "gap_pp": -6.814912948992047
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-25",
+              "actual_pct": -6.048906048906044,
+              "expected_pct": -4.392608624826377,
+              "gap_pp": -1.6562974240796668
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-27",
+              "actual_pct": 8.196721311475418,
+              "expected_pct": 1.1964636212001611,
+              "gap_pp": 7.000257690275258
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-30",
+              "actual_pct": 12.328767123287655,
+              "expected_pct": 3.404555175337043,
+              "gap_pp": 8.92421194795061
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-01",
+              "actual_pct": 19.31818181818179,
+              "expected_pct": 2.163617369174231,
+              "gap_pp": 17.15456444900756
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-02",
+              "actual_pct": 14.390243902439014,
+              "expected_pct": -0.45543373811057775,
+              "gap_pp": 14.845677640549592
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-03",
+              "actual_pct": -8.253968253968246,
+              "expected_pct": -1.7228768367941294,
+              "gap_pp": -6.5310914171741175
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-04",
+              "actual_pct": -15.991471215351805,
+              "expected_pct": -4.659530924041322,
+              "gap_pp": -11.331940291310483
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-07",
+              "actual_pct": -20.41522491349481,
+              "expected_pct": -7.390363094377239,
+              "gap_pp": -13.024861819117572
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-08",
+              "actual_pct": -15.228426395939076,
+              "expected_pct": -3.055246311980331,
+              "gap_pp": -12.173180083958746
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-09",
+              "actual_pct": -5.217391304347818,
+              "expected_pct": -0.44247305563218653,
+              "gap_pp": -4.774918248715632
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-10",
+              "actual_pct": -5.089820359281438,
+              "expected_pct": -5.282561727206813,
+              "gap_pp": 0.19274136792537533
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-11",
+              "actual_pct": -2.752293577981646,
+              "expected_pct": -4.182050296267947,
+              "gap_pp": 1.4297567182863014
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-14",
+              "actual_pct": -3.785488958990535,
+              "expected_pct": -1.390192001908963,
+              "gap_pp": -2.395296957081572
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-15",
+              "actual_pct": -7.861635220125784,
+              "expected_pct": -4.389302533108785,
+              "gap_pp": -3.472332687016999
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-16",
+              "actual_pct": -0.3278688524590234,
+              "expected_pct": 0.08535102215301293,
+              "gap_pp": -0.41321987461203635
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-17",
+              "actual_pct": -2.0477815699658786,
+              "expected_pct": 7.2806219617855605,
+              "gap_pp": -9.328403531751439
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-18",
+              "actual_pct": -1.6447368421052544,
+              "expected_pct": 6.755872427240472,
+              "gap_pp": -8.400609269345727
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-21",
+              "actual_pct": -5.923344947735176,
+              "expected_pct": 0.12671531070320707,
+              "gap_pp": -6.050060258438384
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-22",
+              "actual_pct": -19.06354515050167,
+              "expected_pct": -4.087261697471767,
+              "gap_pp": -14.976283453029904
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-23",
+              "actual_pct": -21.48148148148149,
+              "expected_pct": -2.526292597124946,
+              "gap_pp": -18.955188884356545
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-24",
+              "actual_pct": -14.46280991735538,
+              "expected_pct": 0.017756035291993655,
+              "gap_pp": -14.480565952647373
+            }
+          ],
+          "earlier_abs_at_least": 20
+        },
+        {
+          "horizon_sessions": 3,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-30",
+            "actual_pct": -21.497584541062796,
+            "expected_pct": -6.013653446415523,
+            "gap_pp": -15.483931094647275
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-13",
+              "actual_pct": -5.487804878048785,
+              "expected_pct": 0.3047576957953879,
+              "gap_pp": -5.792562573844173
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-14",
+              "actual_pct": -10.974106041923548,
+              "expected_pct": -3.827049994259679,
+              "gap_pp": -7.1470560476638685
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-15",
+              "actual_pct": -7.151819322459218,
+              "expected_pct": -1.1503403621241137,
+              "gap_pp": -6.001478960335104
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-16",
+              "actual_pct": -9.806451612903222,
+              "expected_pct": -3.6001206413070697,
+              "gap_pp": -6.206330971596152
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-19",
+              "actual_pct": -10.941828254847652,
+              "expected_pct": 0.5623426667175302,
+              "gap_pp": -11.504170921565182
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-20",
+              "actual_pct": -12.567567567567572,
+              "expected_pct": 0.9480505181012733,
+              "gap_pp": -13.515618085668846
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-21",
+              "actual_pct": -4.721030042918473,
+              "expected_pct": 4.623232744594774,
+              "gap_pp": -9.344262787513246
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-22",
+              "actual_pct": 2.7993779160186527,
+              "expected_pct": 3.4765322456706604,
+              "gap_pp": -0.6771543296520077
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-23",
+              "actual_pct": -1.081916537867078,
+              "expected_pct": -0.42980175993905245,
+              "gap_pp": -0.6521147779280256
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-26",
+              "actual_pct": -7.8078078078078095,
+              "expected_pct": -0.368719762780112,
+              "gap_pp": -7.439088045027697
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-27",
+              "actual_pct": -3.782148260211804,
+              "expected_pct": 1.98172482729857,
+              "gap_pp": -5.763873087510374
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-28",
+              "actual_pct": -6.718750000000007,
+              "expected_pct": 3.8061132681145082,
+              "gap_pp": -10.524863268114515
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-29",
+              "actual_pct": -5.863192182410415,
+              "expected_pct": 4.342276902368458,
+              "gap_pp": -10.205469084778873
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-30",
+              "actual_pct": -12.106918238993703,
+              "expected_pct": -1.5865193723693771,
+              "gap_pp": -10.520398866624326
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-11-02",
+              "actual_pct": -5.192629815745386,
+              "expected_pct": -1.4169484073090932,
+              "gap_pp": -3.7756814084362933
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-03",
+              "actual_pct": 2.941176470588225,
+              "expected_pct": -4.886087091540359,
+              "gap_pp": 7.827263562128584
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-04",
+              "actual_pct": -19.677996422182474,
+              "expected_pct": 0.5154485548447107,
+              "gap_pp": -20.193444977027188
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-05",
+              "actual_pct": -28.97526501766785,
+              "expected_pct": -8.224017406326102,
+              "gap_pp": -20.75124761134175
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-06",
+              "actual_pct": -32.94117647058824,
+              "expected_pct": -6.626987061356859,
+              "gap_pp": -26.314189409231382
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-09",
+              "actual_pct": -9.576837416481066,
+              "expected_pct": -3.555703834999424,
+              "gap_pp": -6.021133581481641
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-10",
+              "actual_pct": 6.467661691542292,
+              "expected_pct": 4.767784829266808,
+              "gap_pp": 1.6998768622754845
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-11",
+              "actual_pct": 30.075187969924833,
+              "expected_pct": 4.307272004568485,
+              "gap_pp": 25.767915965356348
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-12",
+              "actual_pct": 22.41379310344829,
+              "expected_pct": -3.2036666967965033,
+              "gap_pp": 25.61745980024479
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-13",
+              "actual_pct": 8.411214953271017,
+              "expected_pct": -3.1078591374712916,
+              "gap_pp": 11.51907409074231
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-16",
+              "actual_pct": -21.387283236994225,
+              "expected_pct": -7.733165614168724,
+              "gap_pp": -13.6541176228255
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-17",
+              "actual_pct": -18.410462776659962,
+              "expected_pct": -7.121201912174902,
+              "gap_pp": -11.289260864485062
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-18",
+              "actual_pct": -12.715517241379304,
+              "expected_pct": -4.658016341584426,
+              "gap_pp": -8.057500899794878
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-19",
+              "actual_pct": 0.2450980392157076,
+              "expected_pct": -5.568882327841296,
+              "gap_pp": 5.813980367057003
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-20",
+              "actual_pct": -8.014796547472248,
+              "expected_pct": -9.4793998707161,
+              "gap_pp": 1.4646033232438516
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-23",
+              "actual_pct": -4.074074074074074,
+              "expected_pct": -4.183860480071555,
+              "gap_pp": 0.10978640599748068
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-24",
+              "actual_pct": -10.513447432762835,
+              "expected_pct": -2.931513759582527,
+              "gap_pp": -7.581933673180307
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-25",
+              "actual_pct": -2.144772117962479,
+              "expected_pct": 3.5551230493538366,
+              "gap_pp": -5.699895167316315
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-27",
+              "actual_pct": 1.9305019305019266,
+              "expected_pct": -1.7744737647268916,
+              "gap_pp": 3.704975695228818
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-30",
+              "actual_pct": 12.021857923497258,
+              "expected_pct": 1.8172128771224205,
+              "gap_pp": 10.20464504637484
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-12-01",
+              "actual_pct": 29.45205479452051,
+              "expected_pct": 5.025692107447655,
+              "gap_pp": 24.426362687072857
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-02",
+              "actual_pct": 18.434343434343404,
+              "expected_pct": 0.16701774186085316,
+              "gap_pp": 18.26732569248255
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-03",
+              "actual_pct": 5.731707317073176,
+              "expected_pct": -0.206012619656315,
+              "gap_pp": 5.937719936729491
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-04",
+              "actual_pct": -16.613756613756603,
+              "expected_pct": -6.554885472563554,
+              "gap_pp": -10.058871141193048
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-07",
+              "actual_pct": -26.439232409381653,
+              "expected_pct": -7.5777010293906155,
+              "gap_pp": -18.861531379991035
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-08",
+              "actual_pct": -22.952710495963093,
+              "expected_pct": -7.397515802645726,
+              "gap_pp": -15.555194693317365
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-09",
+              "actual_pct": -17.00507614213197,
+              "expected_pct": -3.6216338660105984,
+              "gap_pp": -13.383442276121372
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-10",
+              "actual_pct": -8.1159420289855,
+              "expected_pct": -5.187689518661765,
+              "gap_pp": -2.9282525103237367
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-11",
+              "actual_pct": -4.790419161676651,
+              "expected_pct": -4.588929782553652,
+              "gap_pp": -0.2014893791229988
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-14",
+              "actual_pct": -6.727828746177367,
+              "expected_pct": -6.852016382506864,
+              "gap_pp": 0.12418763632949803
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-15",
+              "actual_pct": -7.57097791798107,
+              "expected_pct": -3.0623108980079583,
+              "gap_pp": -4.508667019973112
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-16",
+              "actual_pct": -4.402515723270451,
+              "expected_pct": -2.459474725656907,
+              "gap_pp": -1.9430409976135432
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-17",
+              "actual_pct": -5.9016393442623105,
+              "expected_pct": 5.228449178083272,
+              "gap_pp": -11.130088522345583
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-18",
+              "actual_pct": 2.0477815699658786,
+              "expected_pct": 8.662232569789685,
+              "gap_pp": -6.614450999823807
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-21",
+              "actual_pct": -11.184210526315773,
+              "expected_pct": 5.853519459355039,
+              "gap_pp": -17.037729985670815
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-22",
+              "actual_pct": -15.679442508710794,
+              "expected_pct": -3.004706306253757,
+              "gap_pp": -12.674736202457037
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-23",
+              "actual_pct": -29.096989966555185,
+              "expected_pct": -3.5620070327047615,
+              "gap_pp": -25.534982933850426
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-24",
+              "actual_pct": -23.33333333333335,
+              "expected_pct": -3.0132206914374127,
+              "gap_pp": -20.32011264189594
+            }
+          ],
+          "earlier_abs_at_least": 12
+        }
       ]
     },
     {
@@ -443,7 +2751,7 @@
         {
           "symbol": "ABTC",
           "url": "https://stockanalysis.com/stocks/abtc/history/",
-          "adjustment": "Unadjusted close"
+          "adjustment": "Split-normalized close"
         },
         {
           "symbol": "QQQ",
@@ -603,44 +2911,2389 @@
           "through_last_expected_pct": -5.432439561021907,
           "through_last_difference_pp": -11.092984167791654
         }
-      ]
+      ],
+      "rolling": [
+        {
+          "horizon_sessions": 1,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-28",
+            "actual_pct": -4.8728813559322015,
+            "expected_pct": -1.3545863198586638,
+            "gap_pp": -3.5182950360735377
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-09",
+              "actual_pct": -0.2580645161290307,
+              "expected_pct": 2.049162611667388,
+              "gap_pp": -2.3072271277964185
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-12",
+              "actual_pct": 4.657179818887447,
+              "expected_pct": -1.2461059880129355,
+              "gap_pp": 5.903285806900382
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-13",
+              "actual_pct": 7.045735475896175,
+              "expected_pct": -0.3717307095281841,
+              "gap_pp": 7.4174661854243595
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-14",
+              "actual_pct": -11.662817551963045,
+              "expected_pct": -5.229600303386572,
+              "gap_pp": -6.433217248576472
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-15",
+              "actual_pct": 6.405228758169934,
+              "expected_pct": 1.1511932222959986,
+              "gap_pp": 5.2540355358739355
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-16",
+              "actual_pct": -7.125307125307123,
+              "expected_pct": -5.757815023985058,
+              "gap_pp": -1.3674921013220653
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-19",
+              "actual_pct": 0.92592592592593,
+              "expected_pct": 3.5407104953951274,
+              "gap_pp": -2.6147845694691974
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-20",
+              "actual_pct": 0.6553079947575258,
+              "expected_pct": 1.614436136941455,
+              "gap_pp": -0.9591281421839293
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-21",
+              "actual_pct": 12.5,
+              "expected_pct": 3.1372493226832887,
+              "gap_pp": 9.362750677316711
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-22",
+              "actual_pct": -7.986111111111116,
+              "expected_pct": -5.6588503350403,
+              "gap_pp": -2.3272607760708164
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-23",
+              "actual_pct": -5.534591194968552,
+              "expected_pct": 0.4378212578081575,
+              "gap_pp": -5.97241245277671
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-26",
+              "actual_pct": -3.3288948069240987,
+              "expected_pct": 3.2341539840502254,
+              "gap_pp": -6.5630487909743245
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-27",
+              "actual_pct": 6.749311294765836,
+              "expected_pct": 4.424951978401448,
+              "gap_pp": 2.3243593163643883
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-28",
+              "actual_pct": 2.8387096774193488,
+              "expected_pct": 2.275463972667535,
+              "gap_pp": 0.5632457047518136
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-29",
+              "actual_pct": -5.8971141781681276,
+              "expected_pct": -1.0134987877529422,
+              "gap_pp": -4.883615390415185
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-10-30",
+              "actual_pct": -11.466666666666669,
+              "expected_pct": -8.158681128851253,
+              "gap_pp": -3.3079855378154166
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-02",
+              "actual_pct": -7.37951807228916,
+              "expected_pct": -2.0218046465996675,
+              "gap_pp": -5.357713425689492
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-03",
+              "actual_pct": 7.479674796747959,
+              "expected_pct": 2.326499209481847,
+              "gap_pp": 5.153175587266112
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-04",
+              "actual_pct": -5.597579425113464,
+              "expected_pct": 3.9421783934485255,
+              "gap_pp": -9.53975781856199
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-05",
+              "actual_pct": -14.903846153846157,
+              "expected_pct": -16.23211623439873,
+              "gap_pp": 1.3282700805525738
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-06",
+              "actual_pct": 0.7532956685499137,
+              "expected_pct": 4.327593786407058,
+              "gap_pp": -3.5742981178571442
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-09",
+              "actual_pct": -0.9345794392523366,
+              "expected_pct": 11.528723738505997,
+              "gap_pp": -12.463303177758334
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-10",
+              "actual_pct": -3.20754716981132,
+              "expected_pct": -1.6840528709977542,
+              "gap_pp": -1.5234942988135658
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-11",
+              "actual_pct": 3.3138401559454245,
+              "expected_pct": 7.327653729678785,
+              "gap_pp": -4.01381357373336
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-12",
+              "actual_pct": -4.716981132075471,
+              "expected_pct": -1.1569337038723093,
+              "gap_pp": -3.5600474282031613
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-13",
+              "actual_pct": 0.3960396039603964,
+              "expected_pct": -3.218093952642964,
+              "gap_pp": 3.6141335566033606
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-16",
+              "actual_pct": -7.100591715976334,
+              "expected_pct": -7.786962435980116,
+              "gap_pp": 0.6863707200037816
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-17",
+              "actual_pct": -9.554140127388532,
+              "expected_pct": -1.7668884100153326,
+              "gap_pp": -7.7872517173732
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-18",
+              "actual_pct": -4.225352112676051,
+              "expected_pct": 1.2566750115998948,
+              "gap_pp": -5.4820271242759455
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-19",
+              "actual_pct": -5.882352941176472,
+              "expected_pct": -4.946072181547867,
+              "gap_pp": -0.9362807596286049
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-20",
+              "actual_pct": -8.854166666666663,
+              "expected_pct": -13.797262728046567,
+              "gap_pp": 4.9430960613799035
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-23",
+              "actual_pct": 16.28571428571428,
+              "expected_pct": 16.711351559663523,
+              "gap_pp": -0.425637273949242
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-24",
+              "actual_pct": -9.828009828009831,
+              "expected_pct": -5.955514035505038,
+              "gap_pp": -3.872495792504793
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-25",
+              "actual_pct": 0.8174386920980936,
+              "expected_pct": -2.2228048766128383,
+              "gap_pp": 3.040243568710932
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-27",
+              "actual_pct": 2.972972972972965,
+              "expected_pct": 6.213091772981927,
+              "gap_pp": -3.240118800008962
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-11-30",
+              "actual_pct": 5.774278215223094,
+              "expected_pct": 2.0298082366658754,
+              "gap_pp": 3.744469978557219
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-01",
+              "actual_pct": 44.66501240694789,
+              "expected_pct": 3.638632838728828,
+              "gap_pp": 41.02637956821906
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-02",
+              "actual_pct": 1.7152658662092701,
+              "expected_pct": -1.973888289333603,
+              "gap_pp": 3.689154155542873
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-03",
+              "actual_pct": -15.514333895446875,
+              "expected_pct": 1.2220621670764764,
+              "gap_pp": -16.73639606252335
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-04",
+              "actual_pct": -5.588822355289425,
+              "expected_pct": -6.6274236021594435,
+              "gap_pp": 1.038601246870019
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-07",
+              "actual_pct": 4.016913319238902,
+              "expected_pct": -4.1727486573108425,
+              "gap_pp": 8.189661976549745
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-08",
+              "actual_pct": 0.40650406504065817,
+              "expected_pct": 1.4889667661832862,
+              "gap_pp": -1.082462701142628
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-09",
+              "actual_pct": 11.538461538461542,
+              "expected_pct": 0.6103981300072281,
+              "gap_pp": 10.928063408454314
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-10",
+              "actual_pct": -14.337568058076222,
+              "expected_pct": -7.78301309385424,
+              "gap_pp": -6.554554964221982
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-11",
+              "actual_pct": -8.26271186440678,
+              "expected_pct": 3.6113849385680075,
+              "gap_pp": -11.874096802974787
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-14",
+              "actual_pct": -3.4642032332563466,
+              "expected_pct": -3.451445780017315,
+              "gap_pp": -0.012757453239031769
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-15",
+              "actual_pct": 0.23923444976077235,
+              "expected_pct": -2.2839449777994014,
+              "gap_pp": 2.5231794275601738
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-16",
+              "actual_pct": 5.011933174224348,
+              "expected_pct": 4.628639419543079,
+              "gap_pp": 0.3832937546812687
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-17",
+              "actual_pct": 2.954545454545454,
+              "expected_pct": 10.575060185109365,
+              "gap_pp": -7.62051473056391
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-18",
+              "actual_pct": -2.428256070640178,
+              "expected_pct": 3.5489105251768738,
+              "gap_pp": -5.977166595817051
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-21",
+              "actual_pct": -3.6199095022624417,
+              "expected_pct": 0.4361867900471328,
+              "gap_pp": -4.056096292309574
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-22",
+              "actual_pct": 2.5821596244131495,
+              "expected_pct": -3.4081198545697244,
+              "gap_pp": 5.990279478982874
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-23",
+              "actual_pct": 5.263157894736836,
+              "expected_pct": 2.430390862765197,
+              "gap_pp": 2.832767031971639
+            },
+            {
+              "start_session": "2026-12-24",
+              "end_session": "2026-12-24",
+              "actual_pct": 2.60869565217392,
+              "expected_pct": 0.7967642963154331,
+              "gap_pp": 1.811931355858487
+            }
+          ],
+          "earlier_abs_at_least": 32
+        },
+        {
+          "horizon_sessions": 2,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-29",
+            "actual_pct": -11.652542372881358,
+            "expected_pct": -3.183119267347634,
+            "gap_pp": -8.469423105533725
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-12",
+              "actual_pct": 4.387096774193555,
+              "expected_pct": 0.16933729497456973,
+              "gap_pp": 4.217759479218985
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-13",
+              "actual_pct": 12.031047865459254,
+              "expected_pct": -1.7842208307672913,
+              "gap_pp": 13.815268696226546
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-14",
+              "actual_pct": -5.438813349814575,
+              "expected_pct": -5.417105452210935,
+              "gap_pp": -0.021707897603640003
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-15",
+              "actual_pct": -6.004618937644334,
+              "expected_pct": -4.1342438069246645,
+              "gap_pp": -1.8703751307196703
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-16",
+              "actual_pct": -1.17647058823529,
+              "expected_pct": -5.344921697391458,
+              "gap_pp": 4.168451109156168
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-19",
+              "actual_pct": -6.2653562653562584,
+              "expected_pct": -2.419992976571461,
+              "gap_pp": -3.8453632887847977
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-20",
+              "actual_pct": 1.5873015873015817,
+              "expected_pct": 5.936072368833445,
+              "gap_pp": -4.348770781531863
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-21",
+              "actual_pct": 13.237221494102226,
+              "expected_pct": 4.849514093521057,
+              "gap_pp": 8.387707400581167
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-22",
+              "actual_pct": 3.515625,
+              "expected_pct": -2.739709502840415,
+              "gap_pp": 6.255334502840415
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-23",
+              "actual_pct": -13.07870370370371,
+              "expected_pct": -5.261212520687497,
+              "gap_pp": -7.817491183016212
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-26",
+              "actual_pct": -8.679245283018865,
+              "expected_pct": 3.875248249116603,
+              "gap_pp": -12.554493532135469
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-27",
+              "actual_pct": 3.1957390146471365,
+              "expected_pct": 7.527191079240958,
+              "gap_pp": -4.3314520645938215
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-28",
+              "actual_pct": 9.779614325068863,
+              "expected_pct": 6.834484952348974,
+              "gap_pp": 2.94512937271989
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-29",
+              "actual_pct": -3.2258064516129115,
+              "expected_pct": 0.8024840361036123,
+              "gap_pp": -4.028290487716523
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-10-30",
+              "actual_pct": -16.687578419071514,
+              "expected_pct": -8.87832100916085,
+              "gap_pp": -7.809257409910664
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-02",
+              "actual_pct": -18.000000000000004,
+              "expected_pct": -10.298137155290288,
+              "gap_pp": -7.7018628447097175
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-03",
+              "actual_pct": -0.45180722891566827,
+              "expected_pct": 0.2608966339680885,
+              "gap_pp": -0.7127038628837568
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-04",
+              "actual_pct": 1.4634146341463428,
+              "expected_pct": 6.6172610671587195,
+              "gap_pp": -5.153846433012377
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-05",
+              "actual_pct": -19.667170953101365,
+              "expected_pct": -13.414387359713764,
+              "gap_pp": -6.252783593387601
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-06",
+              "actual_pct": -14.262820512820507,
+              "expected_pct": -12.691467335975858,
+              "gap_pp": -1.5713531768446476
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-09",
+              "actual_pct": -0.18832391713746732,
+              "expected_pct": 15.297327499282144,
+              "gap_pp": -15.48565141641961
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-10",
+              "actual_pct": -4.112149532710285,
+              "expected_pct": 9.9764920476076,
+              "gap_pp": -14.088641580317883
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-11",
+              "actual_pct": 0.0,
+              "expected_pct": 5.320673133805842,
+              "gap_pp": -5.320673133805842
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-12",
+              "actual_pct": -1.5594541910331272,
+              "expected_pct": 6.029644401054157,
+              "gap_pp": -7.589098592087284
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-13",
+              "actual_pct": -4.3396226415094326,
+              "expected_pct": -4.208256924823061,
+              "gap_pp": -0.13136571668637131
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-16",
+              "actual_pct": -6.732673267326739,
+              "expected_pct": -11.111017965259862,
+              "gap_pp": 4.378344697933123
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-17",
+              "actual_pct": -15.97633136094675,
+              "expected_pct": -9.757955246653427,
+              "gap_pp": -6.2183761142933225
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-18",
+              "actual_pct": -13.375796178343947,
+              "expected_pct": -0.39862249009543493,
+              "gap_pp": -12.977173688248511
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-19",
+              "actual_pct": -9.859154929577462,
+              "expected_pct": -4.578632984798614,
+              "gap_pp": -5.280521944778849
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-20",
+              "actual_pct": -14.215686274509798,
+              "expected_pct": -18.02639934806256,
+              "gap_pp": 3.810713073552763
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-23",
+              "actual_pct": 5.989583333333326,
+              "expected_pct": 0.824455500165655,
+              "gap_pp": 5.165127833167671
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-24",
+              "actual_pct": 4.857142857142849,
+              "expected_pct": 10.463074427259,
+              "gap_pp": -5.605931570116152
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-25",
+              "actual_pct": -9.090909090909093,
+              "expected_pct": -8.265205992932357,
+              "gap_pp": -0.8257030979767377
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-27",
+              "actual_pct": 3.8147138964577554,
+              "expected_pct": 3.6243309224567533,
+              "gap_pp": 0.19038297400100213
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-11-30",
+              "actual_pct": 8.918918918918916,
+              "expected_pct": 8.70551400829469,
+              "gap_pp": 0.2134049106242264
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-01",
+              "actual_pct": 53.018372703412076,
+              "expected_pct": 5.999318185128022,
+              "gap_pp": 47.01905451828405
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-02",
+              "actual_pct": 47.146401985111666,
+              "expected_pct": 1.4290173442906173,
+              "gap_pp": 45.717384640821045
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-03",
+              "actual_pct": -14.065180102915942,
+              "expected_pct": -0.4764655863630396,
+              "gap_pp": -13.588714516552901
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-04",
+              "actual_pct": -20.236087689713322,
+              "expected_pct": -5.2838216823929525,
+              "gap_pp": -14.95226600732037
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-07",
+              "actual_pct": -1.7964071856287456,
+              "expected_pct": -10.411005334436274,
+              "gap_pp": 8.614598148807529
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-08",
+              "actual_pct": 4.439746300211422,
+              "expected_pct": -2.7386231746537426,
+              "gap_pp": 7.178369474865165
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-09",
+              "actual_pct": 11.991869918699205,
+              "expected_pct": 2.2619334054331697,
+              "gap_pp": 9.729936513266036
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-10",
+              "actual_pct": -4.453441295546556,
+              "expected_pct": -7.202582321199968,
+              "gap_pp": 2.749141025653412
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-11",
+              "actual_pct": -21.415607985480946,
+              "expected_pct": -5.884931265502247,
+              "gap_pp": -15.530676719978697
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-14",
+              "actual_pct": -11.440677966101687,
+              "expected_pct": 0.07517329302102471,
+              "gap_pp": -11.515851259122712
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-15",
+              "actual_pct": -3.2332563510392487,
+              "expected_pct": -5.327681353211,
+              "gap_pp": 2.0944250021717514
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-16",
+              "actual_pct": 5.2631578947368585,
+              "expected_pct": 2.273460802645033,
+              "gap_pp": 2.9896970920918253
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-17",
+              "actual_pct": 8.114558472553712,
+              "expected_pct": 15.866649397022027,
+              "gap_pp": -7.752090924468313
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-18",
+              "actual_pct": 0.454545454545463,
+              "expected_pct": 14.623909857710139,
+              "gap_pp": -14.169364403164675
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-21",
+              "actual_pct": -5.960264900662249,
+              "expected_pct": 3.702321260722208,
+              "gap_pp": -9.662586161384457
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-22",
+              "actual_pct": -1.1312217194570096,
+              "expected_pct": -2.7528905555451844,
+              "gap_pp": 1.6216688360881748
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-23",
+              "actual_pct": 7.9812206572769995,
+              "expected_pct": -0.6363950317801459,
+              "gap_pp": 8.617615689057146
+            },
+            {
+              "start_session": "2026-12-23",
+              "end_session": "2026-12-24",
+              "actual_pct": 8.00915331807781,
+              "expected_pct": 3.4437067492074203,
+              "gap_pp": 4.5654465688703905
+            }
+          ],
+          "earlier_abs_at_least": 16
+        },
+        {
+          "horizon_sessions": 3,
+          "event": {
+            "start_session": "2026-12-28",
+            "end_session": "2026-12-30",
+            "actual_pct": -16.52542372881356,
+            "expected_pct": -6.094889434706518,
+            "gap_pp": -10.43053429410704
+          },
+          "earlier": [
+            {
+              "start_session": "2026-10-09",
+              "end_session": "2026-10-13",
+              "actual_pct": 11.741935483870991,
+              "expected_pct": -0.7561134305192896,
+              "gap_pp": 12.498048914390282
+            },
+            {
+              "start_session": "2026-10-12",
+              "end_session": "2026-10-14",
+              "actual_pct": -1.0349288486416475,
+              "expected_pct": -7.325846482606213,
+              "gap_pp": 6.290917633964566
+            },
+            {
+              "start_session": "2026-10-13",
+              "end_session": "2026-10-15",
+              "actual_pct": 0.6180469715698411,
+              "expected_pct": -4.535819322759849,
+              "gap_pp": 5.15386629432969
+            },
+            {
+              "start_session": "2026-10-14",
+              "end_session": "2026-10-16",
+              "actual_pct": -12.702078521939942,
+              "expected_pct": -10.281432695766634,
+              "gap_pp": -2.4206458261733066
+            },
+            {
+              "start_session": "2026-10-15",
+              "end_session": "2026-10-19",
+              "actual_pct": -0.26143790849672,
+              "expected_pct": -1.7435251404156027,
+              "gap_pp": 1.4820872319188827
+            },
+            {
+              "start_session": "2026-10-16",
+              "end_session": "2026-10-20",
+              "actual_pct": -5.651105651105659,
+              "expected_pct": -0.3131606491713623,
+              "gap_pp": -5.337945001934297
+            },
+            {
+              "start_session": "2026-10-19",
+              "end_session": "2026-10-21",
+              "actual_pct": 14.28571428571428,
+              "expected_pct": 9.307861747652812,
+              "gap_pp": 4.977852538061467
+            },
+            {
+              "start_session": "2026-10-20",
+              "end_session": "2026-10-22",
+              "actual_pct": 4.193971166448218,
+              "expected_pct": -1.0888749869525371,
+              "gap_pp": 5.282846153400755
+            },
+            {
+              "start_session": "2026-10-21",
+              "end_session": "2026-10-23",
+              "actual_pct": -2.213541666666663,
+              "expected_pct": -2.38358923342632,
+              "gap_pp": 0.17004756675965682
+            },
+            {
+              "start_session": "2026-10-22",
+              "end_session": "2026-10-26",
+              "actual_pct": -15.972222222222221,
+              "expected_pct": -2.0064796841651633,
+              "gap_pp": -13.965742538057057
+            },
+            {
+              "start_session": "2026-10-23",
+              "end_session": "2026-10-27",
+              "actual_pct": -2.515723270440251,
+              "expected_pct": 8.360701661486104,
+              "gap_pp": -10.876424931926355
+            },
+            {
+              "start_session": "2026-10-26",
+              "end_session": "2026-10-28",
+              "actual_pct": 6.125166444740349,
+              "expected_pct": 9.806112323639349,
+              "gap_pp": -3.680945878899
+            },
+            {
+              "start_session": "2026-10-27",
+              "end_session": "2026-10-29",
+              "actual_pct": 3.305785123966931,
+              "expected_pct": 5.802360692298536,
+              "gap_pp": -2.496575568331605
+            },
+            {
+              "start_session": "2026-10-28",
+              "end_session": "2026-10-30",
+              "actual_pct": -14.322580645161299,
+              "expected_pct": -7.65486869736799,
+              "gap_pp": -6.667711947793309
+            },
+            {
+              "start_session": "2026-10-29",
+              "end_session": "2026-11-02",
+              "actual_pct": -22.835633626097863,
+              "expected_pct": -10.761336363426576,
+              "gap_pp": -12.074297262671285
+            },
+            {
+              "start_session": "2026-10-30",
+              "end_session": "2026-11-03",
+              "actual_pct": -11.866666666666681,
+              "expected_pct": -8.45098296600828,
+              "gap_pp": -3.4156837006584007
+            },
+            {
+              "start_session": "2026-11-02",
+              "end_session": "2026-11-04",
+              "actual_pct": -6.024096385542177,
+              "expected_pct": 4.658553039499891,
+              "gap_pp": -10.682649425042069
+            },
+            {
+              "start_session": "2026-11-03",
+              "end_session": "2026-11-05",
+              "actual_pct": -13.658536585365855,
+              "expected_pct": -12.215174673176744,
+              "gap_pp": -1.4433619121891117
+            },
+            {
+              "start_session": "2026-11-04",
+              "end_session": "2026-11-06",
+              "actual_pct": -19.06202723146747,
+              "expected_pct": -9.666923507226832,
+              "gap_pp": -9.395103724240638
+            },
+            {
+              "start_session": "2026-11-05",
+              "end_session": "2026-11-09",
+              "actual_pct": -15.064102564102555,
+              "expected_pct": -3.7115915933023214,
+              "gap_pp": -11.352510970800234
+            },
+            {
+              "start_session": "2026-11-06",
+              "end_session": "2026-11-10",
+              "actual_pct": -3.3898305084745672,
+              "expected_pct": 13.803609387401771,
+              "gap_pp": -17.193439895876338
+            },
+            {
+              "start_session": "2026-11-09",
+              "end_session": "2026-11-11",
+              "actual_pct": -0.9345794392523366,
+              "expected_pct": 17.475532927688732,
+              "gap_pp": -18.410112366941068
+            },
+            {
+              "start_session": "2026-11-10",
+              "end_session": "2026-11-12",
+              "actual_pct": -4.716981132075471,
+              "expected_pct": 3.94990148791301,
+              "gap_pp": -8.666882619988481
+            },
+            {
+              "start_session": "2026-11-11",
+              "end_session": "2026-11-13",
+              "actual_pct": -1.1695906432748426,
+              "expected_pct": 2.9430492094097094,
+              "gap_pp": -4.112639852684552
+            },
+            {
+              "start_session": "2026-11-12",
+              "end_session": "2026-11-16",
+              "actual_pct": -11.13207547169811,
+              "expected_pct": -11.701665921536586,
+              "gap_pp": 0.5695904498384752
+            },
+            {
+              "start_session": "2026-11-13",
+              "end_session": "2026-11-17",
+              "actual_pct": -15.643564356435647,
+              "expected_pct": -13.30784848397213,
+              "gap_pp": -2.3357158724635174
+            },
+            {
+              "start_session": "2026-11-16",
+              "end_session": "2026-11-18",
+              "actual_pct": -19.526627218934912,
+              "expected_pct": -8.454113436900023,
+              "gap_pp": -11.072513782034887
+            },
+            {
+              "start_session": "2026-11-17",
+              "end_session": "2026-11-19",
+              "actual_pct": -18.47133757961783,
+              "expected_pct": -6.2010977918740995,
+              "gap_pp": -12.27023978774373
+            },
+            {
+              "start_session": "2026-11-18",
+              "end_session": "2026-11-20",
+              "actual_pct": -17.84037558685445,
+              "expected_pct": -18.96497813574156,
+              "gap_pp": 1.1246025488871103
+            },
+            {
+              "start_session": "2026-11-19",
+              "end_session": "2026-11-23",
+              "actual_pct": -0.2450980392156854,
+              "expected_pct": -4.158284107682631,
+              "gap_pp": 3.913186068466945
+            },
+            {
+              "start_session": "2026-11-20",
+              "end_session": "2026-11-24",
+              "actual_pct": -4.427083333333348,
+              "expected_pct": -4.625616793360388,
+              "gap_pp": 0.19853346002703942
+            },
+            {
+              "start_session": "2026-11-23",
+              "end_session": "2026-11-25",
+              "actual_pct": 5.714285714285716,
+              "expected_pct": 8.281957180328249,
+              "gap_pp": -2.5676714660425315
+            },
+            {
+              "start_session": "2026-11-24",
+              "end_session": "2026-11-27",
+              "actual_pct": -6.388206388206397,
+              "expected_pct": -2.8304807611608584,
+              "gap_pp": -3.557725627045538
+            },
+            {
+              "start_session": "2026-11-25",
+              "end_session": "2026-11-30",
+              "actual_pct": 9.809264305177102,
+              "expected_pct": 6.000787791751039,
+              "gap_pp": 3.8084765134260623
+            },
+            {
+              "start_session": "2026-11-27",
+              "end_session": "2026-12-01",
+              "actual_pct": 57.56756756756756,
+              "expected_pct": 13.11261843059819,
+              "gap_pp": 44.45494913696937
+            },
+            {
+              "start_session": "2026-11-30",
+              "end_session": "2026-12-02",
+              "actual_pct": 55.643044619422575,
+              "expected_pct": 3.9731182086341965,
+              "gap_pp": 51.66992641078838
+            },
+            {
+              "start_session": "2026-12-01",
+              "end_session": "2026-12-03",
+              "actual_pct": 24.31761786600497,
+              "expected_pct": 2.760181872132672,
+              "gap_pp": 21.557435993872296
+            },
+            {
+              "start_session": "2026-12-02",
+              "end_session": "2026-12-04",
+              "actual_pct": -18.867924528301884,
+              "expected_pct": -7.616404375668062,
+              "gap_pp": -11.25152015263382
+            },
+            {
+              "start_session": "2026-12-03",
+              "end_session": "2026-12-07",
+              "actual_pct": -17.03204047217538,
+              "expected_pct": -9.446246654863922,
+              "gap_pp": -7.585793817311459
+            },
+            {
+              "start_session": "2026-12-04",
+              "end_session": "2026-12-08",
+              "actual_pct": -1.3972055888223478,
+              "expected_pct": -9.043503078966875,
+              "gap_pp": 7.646297490144526
+            },
+            {
+              "start_session": "2026-12-07",
+              "end_session": "2026-12-09",
+              "actual_pct": 16.490486257928126,
+              "expected_pct": -2.089532277291406,
+              "gap_pp": 18.580018535219534
+            },
+            {
+              "start_session": "2026-12-08",
+              "end_session": "2026-12-10",
+              "actual_pct": -4.065040650406482,
+              "expected_pct": -5.839449041129008,
+              "gap_pp": 1.774408390722526
+            },
+            {
+              "start_session": "2026-12-09",
+              "end_session": "2026-12-11",
+              "actual_pct": -12.348178137651821,
+              "expected_pct": -4.9778387245934645,
+              "gap_pp": -7.370339413058358
+            },
+            {
+              "start_session": "2026-12-10",
+              "end_session": "2026-12-14",
+              "actual_pct": -24.13793103448275,
+              "expected_pct": -9.562820225325375,
+              "gap_pp": -14.575110809157376
+            },
+            {
+              "start_session": "2026-12-11",
+              "end_session": "2026-12-15",
+              "actual_pct": -11.228813559322015,
+              "expected_pct": -1.7343957310762992,
+              "gap_pp": -9.494417828245716
+            },
+            {
+              "start_session": "2026-12-14",
+              "end_session": "2026-12-16",
+              "actual_pct": 1.616628175519641,
+              "expected_pct": -0.4814231397056501,
+              "gap_pp": 2.098051315225291
+            },
+            {
+              "start_session": "2026-12-15",
+              "end_session": "2026-12-17",
+              "actual_pct": 8.37320574162681,
+              "expected_pct": 13.286415396851003,
+              "gap_pp": -4.913209655224193
+            },
+            {
+              "start_session": "2026-12-16",
+              "end_session": "2026-12-18",
+              "actual_pct": 5.489260143198105,
+              "expected_pct": 20.073307674261077,
+              "gap_pp": -14.584047531062971
+            },
+            {
+              "start_session": "2026-12-17",
+              "end_session": "2026-12-21",
+              "actual_pct": -3.1818181818181746,
+              "expected_pct": 14.932769941138634,
+              "gap_pp": -18.11458812295681
+            },
+            {
+              "start_session": "2026-12-18",
+              "end_session": "2026-12-22",
+              "actual_pct": -3.532008830022071,
+              "expected_pct": 0.1545462149644461,
+              "gap_pp": -3.686555044986517
+            },
+            {
+              "start_session": "2026-12-21",
+              "end_session": "2026-12-23",
+              "actual_pct": 4.072398190045257,
+              "expected_pct": 0.11132558035851225,
+              "gap_pp": 3.9610726096867444
+            },
+            {
+              "start_session": "2026-12-22",
+              "end_session": "2026-12-24",
+              "actual_pct": 10.798122065727721,
+              "expected_pct": 0.5916864154668966,
+              "gap_pp": 10.206435650260826
+            }
+          ],
+          "earlier_abs_at_least": 18
+        }
+      ],
+      "bitcoin_comparison": {
+        "factors": [
+          "QQQ",
+          "IBIT"
+        ],
+        "fit": {
+          "first_training_session": "2026-09-22",
+          "last_training_session": "2026-12-15",
+          "training_returns": 60,
+          "factors": 2,
+          "coefficients": {
+            "alpha_pct": 0.7747214220484515,
+            "qqq_beta": 1.1894957211707884,
+            "ibit_beta": 1.555035856486853
+          },
+          "training_mae_pct": 4.007014868325707,
+          "holdout_returns": 7,
+          "holdout_max_abs_error_pct": 11.218390318330366,
+          "first_expected_pct": -2.8140818788014217,
+          "first_difference_pp": -2.0587994771307816,
+          "through_last_expected_pct": -4.066523776591035,
+          "through_last_difference_pp": -12.458899952222525
+        },
+        "rolling": [
+          {
+            "horizon_sessions": 1,
+            "event": {
+              "start_session": "2026-12-28",
+              "end_session": "2026-12-28",
+              "actual_pct": -4.8728813559322015,
+              "expected_pct": -2.814081878801422,
+              "gap_pp": -2.0587994771307794
+            },
+            "earlier": [
+              {
+                "start_session": "2026-10-09",
+                "end_session": "2026-10-09",
+                "actual_pct": -0.2580645161290307,
+                "expected_pct": 1.4216144238782702,
+                "gap_pp": -1.679678940007301
+              },
+              {
+                "start_session": "2026-10-12",
+                "end_session": "2026-10-12",
+                "actual_pct": 4.657179818887447,
+                "expected_pct": -0.0755297598079796,
+                "gap_pp": 4.7327095786954265
+              },
+              {
+                "start_session": "2026-10-13",
+                "end_session": "2026-10-13",
+                "actual_pct": 7.045735475896175,
+                "expected_pct": 0.2558720981232998,
+                "gap_pp": 6.789863377772876
+              },
+              {
+                "start_session": "2026-10-14",
+                "end_session": "2026-10-14",
+                "actual_pct": -11.662817551963045,
+                "expected_pct": -5.958751212159341,
+                "gap_pp": -5.704066339803704
+              },
+              {
+                "start_session": "2026-10-15",
+                "end_session": "2026-10-15",
+                "actual_pct": 6.405228758169934,
+                "expected_pct": 0.8690785524038347,
+                "gap_pp": 5.536150205766099
+              },
+              {
+                "start_session": "2026-10-16",
+                "end_session": "2026-10-16",
+                "actual_pct": -7.125307125307123,
+                "expected_pct": -4.8357552079918875,
+                "gap_pp": -2.2895519173152357
+              },
+              {
+                "start_session": "2026-10-19",
+                "end_session": "2026-10-19",
+                "actual_pct": 0.92592592592593,
+                "expected_pct": 2.3058897402063128,
+                "gap_pp": -1.3799638142803827
+              },
+              {
+                "start_session": "2026-10-20",
+                "end_session": "2026-10-20",
+                "actual_pct": 0.6553079947575258,
+                "expected_pct": 1.2145657479873506,
+                "gap_pp": -0.5592577532298248
+              },
+              {
+                "start_session": "2026-10-21",
+                "end_session": "2026-10-21",
+                "actual_pct": 12.5,
+                "expected_pct": 5.172962491678446,
+                "gap_pp": 7.327037508321554
+              },
+              {
+                "start_session": "2026-10-22",
+                "end_session": "2026-10-22",
+                "actual_pct": -7.986111111111116,
+                "expected_pct": -9.761062097805539,
+                "gap_pp": 1.7749509866944235
+              },
+              {
+                "start_session": "2026-10-23",
+                "end_session": "2026-10-23",
+                "actual_pct": -5.534591194968552,
+                "expected_pct": -0.2678338877588504,
+                "gap_pp": -5.266757307209701
+              },
+              {
+                "start_session": "2026-10-26",
+                "end_session": "2026-10-26",
+                "actual_pct": -3.3288948069240987,
+                "expected_pct": -1.024072116565311,
+                "gap_pp": -2.3048226903587876
+              },
+              {
+                "start_session": "2026-10-27",
+                "end_session": "2026-10-27",
+                "actual_pct": 6.749311294765836,
+                "expected_pct": 3.3868969765429524,
+                "gap_pp": 3.362414318222884
+              },
+              {
+                "start_session": "2026-10-28",
+                "end_session": "2026-10-28",
+                "actual_pct": 2.8387096774193488,
+                "expected_pct": 2.3083481903046543,
+                "gap_pp": 0.5303614871146944
+              },
+              {
+                "start_session": "2026-10-29",
+                "end_session": "2026-10-29",
+                "actual_pct": -5.8971141781681276,
+                "expected_pct": -3.6497759193310664,
+                "gap_pp": -2.2473382588370616
+              },
+              {
+                "start_session": "2026-10-30",
+                "end_session": "2026-10-30",
+                "actual_pct": -11.466666666666669,
+                "expected_pct": -13.262027170838964,
+                "gap_pp": 1.7953605041722942
+              },
+              {
+                "start_session": "2026-11-02",
+                "end_session": "2026-11-02",
+                "actual_pct": -7.37951807228916,
+                "expected_pct": -2.1220532533055225,
+                "gap_pp": -5.257464818983637
+              },
+              {
+                "start_session": "2026-11-03",
+                "end_session": "2026-11-03",
+                "actual_pct": 7.479674796747959,
+                "expected_pct": 3.489869692868175,
+                "gap_pp": 3.9898051038797844
+              },
+              {
+                "start_session": "2026-11-04",
+                "end_session": "2026-11-04",
+                "actual_pct": -5.597579425113464,
+                "expected_pct": 5.641086908159476,
+                "gap_pp": -11.23866633327294
+              },
+              {
+                "start_session": "2026-11-05",
+                "end_session": "2026-11-05",
+                "actual_pct": -14.903846153846157,
+                "expected_pct": -15.5495270694596,
+                "gap_pp": 0.6456809156134447
+              },
+              {
+                "start_session": "2026-11-06",
+                "end_session": "2026-11-06",
+                "actual_pct": 0.7532956685499137,
+                "expected_pct": 1.0936631019051957,
+                "gap_pp": -0.34036743335528197
+              },
+              {
+                "start_session": "2026-11-09",
+                "end_session": "2026-11-09",
+                "actual_pct": -0.9345794392523366,
+                "expected_pct": 2.195488779488741,
+                "gap_pp": -3.1300682187410778
+              },
+              {
+                "start_session": "2026-11-10",
+                "end_session": "2026-11-10",
+                "actual_pct": -3.20754716981132,
+                "expected_pct": -3.3901377938032273,
+                "gap_pp": 0.18259062399190729
+              },
+              {
+                "start_session": "2026-11-11",
+                "end_session": "2026-11-11",
+                "actual_pct": 3.3138401559454245,
+                "expected_pct": 5.030728587275735,
+                "gap_pp": -1.71688843133031
+              },
+              {
+                "start_session": "2026-11-12",
+                "end_session": "2026-11-12",
+                "actual_pct": -4.716981132075471,
+                "expected_pct": -7.2685493629071285,
+                "gap_pp": 2.551568230831658
+              },
+              {
+                "start_session": "2026-11-13",
+                "end_session": "2026-11-13",
+                "actual_pct": 0.3960396039603964,
+                "expected_pct": -7.549839353847975,
+                "gap_pp": 7.945878957808372
+              },
+              {
+                "start_session": "2026-11-16",
+                "end_session": "2026-11-16",
+                "actual_pct": -7.100591715976334,
+                "expected_pct": -12.364447006984014,
+                "gap_pp": 5.26385529100768
+              },
+              {
+                "start_session": "2026-11-17",
+                "end_session": "2026-11-17",
+                "actual_pct": -9.554140127388532,
+                "expected_pct": -4.0548135181068705,
+                "gap_pp": -5.499326609281663
+              },
+              {
+                "start_session": "2026-11-18",
+                "end_session": "2026-11-18",
+                "actual_pct": -4.225352112676051,
+                "expected_pct": -3.509090369157708,
+                "gap_pp": -0.7162617435183427
+              },
+              {
+                "start_session": "2026-11-19",
+                "end_session": "2026-11-19",
+                "actual_pct": -5.882352941176472,
+                "expected_pct": -4.167971670263471,
+                "gap_pp": -1.7143812709130013
+              },
+              {
+                "start_session": "2026-11-20",
+                "end_session": "2026-11-20",
+                "actual_pct": -8.854166666666663,
+                "expected_pct": -15.745712380909115,
+                "gap_pp": 6.8915457142424525
+              },
+              {
+                "start_session": "2026-11-23",
+                "end_session": "2026-11-23",
+                "actual_pct": 16.28571428571428,
+                "expected_pct": 14.045496285891934,
+                "gap_pp": 2.240217999822347
+              },
+              {
+                "start_session": "2026-11-24",
+                "end_session": "2026-11-24",
+                "actual_pct": -9.828009828009831,
+                "expected_pct": -6.432447366894712,
+                "gap_pp": -3.3955624611151203
+              },
+              {
+                "start_session": "2026-11-25",
+                "end_session": "2026-11-25",
+                "actual_pct": 0.8174386920980936,
+                "expected_pct": 0.13636810270118982,
+                "gap_pp": 0.6810705893969038
+              },
+              {
+                "start_session": "2026-11-27",
+                "end_session": "2026-11-27",
+                "actual_pct": 2.972972972972965,
+                "expected_pct": 0.7652663053932196,
+                "gap_pp": 2.207706667579745
+              },
+              {
+                "start_session": "2026-11-30",
+                "end_session": "2026-11-30",
+                "actual_pct": 5.774278215223094,
+                "expected_pct": -4.0419936540113,
+                "gap_pp": 9.816271869234395
+              },
+              {
+                "start_session": "2026-12-01",
+                "end_session": "2026-12-01",
+                "actual_pct": 44.66501240694789,
+                "expected_pct": 7.6109813953663785,
+                "gap_pp": 37.054031011581515
+              },
+              {
+                "start_session": "2026-12-02",
+                "end_session": "2026-12-02",
+                "actual_pct": 1.7152658662092701,
+                "expected_pct": -3.07702160120944,
+                "gap_pp": 4.79228746741871
+              },
+              {
+                "start_session": "2026-12-03",
+                "end_session": "2026-12-03",
+                "actual_pct": -15.514333895446875,
+                "expected_pct": -19.48437070777731,
+                "gap_pp": 3.9700368123304353
+              },
+              {
+                "start_session": "2026-12-04",
+                "end_session": "2026-12-04",
+                "actual_pct": -5.588822355289425,
+                "expected_pct": -13.572843754602925,
+                "gap_pp": 7.984021399313502
+              },
+              {
+                "start_session": "2026-12-07",
+                "end_session": "2026-12-07",
+                "actual_pct": 4.016913319238902,
+                "expected_pct": -4.982827017163527,
+                "gap_pp": 8.999740336402429
+              },
+              {
+                "start_session": "2026-12-08",
+                "end_session": "2026-12-08",
+                "actual_pct": 0.40650406504065817,
+                "expected_pct": -0.07340713973150725,
+                "gap_pp": 0.4799112047721654
+              },
+              {
+                "start_session": "2026-12-09",
+                "end_session": "2026-12-09",
+                "actual_pct": 11.538461538461542,
+                "expected_pct": 8.958804001798693,
+                "gap_pp": 2.5796575366628494
+              },
+              {
+                "start_session": "2026-12-10",
+                "end_session": "2026-12-10",
+                "actual_pct": -14.337568058076222,
+                "expected_pct": -10.993351984720867,
+                "gap_pp": -3.344216073355355
+              },
+              {
+                "start_session": "2026-12-11",
+                "end_session": "2026-12-11",
+                "actual_pct": -8.26271186440678,
+                "expected_pct": -0.5148499205791301,
+                "gap_pp": -7.747861943827649
+              },
+              {
+                "start_session": "2026-12-14",
+                "end_session": "2026-12-14",
+                "actual_pct": -3.4642032332563466,
+                "expected_pct": -1.0110443232119848,
+                "gap_pp": -2.453158910044362
+              },
+              {
+                "start_session": "2026-12-15",
+                "end_session": "2026-12-15",
+                "actual_pct": 0.23923444976077235,
+                "expected_pct": -4.084285531481802,
+                "gap_pp": 4.323519981242574
+              },
+              {
+                "start_session": "2026-12-16",
+                "end_session": "2026-12-16",
+                "actual_pct": 5.011933174224348,
+                "expected_pct": -1.890101614795392,
+                "gap_pp": 6.90203478901974
+              },
+              {
+                "start_session": "2026-12-17",
+                "end_session": "2026-12-17",
+                "actual_pct": 2.954545454545454,
+                "expected_pct": 13.524610789372481,
+                "gap_pp": -10.570065334827028
+              },
+              {
+                "start_session": "2026-12-18",
+                "end_session": "2026-12-18",
+                "actual_pct": -2.428256070640178,
+                "expected_pct": 1.3843600852534,
+                "gap_pp": -3.812616155893578
+              },
+              {
+                "start_session": "2026-12-21",
+                "end_session": "2026-12-21",
+                "actual_pct": -3.6199095022624417,
+                "expected_pct": -2.017645325405626,
+                "gap_pp": -1.6022641768568158
+              },
+              {
+                "start_session": "2026-12-22",
+                "end_session": "2026-12-22",
+                "actual_pct": 2.5821596244131495,
+                "expected_pct": 6.634033222950397,
+                "gap_pp": -4.051873598537248
+              },
+              {
+                "start_session": "2026-12-23",
+                "end_session": "2026-12-23",
+                "actual_pct": 5.263157894736836,
+                "expected_pct": 2.3155176829663615,
+                "gap_pp": 2.9476402117704747
+              },
+              {
+                "start_session": "2026-12-24",
+                "end_session": "2026-12-24",
+                "actual_pct": 2.60869565217392,
+                "expected_pct": 8.517191860500194,
+                "gap_pp": -5.908496208326275
+              }
+            ],
+            "earlier_abs_at_least": 39
+          },
+          {
+            "horizon_sessions": 2,
+            "event": {
+              "start_session": "2026-12-28",
+              "end_session": "2026-12-29",
+              "actual_pct": -11.652542372881358,
+              "expected_pct": -4.985528159697106,
+              "gap_pp": -6.6670142131842525
+            },
+            "earlier": [
+              {
+                "start_session": "2026-10-09",
+                "end_session": "2026-10-12",
+                "actual_pct": 4.387096774193555,
+                "expected_pct": 0.6454977176917343,
+                "gap_pp": 3.741599056501821
+              },
+              {
+                "start_session": "2026-10-12",
+                "end_session": "2026-10-13",
+                "actual_pct": 12.031047865459254,
+                "expected_pct": 0.2050967241031154,
+                "gap_pp": 11.82595114135614
+              },
+              {
+                "start_session": "2026-10-13",
+                "end_session": "2026-10-14",
+                "actual_pct": -5.438813349814575,
+                "expected_pct": -5.650733746954206,
+                "gap_pp": 0.21192039713963107
+              },
+              {
+                "start_session": "2026-10-14",
+                "end_session": "2026-10-15",
+                "actual_pct": -6.004618937644334,
+                "expected_pct": -5.1133350044824555,
+                "gap_pp": -0.8912839331618794
+              },
+              {
+                "start_session": "2026-10-15",
+                "end_session": "2026-10-16",
+                "actual_pct": -1.17647058823529,
+                "expected_pct": -4.525331413207089,
+                "gap_pp": 3.3488608249718
+              },
+              {
+                "start_session": "2026-10-16",
+                "end_session": "2026-10-19",
+                "actual_pct": -6.2653562653562584,
+                "expected_pct": -2.78052751859037,
+                "gap_pp": -3.484828746765889
+              },
+              {
+                "start_session": "2026-10-19",
+                "end_session": "2026-10-20",
+                "actual_pct": 1.5873015873015817,
+                "expected_pct": 3.6384411827782293,
+                "gap_pp": -2.0511395954766476
+              },
+              {
+                "start_session": "2026-10-20",
+                "end_session": "2026-10-21",
+                "actual_pct": 13.237221494102226,
+                "expected_pct": 6.4872234841453436,
+                "gap_pp": 6.749998009956881
+              },
+              {
+                "start_session": "2026-10-21",
+                "end_session": "2026-10-22",
+                "actual_pct": 3.515625,
+                "expected_pct": -5.145940423248973,
+                "gap_pp": 8.661565423248973
+              },
+              {
+                "start_session": "2026-10-22",
+                "end_session": "2026-10-23",
+                "actual_pct": -13.07870370370371,
+                "expected_pct": -10.053363809126692,
+                "gap_pp": -3.025339894577017
+              },
+              {
+                "start_session": "2026-10-23",
+                "end_session": "2026-10-26",
+                "actual_pct": -8.679245283018865,
+                "expected_pct": -1.0792947674436282,
+                "gap_pp": -7.599950515575237
+              },
+              {
+                "start_session": "2026-10-26",
+                "end_session": "2026-10-27",
+                "actual_pct": 3.1957390146471365,
+                "expected_pct": 2.2260156639178463,
+                "gap_pp": 0.9697233507292902
+              },
+              {
+                "start_session": "2026-10-27",
+                "end_session": "2026-10-28",
+                "actual_pct": 9.779614325068863,
+                "expected_pct": 5.7862461999864,
+                "gap_pp": 3.9933681250824637
+              },
+              {
+                "start_session": "2026-10-28",
+                "end_session": "2026-10-29",
+                "actual_pct": -3.2258064516129115,
+                "expected_pct": -1.5570718618902357,
+                "gap_pp": -1.6687345897226757
+              },
+              {
+                "start_session": "2026-10-29",
+                "end_session": "2026-10-30",
+                "actual_pct": -16.687578419071514,
+                "expected_pct": -16.386875488925167,
+                "gap_pp": -0.30070293014634597
+              },
+              {
+                "start_session": "2026-10-30",
+                "end_session": "2026-11-02",
+                "actual_pct": -18.000000000000004,
+                "expected_pct": -15.185451102546143,
+                "gap_pp": -2.8145488974538613
+              },
+              {
+                "start_session": "2026-11-02",
+                "end_session": "2026-11-03",
+                "actual_pct": -0.45180722891566827,
+                "expected_pct": 1.297609985776793,
+                "gap_pp": -1.7494172146924614
+              },
+              {
+                "start_session": "2026-11-03",
+                "end_session": "2026-11-04",
+                "actual_pct": 1.4634146341463428,
+                "expected_pct": 9.698071273595987,
+                "gap_pp": -8.234656639449645
+              },
+              {
+                "start_session": "2026-11-04",
+                "end_session": "2026-11-05",
+                "actual_pct": -19.667170953101365,
+                "expected_pct": -10.85148202458771,
+                "gap_pp": -8.815688928513655
+              },
+              {
+                "start_session": "2026-11-05",
+                "end_session": "2026-11-06",
+                "actual_pct": -14.262820512820507,
+                "expected_pct": -14.681715178546495,
+                "gap_pp": 0.41889466572598844
+              },
+              {
+                "start_session": "2026-11-06",
+                "end_session": "2026-11-09",
+                "actual_pct": -0.18832391713746732,
+                "expected_pct": 3.266411725248086,
+                "gap_pp": -3.4547356423855535
+              },
+              {
+                "start_session": "2026-11-09",
+                "end_session": "2026-11-10",
+                "actual_pct": -4.112149532710285,
+                "expected_pct": -1.056363444796371,
+                "gap_pp": -3.0557860879139143
+              },
+              {
+                "start_session": "2026-11-10",
+                "end_session": "2026-11-11",
+                "actual_pct": 0.0,
+                "expected_pct": 1.5407211288654077,
+                "gap_pp": -1.5407211288654077
+              },
+              {
+                "start_session": "2026-11-11",
+                "end_session": "2026-11-12",
+                "actual_pct": -1.5594541910331272,
+                "expected_pct": -2.535283670443833,
+                "gap_pp": 0.9758294794107059
+              },
+              {
+                "start_session": "2026-11-12",
+                "end_session": "2026-11-13",
+                "actual_pct": -4.3396226415094326,
+                "expected_pct": -13.86757306618005,
+                "gap_pp": 9.527950424670617
+              },
+              {
+                "start_session": "2026-11-13",
+                "end_session": "2026-11-16",
+                "actual_pct": -6.732673267326739,
+                "expected_pct": -19.333323485846144,
+                "gap_pp": 12.600650218519405
+              },
+              {
+                "start_session": "2026-11-16",
+                "end_session": "2026-11-17",
+                "actual_pct": -15.97633136094675,
+                "expected_pct": -15.982244698115212,
+                "gap_pp": 0.005913337168461652
+              },
+              {
+                "start_session": "2026-11-17",
+                "end_session": "2026-11-18",
+                "actual_pct": -13.375796178343947,
+                "expected_pct": -7.234744322070242,
+                "gap_pp": -6.141051856273705
+              },
+              {
+                "start_session": "2026-11-18",
+                "end_session": "2026-11-19",
+                "actual_pct": -9.859154929577462,
+                "expected_pct": -7.632238292463178,
+                "gap_pp": -2.2269166371142846
+              },
+              {
+                "start_session": "2026-11-19",
+                "end_session": "2026-11-20",
+                "actual_pct": -14.215686274509798,
+                "expected_pct": -19.32610901953161,
+                "gap_pp": 5.110422745021815
+              },
+              {
+                "start_session": "2026-11-20",
+                "end_session": "2026-11-23",
+                "actual_pct": 5.989583333333326,
+                "expected_pct": -3.7708612769351113,
+                "gap_pp": 9.760444610268436
+              },
+              {
+                "start_session": "2026-11-23",
+                "end_session": "2026-11-24",
+                "actual_pct": 4.857142857142849,
+                "expected_pct": 6.579077933651556,
+                "gap_pp": -1.7219350765087071
+              },
+              {
+                "start_session": "2026-11-24",
+                "end_session": "2026-11-25",
+                "actual_pct": -9.090909090909093,
+                "expected_pct": -6.3873159769032295,
+                "gap_pp": -2.7035931140058644
+              },
+              {
+                "start_session": "2026-11-25",
+                "end_session": "2026-11-27",
+                "actual_pct": 3.8147138964577554,
+                "expected_pct": 1.7250821335557998,
+                "gap_pp": 2.0896317629019556
+              },
+              {
+                "start_session": "2026-11-27",
+                "end_session": "2026-11-30",
+                "actual_pct": 8.918918918918916,
+                "expected_pct": -3.4598511402770704,
+                "gap_pp": 12.378770059195986
+              },
+              {
+                "start_session": "2026-11-30",
+                "end_session": "2026-12-01",
+                "actual_pct": 53.018372703412076,
+                "expected_pct": 3.411807504652664,
+                "gap_pp": 49.60656519875941
+              },
+              {
+                "start_session": "2026-12-01",
+                "end_session": "2026-12-02",
+                "actual_pct": 47.146401985111666,
+                "expected_pct": 4.156814381719998,
+                "gap_pp": 42.98958760339167
+              },
+              {
+                "start_session": "2026-12-02",
+                "end_session": "2026-12-03",
+                "actual_pct": -14.065180102915942,
+                "expected_pct": -21.946876298000205,
+                "gap_pp": 7.881696195084265
+              },
+              {
+                "start_session": "2026-12-03",
+                "end_session": "2026-12-04",
+                "actual_pct": -20.236087689713322,
+                "expected_pct": -30.665072678143655,
+                "gap_pp": 10.428984988430335
+              },
+              {
+                "start_session": "2026-12-04",
+                "end_session": "2026-12-07",
+                "actual_pct": -1.7964071856287456,
+                "expected_pct": -17.756001494322714,
+                "gap_pp": 15.959594308693969
+              },
+              {
+                "start_session": "2026-12-07",
+                "end_session": "2026-12-08",
+                "actual_pct": 4.439746300211422,
+                "expected_pct": -5.052812511582627,
+                "gap_pp": 9.49255881179405
+              },
+              {
+                "start_session": "2026-12-08",
+                "end_session": "2026-12-09",
+                "actual_pct": 11.991869918699205,
+                "expected_pct": 8.991300615922771,
+                "gap_pp": 3.0005693027764346
+              },
+              {
+                "start_session": "2026-12-09",
+                "end_session": "2026-12-10",
+                "actual_pct": -4.453441295546556,
+                "expected_pct": -4.108167635232773,
+                "gap_pp": -0.3452736603137829
+              },
+              {
+                "start_session": "2026-12-10",
+                "end_session": "2026-12-11",
+                "actual_pct": -21.415607985480946,
+                "expected_pct": -11.742249367763801,
+                "gap_pp": -9.673358617717142
+              },
+              {
+                "start_session": "2026-12-11",
+                "end_session": "2026-12-14",
+                "actual_pct": -11.440677966101687,
+                "expected_pct": -1.5379855636091344,
+                "gap_pp": -9.902692402492551
+              },
+              {
+                "start_session": "2026-12-14",
+                "end_session": "2026-12-15",
+                "actual_pct": -3.2332563510392487,
+                "expected_pct": -5.189991935767734,
+                "gap_pp": 1.9567355847284862
+              },
+              {
+                "start_session": "2026-12-15",
+                "end_session": "2026-12-16",
+                "actual_pct": 5.2631578947368585,
+                "expected_pct": -6.25116008143759,
+                "gap_pp": 11.514317976174448
+              },
+              {
+                "start_session": "2026-12-16",
+                "end_session": "2026-12-17",
+                "actual_pct": 8.114558472553712,
+                "expected_pct": 11.526026172447402,
+                "gap_pp": -3.411467699893689
+              },
+              {
+                "start_session": "2026-12-17",
+                "end_session": "2026-12-18",
+                "actual_pct": 0.454545454545463,
+                "expected_pct": 15.11547944369973,
+                "gap_pp": -14.660933989154268
+              },
+              {
+                "start_session": "2026-12-18",
+                "end_session": "2026-12-21",
+                "actual_pct": -5.960264900662249,
+                "expected_pct": -0.7105891077085036,
+                "gap_pp": -5.249675792953745
+              },
+              {
+                "start_session": "2026-12-21",
+                "end_session": "2026-12-22",
+                "actual_pct": -1.1312217194570096,
+                "expected_pct": 4.4849060327738055,
+                "gap_pp": -5.616127752230815
+              },
+              {
+                "start_session": "2026-12-22",
+                "end_session": "2026-12-23",
+                "actual_pct": 7.9812206572769995,
+                "expected_pct": 9.453864256399868,
+                "gap_pp": -1.4726435991228692
+              },
+              {
+                "start_session": "2026-12-23",
+                "end_session": "2026-12-24",
+                "actual_pct": 8.00915331807781,
+                "expected_pct": 11.612353166631028,
+                "gap_pp": -3.603199848553218
+              }
+            ],
+            "earlier_abs_at_least": 20
+          },
+          {
+            "horizon_sessions": 3,
+            "event": {
+              "start_session": "2026-12-28",
+              "end_session": "2026-12-30",
+              "actual_pct": -16.52542372881356,
+              "expected_pct": -4.066523776591035,
+              "gap_pp": -12.458899952222524
+            },
+            "earlier": [
+              {
+                "start_session": "2026-10-09",
+                "end_session": "2026-10-13",
+                "actual_pct": 11.741935483870991,
+                "expected_pct": 0.430202688850323,
+                "gap_pp": 11.311732795020667
+              },
+              {
+                "start_session": "2026-10-12",
+                "end_session": "2026-10-14",
+                "actual_pct": -1.0349288486416475,
+                "expected_pct": -5.768882794089237,
+                "gap_pp": 4.733953945447588
+              },
+              {
+                "start_session": "2026-10-13",
+                "end_session": "2026-10-15",
+                "actual_pct": 0.6180469715698411,
+                "expected_pct": -4.874033316841631,
+                "gap_pp": 5.492080288411472
+              },
+              {
+                "start_session": "2026-10-14",
+                "end_session": "2026-10-16",
+                "actual_pct": -12.702078521939942,
+                "expected_pct": -10.195512410569785,
+                "gap_pp": -2.5065661113701565
+              },
+              {
+                "start_session": "2026-10-15",
+                "end_session": "2026-10-19",
+                "actual_pct": -0.26143790849672,
+                "expected_pct": -2.3568548381661003,
+                "gap_pp": 2.0954169296693803
+              },
+              {
+                "start_session": "2026-10-16",
+                "end_session": "2026-10-20",
+                "actual_pct": -5.651105651105659,
+                "expected_pct": -1.6282600421428706,
+                "gap_pp": -4.022845608962788
+              },
+              {
+                "start_session": "2026-10-19",
+                "end_session": "2026-10-21",
+                "actual_pct": 14.28571428571428,
+                "expected_pct": 9.09125674459057,
+                "gap_pp": 5.194457541123709
+              },
+              {
+                "start_session": "2026-10-20",
+                "end_session": "2026-10-22",
+                "actual_pct": 4.193971166448218,
+                "expected_pct": -3.8892489557651566,
+                "gap_pp": 8.083220122213374
+              },
+              {
+                "start_session": "2026-10-21",
+                "end_session": "2026-10-23",
+                "actual_pct": -2.213541666666663,
+                "expected_pct": -5.4916812098903645,
+                "gap_pp": 3.2781395432237015
+              },
+              {
+                "start_session": "2026-10-22",
+                "end_session": "2026-10-26",
+                "actual_pct": -15.972222222222221,
+                "expected_pct": -10.801594101560818,
+                "gap_pp": -5.170628120661402
+              },
+              {
+                "start_session": "2026-10-23",
+                "end_session": "2026-10-27",
+                "actual_pct": -2.515723270440251,
+                "expected_pct": 2.3568914889261716,
+                "gap_pp": -4.872614759366423
+              },
+              {
+                "start_session": "2026-10-26",
+                "end_session": "2026-10-28",
+                "actual_pct": 6.125166444740349,
+                "expected_pct": 4.465839030007102,
+                "gap_pp": 1.659327414733247
+              },
+              {
+                "start_session": "2026-10-27",
+                "end_session": "2026-10-29",
+                "actual_pct": 3.305785123966931,
+                "expected_pct": 2.246916613141914,
+                "gap_pp": 1.0588685108250173
+              },
+              {
+                "start_session": "2026-10-28",
+                "end_session": "2026-10-30",
+                "actual_pct": -14.322580645161299,
+                "expected_pct": -14.831244373656215,
+                "gap_pp": 0.508663728494918
+              },
+              {
+                "start_session": "2026-10-29",
+                "end_session": "2026-11-02",
+                "actual_pct": -22.835633626097863,
+                "expected_pct": -18.20218948477813,
+                "gap_pp": -4.633444141319732
+              },
+              {
+                "start_session": "2026-10-30",
+                "end_session": "2026-11-03",
+                "actual_pct": -11.866666666666681,
+                "expected_pct": -12.394746675656233,
+                "gap_pp": 0.528080008989551
+              },
+              {
+                "start_session": "2026-11-02",
+                "end_session": "2026-11-04",
+                "actual_pct": -6.024096385542177,
+                "expected_pct": 7.43042508141134,
+                "gap_pp": -13.454521466953517
+              },
+              {
+                "start_session": "2026-11-03",
+                "end_session": "2026-11-05",
+                "actual_pct": -13.658536585365855,
+                "expected_pct": -9.04496530861566,
+                "gap_pp": -4.613571276750195
+              },
+              {
+                "start_session": "2026-11-04",
+                "end_session": "2026-11-06",
+                "actual_pct": -19.06202723146747,
+                "expected_pct": -9.95762050699306,
+                "gap_pp": -9.104406724474412
+              },
+              {
+                "start_session": "2026-11-05",
+                "end_session": "2026-11-09",
+                "actual_pct": -15.064102564102555,
+                "expected_pct": -12.949429401198797,
+                "gap_pp": -2.1146731629037574
+              },
+              {
+                "start_session": "2026-11-06",
+                "end_session": "2026-11-10",
+                "actual_pct": -3.3898305084745672,
+                "expected_pct": -0.025931937168888197,
+                "gap_pp": -3.363898571305679
+              },
+              {
+                "start_session": "2026-11-09",
+                "end_session": "2026-11-11",
+                "actual_pct": -0.9345794392523366,
+                "expected_pct": 3.7489286100060415,
+                "gap_pp": -4.6835080492583785
+              },
+              {
+                "start_session": "2026-11-10",
+                "end_session": "2026-11-12",
+                "actual_pct": -4.716981132075471,
+                "expected_pct": -5.956250132833329,
+                "gap_pp": 1.2392690007578588
+              },
+              {
+                "start_session": "2026-11-11",
+                "end_session": "2026-11-13",
+                "actual_pct": -1.1695906432748426,
+                "expected_pct": -9.324244633048107,
+                "gap_pp": 8.154653989773264
+              },
+              {
+                "start_session": "2026-11-12",
+                "end_session": "2026-11-16",
+                "actual_pct": -11.13207547169811,
+                "expected_pct": -24.34646374124505,
+                "gap_pp": 13.214388269546939
+              },
+              {
+                "start_session": "2026-11-13",
+                "end_session": "2026-11-17",
+                "actual_pct": -15.643564356435647,
+                "expected_pct": -22.660526576105568,
+                "gap_pp": 7.01696221966992
+              },
+              {
+                "start_session": "2026-11-16",
+                "end_session": "2026-11-18",
+                "actual_pct": -19.526627218934912,
+                "expected_pct": -18.731582191423378,
+                "gap_pp": -0.7950450275115317
+              },
+              {
+                "start_session": "2026-11-17",
+                "end_session": "2026-11-19",
+                "actual_pct": -18.47133757961783,
+                "expected_pct": -11.250634236783641,
+                "gap_pp": -7.22070334283419
+              },
+              {
+                "start_session": "2026-11-18",
+                "end_session": "2026-11-20",
+                "actual_pct": -17.84037558685445,
+                "expected_pct": -22.468951791568337,
+                "gap_pp": 4.628576204713886
+              },
+              {
+                "start_session": "2026-11-19",
+                "end_session": "2026-11-23",
+                "actual_pct": -0.2450980392156854,
+                "expected_pct": -7.870281834525561,
+                "gap_pp": 7.625183795309876
+              },
+              {
+                "start_session": "2026-11-20",
+                "end_session": "2026-11-24",
+                "actual_pct": -4.427083333333348,
+                "expected_pct": -10.113838453247181,
+                "gap_pp": 5.686755119913833
+              },
+              {
+                "start_session": "2026-11-23",
+                "end_session": "2026-11-25",
+                "actual_pct": 5.714285714285716,
+                "expected_pct": 6.879976374376606,
+                "gap_pp": -1.16569066009089
+              },
+              {
+                "start_session": "2026-11-24",
+                "end_session": "2026-11-27",
+                "actual_pct": -6.388206388206397,
+                "expected_pct": -5.021747801894771,
+                "gap_pp": -1.3664585863116252
+              },
+              {
+                "start_session": "2026-11-25",
+                "end_session": "2026-11-30",
+                "actual_pct": 9.809264305177102,
+                "expected_pct": -1.5327811188899032,
+                "gap_pp": 11.342045424067004
+              },
+              {
+                "start_session": "2026-11-27",
+                "end_session": "2026-12-01",
+                "actual_pct": 57.56756756756756,
+                "expected_pct": 4.273250385303662,
+                "gap_pp": 53.294317182263896
+              },
+              {
+                "start_session": "2026-11-30",
+                "end_session": "2026-12-02",
+                "actual_pct": 55.643044619422575,
+                "expected_pct": 0.20408467288488552,
+                "gap_pp": 55.43895994653769
+              },
+              {
+                "start_session": "2026-12-01",
+                "end_session": "2026-12-03",
+                "actual_pct": 24.31761786600497,
+                "expected_pct": -16.81356107358124,
+                "gap_pp": 41.13117893958621
+              },
+              {
+                "start_session": "2026-12-02",
+                "end_session": "2026-12-04",
+                "actual_pct": -18.867924528301884,
+                "expected_pct": -33.300847741829976,
+                "gap_pp": 14.432923213528092
+              },
+              {
+                "start_session": "2026-12-03",
+                "end_session": "2026-12-07",
+                "actual_pct": -17.03204047217538,
+                "expected_pct": -34.06385107494704,
+                "gap_pp": 17.031810602771657
+              },
+              {
+                "start_session": "2026-12-04",
+                "end_session": "2026-12-08",
+                "actual_pct": -1.3972055888223478,
+                "expected_pct": -17.76569020370353,
+                "gap_pp": 16.368484614881183
+              },
+              {
+                "start_session": "2026-12-07",
+                "end_session": "2026-12-09",
+                "actual_pct": 16.490486257928126,
+                "expected_pct": 3.5463848203070913,
+                "gap_pp": 12.944101437621036
+              },
+              {
+                "start_session": "2026-12-08",
+                "end_session": "2026-12-10",
+                "actual_pct": -4.065040650406482,
+                "expected_pct": -4.077875810169951,
+                "gap_pp": 0.01283515976346905
+              },
+              {
+                "start_session": "2026-12-09",
+                "end_session": "2026-12-11",
+                "actual_pct": -12.348178137651821,
+                "expected_pct": -5.784166359140297,
+                "gap_pp": -6.564011778511524
+              },
+              {
+                "start_session": "2026-12-10",
+                "end_session": "2026-12-14",
+                "actual_pct": -24.13793103448275,
+                "expected_pct": -13.552884680350418,
+                "gap_pp": -10.585046354132333
+              },
+              {
+                "start_session": "2026-12-11",
+                "end_session": "2026-12-15",
+                "actual_pct": -11.228813559322015,
+                "expected_pct": -5.582859493867886,
+                "gap_pp": -5.645954065454129
+              },
+              {
+                "start_session": "2026-12-14",
+                "end_session": "2026-12-16",
+                "actual_pct": 1.616628175519641,
+                "expected_pct": -7.638021535268413,
+                "gap_pp": 9.254649710788055
+              },
+              {
+                "start_session": "2026-12-15",
+                "end_session": "2026-12-17",
+                "actual_pct": 8.37320574162681,
+                "expected_pct": 6.974668335365375,
+                "gap_pp": 1.3985374062614353
+              },
+              {
+                "start_session": "2026-12-16",
+                "end_session": "2026-12-18",
+                "actual_pct": 5.489260143198105,
+                "expected_pct": 13.060124810612606,
+                "gap_pp": -7.570864667414501
+              },
+              {
+                "start_session": "2026-12-17",
+                "end_session": "2026-12-21",
+                "actual_pct": -3.1818181818181746,
+                "expected_pct": 12.755151484866744,
+                "gap_pp": -15.93696966668492
+              },
+              {
+                "start_session": "2026-12-18",
+                "end_session": "2026-12-22",
+                "actual_pct": -3.532008830022071,
+                "expected_pct": 5.696921433026936,
+                "gap_pp": -9.228930263049007
+              },
+              {
+                "start_session": "2026-12-21",
+                "end_session": "2026-12-23",
+                "actual_pct": 4.072398190045257,
+                "expected_pct": 7.275651672743488,
+                "gap_pp": -3.2032534826982317
+              },
+              {
+                "start_session": "2026-12-22",
+                "end_session": "2026-12-24",
+                "actual_pct": 10.798122065727721,
+                "expected_pct": 19.398029755788592,
+                "gap_pp": -8.59990769006087
+              }
+            ],
+            "earlier_abs_at_least": 10
+          }
+        ]
+      }
     }
   ],
   "sources": {
     "DOMH": {
       "symbol": "DOMH",
       "url": "https://stockanalysis.com/stocks/domh/history/",
-      "adjustment": "Unadjusted close",
+      "adjustment": "Split-normalized close",
       "publisher_quote_time": "2026-12-30T16:00:00-05:00",
-      "html_sha256": "d05da4c5debdc1a1a299fe2cd114bcf167b077379d8fcd2edbbe20b255a15885"
+      "html_sha256": "d05da4c5debdc1a1a299fe2cd114bcf167b077379d8fcd2edbbe20b255a15885",
+      "embedded_price_column": "c"
     },
     "DJT": {
       "symbol": "DJT",
       "url": "https://stockanalysis.com/stocks/djt/history/",
-      "adjustment": "Unadjusted close",
+      "adjustment": "Split-normalized close",
       "publisher_quote_time": "2026-12-30T16:00:00-05:00",
-      "html_sha256": "a5f5b7409fbc92da0b2404602ad38b8fb997bc3ef7a77c00cd8dedb9226eba42"
+      "html_sha256": "a5f5b7409fbc92da0b2404602ad38b8fb997bc3ef7a77c00cd8dedb9226eba42",
+      "embedded_price_column": "c"
     },
     "ABTC": {
       "symbol": "ABTC",
       "url": "https://stockanalysis.com/stocks/abtc/history/",
-      "adjustment": "Unadjusted close",
+      "adjustment": "Split-normalized close",
       "publisher_quote_time": "2026-12-30T16:00:00-05:00",
-      "html_sha256": "66e7e4f53264f55ae985da1e0c0da3f5e775ceae2b020a613060a1d5e6f8ced9"
+      "html_sha256": "66e7e4f53264f55ae985da1e0c0da3f5e775ceae2b020a613060a1d5e6f8ced9",
+      "embedded_price_column": "c"
     },
     "QQQ": {
       "symbol": "QQQ",
       "url": "https://stockanalysis.com/etf/qqq/history/",
       "adjustment": "Provider-adjusted close",
       "publisher_quote_time": "2026-12-30T16:00:00-05:00",
-      "html_sha256": "667846aed057de9b9b268cd419e99c39842ea9b243dbfcbada735f0621f92164"
+      "html_sha256": "667846aed057de9b9b268cd419e99c39842ea9b243dbfcbada735f0621f92164",
+      "embedded_price_column": "a"
     },
     "IWM": {
       "symbol": "IWM",
       "url": "https://stockanalysis.com/etf/iwm/history/",
       "adjustment": "Provider-adjusted close",
       "publisher_quote_time": "2026-12-30T16:00:00-05:00",
-      "html_sha256": "343661f51e82e0a72c0498de770e4462e6f80e60b74155aaa486194ef8b8cdec"
+      "html_sha256": "343661f51e82e0a72c0498de770e4462e6f80e60b74155aaa486194ef8b8cdec",
+      "embedded_price_column": "a"
+    },
+    "IBIT": {
+      "symbol": "IBIT",
+      "url": "https://stockanalysis.com/etf/ibit/history/",
+      "adjustment": "Split-normalized close",
+      "publisher_quote_time": "2026-12-30T16:00:00-05:00",
+      "html_sha256": "bda2bcddd4397ce79661005fade8bcc8efa0dd18836e7cdcec4b0890d180b831",
+      "embedded_price_column": "c"
     }
   }
 }

@@ -512,6 +512,35 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .has-ce-path .ce-node.is-on-path .ce-node-dot { stroke: var(--ce-selected); }
 .has-ce-path .ce-node:not(.is-on-path, .is-selected) .ce-node-dot { stroke: var(--ce-historical); }
 
+.ce-rolling-gap { max-inline-size: 36rem; margin-block: 0.85rem; }
+.ce-rolling-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  block-size: 3.6rem;
+  border-block-end: 1px solid var(--ce-line);
+}
+.ce-rolling-plot span { block-size: var(--ce-frequency); background: var(--cuba-active-line); }
+.ce-rolling-plot::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 min(var(--ce-event-position), calc(100% - 3px));
+  inline-size: 3px;
+  background: var(--ce-selected);
+  outline: 1px solid var(--cuba-selection-ink);
+}
+.ce-rolling-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ce-quiet);
+  font: 0.76rem/1.5 var(--font-sans);
+}
+.ce-rolling-gap .ce-rolling-note { font: 0.85rem/1.35 var(--font-sans); }
+.ce-rolling-gap label { display: grid; gap: 0.3rem; margin-block-start: 0.6rem; font: 0.85rem/1.35 var(--font-sans); }
+.ce-rolling-gap select { inline-size: fit-content; }
+
 .ce-market-benchmark { border-block-start: 1px solid var(--ce-line); margin-block: 1.7rem 0.6rem; padding-block-start: 1rem; }
 .ce-market-benchmark > p, .ce-market-fits p { margin-block: 0.45rem 0.8rem; }
 .ce-market-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.5rem; }

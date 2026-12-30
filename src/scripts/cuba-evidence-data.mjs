@@ -190,6 +190,57 @@ const marketLabels = {
   S: "Sherritt", XBM: "Base metals", XIC: "Canada stocks", FM: "First Quantum", LUN: "Lundin Mining",
 };
 
+function rollingGap(comparison) {
+  const panel = el("div", null, "ce-rolling-gap");
+  const { event, earlier, earlier_abs_at_least: count, horizon_sessions: horizon } = comparison;
+  const unit = horizon === 1 ? "one-session" : `${horizon}-session`;
+  panel.append(el("p", `${count} of ${earlier.length} earlier ${unit} windows had a forecast gap at least this large in absolute terms.`));
+
+  const extent = Math.ceil(Math.max(Math.abs(event.gap_pp), ...earlier.map(row => Math.abs(row.gap_pp))) / 5) * 5 || 5;
+  const bins = Array(20).fill(0);
+  const scale = (gap) => (gap + extent) / (2 * extent);
+  for (const row of earlier) {
+    const bin = Math.min(bins.length - 1, Math.floor(scale(row.gap_pp) * bins.length));
+    bins[bin] += 1;
+  }
+  const plot = el("div", null, "ce-rolling-plot");
+  plot.setAttribute("aria-hidden", "true");
+  plot.style.setProperty("--ce-event-position", `${scale(event.gap_pp) * 100}%`);
+  const largest = Math.max(...bins, 1);
+  for (const count of bins) {
+    const bar = el("span");
+    bar.style.setProperty("--ce-frequency", `${count / largest * 100}%`);
+    plot.append(bar);
+  }
+  const axis = el("div", null, "ce-rolling-axis");
+  axis.setAttribute("aria-hidden", "true");
+  axis.append(el("span", `−${extent} pp`), el("span", "0"), el("span", `+${extent} pp`));
+  panel.append(plot, axis, el("p", `The bars show earlier windows. Gold marks the strike-window gap of ${signedReturn.format(event.gap_pp)} percentage points.`, "ce-rolling-note"));
+
+  const details = el("details", null, "ce-chart-table");
+  details.append(el("summary", "Check an earlier window"));
+  const label = el("label", "Earlier trading window");
+  const control = el("select");
+  const readout = el("p");
+  readout.setAttribute("aria-live", "polite");
+  label.append(control);
+  details.append(label, readout);
+  const ordered = [...earlier].reverse();
+  for (const [index, row] of ordered.entries()) {
+    const start = formatDay(row.start_session);
+    const title = row.end_session === row.start_session ? start : `${start}–${formatDay(row.end_session)}`;
+    control.append(new Option(title, index));
+  }
+  function show() {
+    const row = ordered[Number(control.value)];
+    readout.textContent = `Close ${signedReturn.format(row.actual_pct)}%, forecast ${signedReturn.format(row.expected_pct)}%, gap ${signedReturn.format(row.gap_pp)} percentage points.`;
+  }
+  control.addEventListener("change", show);
+  show();
+  panel.append(details);
+  return panel;
+}
+
 function renderMarketBenchmark(result, through, container) {
   const region = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Sherritt and the Toronto benchmarks");
@@ -211,7 +262,8 @@ function renderMarketBenchmark(result, through, container) {
   const details = el("details", null, "ce-chart-table");
   const fits = el("ul", null, "ce-market-fits");
   details.append(el("summary", "Market model and sources"), fits);
-  region.append(controls, rows, readout, details);
+  const historical = el("div", null, "ce-market-history");
+  region.append(controls, rows, readout, historical, details);
 
   function update(useLatest) {
     const data = useLatest ? result.last_cumulative_pct : result.first_cumulative_pct;
@@ -238,7 +290,9 @@ function renderMarketBenchmark(result, through, container) {
     }
     const primary = result.fits[0];
     const difference = useLatest ? primary.through_last_difference_pp : primary.first_difference_pp;
-    readout.textContent = `Through ${formatDay(date)}, Sherritt was ${number.format(Math.abs(Math.round(difference * 100) / 100))} percentage points ${difference >= 0 ? "above" : "below"} the 60-session benchmark forecast. The difference measures unusual repricing around the strike and contemporaneous company news.`;
+    readout.textContent = `Through ${formatDay(date)}, Sherritt was ${number.format(Math.abs(Math.round(difference * 100) / 100))} percentage points ${difference >= 0 ? "above" : "below"} the 60-session benchmark forecast.`;
+    const comparison = useLatest ? result.rolling?.at(-1) : result.rolling?.[0];
+    historical.replaceChildren(...(comparison ? [rollingGap(comparison)] : []));
     for (const control of controls.querySelectorAll("button")) {
       control.setAttribute("aria-pressed", String(control.dataset.latest === String(useLatest)));
     }
@@ -249,6 +303,7 @@ function renderMarketBenchmark(result, through, container) {
       fits.append(el("li", `${fit.training_returns} sessions · ${fit.factors === 1 ? "XBM" : "XBM and XIC"} · forecast ${signedReturn.format(expected)}% · gap ${signedReturn.format(gap)} pp`));
     }
     const note = el("li", `Fits end ${formatDay(primary.last_training_session)}, before the financing updates in the last week before the strike. Peer closes and benchmark inputs come from the S&P Global Market Intelligence series.`);
+    if (comparison) fits.append(el("li", "Each forecast uses a 60-session fit ending six trading sessions before the window and the fund returns observed during it. The window includes the strike, licensing news and Sherritt’s shareholder meeting."));
     const citations = el("p");
     for (const [index, source] of result.sources.entries()) {
       if (index) citations.append(document.createTextNode(" · "));
@@ -419,7 +474,7 @@ function renderSecuritiesScreen(result, through, ledger, container) {
     DJT: ["cuba-djt-schwab-tae-exchange", "cuba-djt-binderbauer-tae-withholding"],
     ABTC: ["cuba-abtc-hut8-public-deal"],
   };
-  section.append(el("p", "Closing moves from December 24. The benchmark uses Nasdaq-100 and Russell 2000 funds."));
+  section.append(el("p", "Closing moves from December 24. The benchmark uses Nasdaq-100 and Russell 2000 funds. The model fits on 60 earlier sessions and uses fund returns observed during each window."));
   const rows = el("ul", null, "ce-securities-list");
   for (const stock of result.stocks) {
     const row = el("li");
@@ -432,6 +487,14 @@ function renderSecuritiesScreen(result, through, ledger, container) {
     details.append(el("p", `Dec 28 close ${signedReturn.format(first)}%. Dec 29 volume was ${volume.format(second.relative_to_median)} times its median over the 20 sessions before Dec 24.`));
     const gap = stock.fits[0].through_last_difference_pp;
     details.append(el("p", `Through Dec 30 the close was ${volume.format(Math.abs(gap))} percentage points ${gap < 0 ? "below" : "above"} the 60-session benchmark. The fit ends Dec 15.`));
+    if (stock.rolling?.length) details.append(rollingGap(stock.rolling.at(-1)));
+    if (stock.bitcoin_comparison) {
+      const comparison = stock.bitcoin_comparison.rolling.at(-1);
+      const alt = el("p", `Replacing the Russell 2000 fund with the iShares Bitcoin Trust changes the three-session gap to ${signedReturn.format(comparison.event.gap_pp)} points. ${comparison.earlier_abs_at_least} of ${comparison.earlier.length} earlier windows were at least as far from their forecasts.`);
+      alt.append(" ");
+      appendLink(alt, "Bitcoin fund closing prices", result.sources.IBIT.url);
+      details.append(alt);
+    }
     const citation = el("p");
     appendLink(citation, "Historical closing prices", result.sources[stock.symbol].url);
     details.append(citation);

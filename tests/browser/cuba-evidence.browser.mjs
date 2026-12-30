@@ -323,6 +323,34 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
   }
 });
 
+test("The equity charts compare the same horizon and expose the earlier forecasts", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    await page.getByRole("button", { name: "Data", exact: true }).tap();
+    const toronto = page.locator(".ce-market-benchmark");
+    const rank = toronto.locator(".ce-rolling-gap");
+    await rank.getByText(/0 of 50 earlier one-session windows/).waitFor();
+    const second = toronto.getByRole("button", { name: "Through Dec 30" });
+    await second.tap();
+    await rank.getByText(/0 of 49 earlier 2-session windows/).waitFor();
+    await rank.getByText("Check an earlier window").tap();
+    const dates = rank.getByRole("combobox", { name: "Earlier trading window" });
+    const readout = rank.locator("[aria-live]");
+    const initial = await readout.innerText();
+    await dates.selectOption("3");
+    assert.notEqual(await readout.innerText(), initial);
+    await page.locator(".ce-securities-list summary").filter({ hasText: "American Bitcoin" }).tap();
+    const abtc = page.locator(".ce-securities-list li").filter({ has: page.getByText("Bitcoin fund closing prices") });
+    await abtc.getByText(/10 of 52 earlier windows were at least as far/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The wallet chart compares equally broad Polymarket nights and respects the venue data", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
