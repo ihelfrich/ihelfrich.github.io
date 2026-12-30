@@ -207,6 +207,7 @@ function renderMarketBenchmark(result, through, container) {
   const controls = el("div", null, "ce-market-controls");
   const rows = el("ul", null, "ce-market-bars");
   const readout = el("p", null, "ce-market-readout");
+  readout.setAttribute("aria-live", "polite");
   const details = el("details", null, "ce-chart-table");
   const fits = el("ul", null, "ce-market-fits");
   details.append(el("summary", "Market model and sources"), fits);

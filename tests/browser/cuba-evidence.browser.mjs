@@ -134,6 +134,10 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     assert.match(await benchmark.locator(".ce-market-readout").innerText(), /74\.96 percentage points/);
     await benchmark.getByText("Market model and sources").tap();
     assert.match(await benchmark.locator(".ce-market-fits").innerText(), /60 sessions · XBM and XIC · forecast \+0\.04%/);
+    await benchmark.getByRole("button", { name: "Through Dec 30" }).tap();
+    await benchmark.getByText("+57.50%", { exact: true }).waitFor();
+    assert.match(await benchmark.locator(".ce-market-readout").innerText(), /57\.86 percentage points/);
+    assert.equal(await benchmark.getByRole("button", { name: "Through Dec 30" }).getAttribute("aria-pressed"), "true");
     await page.getByLabel("Known by date").fill("2026-12-29");
     await benchmark.getByText("The audited price panel had yet to be captured by this date.").waitFor();
     assert.equal(await benchmark.locator(".ce-market-bars").count(), 0);

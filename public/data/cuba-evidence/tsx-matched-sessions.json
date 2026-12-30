@@ -6,7 +6,7 @@
   "baseline_session": "2026-12-24",
   "first_event_session": "2026-12-29",
   "calendar": "https://www.tsx.com/en/news?id=1201&month=12&year=2026",
-  "captured_utc": "2026-12-30T20:56:59+00:00",
+  "captured_utc": "2026-12-30T21:21:42+00:00",
   "sources": [
     {
       "symbol": "S",
@@ -713,6 +713,16 @@
         56670000,
         27540000,
         25580000
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "close_microunits": [
+        315000,
+        26140000,
+        56350000,
+        26990000,
+        25510000
       ]
     }
   ]
