@@ -3757,14 +3757,14 @@ function renderGillonRecords([entities, audit], through, container) {
 
 function renderMoaMarketMilestones(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-moa-markets");
-  const heading = el("h3", "Moa license and production contracts");
+  const heading = el("h3", "Moa and Sherritt prediction markets");
   heading.id = "ce-moa-market-milestones";
   section.setAttribute("aria-labelledby", heading.id);
   section.append(heading);
   container.append(section);
   const windows = audit.snapshots.filter(({ day }) => day <= through);
   if (!windows.length) {
-    section.append(el("p", "Both markets opened on December 28 after the public strike announcement.", "ce-note"));
+    section.append(el("p", "The markets opened on December 28 after the public strike announcement.", "ce-note"));
     return;
   }
 
@@ -3780,27 +3780,36 @@ function renderMoaMarketMilestones(audit, through, container) {
   controls.append(label);
 
   const definitions = [
-    { key: "license", name: "License by March 31", condition: "Treasury authorizes mining and processing at Moa. The fuel license alone falls outside the rule." },
-    { key: "production", name: "Production by June 30", condition: "The Cuban plant produces mixed sulphides. Stockpiled ore qualifies. Refining existing concentrate in Canada falls outside the rule." },
+    { key: "license", short: "License", name: "License by March 31", condition: "Treasury authorizes mining and processing at Moa. The fuel license alone falls outside the rule." },
+    { key: "production", short: "Production", name: "Production by June 30", condition: "Moa produces mixed sulphides. Stockpiled ore qualifies. Refining existing concentrate in Canada falls outside the rule." },
   ];
+  if (audit.acquisition) definitions.push({ key: "acquisition", short: "Acquisition", name: "Control agreement by June 30",
+    condition: "A party officially announces a signed agreement for control. A definitive majority warrant can qualify before exercise. Any qualifying buyer can trigger settlement." });
   const clock = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   });
   const displayTime = (timestamp) => clock.format(new Date(timestamp * 1000));
-  const cents = (price) => `${number.format(price * 100)}¢`;
+  const centNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const cents = (price) => `${centNumber.format(price * 100)}¢`;
   const summary = el("p", null, "ce-note");
   summary.setAttribute("aria-live", "polite");
   const chart = el("div", null, "ce-chart ce-moa-market-chart");
+  const seriesKey = el("ul", null, "ce-moa-market-key");
+  for (const definition of definitions) {
+    const item = el("li", definition.short);
+    item.dataset.moaGate = definition.key;
+    seriesKey.append(item);
+  }
   const cards = el("div", null, "ce-moa-market-readouts");
   section.append(
-    el("p", "The two outcomes have different deadlines. Both markets opened after the strike announcement."),
-    controls, cards, chart, summary,
+    el("p", "Trading began after the strike announcement. The contracts price separate outcomes on their own deadlines."),
+    controls, seriesKey, chart, cards, summary,
   );
 
   function draw() {
     const window = windows.find(({ day }) => day === select.value);
     const graph = svg("svg", { viewBox: "0 0 365 174", role: "img",
-      "aria-label": "Public Moa trade prices in USDC cents, shown at the time of execution. Square marks are the license market and circular marks are the production market." });
+      "aria-label": "Observed prediction market prices in cents at the time of execution. Squares represent the license, circles represent production, and diamonds represent the acquisition agreement." });
     const x = (value) => 34 + 313 * (value - audit.common_start) / (window.end - audit.common_start);
     const y = (price) => 142 - 124 * price;
     for (const level of [0, 0.25, 0.5, 0.75, 1]) {
@@ -3812,7 +3821,8 @@ function renderMoaMarketMilestones(audit, through, container) {
     }
     cards.replaceChildren(...definitions.map((definition) => {
       const details = audit[definition.key];
-      const series = window[definition.key];
+      const acquisition = definition.key === "acquisition" ? window.acquisition : null;
+      const series = acquisition?.trades ?? window[definition.key];
       const panel = el("div", null, "ce-moa-market-readout");
       panel.dataset.moaGate = definition.key;
       const label = el("h4", definition.name);
@@ -3820,20 +3830,37 @@ function renderMoaMarketMilestones(audit, through, container) {
       for (const quote of series.quotes) {
         const cx = x(quote.timestamp);
         const cy = y(quote.yes_price);
-        const mark = definition.key === "license"
-          ? svg("rect", { x: cx - 2.6, y: cy - 2.6, width: 5.2, height: 5.2, class: "ce-moa-price-license" })
-          : svg("circle", { cx, cy, r: 2.6, class: "ce-moa-price-production" });
-        mark.append(svg("title", {}, `${definition.name} · ${displayTime(quote.timestamp)} · ${cents(quote.yes_price)}`));
+        const className = `ce-moa-price-${definition.key}`;
+        const mark = definition.key === "production"
+          ? svg("circle", { cx, cy, r: 2.6, class: className })
+          : svg("rect", { x: cx - 2.6, y: cy - 2.6, width: 5.2, height: 5.2, class: className,
+            ...(acquisition ? { transform: `rotate(45 ${cx} ${cy})` } : {}) });
+        mark.append(svg("title", {}, `${definition.name} · ${displayTime(quote.timestamp)} · ${cents(quote.yes_price)} · ${number.format(quote.contracts)} contracts`));
         graph.append(mark);
       }
       const mark = series.quotes.at(-1);
       if (mark) panel.append(el("p", `Last trade ${cents(mark.yes_price)} · ${displayTime(mark.timestamp)}`));
-      panel.append(el("p", `${number.format(series.fills)} fills · ${number.format(series.yes_buy_fills)} Yes buys · ${series.yes_buy_usdc.toFixed(2)} USDC in Yes buys`, "ce-note"));
-      sourceLinks(panel, [["Market rules", details.url], ["Public trade feed", details.source]]);
+      const unit = acquisition ? "in collateral" : "USDC";
+      panel.append(el("p", `${number.format(series.fills)} fills · ${number.format(series.yes_buy_fills)} Yes buys · ${series.yes_buy_usdc.toFixed(2)} ${unit}${acquisition ? "" : " in Yes buys"}`, "ce-note"));
+      const sources = [["Market rules", details.url], ["Public trade feed", details.source]];
+      if (acquisition) {
+        const high = series.quotes.reduce((peak, point) => !peak || point.yes_price > peak.yes_price ? point : peak, null);
+        if (high) panel.append(el("p", `Highest Yes-equivalent price ${cents(high.yes_price)} on ${number.format(high.contracts)} contracts.`, "ce-note"));
+        panel.append(el("p", `${number.format(series.contracts)} contracts settled across ${acquisition.settlement_receipts} transactions and ${acquisition.order_legs} order legs. Polygon receipts record ${(acquisition.fee_micropusd / 1_000_000).toFixed(6)} pUSD in exchange fees.`, "ce-note"));
+        sources.push(["Polymarket catalogue", audit.acquisition_catalog]);
+        if (/^0x[\da-f]{64}$/i.test(acquisition.highest_price_receipt)) {
+          sources.push(["Highest-price execution receipt", `https://polygonscan.com/tx/${acquisition.highest_price_receipt}`]);
+        }
+      }
+      sourceLinks(panel, sources);
       return panel;
     }));
     chart.replaceChildren(graph);
     summary.textContent = `${window.shared_yes_buy_proxies} public proxies bought Yes in both markets. Of ${audit.early_buyers} early strike Yes buyers, ${window.license.early_cohort_any} appeared in the license tape and ${window.production.early_cohort_any} in the production tape.`;
+    if (window.acquisition) {
+      const { acquisition } = window;
+      summary.textContent = `${window.shared_yes_buy_proxies} public proxies bought Yes on both the license and production markets. Of the acquisition Yes buyers, ${acquisition.common_license_buyers} also bought Yes on the license contract, ${acquisition.common_production_buyers} on production, and ${acquisition.common_buyers_all_three} on all three. Of ${audit.early_buyers} early strike Yes buyers, ${window.license.early_cohort_any} appeared in the license taker tape, ${window.production.early_cohort_any} in production, and ${acquisition.early_cohort_any_side} on either side of the acquisition tape.`;
+    }
   }
   select.addEventListener("change", draw);
   draw();

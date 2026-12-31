@@ -854,11 +854,14 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-moa-market-readout { border-block-start: 1px solid var(--ce-line); padding-block-start: 0.5rem; }
 .ce-moa-market-readout > h4 { margin: 0; }
-.ce-moa-market-readout > h4::before { content: ""; display: inline-block; inline-size: 0.64rem; block-size: 0.64rem; margin-inline-end: 0.5rem; background: var(--cuba-action); }
-.ce-moa-market-readout[data-moa-gate="production"] > h4::before { border-radius: 50%; background: var(--cuba-ink-conditional); }
+.ce-moa-market-key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; padding: 0; list-style: none; }
+.ce-moa-market-key > li::before { content: ""; display: inline-block; inline-size: 0.64rem; block-size: 0.64rem; margin-inline-end: 0.4rem; background: var(--cuba-action); }
+.ce-moa-market-key > [data-moa-gate="production"]::before { border-radius: 50%; background: var(--cuba-ink-conditional); }
+.ce-moa-market-key > [data-moa-gate="acquisition"]::before { transform: rotate(45deg); background: var(--cuba-ink-reported); }
 .ce-moa-market-chart { inline-size: min(100%, 38rem); }
 .ce-moa-price-license { fill: var(--cuba-action); }
 .ce-moa-price-production { fill: var(--cuba-ink-conditional); }
+.ce-moa-price-acquisition { fill: var(--cuba-ink-reported); }
 .ce-short-plot { inline-size: min(100%, 34rem); }
 .ce-short-plot svg { display: block; inline-size: 100%; }
 .ce-short-position-line { fill: none; stroke: var(--cuba-action); stroke-width: 1.6; }

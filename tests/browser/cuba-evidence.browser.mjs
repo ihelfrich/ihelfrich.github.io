@@ -1440,18 +1440,25 @@ test("The short exposure screen separates positions, short-marked trades and fil
   }
 });
 
-test("The Moa comparison aligns both contracts, shows distinct outcomes and respects the cutoff", async () => {
+test("The Moa and Sherritt markets align three outcomes and respect the cutoff", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
   }, "?case=cuba&view=data#ce-moa-market-milestones");
   try {
-    const region = page.getByRole("region", { name: "Moa license and production contracts" });
+    const region = page.getByRole("region", { name: "Moa and Sherritt prediction markets" });
     await region.waitFor();
     assert.equal(await region.getByLabel("Trading cutoff").inputValue(), "2026-12-30");
     assert.match(await region.innerText(), /65 fills · 15 Yes buys · 434\.50 USDC/);
     assert.match(await region.innerText(), /38 fills · 15 Yes buys · 139\.89 USDC/);
-    assert.match(await region.innerText(), /3 public proxies bought Yes in both markets/);
-    assert.match(await region.innerText(), /Of 32 early strike Yes buyers, 0 appeared in the license tape and 0 in the production tape/);
+    const acquisition = region.locator(".ce-moa-market-readout[data-moa-gate='acquisition']");
+    assert.match(await acquisition.innerText(), /40 fills · 21 Yes buys · 521\.01 in collateral/);
+    assert.match(await acquisition.innerText(), /2,229\.548 contracts settled across 40 transactions and 114 order legs/);
+    assert.match(await acquisition.innerText(), /4\.678233 pUSD/);
+    const highReceipt = acquisition.getByRole("link", { name: "Highest-price execution receipt" });
+    assert.match(await highReceipt.getAttribute("href"), /\/tx\/0xa68c96b40fc19f7e264f4f64950552194221eafb25f882136772e368a25f2e0e$/);
+    assert.match(await region.innerText(), /6 also bought Yes on the license contract, 2 on production, and 1 on all three/);
+    assert.match(await region.innerText(), /Of 32 early strike Yes buyers, 0 appeared in the license taker tape, 0 in production, and 0 on either side/);
+    assert.equal(await region.locator(".ce-moa-price-acquisition").count(), 40);
     await region.getByLabel("Trading cutoff").selectOption("2026-12-31");
     assert.match(await region.innerText(), /45 fills · 16 Yes buys · 163\.80 USDC/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -1459,6 +1466,10 @@ test("The Moa comparison aligns both contracts, shows distinct outcomes and resp
     await region.waitFor();
     assert.equal(await region.getByLabel("Trading cutoff").locator("option").count(), 1);
     assert.match(await region.innerText(), /22 fills · 12 Yes buys · 74\.11 USDC/);
+    assert.match(await acquisition.innerText(), /20 fills · 13 Yes buys · 429\.55 in collateral/);
+    assert.match(await acquisition.innerText(), /3\.539072 pUSD/);
+    assert.doesNotMatch(await highReceipt.getAttribute("href"), /0xa68c96b4/);
+    assert.equal(await region.locator(".ce-moa-price-acquisition").count(), 20);
     assert.doesNotMatch(await region.innerText(), /45 fills/);
     assert.deepEqual(errors, []);
   } finally {
