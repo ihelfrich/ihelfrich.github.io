@@ -763,6 +763,88 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderSherrittGovernance(audit, through, container) {
+  const { input, put_scenarios: scenarios } = audit;
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "How Sherritt’s board contest ended");
+  heading.id = "ce-sherritt-governance";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const known = input.events.filter(({ event_date: eventDate, record }) => eventDate <= through && record.date <= through);
+  if (!known.length) {
+    section.append(el("p", "The first record in this timeline is Sherritt’s May 14 account of the interim Ontario court order."));
+    return;
+  }
+  section.append(el("p", "The meeting dispute, Sherritt’s settlement with Kyma and the noteholder financing each changed a different part of the deal. The issuer and the investor supplied separate accounts of the court proceedings."));
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Governance event");
+  const picker = el("select");
+  picker.append(...known.map((event) => new Option(`${formatDay(event.event_date)} · ${event.title}`, event.id)));
+  picker.value = (known.find(({ id }) => id === "settlement") ?? known.at(-1)).id;
+  label.append(picker);
+  controls.append(label);
+  const detail = el("div");
+  detail.setAttribute("aria-live", "polite");
+  function showEvent() {
+    const event = known.find(({ id }) => id === picker.value);
+    detail.replaceChildren(el("h4", event.title), el("p", event.text),
+      el("p", `${event.account}. Record dated ${formatDay(event.record.date)}.`, "ce-note"));
+    sourceLinks(detail, [["Read the dated record", event.record.source]]);
+  }
+  picker.addEventListener("change", showEvent);
+  section.append(controls, detail);
+  showEvent();
+
+  if (through >= input.put.amendment_record.date) {
+    const cash = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", currencyDisplay: "code" });
+    const amount = (cents) => cash.format(cents / 100);
+    section.append(el("h4", "Kyma and Pala’s amended note puts"),
+      el("p", "Before the amendment, the December 15 tranche covered C$12.5 million of old principal in aggregate. The prior cash terms were 105% plus accrued and unpaid interest. The amended terms moved the exercise deadline to March 31, 2027 and use higher-priority 1.5-lien notes."));
+    if (through >= input.put.closing_record.date) {
+      section.append(el("p", "The interim financing closed on December 18. The announced rules prohibit setting aside notes from the roll-up for this put. The balance eligible for exercise and each holder’s allocation remain unknown."));
+    }
+    const scenarioControl = el("div", null, "ce-form4-controls");
+    const scenarioLabel = el("label", "Assumed share of the original principal delivered");
+    const scenario = el("select");
+    scenario.append(...scenarios.map(({ use_bps: fraction }) => new Option(`${fraction / 100}%`, String(fraction))));
+    scenario.value = String(scenarios.at(-1).use_bps);
+    scenarioLabel.append(scenario);
+    scenarioControl.append(scenarioLabel);
+    const readout = el("dl", null, "ce-audit-figures");
+    readout.setAttribute("aria-live", "polite");
+    function showScenario() {
+      const result = scenarios.find(({ use_bps: fraction }) => fraction === Number(scenario.value));
+      readout.replaceChildren(...[
+        ["Old principal delivered", amount(result.old_face_dollars * 100)],
+        ["Old cash terms before interest", amount(result.prior_cash_before_interest_cents)],
+        ["New secured note principal", amount(result.replacement_face_cents)],
+        ["New annualized cash coupon at 12%", amount(result.annualized_cash_coupon_cents)],
+      ].map(([name, value]) => {
+        const entry = el("div");
+        entry.append(el("dt", name), el("dd", value));
+        return entry;
+      }));
+    }
+    scenario.addEventListener("change", showScenario);
+    section.append(scenarioControl, readout,
+      el("p", "The new notes in this scenario are debt principal. Annualized interest assumes the cash coupon and a full year on that principal. The figures give no evidence of exercise or payment, and the replacement notes generate no additional backstop fees or warrants."));
+    sourceLinks(section, [["Original put terms", input.put.original_record.source],
+      ["September financial statements", input.put.scheduled_record.source + "#page=70"],
+      ["Amended terms", input.put.amendment_record.source + "#page=3"]]);
+    showScenario();
+  }
+  if (through >= input.seat.disposition_audit.date) {
+    const seat = input.seat;
+    section.append(el("h4", "Kyma’s existing right to nominate a director"),
+      el("p", `The circular puts the threshold at 10%. After the reported sales the fund held ${number.format(seat.after_sale_shares)} shares, or ${(audit.kyma_post_disposition_bps / 100).toFixed(2)}% on the disclosed denominator. That left ${number.format(audit.kyma_headroom_after)} shares above the minimum on that denominator.`),
+      el("p", `If the fund’s holdings stay fixed, more than ${number.format(audit.kyma_max_new_shares_at_post_disposition_holdings)} newly issued shares would take it below 10%. That calculation assumes no warrant exercise, purchases or change to the nomination terms. The noteholders’ nominee and Gillon’s conditional nominee have separate terms.`));
+    sourceLinks(section, [["Nomination terms", seat.nomination_record.source], ["Fund disposition audit", seat.disposition_audit.source]]);
+  }
+  sourceLinks(section, [["Download the governance and note-put audit", resource + "sherritt-governance-audit.json"]]);
+}
+
 function renderSherrittOwners(audit, through, container) {
   const { input, balances, sessions, volume_comparison: volumes } = audit;
   const section = el("section", null, "ce-market-benchmark");
@@ -4336,12 +4418,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4353,6 +4435,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (sherrittGovernance.status === "fulfilled") renderSherrittGovernance(sherrittGovernance.value, through, container);
     if (sherrittOwners.status === "fulfilled") renderSherrittOwners(sherrittOwners.value, through, container);
     else container.append(el("p", "The shareholding comparison could not load. The audit download is available below."));
     if (kymaExposure.status === "fulfilled") renderKymaExposure(kymaExposure.value, through, container);

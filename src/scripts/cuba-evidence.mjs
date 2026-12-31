@@ -157,7 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -378,6 +378,9 @@ function initialize(root, raw) {
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
         ["moa-2003-citibank-record", "ce-fcsc-register", "Compare Moa Bay and bank claims"],
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
+        ["kyma-ontario-dismissal-reported", "ce-sherritt-governance", "Read the board dispute timeline"],
+        ["kyma-settlement-expense-right", "ce-sherritt-governance", "Read what the settlement changed"],
+        ["kyma-pala-put-converted-to-notes", "ce-sherritt-governance", "Compare the prior and amended note terms"],
         ["schulich-rrif-august-cost", "ce-sherritt-owners", "Compare the disclosed share costs and closing prices"],
         ["schulich-vote-undertaking", "ce-sherritt-owners", "Read the December voting undertakings"],
         ["schulich-sherritt-cost-and-mark", "ce-sherritt-owners", "Compare the disclosed share costs and closing prices"],

@@ -1637,3 +1637,29 @@ test("Sherritt ownership keeps price marks, costs and voting undertakings distin
     await context.close();
   }
 });
+
+test("Sherritt’s board dispute and the amended puts respect their separate publication dates", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=cuba&view=data#ce-sherritt-governance");
+  try {
+    const region = page.getByRole("region", { name: "How Sherritt’s board contest ended" });
+    await region.waitFor();
+    await waitForPanelHeading(page, region.getByRole("heading", { name: "How Sherritt’s board contest ended" }));
+    assert.match(await region.innerText(), /third-party costs.*Robert Morris/s);
+    await region.getByLabel("Governance event").selectOption("dismissal");
+    assert.match(await region.innerText(), /October 1 release.*recusals.*injunction/s);
+    assert.match(await region.innerText(), /13,125,000\.00.*13,815,789\.47/s);
+    assert.match(await region.innerText(), /12,700,268.*127,002,686/s);
+    await region.getByLabel("Assumed share of the original principal delivered").selectOption("5000");
+    assert.match(await region.innerText(), /6,562,500\.00.*6,907,894\.74/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-09-30#ce-sherritt-governance");
+    await region.waitFor();
+    await region.getByLabel("Governance event").waitFor();
+    assert.equal(await region.locator('option[value="dismissal"]').count(), 0);
+    assert.equal(await region.getByRole("heading", { name: /amended note puts/i }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
