@@ -873,6 +873,18 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-gillon-records .ce-rate meter::-webkit-meter-bar { background: var(--ce-line); border: 0; }
 .ce-gillon-records .ce-rate meter::-webkit-meter-optimum-value { background: var(--cuba-active-line); }
 .ce-gillon-records .ce-rate meter::-moz-meter-bar { background: var(--cuba-active-line); }
+.ce-followup-intervals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+.ce-followup-intervals > div {
+  min-inline-size: 0;
+  padding-block-start: 0.4rem;
+  border-block-start: 1px solid var(--ce-line);
+}
+.ce-followup-intervals .ce-audit-figures { display: grid; gap: 0.42rem; }
+.ce-followup-intervals dd { margin-inline-start: 0; font-variant-numeric: tabular-nums; }
 .ce-field-audit .ce-form4-controls { grid-template-columns: minmax(0, 24rem); }
 .ce-field-audit .ce-venue-clock p { margin-block: 0.35rem; }
 .ce-field-audit .ce-audit-figures > div { flex: 1 1 11rem; }

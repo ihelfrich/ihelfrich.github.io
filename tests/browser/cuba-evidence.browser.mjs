@@ -1311,3 +1311,32 @@ test("Gillon’s legal entities and the federal cobalt orders respect the snapsh
     await context.close();
   }
 });
+
+test("The Cuba follow-up compares older contracts without showing pre-strike windows for Moa", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 750 }, hasTouch: true, isMobile: true,
+  });
+  try {
+    const panel = page.getByRole("region", { name: "Trading on the strike and related Cuba outcomes" });
+    await page.goto(base + path + "?case=cuba&view=data#ce-polymarket-followup");
+    const picker = panel.getByRole("combobox", { name: "Polymarket contract" });
+    await picker.waitFor();
+    assert.equal(await picker.inputValue(), "invasion");
+    assert.match(await panel.innerText(), /937\.47 USDC/);
+    assert.match(await panel.innerText(), /1 of 14 earlier/);
+    await picker.selectOption("moa");
+    assert.equal(await panel.getByText("Contract had yet to open", { exact: true }).count(), 2);
+    assert.match(await panel.innerText(), /434\.50 USDC/);
+    assert.match(await panel.innerText(), /None of the 32 early Yes takers on the strike contract bought Yes here/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "See the Moa contract in the 3D map" }).tap();
+    await page.locator("[data-ce-focus]", { hasText: "Moa restart-license contract" }).waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-polymarket-followup");
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /captured on December 31/);
+    assert.equal(await picker.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

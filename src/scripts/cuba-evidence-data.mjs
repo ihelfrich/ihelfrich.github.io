@@ -3207,6 +3207,90 @@ function renderGillonRecords([entities, audit], through, container) {
   section.append(path);
 }
 
+function renderPolymarketFollowup(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-polymarket-followup");
+  const heading = el("h3", "Trading on the strike and related Cuba outcomes");
+  heading.id = "ce-polymarket-followup";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.as_of) {
+    section.append(el("p", "The seven-contract comparison was captured on December 31.", "ce-note"));
+    return;
+  }
+
+  const form = el("div", null, "ce-form4-controls");
+  const label = el("label", "Polymarket contract");
+  const select = el("select");
+  for (const market of audit.markets) select.add(new Option(market.title, market.id));
+  select.value = "invasion";
+  label.append(select);
+  form.append(label);
+
+  const result = el("div");
+  result.setAttribute("aria-live", "polite");
+  const cash = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const timestamp = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+    timeZone: "America/New_York", timeZoneName: "short",
+  });
+  const field = (name, value) => {
+    const group = el("div");
+    group.append(el("dt", name), el("dd", value));
+    return group;
+  };
+
+  function draw() {
+    const market = audit.markets.find(({ id }) => id === select.value);
+    const metadata = audit.metadata[market.id];
+    const [before, , after] = market.windows.slice(-3);
+    const phases = el("div", null, "ce-followup-intervals");
+    for (const [index, phase] of market.windows.slice(-3).entries()) {
+      const group = el("div");
+      group.append(el("h4", phase.label));
+      if (!metadata.listed_before_event && index < 2) {
+        group.append(el("p", "Contract had yet to open", "ce-note"));
+      } else {
+        const values = el("dl", null, "ce-audit-figures");
+        values.append(
+          field("Taker fills", number.format(phase.fills)),
+          field("Yes taker buying", `${cash.format(phase.yes_buy_notional)} USDC`),
+          field("Last Yes-equivalent fill", phase.last_yes_price == null
+            ? "No fill" : `${cash.format(100 * phase.last_yes_price)}¢`),
+        );
+        group.append(values);
+      }
+      phases.append(group);
+    }
+
+    result.replaceChildren(el("p", `Listing start ${timestamp.format(new Date(metadata.listing_start))}. Last window ends ${timestamp.format(new Date(after.end * 1000))}.`, "ce-note"), phases);
+    if (metadata.listed_before_event) {
+      result.append(el("p", before.yes_buy_notional > 0
+        ? `${market.baseline_days_at_least_as_high} of ${market.baseline_days} earlier midnight-to-1:57 a.m. windows met or exceeded the pre-impact Yes buying.`
+        : "The pre-impact window recorded no Yes taker buying."));
+    }
+    if (market.id !== "strike") {
+      const beforeImpact = metadata.earlier_strike_proxies_buying_yes_before_impact;
+      const afterAnnouncement = metadata.earlier_strike_proxies_buying_yes_after_announcement;
+      const group = `the ${audit.early_strike_proxies} early Yes takers on the strike contract`;
+      const overlap = metadata.listed_before_event
+        ? `Of ${group}, ${beforeImpact} also bought Yes here before impact and ${afterAnnouncement} did so after the announcement.`
+        : `${afterAnnouncement || "None"} of ${group} bought Yes here after the announcement.`;
+      result.append(el("p", overlap, "ce-note"));
+    }
+    sourceLinks(result, [["Contract and resolution rules", market.url], ["Public taker feed", market.source]]);
+    if (market.id === "moa") {
+      const path = el("a", "See the Moa contract in the 3D map");
+      path.href = "?case=cuba&entity=polymarket&item=polymarket-moa-followup";
+      result.append(path);
+    }
+  }
+
+  select.addEventListener("change", draw);
+  draw();
+  section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
@@ -3227,11 +3311,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
+      load("polymarket-followup-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3257,6 +3342,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
+    if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
