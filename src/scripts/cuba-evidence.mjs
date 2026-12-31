@@ -144,6 +144,7 @@ function initialize(root, raw) {
   let eligibleDocuments = new Set();
   let terms = [];
   let jumpToPassage = false;
+  let openingDataLink = location.hash === "#ce-sec-filings";
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -469,7 +470,13 @@ function initialize(root, raw) {
       more.hidden = true;
       const chart = element("div", "Loading figures…", "ce-quantitative");
       list.replaceChildren(chart);
-      renderQuantitative(state.caseId, state.through, ledger, chart).catch(() => {
+      renderQuantitative(state.caseId, state.through, ledger, chart).then(() => {
+        const heading = chart.querySelector("#ce-sec-filings");
+        if (openingDataLink && chart.isConnected && heading) {
+          openingDataLink = false;
+          heading.scrollIntoView({ block: "start" });
+        }
+      }).catch(() => {
         chart.textContent = "The figures could not load. Use the data downloads below.";
       });
       return;

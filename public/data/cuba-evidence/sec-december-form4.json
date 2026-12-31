@@ -1,0 +1,604 @@
+{
+  "start": "2026-12-01",
+  "through": "2026-12-30",
+  "event_date": "2026-12-28",
+  "filings": [
+    {
+      "accession": "0001193125-26-485881",
+      "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526485881/xslF345X06/ownership.xml",
+      "filed": "2026-12-03",
+      "issuer": "American Bitcoin",
+      "symbol": "ABTC",
+      "person": "Justin Mateen",
+      "note": "Weighted-average price. American Bitcoin had announced the Hut 8 transaction the previous day.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-02",
+            "code": "P",
+            "side": "A",
+            "treatment": "purchase",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 675000,
+            "price_ten_thousandths": 59831,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": 40385925000
+        }
+      ]
+    },
+    {
+      "accession": "0001193125-26-487358",
+      "source": "https://www.sec.gov/Archives/edgar/data/1755953/000119312526487358/xslF345X05/ownership.xml",
+      "filed": "2026-12-03",
+      "issuer": "American Bitcoin",
+      "symbol": "ABTC",
+      "person": "Richard Busch",
+      "note": "Weighted-average price shown to two decimals in the rendered filing.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-02",
+            "code": "P",
+            "side": "A",
+            "treatment": "purchase",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 45000,
+            "price_ten_thousandths": 59800,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": 2691000000
+        }
+      ]
+    },
+    {
+      "accession": "0001193125-26-490050",
+      "source": "https://www.sec.gov/Archives/edgar/data/1712500/000119312526490050/xslF345X06/ownership.xml",
+      "filed": "2026-12-07",
+      "issuer": "American Bitcoin",
+      "symbol": "ABTC",
+      "person": "Justin Mateen",
+      "note": "Weighted-average prices. The two transactions appear in a single filing.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-03",
+            "code": "P",
+            "side": "A",
+            "treatment": "purchase",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 395000,
+            "price_ten_thousandths": 50643,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": 20003985000
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 2,
+            "date": "2026-12-04",
+            "code": "P",
+            "side": "A",
+            "treatment": "purchase",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 25000,
+            "price_ten_thousandths": 47448,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": 1186200000
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040348",
+      "source": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040348/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Jeffrey Woodbury",
+      "note": "Trump Media assumed outstanding TAE restricted stock units and converted them into awards linked to its own common shares.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 869750,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040350",
+      "source": "https://www.sec.gov/Archives/edgar/data/2170312/000143774926040350/xslF345X04/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Michl Binderbauer",
+      "note": "The issuer exchanged shares and awards from TAE, then withheld shares from the award that vested at closing. The form identifies $3.04 as the closing price used for withholding.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Binderbauer Family Trust",
+            "quantity": 289916,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 2,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "vesting",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 483194,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 3,
+            "date": "2026-12-16",
+            "code": "F",
+            "side": "D",
+            "treatment": "withholding",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 260684,
+            "price_ten_thousandths": 30400,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 4,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 48319,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 6160734,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 2,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 101509,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 3,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 1952068,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040351",
+      "source": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040351/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Sonet Ferreira",
+      "note": "Trump Media assumed outstanding TAE restricted stock units and converted them into awards linked to its own common shares.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 144958,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040352",
+      "source": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040352/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Jonathan Toretta",
+      "note": "Trump Media assumed TAE restricted stock units and five option tranches. The options had different vesting schedules and expiration dates.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 27783,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 39249,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 2,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 443944,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 3,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 483194,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 4,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 50764,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 5,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 1084743,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040353",
+      "source": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040353/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Darrell Taylor",
+      "note": "Trump Media assumed outstanding TAE restricted stock units and converted them into awards linked to its own common shares.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 386555,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040354",
+      "source": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040354/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-18",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Cedric Burgher",
+      "note": "Trump Media assumed outstanding TAE restricted stock units and converted them into awards linked to its own common shares.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "rsu",
+            "account": "Direct",
+            "quantity": 773111,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001437749-26-040467",
+      "source": "https://www.sec.gov/Archives/edgar/data/1177020/000143774926040467/xslF345X06/rdgdoc.xml",
+      "filed": "2026-12-21",
+      "issuer": "Trump Media & Technology Group",
+      "symbol": "DJT",
+      "person": "Michael Schwab",
+      "note": "The common shares came from exchange of TAE stock. Schwab reported control of the LLC positions and disclaimed beneficial ownership above his pecuniary interest. Trump Media also assumed a TAE option.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 187238,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 2,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Michael B. Schwab Living Trust",
+            "quantity": 5088921,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 3,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Big Sky Venture Capital III, LLC",
+            "quantity": 5918098,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 4,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Big Sky Venture Capital IV, LLC",
+            "quantity": 80534,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 5,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "common",
+            "account": "Big Sky IP, LLC",
+            "quantity": 1352,
+            "price_ten_thousandths": null,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        },
+        {
+          "entry": {
+            "table_number": 2,
+            "row": 1,
+            "date": "2026-12-16",
+            "code": "A",
+            "side": "A",
+            "treatment": "exchange",
+            "instrument": "option",
+            "account": "Direct",
+            "quantity": 271797,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": 39500
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    },
+    {
+      "accession": "0001213900-26-132584",
+      "source": "https://www.sec.gov/Archives/edgar/data/12239/000121390026132584/xslF345X06/ownership.xml",
+      "filed": "2026-12-23",
+      "issuer": "Dominari Holdings",
+      "symbol": "DOMH",
+      "person": "Christopher Devall",
+      "note": "The form says Devall surrendered shares to Dominari for taxes on a restricted stock award.",
+      "rows": [
+        {
+          "entry": {
+            "table_number": 1,
+            "row": 1,
+            "date": "2026-12-22",
+            "code": "F",
+            "side": "D",
+            "treatment": "withholding",
+            "instrument": "common",
+            "account": "Direct",
+            "quantity": 3010,
+            "price_ten_thousandths": 0,
+            "strike_ten_thousandths": null
+          },
+          "phase": "before",
+          "cash_ten_thousandths": null
+        }
+      ]
+    }
+  ]
+}

@@ -654,6 +654,107 @@ function renderEarlyBuyerCash(audit, through, container) {
   section.append(source);
 }
 
+function renderSecTransactions(audit, through, container) {
+  const section = el("section", null, "ce-venue-activity ce-form4");
+  const heading = el("h3", "Search December ownership filings");
+  heading.id = "ce-sec-filings";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const maxDate = through < audit.through ? through : audit.through;
+  const filings = audit.filings.filter((filing) => filing.filed <= maxDate);
+  if (!filings.length) {
+    section.append(el("p", "The first Form 4 in this review had yet to be filed by the selected date."));
+    return;
+  }
+  section.append(el("p", `Forms 4 located for American Bitcoin, Trump Media and Dominari from ${formatDay(audit.start)} through ${formatDay(maxDate)}. These filings cover reportable insider transactions. The strike was on ${formatDay(audit.event_date)}.`));
+
+  const treatments = {
+    purchase: "Purchase",
+    sale: "Sale",
+    exchange: "Merger exchange",
+    withholding: "Tax withholding",
+    vesting: "Award vesting",
+  };
+  const instruments = { common: "common shares", rsu: "restricted stock units", option: "option shares" };
+  const phases = { before: "Before strike", "event-day": "Strike day", after: "After strike" };
+  const controls = el("div", null, "ce-form4-controls");
+  const searchLabel = el("label", "Search filings");
+  const search = el("input");
+  search.type = "search";
+  search.placeholder = "Person, ticker, or accession";
+  searchLabel.append(search);
+  const kindLabel = el("label", "Transaction type");
+  const kind = el("select");
+  kind.append(new Option("All transactions", ""));
+  for (const [value, label] of Object.entries(treatments)) {
+    if (filings.some((filing) => filing.rows.some(({ entry }) => entry.treatment === value))) {
+      kind.append(new Option(label, value));
+    }
+  }
+  kindLabel.append(kind);
+  controls.append(searchLabel, kindLabel);
+  const feedback = el("p", null, "ce-record-meta");
+  feedback.setAttribute("role", "status");
+  const list = el("div", null, "ce-form4-list");
+  section.append(controls, feedback, list);
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+  const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  function update() {
+    const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = [];
+    for (const filing of filings) {
+      const metadata = `${filing.person} ${filing.issuer} ${filing.symbol} ${filing.accession}`;
+      const rows = filing.rows.filter(({ entry, phase }) => {
+        const text = `${metadata} ${entry.account} ${treatments[entry.treatment]} ${instruments[entry.instrument]} ${phases[phase]}`.toLowerCase();
+        return (!kind.value || entry.treatment === kind.value) && terms.every((term) => text.includes(term));
+      });
+      if (rows.length) matches.push({ filing, rows });
+    }
+    const count = matches.reduce((sum, { rows }) => sum + rows.length, 0);
+    feedback.textContent = `${number.format(count)} ${count === 1 ? "transaction" : "transactions"} in ${matches.length} ${matches.length === 1 ? "filing" : "filings"}`;
+    list.replaceChildren();
+    if (!matches.length) {
+      list.append(el("p", "No reviewed transactions match these filters."));
+      return;
+    }
+    for (const { filing, rows } of matches) {
+      const detail = el("details");
+      const summary = el("summary", `${filing.person} · ${filing.symbol} · filed ${formatDay(filing.filed)}`);
+      detail.open = matches.length === 1;
+      detail.append(summary, el("p", filing.note));
+      const transactions = el("ul");
+      for (const { entry, phase, cash_ten_thousandths: cash } of rows) {
+        const line = el("li");
+        line.append(el("strong", `${treatments[entry.treatment]} · ${number.format(entry.quantity)} ${instruments[entry.instrument]}`),
+          el("span", `${formatDay(entry.date)} · ${phases[phase]} · code ${entry.code} · ${entry.account}`));
+        if (cash != null) {
+          line.append(el("span", `${price.format(entry.price_ten_thousandths / 10_000)} per share · about ${amount.format(cash / 10_000)} at the reported price`));
+        } else if (entry.strike_ten_thousandths != null) {
+          line.append(el("span", `${price.format(entry.strike_ten_thousandths / 10_000)} exercise price`));
+        } else if (entry.treatment === "withholding" && entry.price_ten_thousandths != null) {
+          line.append(el("span", `${price.format(entry.price_ten_thousandths / 10_000)} per share as reported for withholding`));
+        }
+        line.append(el("span", `Table ${entry.table_number === 1 ? "I" : "II"}, row ${entry.row}`));
+        transactions.append(line);
+      }
+      detail.append(transactions);
+      const source = el("p");
+      appendLink(source, `Open SEC filing ${filing.accession}`, filing.source);
+      detail.append(source);
+      list.append(detail);
+    }
+  }
+  search.addEventListener("input", update);
+  kind.addEventListener("change", update);
+  update();
+  const method = el("p", "Code P covers purchases on an exchange or privately. Cash estimates use the reported price. For options, the exercise price is the amount payable on exercise. ");
+  appendLink(method, "SEC transaction codes", "https://www.sec.gov/edgar/searchedgar/ownershipformcodes.html");
+  section.append(method);
+}
+
 function renderOwnershipReconciliation(audit, through, container) {
   const section = el("section", null, "ce-venue-activity");
   const heading = el("h3", "American Bitcoin ownership filings");
@@ -702,9 +803,9 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
-      load("mateen-abtc-ownership.json"),
+      load("mateen-abtc-ownership.json"), load("sec-december-form4.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -717,6 +818,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
+    if (form4.status === "fulfilled") renderSecTransactions(form4.value, through, container);
+    else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
     else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
   } else renderTariffs(result, through, ledger, container);

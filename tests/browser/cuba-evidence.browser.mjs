@@ -454,6 +454,38 @@ test("The ownership reconciliation uses filing dates and links to the underlying
   }
 });
 
+test("The December filing reader separates purchases and option exchanges using filing dates", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-sec-filings");
+  try {
+    const region = page.getByRole("region", { name: "Search December ownership filings" });
+    const query = region.getByRole("searchbox", { name: "Search filings" });
+    await query.waitFor();
+    const title = await region.getByRole("heading").boundingBox();
+    assert.ok(title.y >= 0 && title.y < 300);
+    assert.match(await region.getByRole("status").innerText(), /28 transactions in 11 filings/);
+    assert.ok((await query.boundingBox()).height >= 44);
+    await query.fill("TORETTA option");
+    assert.match(await region.getByRole("status").innerText(), /5 transactions in 1 filing/);
+    assert.match(await region.innerText(), /1,084,743 option shares/);
+    assert.match(await region.innerText(), /\$3\.95 exercise price/);
+    assert.equal(await region.getByRole("link", { name: /040352/ }).count(), 1);
+    await query.clear();
+    await region.getByRole("combobox", { name: "Transaction type" }).selectOption("purchase");
+    assert.match(await region.getByRole("status").innerText(), /4 transactions in 3 filings/);
+    assert.doesNotMatch(await region.innerText(), /Toretta|option shares/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-17");
+    await region.getByRole("status").waitFor();
+    assert.match(await region.getByRole("status").innerText(), /4 transactions in 3 filings/);
+    assert.doesNotMatch(await region.innerText(), /Toretta|Devall/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A one-finger orbit on mobile changes depth and a two-finger pinch changes distance", async () => {
   const { context, page } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
