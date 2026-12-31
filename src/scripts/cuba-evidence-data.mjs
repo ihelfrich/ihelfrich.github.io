@@ -3315,10 +3315,50 @@ function renderSpacexMarket(result, through, container) {
   }
 }
 
-function renderExecutiveTrades(audit, market, through, caseId, container) {
+function renderIceDisclosureContext(details, filer, through, ledger) {
+  const trump = [
+    ["2025 annual disclosure", "oge-trump-ice-annual-exposure"],
+    ["Trump’s reported September purchase", "oge-trump-ice-september-purchase", "trump-ice-september-reported-purchase", "donald-trump"],
+  ];
+  const mullin = [
+    ["Mullin’s Senate purchase report", "mullin-senate-ice-chevron"],
+    ["Divestiture agreement", "mullin-ethics-ice-chevron"],
+    ["Ethics compliance certification", "mullin-certified-ethics-compliance"],
+    ["Mullin’s reported June sale", "mullin-oge-ice-sale", "mullin-ice-historical-sale", "markwayne-mullin"],
+  ];
+  const candidates = filer === "trump" ? trump : filer === "mullin" ? mullin : !filer ? [...trump, ...mullin] : [];
+  const sources = candidates.flatMap(([title, id, edge, entity]) => {
+    const record = ledger.evidenceById.get(id);
+    const source = record?.citation;
+    return source && source.published <= through && record.date <= through ? [{ title, edge, entity, record, source }] : [];
+  }).sort((a, b) => a.source.published.localeCompare(b.source.published));
+  if (!sources.length) return;
+  const supplement = el("details", null, "ce-method");
+  supplement.append(el("summary", "Follow the ownership and divestiture records"));
+  const timeline = el("ol", null, "ce-venue-clock");
+  for (const { title, edge, entity, record, source } of sources) {
+    const item = el("li");
+    const date = el("time", filingDate(source.published));
+    date.dateTime = source.published;
+    const heading = el("div");
+    appendLink(heading, title, source.url);
+    if (edge) {
+      const map = el("a", "View in 3D");
+      map.href = "?" + new URLSearchParams({ case: record.case_id, entity, item: edge, through });
+      heading.append(" · ", map);
+    }
+    item.append(date, heading, el("small", record.observation));
+    timeline.append(item);
+  }
+  supplement.append(el("p", "The dates show when each source was public. ICE’s own Polymarket investment and the reported purchases of ICE stock are separate transactions."), timeline);
+  details.append(supplement);
+}
+
+function renderExecutiveTrades(audit, market, through, caseId, ledger, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Executive trade disclosures");
-  heading.id = "ce-executive-trades";
+  const openingIce = location.hash === "#ce-ice-disclosures";
+  heading.id = openingIce ? "ce-ice-disclosures" : "ce-executive-trades";
   section.setAttribute("aria-labelledby", heading.id);
   const reports = audit.reports.filter(({ published }) => published <= through);
   const byId = new Map(reports.map((report) => [report.id, report]));
@@ -3330,7 +3370,7 @@ function renderExecutiveTrades(audit, market, through, caseId, container) {
   const issuerLabel = el("label", "Issuer");
   const issuer = el("select");
   issuer.append(...audit.assets.map(({ id, name }) => new Option(name, id)));
-  issuer.value = caseId === "cuba" ? "spacex" : "cvx";
+  issuer.value = openingIce ? "ice" : caseId === "cuba" ? "spacex" : "cvx";
   issuerLabel.append(issuer);
   const filerLabel = el("label", "Filer");
   const filer = el("select");
@@ -3358,6 +3398,7 @@ function renderExecutiveTrades(audit, market, through, caseId, container) {
       const note = el("p", "The filing reports a transaction band. Order time, current position and gain are separate questions.");
       details.append(note);
     }
+    if (issuer.value === "ice") renderIceDisclosureContext(details, filer.value, through, ledger);
     const rows = trades.map((trade) => {
       const report = byId.get(trade.report);
       return { date: trade.traded, title: `${report.name} · ${instrument[trade.security]} ${trade.action}`,
@@ -6196,7 +6237,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     renderBareBlock(bareBlock, through, container);
     renderPacificCoast(pacificCoast, through, container);
     renderChevronTiming(chevron, through, container);
-    renderExecutiveTrades(executive, null, through, caseId, container);
+    renderExecutiveTrades(executive, null, through, caseId, ledger, container);
     renderHouseTrades(house, through, container, "cvx");
     return;
   }
@@ -6295,7 +6336,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (!container.isConnected) return;
     if (senate.status === "fulfilled") renderSenateTrades(senate.value, through, container);
     if (house.status === "fulfilled") renderHouseTrades(house.value, through, container, "spacex");
-    if (executive.status === "fulfilled") renderExecutiveTrades(executive.value, nasaMarket.value, through, caseId, container);
+    if (executive.status === "fulfilled") renderExecutiveTrades(executive.value, nasaMarket.value, through, caseId, ledger, container);
     if (spacex.status === "fulfilled") renderSpacexMarket(spacex.value, through, container);
   } else renderTariffs(result, through, ledger, container);
 }

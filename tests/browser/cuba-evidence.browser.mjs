@@ -727,6 +727,39 @@ test("Executive trade disclosures separate equities, debt and public availabilit
   }
 });
 
+test("The ICE disclosures link the reported sale to the historical graph and respect publication dates", async () => {
+  const route = "?case=cuba&view=data#ce-ice-disclosures";
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, route);
+  try {
+    const panel = page.getByRole("region", { name: "Executive trade disclosures" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    await panel.getByText("7 matching reports. 17 reviewed transaction rows.", { exact: true }).waitFor();
+    assert.equal(await panel.getByRole("combobox", { name: "Issuer" }).inputValue(), "ice");
+    await panel.getByRole("combobox", { name: "Filer" }).selectOption("mullin");
+    const sale = panel.getByRole("link", { name: "Mullin, Markwayne · Shares sale" });
+    assert.match(await sale.getAttribute("href"), /038F222E.*#page=4$/);
+    await panel.getByText("Follow the ownership and divestiture records", { exact: true }).click();
+    await panel.getByRole("link", { name: "Mullin’s Senate purchase report" }).waitFor();
+    await panel.getByRole("link", { name: "View in 3D" }).click();
+    const status = page.locator("[data-ce-focus-status]");
+    await status.waitFor({ state: "visible" });
+    assert.equal(await status.innerText(), "Historical");
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Markwayne Mullin → Intercontinental Exchange/);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-07-24#ce-ice-disclosures");
+    await panel.getByText("Follow the ownership and divestiture records", { exact: true }).click();
+    await panel.getByRole("link", { name: "Ethics compliance certification" }).waitFor();
+    assert.equal(await panel.getByRole("link", { name: "Mullin’s reported June sale" }).count(), 0);
+    assert.equal(await panel.getByRole("link", { name: "Trump’s reported September purchase" }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Chevron timeline filters transaction disclosures by filing date", async () => {
   const { context, page, errors } = await open({}, "?case=venezuela&view=data#ce-chevron-timing");
   try {
