@@ -49,14 +49,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
-          </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
               <p class="ce-focus-status" data-ce-focus-status hidden></p>
@@ -72,6 +64,14 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <summary data-ce-nearby-title></summary>
               <ul data-ce-nearby-list></ul>
             </details>
+          </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -167,8 +167,9 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>Amber stays with your selection as you turn the map. Cooler tones and lower contrast let other links recede. The selected link’s line pattern reappears in its evidence label, alongside a spelled-out status. Thin marks can make differences in hue harder to see. <a href="https://doi.org/10.1109/TVCG.2011.127">Healey and Enns</a>, <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
-          <p>The reading panel groups the claim, its qualification and its source on one surface. As you try a nearby connection, the map and the source change together. This draws on work on perceptual grouping and processing fluency, and on neuroaesthetic research that considers how interaction and meaning contribute to aesthetic experience. Engagement and comprehension on this dashboard remain unmeasured. <a href="https://doi.org/10.1016/0010-0285(92)90014-S">Palmer</a>, <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman</a>, <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian</a>.</p>
+          <p>The stage uses closely related indigos so the pale amber selection stands out by hue and lightness as you orbit. Amber follows your selection regardless of the quality of the underlying evidence. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color harmony and figure–ground contrast</a>.</p>
+          <p>Every relationship has a line pattern as well as a color. The pattern repeats beside a written status in the reading panel. That repetition matters on a phone because differences in hue become harder to distinguish as marks shrink. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color difference in visualization</a>.</p>
+          <p>Tap a link and the reading panel brings its claim, qualification and source together. Orbiting shows where the link sits in the network. The panel gives you the evidence to interpret it. That pairing draws on neuroaesthetic research linking perception and interpretation. The effect of this design on comprehension and engagement remains unmeasured. <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>

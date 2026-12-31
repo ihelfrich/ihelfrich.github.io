@@ -99,7 +99,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   for (const status of Object.keys(stateNames)) {
     defs.append("marker").attr("id", `ce-arrow-${status}`)
       .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
-      .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
+      .attr("markerUnits", "userSpaceOnUse").attr("markerWidth", 9).attr("markerHeight", 9)
+      .attr("orient", "auto")
       .append("path").attr("d", "M0 0L10 5L0 10Z")
       .attr("class", "ce-arrow").attr("data-state", status);
   }
@@ -155,19 +156,17 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
 
   function gridPath(radius) {
-    const start = {};
+    const origin = {};
     const end = {};
-    const segments = [];
-    for (let offset = -radius + spacing / 2; offset < radius; offset += spacing / 2) {
-      const edge = Math.sqrt(radius ** 2 - offset ** 2);
-      project(bounds.set(offset, 0, -edge), start);
-      project(bounds.set(offset, 0, edge), end);
-      segments.push(`M${start.screenX.toFixed(1)},${start.screenY.toFixed(1)}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
-      project(bounds.set(-edge, 0, offset), start);
-      project(bounds.set(edge, 0, offset), end);
-      segments.push(`M${start.screenX.toFixed(1)},${start.screenY.toFixed(1)}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
+    project(bounds.set(0, 0, 0), origin);
+    const center = `${origin.screenX.toFixed(1)},${origin.screenY.toFixed(1)}`;
+    const spokes = [];
+    for (let bearing = 0; bearing < 12; bearing += 1) {
+      const angle = bearing * Math.PI / 6;
+      project(bounds.set(radius * Math.cos(angle), 0, radius * Math.sin(angle)), end);
+      spokes.push(`M${center}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
     }
-    return segments.join("");
+    return spokes.join("");
   }
 
   function priority(node) {
