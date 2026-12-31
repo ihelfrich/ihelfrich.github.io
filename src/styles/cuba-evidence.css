@@ -634,7 +634,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-quantitative > p { margin: 0 0 0.75rem; }
 .ce-quantitative svg { display: block; inline-size: 100%; block-size: auto; }
 .ce-quantitative svg text { fill: var(--ink-muted); font: 0.78rem var(--font-sans); }
-#ce-fuel-trade, #ce-fuel-routes { scroll-margin-block-start: 6rem; }
+#ce-fuel-trade, #ce-fuel-routes, #ce-mesa-transactions { scroll-margin-block-start: 6rem; }
 .ce-fuel-controls, .ce-fuel-measures { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .ce-fuel-controls { justify-content: space-between; font: 0.85rem/1.4 var(--font-sans); }
 .ce-fuel-controls select { font-size: 1rem; }
@@ -688,6 +688,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 #ce-fuel-routes .ce-fuel-controls input { font-size: 1rem; }
 #ce-fuel-routes .ce-fuel-records { overflow-wrap: anywhere; }
 #ce-fuel-routes .ce-fuel-records p { margin-block: 0.2rem; }
+.ce-mesa label { display: grid; gap: 0.25rem; margin-block: 0.7rem 0.4rem; font: 0.85rem/1.4 var(--font-sans); }
+.ce-mesa select { inline-size: min(100%, 28rem); font-size: 1rem; }
+.ce-mesa .ce-fuel-records { overflow-wrap: anywhere; }
+.ce-mesa .ce-fuel-records p { margin-block: 0.2rem; }
+.ce-mesa > a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 .ce-fuel details label { display: grid; gap: 0.24rem; max-inline-size: 28rem; padding-block-start: 0.4rem; }
 .ce-fuel details input { font-size: 1rem; }
 #ce-order-sides { scroll-margin-block-start: 6rem; }

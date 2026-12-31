@@ -198,6 +198,38 @@ test("The fuel route explorer reconciles two export scopes and filters individua
   }
 });
 
+test("Florida purchase timing separates deed values, later mortgages and reported fuel sales", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 },
+    isMobile: true, hasTouch: true }, "?case=cuba&view=data#ce-mesa-transactions");
+  const panel = page.getByRole("region", { name: "When the Florida properties changed hands" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.locator("dl").innerText(), /Acquisitions before\s+6.*12,338,000.*Acquisitions after\s+1/s);
+    await panel.getByLabel("Compare with").selectOption("inauguration");
+    assert.match(await panel.locator("dl").innerText(), /Acquisitions before\s+4.*8,940,000/s);
+    await panel.getByLabel("Compare with").selectOption("reported-sales");
+    assert.match(await panel.locator("dl").innerText(), /Acquisitions before\s+7.*13,143,000.*Acquisitions after\s+0/s);
+    const records = panel.getByRole("list", { name: "Acquisition records" });
+    assert.equal(await records.getByRole("listitem").count(), 7);
+    assert.match(await records.innerText(), /Look up clerk file 5973125.*Reported acquisition in May 2026/s);
+    await panel.getByRole("button", { name: "Loans and trust transfers" }).tap();
+    assert.match(await panel.locator("dl").innerText(), /510,400.*4,146,200.*603,750/s);
+    assert.match(await panel.getByRole("list", { name: "Loan and affidavit records" }).innerText(), /Affidavit of authority/);
+    assert.equal(await panel.getByRole("list", { name: "Trustee deed records" }).getByRole("listitem").count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Follow the company roles in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='tbtm-global']").waitFor();
+    assert.equal(await page.locator(".ce-edge-group.is-path").count(), 3);
+    assert.equal(await page.locator(".ce-node.is-on-path[data-entity='yuniel-mesa-garcia']").count(), 1);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-08");
+    await page.locator("#ce-fuel-routes").waitFor();
+    assert.equal(await panel.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The paired Polymarket feeds show the overnight reversal and the statement window", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
     "?case=cuba&view=data#ce-order-sides");

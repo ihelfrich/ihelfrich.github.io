@@ -4879,6 +4879,146 @@ function renderCitgoEconomics(audit, through, container) {
   select(0);
 }
 
+function renderMesaProperty(audit, through, container) {
+  const date = through || audit.through;
+  const purchases = audit.purchases.filter(({ purchase }) => purchase.known <= date);
+  if (!purchases.length) return;
+  const positions = audit.positions.filter(({ milestone }) => milestone.known <= date);
+  const loans = audit.loans.filter(({ known }) => known <= date);
+  const trusts = audit.trusts.filter(({ known }) => known <= date);
+  const dollars = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0,
+  });
+  const formatMoney = (cents) => dollars.format(cents / 100);
+  const calendar = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  const fullDate = (day) => calendar.format(new Date(day + "T00:00:00Z"));
+  const panel = el("section", null, "ce-quantitative ce-mesa");
+  panel.id = "ce-mesa-transactions";
+  const title = el("h3", "When the Florida properties changed hands");
+  title.id = "ce-mesa-title";
+  panel.setAttribute("aria-labelledby", title.id);
+  panel.append(title, el("p", "The people named in Florida property records also appear in the fuel inquiry. The timeline compares the seven purchases with the U.S. oil order and the reported Magenta fuel sales."));
+  container.append(panel);
+
+  const controls = el("div", null, "ce-fuel-measures");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Property evidence views");
+  const body = el("div");
+  panel.append(controls, body);
+  const figure = (items) => {
+    const row = el("dl", null, "ce-audit-figures");
+    for (const [label, value] of items) {
+      const group = el("div");
+      group.append(el("dt", label), el("dd", value));
+      row.append(group);
+    }
+    return row;
+  };
+  const markerLink = new URLSearchParams({
+    case: "cuba", entity: "tbtm-global", to: "yuniel-mesa-garcia",
+  });
+  if (through) markerLink.set("through", through);
+  const graph = el("a", "Follow the company roles in 3D");
+  graph.href = "?" + markerLink;
+  panel.append(graph);
+
+  function drawTiming() {
+    const label = el("label", "Compare with ");
+    const menu = el("select");
+    for (const { milestone } of positions) {
+      const option = el("option", `${milestone.label} · ${fullDate(milestone.date)}`);
+      option.value = milestone.id;
+      menu.append(option);
+    }
+    menu.value = positions.some(({ milestone }) => milestone.id === "oil-order") ? "oil-order" : positions.at(-1)?.milestone.id;
+    label.append(menu);
+    const figures = el("div");
+    const records = el("ol", null, "ce-fuel-records");
+    records.setAttribute("aria-label", "Acquisition records");
+    figures.setAttribute("aria-live", "polite");
+    body.append(label, figures, records);
+    function update() {
+      const selected = positions.find(({ milestone }) => milestone.id === menu.value);
+      const { milestone } = selected;
+      figures.replaceChildren(figure([
+        ["Acquisitions before", number.format(selected.purchases_before)],
+        ["Consideration before, upper estimate", formatMoney(selected.upper_before_cents)],
+        ["Acquisitions on or spanning date", number.format(selected.purchases_same_or_overlapping)],
+        ["Acquisitions after", number.format(selected.purchases_after)],
+      ]));
+      records.replaceChildren(...purchases.map(({ purchase, upper_cents }) => {
+        const side = purchase.date_to < milestone.date ? "Before"
+          : purchase.date_from > milestone.date ? "After" : "Date overlaps";
+        const evidence = purchase.basis === "stamps" ? "Deed-stamp estimate"
+          : purchase.basis === "recorded" ? "Clerk’s stated consideration" : "Reported price";
+        const item = el("li");
+        item.append(el("strong", purchase.label), el("p", `${formatMoney(upper_cents)} · ${evidence}`),
+          el("p", purchase.recorded ? `${side} · Recorded ${fullDate(purchase.recorded)}`
+            : `${side} · Reported acquisition in May 2026`, "ce-note"));
+        appendLink(item, purchase.instrument ? `Look up clerk file ${purchase.instrument}` : "Reported acquisition", purchase.source);
+        return item;
+      }));
+      const tax = el("a", "Florida documentary stamp rules");
+      tax.href = audit.sources.stamp_rules;
+      const milestoneSource = el("a", "Source for this comparison");
+      milestoneSource.href = milestone.source;
+      figures.append(el("p", "Five deed amounts use the upper end of the consideration implied by the base stamp tax. The Collier clerk gives a price directly. The May Midtown price comes from reporting.", "ce-note"));
+      const links = el("div", null, "ce-audit-sources");
+      links.append(tax, milestoneSource);
+      figures.append(links);
+    }
+    menu.addEventListener("change", update);
+    update();
+  }
+
+  function drawFinancing() {
+    body.append(figure([
+      ["Mortgage recorded with purchase", formatMoney(audit.mortgage_principal_at_recording_cents)],
+      ["Principal in three later mortgages", formatMoney(audit.mortgage_principal_after_recording_cents)],
+      ["Mortgage authority in affidavit", formatMoney(audit.affidavit_principal_cents)],
+    ]));
+    body.append(el("p", "A mortgage records an obligation. Later borrowing may replace an earlier loan. The Midtown affidavit authorizes a mortgage and the reviewed packet leaves execution and disbursement open."));
+    const debt = el("ul", null, "ce-fuel-records");
+    debt.setAttribute("aria-label", "Loan and affidavit records");
+    for (const item of loans) {
+      const asset = purchases.find(({ purchase }) => purchase.id === item.asset)?.purchase;
+      if (!asset) continue;
+      const entry = el("li");
+      entry.append(el("strong", `${asset.label} · ${formatMoney(item.principal_cents)}`),
+        el("p", `${fullDate(item.recorded)} · ${item.lender} · ${item.kind === "mortgage" ? "Recorded mortgage" : "Affidavit of authority"}`));
+      appendLink(entry, `Look up clerk file ${item.instrument}`, item.source);
+      debt.append(entry);
+    }
+    body.append(debt);
+    const title = el("h4", "Transfers to trustees");
+    const deeds = el("ul", null, "ce-fuel-records");
+    deeds.setAttribute("aria-label", "Trustee deed records");
+    for (const item of trusts) {
+      const asset = purchases.find(({ purchase }) => purchase.id === item.asset)?.purchase;
+      if (!asset) continue;
+      const entry = el("li", `${asset.label} · ${fullDate(item.recorded)} · ${item.trustee} `);
+      appendLink(entry, `Trustee deed ${item.instrument}`, item.source);
+      deeds.append(entry);
+    }
+    body.append(title, el("p", "Three trustee deeds change who holds title in the public record. The deeds leave the beneficiaries and any new cash flows unverified."), deeds);
+    sourceLinks(body, [["Read the investigation and annex index", audit.sources.published_investigation],
+      ["Download the Blood calculation", resource + "mesa-property-audit.json"]]);
+  }
+  const modes = [["Purchase timing", drawTiming], ["Loans and trust transfers", drawFinancing]];
+  const buttons = modes.map(([name]) => el("button", name));
+  const select = (index) => {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    body.replaceChildren();
+    modes[index][1]();
+  };
+  buttons.forEach((button, index) => {
+    button.type = "button";
+    button.addEventListener("click", () => select(index));
+  });
+  controls.append(...buttons);
+  select(0);
+}
+
 function renderFuelRoutes(audit, through, container) {
   const { input, periods, returns } = audit;
   const available = (date) => !through || through >= date;
@@ -5711,17 +5851,18 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
       load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
-      load("order-sides-audit.json"), load("fuel-routes-audit.json"),
+      load("order-sides-audit.json"), load("fuel-routes-audit.json"), load("mesa-property-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
+    if (mesaProperty.status === "fulfilled") renderMesaProperty(mesaProperty.value, through, container);
     if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
