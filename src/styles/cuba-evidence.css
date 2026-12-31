@@ -1121,15 +1121,14 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 
 .ce-herz-select {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
-  width: fit-content;
-  max-width: 100%;
+  width: min(100%, 23rem);
   margin-block: 1rem 0.6rem;
   font: 650 0.85rem/1.4 var(--font-sans);
 }
 .ce-herz-select select {
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   font-size: 1rem;
 }
 .ce-herz-volume {

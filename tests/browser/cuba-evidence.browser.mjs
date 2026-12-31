@@ -1211,7 +1211,7 @@ test("Bare Block links the tax formula, share issuance and timed trading to thei
 
 test("Herzfeld reconciles advisory transactions and holds post-filing facts behind the date cutoff", async () => {
   const { context, page, errors } = await open({
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true,
   }, "?case=cuba&view=data#ce-herz-holdings");
   try {
     const region = page.getByRole("region", { name: "Herzfeld’s Cuba holdings and advisory trades" });

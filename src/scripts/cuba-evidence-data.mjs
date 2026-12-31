@@ -2978,7 +2978,7 @@ function renderHerzHoldings(audit, through, ledger, container) {
     const eventNames = new Map([
       ["2026-12-21", "Reported purchase"],
       ["2026-12-22", "Filings after the close"],
-      ["2026-12-23", "First session after filings"],
+      ["2026-12-23", "After filings"],
       ["2026-12-24", "Holiday half-day"],
       ["2026-12-28", "Strike session"],
     ]);
