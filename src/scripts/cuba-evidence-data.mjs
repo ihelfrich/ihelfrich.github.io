@@ -3299,6 +3299,132 @@ function renderMoaMarketMilestones(audit, through, container) {
   draw();
 }
 
+function renderCubaAnnouncement(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-announcement");
+  const heading = el("h3", "What traded as Trump posted about the strike");
+  heading.id = "ce-cuba-announcement";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.as_of) {
+    section.append(el("p", "The archive and execution comparison was completed on December 31.", "ce-note"));
+    return;
+  }
+
+  const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit",
+  });
+  const time = (epoch) => clock.format(new Date(epoch * 1000));
+  const volume = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const cents = (price) => `${volume.format(price * 100)}¢`;
+  const strike = audit.markets.find(({ id }) => id === "strike");
+  const [firstAboveHalf, firstPrice] = audit.strike_first_above_half;
+  const writtenAt = audit.markers.at(-1).timestamp;
+  const lead = el("p", `Four strike-contract fills fell between the archived timestamps for the shipyard-labeled image and the written statement. Their Yes-equivalent prices stayed near 13¢. The first observed price above 50¢ in this window came ${firstAboveHalf - writtenAt} seconds after the written statement, at ${cents(firstPrice)}.`);
+
+  const markerList = el("dl", null, "ce-announcement-clock");
+  for (const { label, timestamp, source } of audit.markers) {
+    const row = el("div");
+    const labelNode = el("dd");
+    appendLink(labelNode, label, source);
+    row.append(el("dt", time(timestamp)), labelNode);
+    markerList.append(row);
+  }
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Contract");
+  const picker = el("select");
+  for (const venue of new Set(audit.markets.map((market) => market.venue))) {
+    const options = el("optgroup");
+    options.label = venue;
+    for (const market of audit.markets.filter((entry) => entry.venue === venue)) {
+      options.append(new Option(market.title, market.id));
+    }
+    picker.append(options);
+  }
+  picker.value = strike.id;
+  label.append(picker);
+  controls.append(label);
+
+  const figure = el("figure", null, "ce-announcement-figure");
+  const windowControls = el("div", null, "ce-announcement-windows");
+  windowControls.setAttribute("role", "group");
+  windowControls.setAttribute("aria-label", "Highlight a time window");
+  const result = el("p", null, "ce-announcement-result");
+  result.setAttribute("aria-live", "polite");
+  const marketLinks = el("div");
+  const shortLabels = ["Before the images", "First images", "Shipyard image to statement", "After the statement"];
+  let selected = 2;
+
+  function drawPlot(market) {
+    const width = 404;
+    const height = 183;
+    const left = 36;
+    const top = 15;
+    const right = 383;
+    const bottom = 151;
+    const start = audit.markers[0].timestamp;
+    const span = audit.through - start;
+    const peak = Math.max(0, ...market.prints.map(([, price]) => price));
+    const step = peak > 0.5 ? 0.25 : peak > 0.15 ? 0.1 : 0.05;
+    const ceiling = Math.min(1, Math.max(2 * step, step * Math.ceil(peak / step)));
+    const x = (when) => left + (right - left) * (when - start) / span;
+    const y = (price) => bottom - (bottom - top) * price / ceiling;
+    const plot = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-labelledby": "ce-announcement-plot-name" });
+    plot.append(svg("title", { id: "ce-announcement-plot-name" },
+      `${market.title}, ${market.prints.length} dated execution prices around the December 28 posts, Eastern time`));
+    for (let index = 0; index <= Math.round(ceiling / step); index += 1) {
+      const price = index * step;
+      plot.append(svg("line", { x1: left, y1: y(price), x2: right, y2: y(price), class: "ce-office-grid" }),
+        svg("text", { x: left - 6, y: y(price) + 3, "text-anchor": "end" }, `${Math.round(price * 100)}¢`));
+    }
+    if (selected !== null) {
+      const phase = market.windows[selected];
+      plot.append(svg("rect", { x: x(phase.start), y: top, width: x(phase.end) - x(phase.start),
+        height: bottom - top, class: "ce-office-quiet" }));
+    }
+    for (const { timestamp } of audit.markers.slice(1)) {
+      plot.append(svg("line", { x1: x(timestamp), x2: x(timestamp), y1: top, y2: bottom, class: "ce-announcement-marker" }));
+    }
+    for (const [when, price] of market.prints) {
+      plot.append(svg("circle", { cx: x(when), cy: y(price), r: 2, class: "ce-office-print" }));
+    }
+    const ticks = [[0, "1:57"], [360, "2:03"], [780, "2:10"], [1200, "2:17"], [span, "2:23"]];
+    for (const [offset, display] of ticks) {
+      plot.append(svg("text", { x: x(start + offset), y: bottom + 18, "text-anchor": "middle" }, display));
+    }
+    figure.replaceChildren(plot, el("figcaption", "Yes-equivalent execution prices, Eastern time. The three dashed lines mark the first image, the shipyard-labeled image, and the written statement."));
+  }
+
+  function draw() {
+    const market = audit.markets.find(({ id }) => id === picker.value);
+    drawPlot(market);
+    windowControls.replaceChildren();
+    for (const [index, phase] of market.windows.entries()) {
+      const button = el("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(selected === index));
+      button.append(el("span", shortLabels[index]), el("span", `${volume.format(phase.fills)} ${phase.fills === 1 ? "fill" : "fills"}`));
+      button.addEventListener("click", () => {
+        selected = selected === index ? null : index;
+        draw();
+        windowControls.children[index].focus({ preventScroll: true });
+      });
+      windowControls.append(button);
+    }
+    result.textContent = market.prints.length === 0 ? "The reviewed tape had no fills during these windows."
+      : selected === null ? `${volume.format(market.prints.length)} fills across the four windows.`
+      : `${time(market.windows[selected].start)} to ${time(market.windows[selected].end)} Eastern. ${volume.format(market.windows[selected].contracts)} ${market.venue === "Polymarket International" ? "shares" : "contracts"} traded.`;
+    marketLinks.replaceChildren();
+    sourceLinks(marketLinks, [["Market rules", market.url], ["Venue tape", market.source]]);
+  }
+
+  picker.addEventListener("change", draw);
+  section.append(lead, markerList, controls, figure, windowControls, result, marketLinks,
+    el("p", "The independent archive records creation timestamps. Public display times, paid-feed delivery and traders’ information remain unverified.", "ce-note"));
+  sourceLinks(section, [["Download the audit", resource + "cuba-announcement-audit.json"]]);
+  draw();
+}
+
 function renderCubaOfficeMarkets(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-office-market");
   const heading = el("h3", "Díaz-Canel departure trades around the strike");
@@ -3987,12 +4113,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4019,6 +4145,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
+    if (cubaAnnouncement.status === "fulfilled") renderCubaAnnouncement(cubaAnnouncement.value, through, container);
     if (feeReceipts.status === "fulfilled") renderFeeReceipts(feeReceipts.value, through, container);
     if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
     if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);

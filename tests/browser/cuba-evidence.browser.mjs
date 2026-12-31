@@ -1551,3 +1551,33 @@ test("The mobile stage stays in place while the evidence ledger loads", async ()
     await context.close();
   }
 });
+
+test("The Cuban strike chart separates the earlier images from the written statement", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 } },
+    "?case=cuba&view=data#ce-cuba-announcement");
+  const section = page.getByRole("region", { name: "What traded as Trump posted about the strike" });
+  try {
+    await section.waitFor();
+    const evidence = await section.innerText();
+    assert.match(evidence, /2:05:10 AM.*2:06:55 AM.*2:08:03 AM/s);
+    assert.match(evidence, /seven seconds|7 seconds/);
+    assert.match(evidence, /65\.71¢/);
+    assert.match(evidence, /319\.83 shares traded/);
+    const chart = section.getByRole("img", { name: /311 dated execution prices/ });
+    assert.equal(await chart.count(), 1);
+    await section.getByRole("button", { name: /Before the images.*9 fills/ }).click();
+    assert.match(await section.innerText(), /1,538\.48 shares traded/);
+    await section.getByLabel("Contract").selectOption("us-party-office");
+    assert.match(await section.innerText(), /0 shares traded|0 contracts traded/);
+    await section.getByRole("button", { name: /After the statement.*58 fills/ }).click();
+    assert.match(await section.innerText(), /3,256\.06 contracts traded/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-cuba-announcement");
+    await section.waitFor();
+    assert.match(await section.innerText(), /completed on December 31/);
+    assert.doesNotMatch(await section.innerText(), /2:05:10/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

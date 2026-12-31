@@ -1260,3 +1260,36 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-office-quiet { fill: var(--ce-conditional); opacity: 0.55; }
 .ce-office-print { fill: var(--cuba-action); opacity: 0.77; }
 .ce-office-figure figcaption { color: var(--cuba-muted); font: 0.82rem/1.4 var(--font-sans); padding-block-start: 0.35rem; }
+
+.ce-announcement-clock, .ce-announcement-windows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.ce-announcement-clock { margin-block: 0.9rem; }
+.ce-announcement-clock > div { border-block-start: 1px solid var(--ce-line); padding-block-start: 0.35rem; }
+.ce-announcement-clock dt { font: 680 0.85rem/1.35 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ce-announcement-clock dd { margin: 0.19rem 0 0; font: 0.78rem/1.3 var(--font-sans); }
+.ce-announcement-figure { max-inline-size: 36rem; margin: 0.75rem 0; }
+.ce-announcement-figure svg { display: block; inline-size: 100%; background: var(--ce-paper); }
+.ce-announcement-figure text { fill: var(--cuba-muted); font: 10px var(--font-sans); font-variant-numeric: tabular-nums; }
+.ce-announcement-marker { stroke: var(--cuba-active-line); stroke-width: 0.9; stroke-dasharray: 3 3; }
+.ce-announcement-figure figcaption, .ce-announcement-result { color: var(--cuba-muted); font: 0.82rem/1.4 var(--font-sans); }
+.ce-announcement-figure figcaption { padding-block-start: 0.35rem; }
+.ce-announcement-windows button {
+  display: grid;
+  align-content: center;
+  gap: 0.16rem;
+  padding: 0.4rem;
+  text-align: start;
+  font: 0.78rem/1.25 var(--font-sans);
+}
+.ce-announcement-windows button > span:last-child { font-weight: 670; font-variant-numeric: tabular-nums; }
+.ce-announcement .ce-announcement-windows button[aria-pressed="true"] {
+  color: var(--cuba-ink-conditional);
+  border-color: var(--cuba-ink-conditional);
+  background: color-mix(in srgb, var(--ce-conditional) 55%, var(--ce-paper));
+}
+@media (width < 42rem) {
+  .ce-announcement-clock, .ce-announcement-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
