@@ -2773,12 +2773,34 @@ function renderBareBlock(result, through, container) {
   container.append(section);
 
   const marketEvents = result.markets.filter(({ event }) => event.date <= through);
-  if (!marketEvents.length) {
-    section.append(el("p", "The Bare deal was first publicly announced on September 2."));
-    return;
-  }
   const integer = new Intl.NumberFormat("en-US");
   const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const cashRows = result.cash.rows.filter(({ published }) => published <= through);
+  if (cashRows.length) {
+    const purchases = el("details");
+    const total = cashRows.reduce((out, row) => ({
+      shares: out.shares + row.shares, cents: out.cents + row.cost_cents,
+    }), { shares: 0, cents: 0 });
+    const rows = el("ol", null, "ce-venue-clock");
+    for (const item of cashRows) {
+      const row = el("li");
+      const time = el("time", filingDate(item.date));
+      time.dateTime = item.date;
+      const information = el("div");
+      const volume = item.quoted_daily_volume
+        ? ` This was equivalent to ${(100 * item.shares / item.quoted_daily_volume).toFixed(2)}% of the vendor’s daily volume.`
+        : "";
+      information.append(el("p", `${item.entity} paid ${dollars.format(item.cost_cents / 100)} for ${integer.format(item.shares)} shares in a ${item.kind}.${volume}`));
+      appendLink(information, `Filed ${filingDate(item.published)}`, item.source);
+      row.append(time, information);
+      rows.append(row);
+    }
+    purchases.append(el("summary", "Cash purchases before the Bare deal"),
+      el("p", `The filings record ${dollars.format(total.cents / 100)} in cash for ${integer.format(total.shares)} shares through the selected date. The November issuance was separate.`),
+      rows);
+    section.append(purchases);
+  }
+  if (!marketEvents.length) return;
   if (result.after_filed <= through && result.cap_table) {
     const cap = result.cap_table;
     section.append(el("p", `The November filing records ${integer.format(cap.issued_to_peh)} new shares for Panamerican Energy Holdings. The reported stake held by Jaime Gilinski through three companies rose from ${cap.pre_pct.toFixed(2)}% to ${cap.post_pct.toFixed(2)}%.`));
@@ -2821,10 +2843,11 @@ function renderBareBlock(result, through, container) {
   }
 
   section.append(el("h4", "Trading around the public disclosures"));
-  const labels = { announcement: "September announcement", amendment: "October amendment", closing: "November closing disclosure", operations: "December operational handover" };
+  const labels = { press: "August public reporting", announcement: "September announcement", amendment: "October amendment", closing: "November closing disclosure", operations: "December operational handover" };
   const label = el("label", "GeoPark trading window");
   const select = el("select");
   select.append(...marketEvents.map(({ event }) => new Option(labels[event.id], event.id)));
+  if (marketEvents.some(({ event }) => event.id === "announcement")) select.value = "announcement";
   label.append(select);
   const controls = el("div", null, "ce-form4-controls");
   controls.append(label);

@@ -1174,7 +1174,13 @@ test("Bare Block links the tax formula, share issuance and timed trading to thei
     assert.match(await region.locator("output").innerText(), /58\.40%/);
     assert.match(await region.innerText(), /9:30 p.m. EDT on September 2/);
     assert.match(await region.innerText(), /3,857,168/);
-    await region.getByRole("combobox", { name: "GeoPark trading window" }).selectOption("closing");
+    const windows = region.getByRole("combobox", { name: "GeoPark trading window" });
+    await windows.selectOption("press");
+    assert.match(await region.innerText(), /GeoPark \+11.90%/);
+    await region.getByText("Cash purchases before the Bare deal", { exact: true }).click();
+    assert.match(await region.innerText(), /\$155,954,293 in cash/);
+    assert.match(await region.innerText(), /48\.60% of the vendor/);
+    await windows.selectOption("closing");
     assert.match(await region.innerText(), /6:07 a.m. EST on November 2/);
     await region.getByText("Compare Bare and Pacific Coast in the oil-field inventory", { exact: true }).click();
     assert.match(await region.innerText(), /took effect 28 days later/);
