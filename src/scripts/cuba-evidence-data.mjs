@@ -3144,7 +3144,7 @@ function renderHerzHoldings(audit, through, ledger, container) {
 }
 
 function renderGillonRecords([entities, audit], through, container) {
-  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-gillon-records");
   const heading = el("h3", "Gillon entities and the rival bidder’s cobalt orders");
   heading.id = "ce-gillon-ownership";
   section.setAttribute("aria-labelledby", heading.id);
