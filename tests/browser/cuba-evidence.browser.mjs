@@ -290,7 +290,9 @@ test("The phone map expands and returns to the current evidence selection", asyn
     await page.getByRole("button", { name: "Expand view" }).tap();
     const dialog = page.getByRole("dialog", { name: "Relationships in 3D" });
     assert.equal(await dialog.isVisible(), true);
-    assert.ok((await map.boundingBox()).width > initial.width);
+    const expanded = await map.boundingBox();
+    assert.ok(expanded.height > initial.height);
+    assert.ok(expanded.width >= initial.width);
     const distance = Number(await map.getAttribute("data-distance"));
     await dialog.getByRole("button", { name: "Zoom in" }).tap();
     assert.ok(Number(await map.getAttribute("data-distance")) < distance);
@@ -1279,8 +1281,8 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const source = await page.locator("[data-ce-focus-source]").boundingBox();
     const legend = await page.locator(".ce-legend").boundingBox();
     assert.ok(firstFrame.y <= 290, "the initial phone viewport should open on the network");
-    assert.ok(firstFrame.y + firstFrame.height <= legend.y, "the legend should follow the graph");
-    assert.ok(legend.y + legend.height <= source.y, "the evidence key should be visible above the citation");
+    assert.ok(firstFrame.y + firstFrame.height <= source.y, "the primary source should follow the graph");
+    assert.ok(source.y + source.height <= legend.y, "the source should precede the evidence key");
     assert.ok(source.y + source.height <= 844, "the selected source should be visible on the first screen");
     for (const button of await page.locator(".ce-scene-zoom button").all()) {
       const target = await button.boundingBox();

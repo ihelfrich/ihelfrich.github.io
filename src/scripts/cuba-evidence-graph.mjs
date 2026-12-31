@@ -87,15 +87,15 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const defs = root.append("defs");
   defs.append("linearGradient").attr("id", "ce-ground-wash")
     .attr("x1", 0).attr("x2", 0).attr("y1", 0).attr("y2", 1)
-    .selectAll("stop").data([[0, 0.02], [0.55, 0.09], [1, 0.23]]).join("stop")
+    .selectAll("stop").data([[0, 0.01], [0.55, 0.05], [1, 0.18]]).join("stop")
     .attr("offset", ([offset]) => offset)
     .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
   defs.append("linearGradient").attr("id", "ce-rim-wash")
-    .selectAll("stop").data([[0, 0.08], [0.5, 0.34], [1, 0.08]]).join("stop")
+    .selectAll("stop").data([[0, 0.04], [0.5, 0.42], [1, 0.04]]).join("stop")
     .attr("offset", ([offset]) => offset)
     .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
   defs.append("radialGradient").attr("id", "ce-focus-wash")
-    .selectAll("stop").data([[0, 0.15], [0.42, 0.09], [1, 0]]).join("stop")
+    .selectAll("stop").data([[0, 0.24], [0.42, 0.11], [1, 0]]).join("stop")
     .attr("offset", ([offset]) => offset)
     .style("stop-color", "var(--ce-light, transparent)")
     .attr("stop-opacity", ([, opacity]) => opacity);
@@ -219,7 +219,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       node.depth = bounds.subVectors(node.position, camera.position).dot(cameraDirection);
       const ratio = targetDistance / Math.max(55, node.depth);
       node.screenRadius = node.radius * Math.max(0.53, Math.min(1.72, ratio ** 1.25));
-      node.screenOpacity = Math.max(0.53, Math.min(1, 0.87 + (ratio - 1) * 1.1));
+      node.screenOpacity = Math.max(0.48, Math.min(1, 0.84 + (ratio - 1) * 1.35));
     }
     if (focusLink) {
       const { source, target } = focusLink;
@@ -349,7 +349,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    const margin = width >= 750 ? 0.84 : 1.05;
+    const margin = width >= 750 ? 0.84 : 1;
     placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
   }
 

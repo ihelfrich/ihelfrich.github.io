@@ -16,7 +16,10 @@ const title = "Who could profit from U.S. pressure on Cuba?";
       <div class="ce-intro-summary">
         <p class="ce-lede">Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
         <nav aria-label="Research files">
-          <a href={"?case=cuba&view=documents"} data-ce-documents-link>Search documents</a>
+          <a href={"?case=cuba&view=documents"} data-ce-documents-link>
+            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4"/></svg>
+            Search documents
+          </a>
           <a href={files + "research.pdf"}>Read the report</a>
         </nav>
       </div>
@@ -49,14 +52,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
-          </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
               <p class="ce-focus-status" data-ce-focus-status hidden></p>
@@ -72,6 +67,14 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <summary data-ce-nearby-title></summary>
               <ul data-ce-nearby-list></ul>
             </details>
+          </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -167,9 +170,9 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>The dark background makes room for a bright connection, while the source and terms sit on pale paper where you can read them as you rotate the graph. Muting the other links keeps the selected one easy to find. <a href="https://pubmed.ncbi.nlm.nih.gov/18217832/">Rosenholtz, Li and Nakano on visual clutter</a>.</p>
-          <p>Mint marks documented relationships, lilac marks reported ones, apricot marks conditions, and slate marks historical ties. The colors carry through to the reading panel, with darker text for contrast. The line patterns and written labels carry the same information. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color discrimination in data visualization</a>.</p>
-          <p>The palette uses nearby violet hues for the field and a larger lightness contrast for the selected link. The choice draws on research on color combinations and visual preference. Visitor responses to this particular design remain unmeasured. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color pairs</a>. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
+          <p>Follow the bright line to both entities, then find its color and pattern beside the source. The surrounding links fade so you can trace the selected connection through the network. Line patterns and labels identify each evidence category in grayscale. <a href="https://pubmed.ncbi.nlm.nih.gov/18217832/">Rosenholtz, Li and Nakano on visual clutter</a>. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color discrimination in data visualization</a>.</p>
+          <p>The blue-green field makes the warm line at Moa easy to pick out and follow to the pale panel that gives its terms. The palette draws on research on color harmony and on how a background changes its foreground. We have yet to measure how visitors respond to this palette. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color pairs</a>. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
+          <p>Turn the map to separate nodes that overlap from one angle. Their relative motion and changing size show depth. The map stays at the angle you leave it, and <em>Above</em> gives you a direct view of the rings. <a href="https://scholars.unh.edu/ccom/355/">Ware and Mitchell on motion and depth in graph displays</a>.</p>
         </details>
       </div>
       <dl>
