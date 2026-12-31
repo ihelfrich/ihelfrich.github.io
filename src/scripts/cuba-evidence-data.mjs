@@ -2764,13 +2764,128 @@ function renderPacificCoast(result, through, container) {
   }
 }
 
+function renderBareBlock(result, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "GeoPark’s Bare Block deal and the Gilinski stake");
+  heading.id = "ce-bare-block";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const marketEvents = result.markets.filter(({ event }) => event.date <= through);
+  if (!marketEvents.length) {
+    section.append(el("p", "The Bare deal was first publicly announced on September 2."));
+    return;
+  }
+  const integer = new Intl.NumberFormat("en-US");
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  if (result.after_filed <= through && result.cap_table) {
+    const cap = result.cap_table;
+    section.append(el("p", `The November filing records ${integer.format(cap.issued_to_peh)} new shares for Panamerican Energy Holdings. The reported stake held by Jaime Gilinski through three companies rose from ${cap.pre_pct.toFixed(2)}% to ${cap.post_pct.toFixed(2)}%.`));
+    const values = el("dl", null, "ce-audit-figures");
+    for (const [label, value] of [
+      ["Noncash consideration at the deal reference price", dollars.format(cap.noncash_reference_cents / 100)],
+      ["Proposed tender limit", `${integer.format(cap.tender_share_cap)} shares at $12.22`],
+    ]) {
+      const row = el("div");
+      row.append(el("dt", label), el("dd", value));
+      values.append(row);
+    }
+    section.append(values, el("p", "The tender is a separate proposed purchase from other shareholders. The closing release said it had yet to commence."));
+    const source = el("p");
+    appendLink(source, "Read the closing ownership filing", "https://www.sec.gov/Archives/edgar/data/1464591/000119312526445549/xslSCHEDULE_13D_X02/primary_doc.xml");
+    section.append(source);
+
+    const scenarios = el("section", null, "ce-bare-scenario");
+    scenarios.append(el("h4", "How a lower tax rate would change the share payment"));
+    const label = el("label", "Applicable corporate income tax rate");
+    const rate = el("select");
+    for (const row of result.tax_scenarios) {
+      rate.append(new Option(`${row.rate_bps / 100}%`, String(row.rate_bps)));
+    }
+    label.append(rate);
+    const form = el("div", null, "ce-form4-controls");
+    form.append(label);
+    const output = el("output");
+    output.setAttribute("aria-live", "polite");
+    const note = el("p", "The amendment tested the tax rate at closing and again on December 1. The November filing reported zero additional shares at closing. The December rate and any later issuance remain unverified. ");
+    appendLink(note, "Share purchase agreement, amendment §1.3", "https://www.sec.gov/Archives/edgar/data/1464591/000095010326016577/dp255970_6k.htm");
+    function drawTax() {
+      const row = result.tax_scenarios.find(({ rate_bps }) => String(rate_bps) === rate.value);
+      output.textContent = `${integer.format(row.shares)} additional shares, worth ${dollars.format(row.value_cents_at_reference / 100)} at the deal’s $12.22 reference price. Gilinski’s modeled ownership is ${row.hypothetical_group_pct.toFixed(2)}%.`;
+    }
+    rate.addEventListener("change", drawTax);
+    drawTax();
+    scenarios.append(form, output, note);
+    section.append(scenarios);
+  }
+
+  section.append(el("h4", "Trading around the public disclosures"));
+  const labels = { announcement: "September announcement", amendment: "October amendment", closing: "November closing disclosure", operations: "December operational handover" };
+  const label = el("label", "GeoPark trading window");
+  const select = el("select");
+  select.append(...marketEvents.map(({ event }) => new Option(labels[event.id], event.id)));
+  label.append(select);
+  const controls = el("div", null, "ce-form4-controls");
+  controls.append(label);
+  const trade = el("div");
+  section.append(controls, trade);
+  function drawMarket() {
+    const chosen = marketEvents.find(({ event }) => event.id === select.value);
+    const publication = el("p", `Public disclosure ${chosen.event.time}. `);
+    appendLink(publication, "Source", chosen.event.source);
+    const sequence = el("ol", null, "ce-venue-clock");
+    for (const row of [chosen.before, chosen.first, chosen.following]) {
+      if (!row || row.date > through) continue;
+      const day = el("time", filingDate(row.date));
+      day.dateTime = row.date;
+      const item = el("li");
+      const detail = el("div");
+      detail.append(el("strong", `GeoPark ${signedChange(row.issuer_pct)} · XOP ${signedChange(row.benchmark_pct)}`),
+        el("p", `Opened ${signedChange(row.opening_gap_pct)} from the previous close. Volume ${integer.format(row.shares)}. In ${row.prior_matched} earlier matched sessions, ${row.prior_volume_at_least} had at least that volume and ${row.prior_absolute_spread_at_least} had an absolute return spread at least as large.`));
+      item.append(day, detail);
+      sequence.append(item);
+    }
+    const note = el("p", chosen.event.context + " Returns include vendor-recorded cash distributions. ");
+    appendLink(note, "GeoPark prices", result.issuer_quotes);
+    note.append(" · ");
+    appendLink(note, "XOP prices", result.benchmark_quotes);
+    trade.replaceChildren(publication, sequence, note);
+  }
+  select.addEventListener("change", drawMarket);
+  drawMarket();
+  const link = el("a", "Follow the GeoPark share issuance in 3D");
+  link.href = `?case=venezuela&entity=geopark&item=bare-peh-equity&through=${through}`;
+  if (result.after_filed <= through) section.append(link);
+
+  if (result.inventory && result.inventory.published <= through) {
+    const inventory = result.inventory;
+    const audit = el("details");
+    const projects = el("ul", null, "ce-venue-clock");
+    for (const entry of inventory.projects) {
+      const row = el("li");
+      const asset = el("strong", entry.field);
+      const claim = el("div");
+      claim.append(el("p", `${entry.prior} → ${entry.operator}`), el("p", `Workbook date ${filingDate(entry.date)}. The license entry reads ${entry.license}.`, "ce-note"));
+      row.append(asset, claim);
+      projects.append(row);
+    }
+    const originals = el("p", `The December inventory contains ${inventory.count} rows, ${inventory.undated} with an empty agreement date. A row may cover several fields and an operator may appear more than once. The Pacific Coast rows show August 17 and name GL 52C, which took effect ${result.inventory_earlier_than_license} days later. The workbook may be recording later coverage.`);
+    const reference = el("p");
+    appendLink(reference, "Transparencia Venezuela’s published inventory", inventory.source);
+    audit.append(el("summary", "Compare Bare and Pacific Coast in the oil-field inventory"), originals, projects, reference);
+    section.append(audit);
+  }
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
-    const [chevron, house, executive, pacificCoast] = await Promise.all([
-      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"),
+    const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
+      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"),
     ]);
     if (!container.isConnected) return;
     container.replaceChildren();
+    renderBareBlock(bareBlock, through, container);
     renderPacificCoast(pacificCoast, through, container);
     renderChevronTiming(chevron, through, container);
     renderExecutiveTrades(executive, null, through, caseId, container);

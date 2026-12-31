@@ -1153,3 +1153,42 @@ test("Pacific Coast keeps contract disclosures, financing and the California tru
     await context.close();
   }
 });
+
+test("Bare Block links the tax formula, share issuance and timed trading to their sources", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=venezuela&view=data#ce-bare-block");
+  try {
+    const heading = page.getByRole("heading", { name: "GeoPark’s Bare Block deal and the Gilinski stake" });
+    const region = page.getByRole("region", { name: "GeoPark’s Bare Block deal and the Gilinski stake" });
+    await heading.waitFor();
+    await waitForPanelHeading(page, heading);
+    assert.match(await region.innerText(), /42,135,872 new shares/);
+    assert.match(await region.innerText(), /27\.91% to 56\.29%/);
+    assert.match(await region.innerText(), /\$514,900,356/);
+    const rate = region.getByRole("combobox", { name: "Applicable corporate income tax rate" });
+    assert.match(await region.locator("output").innerText(), /0 additional shares/);
+    await rate.selectOption("4950");
+    assert.match(await region.locator("output").innerText(), /657,269 additional shares/);
+    await rate.selectOption("4500");
+    assert.match(await region.locator("output").innerText(), /5,421,589 additional shares/);
+    assert.match(await region.locator("output").innerText(), /58\.40%/);
+    assert.match(await region.innerText(), /9:30 p.m. EDT on September 2/);
+    assert.match(await region.innerText(), /3,857,168/);
+    await region.getByRole("combobox", { name: "GeoPark trading window" }).selectOption("closing");
+    assert.match(await region.innerText(), /6:07 a.m. EST on November 2/);
+    await region.getByText("Compare Bare and Pacific Coast in the oil-field inventory", { exact: true }).click();
+    assert.match(await region.innerText(), /took effect 28 days later/);
+    assert.match(await region.innerText(), /Cavallino Oil Company/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await region.getByRole("link", { name: "Follow the GeoPark share issuance in 3D" }).click();
+    await page.locator("[data-ce-focus]", { hasText: "GeoPark → Panamerican Energy Holdings" }).waitFor();
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-02#ce-bare-block");
+    await region.waitFor();
+    assert.match(await region.innerText(), /9:30 p.m. EDT/);
+    assert.doesNotMatch(await region.innerText(), /3,857,168|42,135,872|28 days later/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
