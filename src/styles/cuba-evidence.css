@@ -570,6 +570,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-register > button { margin-block-start: 0.65rem; }
 .ce-data { margin-block-start: 2rem; }
 .ce-data p, .ce-data dd { margin: 0.45rem 0; }
+.ce-reproduction { margin-block: 1.3rem; padding-block: 1rem; border-block: 1px solid var(--ce-line); }
+.ce-reproduction h3 { margin: 0; font: 620 1.4rem/1.12 var(--font-serif); }
+.ce-reproduction ul { padding-inline-start: 1.15rem; }
+.ce-reproduction li + li { margin-block-start: 0.4rem; }
+#ce-reproduce { scroll-margin-block-start: 1.4rem; }
 .ce-data dt { font-weight: 650; }
 .ce-data dl { margin: 0; }
 .ce-data dl > div + div { margin-block-start: 0.8rem; }

@@ -461,6 +461,28 @@ test("Full-text document search links a passage to the original and to the same 
   }
 });
 
+test("The mobile reproduction section links the verified archive back to the published analyses", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
+  }, "#ce-reproduce");
+  try {
+    const section = page.getByRole("region", { name: "Reproduce the published analyses" });
+    const manifestLink = section.getByRole("link", { name: "Machine-readable manifest" });
+    const manifest = await (await page.request.get(new URL(await manifestLink.getAttribute("href"), base).href)).json();
+    const packageLink = section.getByRole("link", { name: "Download the Blood reproduction package" });
+    assert.equal(await packageLink.getAttribute("href"), `/data/cuba-evidence/${manifest.archive}`);
+    assert.notEqual(await packageLink.getAttribute("download"), null);
+    await section.getByText("Analyses in the package", { exact: true }).tap();
+    assert.equal(await section.getByRole("listitem").count(), manifest.analyses.length);
+    await section.getByRole("link", { name: "Moa’s federal and lender nickel purchase rights", exact: true }).tap();
+    await page.getByRole("region", { name: "Who could buy Moa’s nickel?" }).getByRole("slider").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Moa’s historical contract model links the allocation, original text and 3D graph", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,

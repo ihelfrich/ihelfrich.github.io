@@ -125,7 +125,9 @@ function renderGrid(result, through, container) {
   const rows = result.daily.filter((row) => row.date <= through).map((row) => ({
     ...row, observed: row.observed_notice_date && row.observed_notice_date <= through ? row.observed : null,
   }));
-  container.append(el("h3", "Cuba’s evening electricity shortfall"));
+  const heading = el("h3", "Cuba’s evening electricity shortfall");
+  heading.id = "ce-electricity-grid";
+  container.append(heading);
   container.append(el("p", "Observed and forecast loss of service in megawatts. The dashed vertical line marks December 28. The series is descriptive and includes the weeks before the strike."));
   if (!rows.length) {
     container.append(el("p", "No grid notices were available by this date."));

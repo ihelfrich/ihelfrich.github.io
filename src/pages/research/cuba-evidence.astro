@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import "../../styles/cuba-evidence.css";
+import reproduction from "../../../public/data/cuba-evidence/reproduction.json";
 
 const files = "/data/cuba-evidence/";
 const title = "Who could profit from U.S. pressure on Cuba?";
@@ -163,6 +164,22 @@ const title = "Who could profit from U.S. pressure on Cuba?";
       <div>
         <h2 id="ce-data-title">Work with the data</h2>
         <p>The ledger links observations to dated sources, relationships and the records a claim would still require. For a historical view, “Known by” requires both the event and the source publication to fall on or before the selected date.</p>
+        <section class="ce-reproduction" aria-labelledby="ce-reproduce">
+          <h3 id="ce-reproduce">Reproduce the published analyses</h3>
+          <p>Run {reproduction.analyses.length} analyses from the same inputs used by the dashboard. The package contains the Blood source, dated inputs, published JSON and a script that checks the reproduced results.</p>
+          <p><a href={files + reproduction.archive} download>Download the Blood reproduction package</a> · <a href={files + "reproduction.json"} download>Machine-readable manifest</a></p>
+          <details class="ce-method">
+            <summary>Analyses in the package</summary>
+            <ul>
+              {reproduction.analyses.map((analysis) => (
+                <li>
+                  <a href={analysis.view}>{analysis.title}</a>
+                  {" · "}<a href={files + analysis.published_asset} download aria-label={`Download ${analysis.title} JSON`}>JSON</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Dotted guides project the selected nodes onto the ring plane. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>

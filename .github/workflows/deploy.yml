@@ -98,6 +98,26 @@ jobs:
         run: node --test tests/unit/market-mechanics*.test.cjs
       - name: Verify city walking comparisons
         run: npm run check:city
+      - name: Check public Cuba research package against the dashboard data
+        run: python3 scripts/check-cuba-reproduction.py
+      - name: Restore the verified Linux research replay receipt
+        id: cuba-replay
+        uses: actions/cache@v4
+        with:
+          path: .local/cuba-replay-verified
+          key: cuba-replay-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('public/data/cuba-evidence/reproduction.json') }}
+      - name: Reproduce the Cuba dashboard research from a fresh extraction
+        if: steps.cuba-replay.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: |
+          manifest=public/data/cuba-evidence/reproduction.json
+          archive=$(node -p "require('./$manifest').archive")
+          package_root=$(node -p "require('./$manifest').root")
+          unpacked=$(mktemp -d "$RUNNER_TEMP/cuba-replay.XXXXXXXX")
+          python3 -m zipfile -e "public/data/cuba-evidence/$archive" "$unpacked"
+          python3 "$unpacked/$package_root/replay.py"
+          mkdir -p .local
+          sha256sum "$manifest" > .local/cuba-replay-verified
       - name: Build hub
         run: npm run build:fast
         env:

@@ -1,0 +1,488 @@
+{
+  "as_of": "2026-12-31",
+  "archive": "cuba-evidence-reproduction-2026-12-31.zip",
+  "root": "cuba-evidence-reproduction-2026-12-31",
+  "blood_release": "https://github.com/anomalyco/blood/releases/tag/v0.0.28",
+  "files": {
+    "README.txt": "bc629d4d43d41af3afe67a1b004aff8d8fdf457afa3e7ca500c925f1107c4a45",
+    "adviser_register.blood": "6418e33b8b00c7bad2d5aa1d14eae182e3f913147955f21d8e0157cea5536e83",
+    "antilles_holdings.blood": "d7f01ba8cb4e10ba244c61c3ff3cc7a09e727a9ab8f09452cf85ac2cef3019d0",
+    "assistance_audit.blood": "c394546224e02c4787702aefc5535c197c14a773ede0b181ba62d3516f541d7a",
+    "atlas_exposure.blood": "48fc3be27c930b2542e80c9fb25f29e3b595a5e0b155c6be1ef3f92ebb5e1172",
+    "awards.blood": "cc3ab061e63946eac52ee95a7f0e02bd0ff2b3c5c21d3c6e706d43ae79ffe2b4",
+    "bare_block.blood": "f41527f464b2955799b6258a33592bc56b95a7bbcd0234599e4782f48a757072",
+    "blocked_equity.blood": "c6d624cd1308892edb0db70bd819e591ef65a258bbec9b838caffd6668f3dc13",
+    "brand_fee_audit.blood": "9f0f31d8764bc737cd1f66591d0a065fd39a16e2f85cb5bfc448e00317715a5e",
+    "build": "2e642cc39121ccc0915999a2a18ba424c08e50973702850bbc0e79ecaa7202f4",
+    "carrier_political.blood": "eff616c5195e048614a6e2bd2a73fa3718c0592a719408dfe166b5b2b56e94c4",
+    "ceiba_capital.blood": "7133bec00dc73db980cbdf33c69cb556eb6089b14c640c71cfcad597178ff6e1",
+    "citgo_economics.blood": "d46f769752a3bf3ed12adbec96b0664393a5c373bc1ae717bac1176e7e68469d",
+    "claim_decisions.blood": "490abfb0a5b4cea17da0adb4157bbf9ff9f2207f85a1d8fd468464a5bf4fd148",
+    "cohort_activity.blood": "57a17128ce3327c49d20977dc6bf16823675a52d6ebd21c011e54d560ef9ce15",
+    "copper_positions.blood": "12abbbe457c2d0f9100aca14eb80a9005ec59c1f6bacbc5d8ca91142a3b57702",
+    "copper_tariff.blood": "0973b86204660418f3bb3ae3f55ff8d70db32e7383426f6a6f69d6a2970ea1ef",
+    "copper_venues.blood": "b93569af1c27517570a342aa62c5aabe102cb1cf71d50231a66f58c77d482b2b",
+    "customs_fee.blood": "38f12c64e996e8620bfe201812738ff6264b26ba376f3ae3fce44785caa7fdcb",
+    "dilution.blood": "6c6cdb582fa646aca56ebcfa1dd11bd32d9dc40656caa2333d929ed6b5a16d5e",
+    "dmp_nickel.blood": "152fc9ffac3260141f0154531b91345b96e8531f53c7c84785d7613be0a11150",
+    "domh_capital.blood": "f5656f604daf5961999ca55aa2e8749701ed31affdfb87ca1ff1deb84287d3d3",
+    "donor_receipts.blood": "593b61ad5266e9c67c81b83b10d017427b39e330e5b0b5bc552a9b8a3f6337e7",
+    "equity_mark.blood": "cedae39ce8106f0a3d9aba8f73de4491a966d4e1cfe05640db3e106e822f8454",
+    "event_returns.blood": "0c1729db307e0e1e1a8c961691ae71ce49466ea2584c0f69fadc7e6bdfbf4cae",
+    "expected/adviser-register.json": "c0bd6eb410e16caa73d2fc35ec59ac99011b34626b09850e828dea695468219d",
+    "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
+    "expected/ceiba-capital-audit.json": "250a0377545cbfaf842a3ef2aeee1665fb8127b53b600048e05d6418f1fcaa15",
+    "expected/citgo-economics.json": "411bbd52e250844b4be45ce915cd954d466326105f475a257f3974df24a059d8",
+    "expected/copper-positions-audit.json": "ad26c012d762a6ee7b41b3bdf0bbaaf029eb5a6c7bb0e125a9913c78be1dc150",
+    "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
+    "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
+    "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
+    "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
+    "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
+    "expected/house-ptr-audit.json": "74b646e5e7666b3ada624ed97935b0bf97458d305364a47fd0c8fd7d1a4d54ec",
+    "expected/kyma-exposure.json": "807423d51988412ad7c310a43a98a3952cceba545c807864139322787989f7a1",
+    "expected/mariel-freight-audit.json": "07d325b4dbd71ed8a048bf1ffc8b3db49ffc791c9338bf13bd7534d46c293de7",
+    "expected/mateen-abtc-ownership.json": "e545c81af53ad02e405ae83a0d560e47ad08fd2e1d704c031597e3dd25de8df8",
+    "expected/moa-market-milestones.json": "9912e354e0aa954c7397039a43dc52ba89e836619729315d3e22749b70bddaca",
+    "expected/moa-nickel-financing.json": "86995a0cfded6a9d73a37d62e530de8fce14080e532be4ff34f57e5df0a46abc",
+    "expected/oge-ptr-audit.json": "44d9cce1c58ee7d0d4d54777267ff810d0bfba0d557d6292bbf32cff86d92ac1",
+    "expected/order-sides-audit.json": "61ffc1ea6a2baeeb96742775b9b97d6eaa2925d9b2d5324dd0060a2c535e7eee",
+    "expected/pacific-coast-audit.json": "d9fd91c21e79899f9cb83381b91b9114d95e3c0d6602b2c73cee596e05ada699",
+    "expected/polymarket-early-wave.json": "d879e25ea4451e2c6078360b861efa5a93346a9373f72bafa52a6b6002dbcd94",
+    "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
+    "expected/sec-december-form4.json": "f66f0a2b0d6765a53f52898c4e0f7ab3c9333122dc5f042deb318b30b09afbde",
+    "expected/senate-ptr-audit.json": "dfb1835e72ca75f841b6d094b8c85b30d74b1416d840ddcd820b500737a71d86",
+    "expected/tsx-return-benchmark.json": "49bc7e3bb0f9e588d18ed5e4d692288b5480f37d0ef1279d0000c5e7fd03f861",
+    "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
+    "expected/venue-activity.json": "5a6349c2e78149e07760389184bf0bc84cbdd8b5bcd1f01dfa43b6bfc83d6c5a",
+    "expected/venue-timing.json": "7427f759e4c6b700ba3cdc859ee7dca376baad1293ab6bea81972eec93064b39",
+    "expected/washburne-fec-audit.json": "d805b12614df2ce02832b2c8bf13fda06cbf315b5b6d926f3b212be36bcce096",
+    "fee_receipts.blood": "167ca4710382b68364736cd97035e3b969cf594c8dccceefee8aa6641f0ed3d1",
+    "fuel_routes.blood": "7d0fb6b35730b77e4959e27ff12bce80ecaa3fa8398900bfe1c14fa3ff1ffe9c",
+    "fuel_trade.blood": "a21af26c079f0cbec05722c08fe5103c42019d722c0dc6922a7c6534a46c9022",
+    "grid_audit.blood": "db14a0242a61a5a5f5606c5f9fcd612b6d691cc33b9ce8bc1714f19e87b80d3b",
+    "herz_holdings.blood": "b4e50bea30b7a2c168ee022fe2fa9f2f580d08beaa82644ba720f8e616473195",
+    "house_ptr.blood": "c5472c511fa813d2d2b0d44d903b7c5776674613d1fb7edc12973d2d469b046f",
+    "inputs/adviser-register.json": "cf3bd4ba38a8996bf77caaf45b3010997ceb0b98d96d02087e255889a87d7d2c",
+    "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
+    "inputs/ceiba-capital-audit.json": "dca64cc4fc13f0484e325b34a6cbb7bdc0549e3c698f8ac876773a3d957ed3a8",
+    "inputs/citgo-economics.json": "87c8c9ec48ffd2146b69977c524e583aaca815b80aad71d6f329b9adb270f6c5",
+    "inputs/copper-positions-audit.json": "b30341e3f79a10d5ff1d35c2a90d2945e669fae39314489071f167f58b2dfd43",
+    "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
+    "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
+    "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
+    "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
+    "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
+    "inputs/house-ptr-audit.json": "3b9266d6f9b00881992bfc0f4490a41be494d712d8c503f1dd0f3495ddfbc4dd",
+    "inputs/kyma-exposure.json": "efb65b1bca1fb5f7962643f146ecf78c92daa60f9ef0f5b4c2751dba3b00824b",
+    "inputs/mariel-freight-audit.json": "91655494a7edbf683d00de5e54def28af6b3f0b64a13c4026e00d9648189eb32",
+    "inputs/mateen-abtc-ownership.json": "e32155d5e1a860360f0eb9d199b4856c7486a50a14e600f49f9896f839dfe79b",
+    "inputs/moa-market-milestones.json": "130e12096d5567d16e391078d287fce65ea46c3c038adc6ad9bab086b575655f",
+    "inputs/moa-nickel-financing.json": "7857e3f7a60be3426daf0f7879d2aeadf24a58c4d0cbfdfc112b23740f80dee4",
+    "inputs/oge-ptr-audit.json": "6f84290527c8976214ce77041889bb874d096320bb2df33416f08040c92b51fe",
+    "inputs/order-sides-audit.json": "ad7d7d79ee6980b4243696257674e08740150d24c2debc5a0ad171ad416a37e3",
+    "inputs/pacific-coast-audit.json": "873e1b238cef7c72ea70e905a36793858b648e4696e56473a5a8a08a8970687a",
+    "inputs/polymarket-early-wave.json": "07921ef9bc3fc184cf9e24e15a52ce37e50151b2ecf76441727014c5aeafac9c",
+    "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
+    "inputs/sec-december-form4.json": "014e20103ae01410126934e8ecbcb05181631f9ba4c37e360f59059433e6dda2",
+    "inputs/senate-ptr-audit.json": "ad7ce397127d741d90da20dd8dcfc46d084f47fd6981f147235dbb8e9ca920ca",
+    "inputs/tsx-return-benchmark.json": "f52848e7b144668f487f38d17d92d47b91f4ec406706583e6d9be60335c028a1",
+    "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
+    "inputs/venue-activity.json": "e6a067bbc073744b16f9b5bdf804996d1946c012633a9d4a1c8323922c0215ee",
+    "inputs/venue-timing.json": "8cb34d7b9c649e697153f619816178dcab53aa267c9ce959cea329816bb306e6",
+    "inputs/washburne-fec-audit.json": "24df92b3d9a420a24a3da09420198d98fdb9357c56139851f649a52c0568e945",
+    "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
+    "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
+    "lobbying_audit.blood": "6198e4cc3f1dd01eb5e94e728ad256bba2d001f30ce55454c390bffacc39cfbc",
+    "main.blood": "00fb875550d84156b6975b09d121c4760bc1bdcfe2d4be9ff7e898d5537b1349",
+    "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
+    "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
+    "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
+    "moa_market_milestones.blood": "272e640edd5cba77ddd3a315c21b82857aa11183f8b2b05b04afbe41a7d1c39a",
+    "mortgage_benchmark.blood": "e9aba6715c6c1486881aabc41ce8e6b6279f1aaff2ddd639ca70ffc114c76d66",
+    "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
+    "oge_ptr.blood": "eaf15149b71d0d9fe719ec625bc7550271e5b277bebe54af33bf6ed8a063500f",
+    "order_sides.blood": "1227e98c140d9bcd971527a06d67b980fe821415b696132d1493a062495d47d1",
+    "ordering.blood": "8de2058245c3dbed572564270f7a8fc407c65fa897255754bb7d20ab8c8c3704",
+    "origins.blood": "5b6e6d3c98de2361582e641e9814e39ae684d1ba3fcd7c77181a5ee55ed6fdfc",
+    "ownership_reconciliation.blood": "9f567f351fe7250d6af8a01608164eebc76297ebc58a55b4814de1af011cefcc",
+    "pacific_coast.blood": "3a2bc39e73099718d7da8fbfc99d3c8fc6b81847c02283412986580d6bf1109f",
+    "package.blood": "7b4359cb505c63279b756870c5a124976a3ce9eb317ddd4745ed38b3fba3f451",
+    "platform_capital.blood": "a6739359a5b0d095be9cc3d1579a605c322745136ce3d7839307d888385977eb",
+    "prediction_audit.blood": "deac9bc21f6242206d19f548b60ab44e5c8756cc4ecee79e4c7f9a426972f500",
+    "proceeds.blood": "bb6787d15ba41b206c8fdb7a7549e56efe4fd8647db7d51dab9b1e0d6825ac3b",
+    "property_timing.blood": "76fab4abc8e3bdc53421209d59fe82e25a97ab8165cbf23492d9d0aff28ae1e2",
+    "public_snapshot.blood": "eee2144688a5fce75fa3bdd1fc466e654aa76236f39fedbe10da6226ac726461",
+    "reconcile.blood": "2f9407668bb822443d0cff8bc16aee8dfe6f033bd7e64c50129ae5da49fd0c7a",
+    "replay.py": "16f77fc8bea1d326c276e423adad3c224d7f4c3f38eff87ddb02f78c8c9bc76d",
+    "rival_capital.blood": "0a865dd636aac5aa0083a86c1dd8ac014264680f5a7354cda9c7c72d67f5571b",
+    "roster.blood": "85b632bc0da1fd0db3a984bce5f7f5f8de8d375d23c0987135dd9dc31ea53c35",
+    "schulich_sherritt.blood": "2a8df50829aefc05fb1beba85e7cd83e21ebe7fa12519ba4d2cf207d076fd938",
+    "screen.blood": "e65ba65207b20e365829401af6146a5204f645f3565f542ba7dd4f84f86e8aa3",
+    "sec_transactions.blood": "79c709841835c5a2227907d1313161e7ece93df8a2e1f8c5174ed8a7e27bd512",
+    "senate_ptr.blood": "e1f564c7c29a74c326c66902a49e0279c3d583c345a44a05e0f7fec3460d7167",
+    "session_ranks.blood": "8d158439d950640b979f59d55072d0d75dc3a9d2e41a9b29c1a54e9a4e9435ba",
+    "settlement_audit.blood": "7471934ae32f8bae0f968544968f8bdd93ad404423fce9a846f0c7b0d9956314",
+    "share_sale.blood": "b09b169aa1bcdc4a4535726c73ce035542aaaff391d7fbcf385c1578104b9a22",
+    "sherritt_german.blood": "c5e2b7c4c3d6b2bcc450b4c2cdcd2c5a750b228092b9b1a8c277f0f18027cd33",
+    "sherritt_governance.blood": "501c0730dcf992d9740b99774dd299ded84e6321880e8308f846dd4922ed7f4e",
+    "short_exposure.blood": "6a8048c99deb9f67a9d875d2c9ae2a1310dd955c6d9fe3b483a86f528791ea3e",
+    "source-records/copper-cftc/december-copper.json": "f09e6682cf6e3115845eddf2425d3dd4c84e368cc53fa0bc2bfba29d7699c108",
+    "source-records/copper-cftc/july-copper.json": "bef5c059c3889cf69e7602b25e1668693fecde1fdae6a7ca7519d7208fb78417",
+    "source-records/copper-cftc/receipts.json": "d863c61140bac99eaf22a8b2147ea83c0277c0c04b1250f13ccb71bb58fe5972",
+    "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
+    "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
+    "trade_review.blood": "b2ce996260bdc8c83818a434d0f2a45b11c51ec56f6e41957506cd580a17326d",
+    "us_execution_tape.blood": "af2ba6117d27cb59c359ebad22005e26872290eaebbd5b492fa0670d056e7339",
+    "valuation.blood": "96192d5c965cebb786c87a7a3bd822c9c9d24c3fcf91c3f81fcb630df6415f8b",
+    "venue_activity.blood": "1eb7dbdcb3db1146e52718b49fcfe3f598e85ede05ecb2fec9b54f5222849cfd",
+    "venue_timing.blood": "4c26b7cb988865b66dceda78c2626c602fd31fc97ff9622bc96cbfaf38a08aa8",
+    "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
+  },
+  "analyses": [
+    {
+      "id": "moa-nickel-financing",
+      "title": "Moa’s federal and lender nickel purchase rights",
+      "input": "inputs/moa-nickel-financing.json",
+      "args": [
+        "dmp-nickel"
+      ],
+      "view": "?case=cuba&view=data#ce-moa-financing",
+      "expected": "expected/moa-nickel-financing.json",
+      "published_asset": "moa-nickel-financing.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "order-sides-audit",
+      "title": "Polymarket buying around the Cuba strike",
+      "input": "inputs/order-sides-audit.json",
+      "args": [
+        "order-sides"
+      ],
+      "view": "?case=cuba&view=data#ce-order-sides",
+      "expected": "expected/order-sides-audit.json",
+      "published_asset": "order-sides-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "venue-activity",
+      "title": "Cuba prediction-market comparison windows",
+      "input": "inputs/venue-activity.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=cuba&view=data#ce-venue-activity-title",
+      "expected": "expected/venue-activity.json",
+      "published_asset": "venue-activity.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "polymarket-early-wave",
+      "title": "Early Polymarket buyer activity",
+      "input": "inputs/polymarket-early-wave.json",
+      "args": [
+        "wallet-wave"
+      ],
+      "view": "?case=cuba&view=data#ce-polymarket-wave",
+      "expected": "expected/polymarket-early-wave.json",
+      "published_asset": "polymarket-early-wave.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "polymarket-fee-audit",
+      "title": "Polymarket settlement fees",
+      "input": "inputs/polymarket-fee-audit.json",
+      "args": [
+        "fee-receipts"
+      ],
+      "view": "?case=cuba&view=data#ce-market-fees",
+      "expected": "expected/polymarket-fee-audit.json",
+      "published_asset": "polymarket-fee-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "copper-venues-audit",
+      "title": "Trading around the copper tariff release",
+      "input": "inputs/copper-venues-audit.json",
+      "args": [
+        "copper-venues"
+      ],
+      "view": "?case=copper-tariff&view=data#ce-copper-venues",
+      "expected": "expected/copper-venues-audit.json",
+      "published_asset": "copper-venues-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "copper-positions-audit",
+      "title": "CFTC copper futures positioning",
+      "input": "inputs/copper-positions-audit.json",
+      "args": [
+        "copper-positions"
+      ],
+      "view": "?case=copper-tariff&view=data#ce-copper-positioning",
+      "normalize": [
+        "normalize_copper_positions.py",
+        "source-records/copper-cftc"
+      ],
+      "expected": "expected/copper-positions-audit.json",
+      "published_asset": "copper-positions-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "copper-tariff-audit",
+      "title": "Refined copper tariff exposure",
+      "input": "inputs/copper-tariff-audit.json",
+      "args": [
+        "copper-audit"
+      ],
+      "view": "?case=copper-tariff&view=data#ce-copper-tariff",
+      "expected": "expected/copper-tariff-audit.json",
+      "published_asset": "copper-tariff-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tsx-yearend-return-benchmark",
+      "title": "Toronto year-end return benchmark",
+      "input": "inputs/tsx-yearend-return-benchmark.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=cuba&view=data#ce-toronto-benchmark",
+      "expected": "expected/tsx-yearend-return-benchmark.json",
+      "published_asset": "tsx-yearend-return-benchmark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tsx-return-benchmark",
+      "title": "Toronto event-window return benchmark",
+      "input": "inputs/tsx-return-benchmark.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=cuba&view=data#ce-toronto-benchmark",
+      "expected": "expected/tsx-return-benchmark.json",
+      "published_asset": "tsx-return-benchmark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "venue-timing",
+      "title": "Before, during and after across trading venues",
+      "input": "inputs/venue-timing.json",
+      "args": [
+        "venue-timing"
+      ],
+      "view": "?case=cuba&view=data#ce-venue-timing",
+      "expected": "expected/venue-timing.json",
+      "published_asset": "venue-timing.json",
+      "comparison": "json"
+    },
+    {
+      "id": "moa-market-milestones",
+      "title": "Moa and Sherritt market milestones",
+      "input": "inputs/moa-market-milestones.json",
+      "args": [
+        "moa-market-milestones"
+      ],
+      "view": "?case=cuba&view=data#ce-moa-market-milestones",
+      "expected": "expected/moa-market-milestones.json",
+      "published_asset": "moa-market-milestones.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sec-december-form4",
+      "title": "December SEC ownership transactions",
+      "input": "inputs/sec-december-form4.json",
+      "args": [
+        "sec-transactions",
+        "2026-12-30"
+      ],
+      "view": "?case=cuba&view=data#ce-sec-filings",
+      "expected": "expected/sec-december-form4.json",
+      "published_asset": "sec-december-form4.json",
+      "comparison": "json"
+    },
+    {
+      "id": "oge-ptr-audit",
+      "title": "Executive trade disclosures",
+      "input": "inputs/oge-ptr-audit.json",
+      "args": [
+        "oge-ptr",
+        "2026-12-31"
+      ],
+      "view": "?case=cuba&view=data#ce-executive-trades",
+      "expected": "expected/oge-ptr-audit.json",
+      "published_asset": "oge-ptr-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "senate-ptr-audit",
+      "title": "Senate trade disclosures",
+      "input": "inputs/senate-ptr-audit.json",
+      "args": [
+        "senate-ptr",
+        "2026-12-31"
+      ],
+      "view": "?case=cuba&view=data#ce-senate-trades",
+      "expected": "expected/senate-ptr-audit.json",
+      "published_asset": "senate-ptr-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "house-ptr-audit",
+      "title": "House trade disclosures",
+      "input": "inputs/house-ptr-audit.json",
+      "args": [
+        "house-ptr",
+        "2026-12-31"
+      ],
+      "view": "?case=cuba&view=data#ce-house-trades",
+      "expected": "expected/house-ptr-audit.json",
+      "published_asset": "house-ptr-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "mateen-abtc-ownership",
+      "title": "American Bitcoin ownership reconciliation",
+      "input": "inputs/mateen-abtc-ownership.json",
+      "args": [
+        "ownership-reconciliation"
+      ],
+      "view": "?case=cuba&view=data#ce-abtc-filings",
+      "expected": "expected/mateen-abtc-ownership.json",
+      "published_asset": "mateen-abtc-ownership.json",
+      "comparison": "json"
+    },
+    {
+      "id": "adviser-register",
+      "title": "1789 Capital adviser and fund disclosures",
+      "input": "inputs/adviser-register.json",
+      "args": [
+        "adviser-register"
+      ],
+      "view": "?case=cuba&view=data#ce-adviser-register",
+      "expected": "expected/adviser-register.json",
+      "published_asset": "adviser-register.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "citgo-economics",
+      "title": "CITGO auction proceeds and creditor allocations",
+      "input": "inputs/citgo-economics.json",
+      "args": [
+        "citgo-economics"
+      ],
+      "view": "?case=venezuela&view=data#ce-citgo-economics",
+      "expected": "expected/citgo-economics.json",
+      "published_asset": "citgo-economics.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "bare-block-audit",
+      "title": "GeoPark’s Bare Block payments",
+      "input": "inputs/bare-block-audit.json",
+      "args": [
+        "bare-block"
+      ],
+      "view": "?case=venezuela&view=data#ce-bare-block",
+      "expected": "expected/bare-block-audit.json",
+      "published_asset": "bare-block-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "pacific-coast-audit",
+      "title": "Pacific Coast Energy’s Venezuela oil-field transfers",
+      "input": "inputs/pacific-coast-audit.json",
+      "args": [
+        "pacific-coast"
+      ],
+      "view": "?case=venezuela&view=data#ce-pacific-coast",
+      "expected": "expected/pacific-coast-audit.json",
+      "published_asset": "pacific-coast-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "kyma-exposure",
+      "title": "Kyma’s Sherritt stake and sale proceeds",
+      "input": "inputs/kyma-exposure.json",
+      "args": [
+        "kyma-exposure"
+      ],
+      "view": "?case=cuba&view=data#ce-kyma-exposure",
+      "expected": "expected/kyma-exposure.json",
+      "published_asset": "kyma-exposure.json",
+      "comparison": "json"
+    },
+    {
+      "id": "mariel-freight-audit",
+      "title": "Mariel freight and carrier comparisons",
+      "input": "inputs/mariel-freight-audit.json",
+      "args": [
+        "mariel-freight"
+      ],
+      "view": "?case=cuba&view=data#ce-mariel-freight",
+      "expected": "expected/mariel-freight-audit.json",
+      "published_asset": "mariel-freight-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-grid-daily",
+      "title": "Cuba electricity forecasts and reported peak losses",
+      "input": "inputs/cuba-grid-daily.json",
+      "args": [
+        "grid-audit"
+      ],
+      "view": "?case=cuba&view=data#ce-electricity-grid",
+      "expected": "expected/cuba-grid-daily.json",
+      "published_asset": "cuba-grid-daily.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ceiba-capital-audit",
+      "title": "CEIBA ownership and capital structure",
+      "input": "inputs/ceiba-capital-audit.json",
+      "args": [
+        "ceiba-capital"
+      ],
+      "view": "?case=cuba&view=data#ce-ceiba-capital",
+      "expected": "expected/ceiba-capital-audit.json",
+      "published_asset": "ceiba-capital-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "dominari-capital-audit",
+      "title": "Dominari shares, warrants and cash",
+      "input": "inputs/dominari-capital-audit.json",
+      "args": [
+        "domh-capital"
+      ],
+      "view": "?case=cuba&view=data#ce-dominari-capital",
+      "expected": "expected/dominari-capital-audit.json",
+      "published_asset": "dominari-capital-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "washburne-fec-audit",
+      "title": "Ray Washburne’s reported political contributions",
+      "input": "inputs/washburne-fec-audit.json",
+      "args": [
+        "donor-receipts"
+      ],
+      "view": "?case=cuba&view=data#ce-washburne-fec",
+      "expected": "expected/washburne-fec-audit.json",
+      "published_asset": "washburne-fec-audit.json",
+      "comparison": "json"
+    },
+    {
+      "id": "fuel-trade-audit",
+      "title": "Cuba fuel export quantities",
+      "input": "inputs/fuel-trade-audit.json",
+      "args": [
+        "fuel-audit"
+      ],
+      "view": "?case=cuba&view=data#ce-fuel-trade",
+      "expected": "expected/fuel-trade-audit.json",
+      "published_asset": "fuel-trade-audit.json",
+      "comparison": "bytes"
+    }
+  ]
+}
