@@ -8,6 +8,15 @@ export const cases = {
 };
 
 const displayNames = {
+  "ceiba-investments": "CEIBA Investments",
+  grumasa: "GRUMASA S.A.",
+  "enrique-martinon-garcia": "Enrique Martinón García",
+  homasi: "HOMASI",
+  gaesa: "GAESA",
+  "inmobiliaria-lares": "Inmobiliaria Lares S.A.",
+  melia: "Meliá",
+  "miramar-sa": "Miramar S.A.",
+  "toscuba-sa": "TosCuba S.A.",
   "cuba-block9-psc": "Block 9 production-sharing contract",
   "melbana-energy-block9": "Melbana Energy Block 9 Pty Ltd",
   "ma-advisory-purcell": "M&A Advisory, Purcell family account",

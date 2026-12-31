@@ -345,6 +345,48 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("CEIBA separates the property stakes, planned bond payments and the suspended market mark", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-ceiba-capital");
+  try {
+    const section = page.getByRole("region", { name: "CEIBA shares, property and bond payments" });
+    const purchase = section.getByRole("heading", { name: "£10,463,039.70 before expenses" });
+    await purchase.waitFor();
+    assert.match(await section.innerText(), /GRUMASA S\.A\. disclosed 16\.67%/);
+    assert.match(await section.innerText(), /24,780,884 votes/);
+    assert.match(await section.innerText(), /5\.42%/);
+    assert.equal(await section.getByRole("link", { name: "GRUMASA voting-rights filing" }).getAttribute("href"),
+      "https://www.lse.co.uk/rns/holdings-in-company-1zthiwvsggaot26.html");
+    const graphLink = await section.getByRole("link", { name: "Follow the stake in 3D" }).getAttribute("href");
+    await section.getByRole("combobox", { name: "Property" }).selectOption("trade");
+    assert.match(await section.innerText(), /49% to 100% of Inmobiliaria Monte Barreto/);
+    await section.getByRole("button", { name: "Bond payments" }).tap();
+    assert.match(await section.innerText(), /€5,500,000 of bond principal and interest/);
+    assert.match(await section.innerText(), /US\$682,125/);
+    assert.match(await section.innerText(), /US\$625,987/);
+    assert.match(await section.innerText(), /second principal and fee settlements unverified/);
+    await section.getByRole("button", { name: "Trading and control" }).tap();
+    assert.match(await section.innerText(), /£7,984,951\.35/);
+    assert.match(await section.innerText(), /Bond listing cancelled/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(base + path + graphLink);
+    const focus = page.locator("[data-ce-focus]");
+    await focus.waitFor();
+    assert.match(await focus.innerText(), /GRUMASA S\.A\. → CEIBA Investments/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-05-18#ce-ceiba-capital");
+    await purchase.waitFor();
+    assert.doesNotMatch(await section.innerText(), /GRUMASA/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-07-23#ce-ceiba-capital");
+    await section.getByRole("button", { name: "Trading and control" }).tap();
+    assert.match(await section.innerText(), /State cited/);
+    assert.doesNotMatch(await section.innerText(), /April 22|carried price|Bond listing cancelled/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The Dominari filing audit keeps reported shares, quoted marks and dividend scenarios distinct", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

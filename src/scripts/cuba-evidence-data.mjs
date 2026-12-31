@@ -1,5 +1,7 @@
 const svgNamespace = "http://www.w3.org/2000/svg";
 const number = new Intl.NumberFormat("en-US");
+const moneyGBP = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+const moneyEUR = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const labels = { preliminary: "Preliminary", final: "Final", amended_final: "Amended final" };
 const formatDay = (value) => day.format(new Date(value + "T00:00:00Z"));
@@ -908,6 +910,217 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderCeibaCapital(audit, through, container) {
+  const { input, stake_bps: stake } = audit;
+  const { equity, property, debt } = input;
+  const section = el("section", null, "ce-market-benchmark ce-ceiba-capital");
+  const heading = el("h3", "CEIBA shares, property and bond payments");
+  heading.id = "ce-ceiba-capital";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const known = (record) => record.date <= through;
+  const percent = (bps) => (bps / 100).toFixed(2).replace(/\.00$/, "") + "%";
+  const pounds = (pence) => moneyGBP.format(pence / 100);
+  const euros = (value) => moneyEUR.format(value);
+  const dollars = (value) => "US$" + number.format(value);
+  const date = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
+  const controls = el("div", null, "ce-audit-tabs");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "CEIBA audit views");
+  const panel = el("div", null, "ce-audit-panel");
+  panel.id = "ce-ceiba-selected";
+  const routes = [
+    ["Shares and property", showShares], ["Bond payments", showDebt], ["Trading and control", showControl],
+  ];
+  const switches = routes.map(([label, draw]) => {
+    const button = el("button", label);
+    button.type = "button";
+    button.setAttribute("aria-controls", panel.id);
+    button.addEventListener("click", () => select(button, draw));
+    controls.append(button);
+    return button;
+  });
+  section.append(controls, panel);
+  select(switches[0], showShares);
+
+  function select(button, draw) {
+    switches.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
+    panel.replaceChildren();
+    draw();
+  }
+
+  function note(parent, text, sources) {
+    const links = el("div", null, "ce-ceiba-sources");
+    for (const [label, source] of sources) appendLink(links, label, source.source);
+    parent.append(el("p", text), links);
+  }
+
+  function figures(parent, rows) {
+    const group = el("dl", null, "ce-audit-figures");
+    for (const [label, value] of rows) {
+      const term = el("div");
+      term.append(el("dt", label), el("dd", value));
+      group.append(term);
+    }
+    parent.append(group);
+  }
+
+  function showShares() {
+    const issued = known(equity.issue);
+    const holderKnown = known(equity.ownership);
+    const assetsKnown = known(property.structure);
+    const transferKnown = known(property.commercial_transfer);
+    if (issued) {
+      panel.append(el("h4", `${pounds(audit.subscription_pence)} before expenses`));
+      figures(panel, [
+        ["New shares", number.format(equity.issued_new)],
+        ["Issue price", `${equity.price_pence}p`],
+        ["Shares after admission", number.format(equity.outstanding_after)],
+        ["Premium to May 8 close", percent(audit.premium_to_may_close_bps)],
+        ["Discount to December 2025 net asset value", percent(audit.discount_to_year_end_nav_bps)],
+      ]);
+      if (holderKnown) {
+        note(panel, `${input.investor} disclosed ${percent(stake)} of the voting rights. The subscription set a ${percent(equity.nomination_threshold_bps)} floor for the nomination right, or ${number.format(audit.minimum_votes_to_nominate)} votes on the enlarged share count.`,
+          [["Issue terms", equity.issue], ["GRUMASA voting-rights filing", equity.ownership]]);
+        const view = el("a", "Follow the stake in 3D");
+        view.href = "?" + new URLSearchParams({ case: "cuba", entity: "ceiba-investments", item: "grumasa-ceiba-votes", through });
+        const navigation = el("p");
+        navigation.append(view);
+        panel.append(navigation);
+      } else {
+        note(panel, "CEIBA’s issue release described a new strategic investor and a director nomination right at 15% of voting rights.",
+          [["Issue terms", equity.issue]]);
+      }
+    }
+    if (known(equity.authorized)) {
+      note(panel, `Shareholders approved the issue authority on ${date(equity.authorized.date)}. The March circular proposed up to ${number.format(equity.authorized_share_cap)} shares to fund operations and pay down the bonds.`,
+        [["March circular", equity.circular], ["Vote result", equity.authorized]]);
+    } else if (known(equity.circular)) {
+      note(panel, `CEIBA proposed issuing up to ${number.format(equity.authorized_share_cap)} shares to fund operations and pay down the bonds.`,
+        [["March circular", equity.circular]]);
+    }
+    if (!assetsKnown) {
+      if (!panel.childElementCount) panel.append(el("p", "No share or property disclosure in this audit was public by the selected date."));
+      return;
+    }
+    panel.append(el("h4", "Equity by property"));
+    const field = el("label", "Property");
+    const selector = el("select");
+    selector.append(new Option("Miramar S.A. hotels", "miramar"), new Option("TosCuba S.A. hotel", "toscuba"),
+      new Option("Miramar Trade Center", "trade"));
+    field.append(selector);
+    const controls = el("div", null, "ce-form4-controls");
+    controls.append(field);
+    const detail = el("div");
+    detail.setAttribute("aria-live", "polite");
+    panel.append(controls, detail);
+    function update() {
+      const trade = selector.value === "trade";
+      detail.replaceChildren();
+      const ceiba = trade ? (transferKnown ? property.ceiba_monte_after_bps : property.ceiba_monte_before_bps)
+        : audit.ceiba_each_hotel_jv_bps;
+      const investor = trade ? (transferKnown ? audit.grumasa_monte_after_bps : audit.grumasa_monte_before_bps)
+        : audit.grumasa_each_hotel_jv_bps;
+      const rows = [["CEIBA stake", percent(ceiba)]];
+      if (holderKnown) rows.push(["GRUMASA indirect exposure", percent(investor)]);
+      if (!trade) rows.push(["Meliá indirect stake at year end 2025", percent(audit.melia_each_hotel_jv_bps)]);
+      figures(detail, rows);
+      if (trade && transferKnown) {
+        note(detail, `CEIBA said it went from ${percent(property.ceiba_monte_before_bps)} to ${percent(property.ceiba_monte_after_bps)} of Inmobiliaria Monte Barreto on June 4. It said the company paid with funds already in Cuba.`,
+          [["Completion notice", property.commercial_transfer]]);
+      } else if (trade) {
+        note(detail, "The annual report identifies Inmobiliaria Monte Barreto as the company that holds the trade center.",
+          [["Annual report", property.structure]]);
+      } else {
+        const hotels = selector.value === "miramar" ? "Four hotels in Havana and Varadero" : "One hotel near Trinidad";
+        const end = selector.value === "miramar" ? property.hotel_surface_rights_end_miramar : property.hotel_surface_rights_end_toscuba;
+        note(detail, `${hotels}. CEIBA held ${percent(property.ceiba_homasi_bps)} of HOMASI, which held ${percent(property.homasi_each_hotel_jv_bps)} of this venture. The annual report gives ${end} as the end of the surface rights.`,
+          [["Annual report", property.structure]]);
+      }
+      if (holderKnown) detail.append(el("p", "The calculation carries the disclosed stakes forward and multiplies them through the ownership chain."));
+    }
+    selector.addEventListener("change", update);
+    update();
+  }
+
+  function showDebt() {
+    if (known(debt.prior_payment)) {
+      panel.append(el("h4", "Cash CEIBA reported paying"));
+      note(panel, `On ${date(debt.paid_2025_on)}, CEIBA reported paying ${euros(debt.prior_reported_cash_euros)} of bond principal and interest, including ${euros(debt.paid_principal_euros)} of principal. It separately reported paying Aberdeen Asset Management Limited ${dollars(debt.paid_aberdeen_usd)}.`,
+        [["June payment announcement", debt.prior_payment]]);
+    }
+    if (known(debt.terms)) {
+      note(panel, `The revised instrument left Segment B due on ${date(debt.segment_b_due)} and waived default and acceleration for nonpayment of that principal through ${date(debt.segment_b_no_default_through)}. The last installment was scheduled for ${date(debt.ordinary_final_maturity)}.`,
+        [["Bond instrument", debt.terms], ["Bondholder vote", debt.vote]]);
+    }
+    if (known(debt.march_coupon_disclosure)) {
+      note(panel, `CEIBA reported that it paid all interest due through ${date(debt.segment_b_due)} and still owed ${euros(audit.after_reported_2025_principal_euros)} in principal. The base coupon rose to ${percent(debt.later_coupon_bps)}. Segment B could incur an additional ${percent(debt.segment_b_penalty_bps)} annual penalty after the ${debt.segment_b_grace_business_days}-business-day window, equivalent to ${euros(audit.annualized_extra_segment_b_penalty_euros)} a year on the full segment before compounding.`,
+        [["April interest update", debt.march_coupon_disclosure]]);
+    }
+    if (known(equity.issue)) {
+      panel.append(el("h4", "Payments planned from the May issue"));
+      figures(panel, [
+        ["Segment B principal", euros(debt.planned_second_principal_euros)],
+        ["Deferred Aberdeen Group fee", dollars(debt.planned_aberdeen_usd)],
+        ["Principal if Segment B was paid", euros(audit.if_segment_b_paid_euros)],
+      ]);
+      note(panel, "The issuer planned to pay accrued interest on both amounts and put the remaining proceeds toward operations.",
+        [["May issue and use of cash", equity.issue]]);
+      if (known(debt.later_exchange_class)) {
+        note(panel, `The exchange record displays a ${euros(debt.displayed_exchange_class_euros)} bond class. It gives no payment date, and the reviewed records leave the second principal and fee settlements unverified.`,
+          [["Exchange bond record", debt.later_exchange_class]]);
+      }
+    }
+    if (!panel.childElementCount) panel.append(el("p", "No bond payment disclosure in this audit was public by the selected date."));
+  }
+
+  function showControl() {
+    const rows = input.events.filter((row) => row.date <= through && known(row.disclosure));
+    const timeline = el("ol", null, "ce-venue-clock");
+    for (const row of rows) {
+      const item = el("li");
+      const time = el("time", date(row.date));
+      time.dateTime = row.date;
+      const entry = el("div");
+      appendLink(entry, row.title, row.disclosure.source);
+      if (row.date < row.disclosure.date) entry.append(el("span", ` · Published ${date(row.disclosure.date)}`));
+      item.append(time, entry, el("small", row.detail));
+      timeline.append(item);
+    }
+    if (rows.length) panel.append(timeline);
+    else panel.append(el("p", "No event in this chronology was public by the selected date."));
+    if (known(input.gaesa_guidance)) {
+      note(panel, `Treasury described a policy through ${date(input.gaesa_winddown_through)} for qualifying foreign wind-down transactions with GAESA. The FAQ gives the policy’s terms, and the reviewed records contain no individual decision on Monte Barreto.`,
+        [["OFAC guidance on GAESA", input.gaesa_guidance]]);
+    }
+    if (known(input.state_basis)) {
+      note(panel, "State cited the acquisition of full ownership in a former GAESA joint venture after designation.",
+        [["State account", input.state_basis]]);
+      const licenses = el("p");
+      input.licensing.filter(known).forEach((license, index) => {
+        if (index) licenses.append(" · ");
+        appendLink(licenses, `General License ${index + 2}`, license.source);
+      });
+      panel.append(licenses);
+    }
+    if (known(input.company_response)) {
+      note(panel, `CEIBA identified ${property.trade_center_seller} as the seller of the remaining 51%. CEIBA dated the agreement to ${formatDay(property.mc_agreement_on)} and the closing to June 4. It said it notified OFAC at closing and disputed the suggestion of evasion.`,
+        [["CEIBA response", input.company_response]]);
+    }
+    if (known(equity.last_published_close)) {
+      panel.append(el("h4", "The exchange’s carried price"));
+      figures(panel, [
+        [`${equity.last_published_close_pence}p applied to the new shares`, pounds(audit.last_displayed_mark_pence)],
+        ["Difference from subscription", pounds(audit.mark_less_subscription_pence)],
+      ]);
+      note(panel, `MarketScreener still carried London’s ${formatDay(equity.last_published_close_on)} price at collection. The calculation values the original quantity at that price. It gives no December return, sale proceeds or realized loss.`,
+        [["Suspension notice", input.suspension_notice], ["London price on MarketScreener", equity.last_published_close]]);
+    }
+  }
+}
+
 function renderDominariCapital(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-domh-capital");
   const heading = el("h3", "Dominari shares, warrants and cash");
@@ -927,10 +1140,10 @@ function renderDominariCapital(audit, through, container) {
   const date = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
   const series = [input.series_b, input.series_a];
   const shares = (value) => number.format(value);
-  const controls = el("div", null, "ce-domh-nav");
+  const controls = el("div", null, "ce-audit-tabs");
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Dominari audit views");
-  const panel = el("div", null, "ce-domh-panel");
+  const panel = el("div", null, "ce-audit-panel");
   panel.id = "ce-domh-selected";
   const routes = [
     ["Shares and quotes", showShares],
@@ -1805,10 +2018,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1839,6 +2052,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
+    if (ceibaCapital.status === "fulfilled") renderCeibaCapital(ceibaCapital.value, through, container);
+    else container.append(el("p", "The CEIBA audit could not load. Its data are available in the downloads."));
     if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);
     else container.append(el("p", "The Dominari filing comparison could not load. Its data are available in the downloads."));
     if (form4.status === "fulfilled") renderSecTransactions(form4.value, through, container);
