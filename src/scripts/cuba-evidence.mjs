@@ -147,7 +147,8 @@ function initialize(root, raw) {
   let eligibleDocuments = new Set();
   let terms = [];
   let jumpToPassage = false;
-  let openingDataLink = location.hash === "#ce-sec-filings";
+  const requestedPanel = location.hash.slice(1);
+  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -516,7 +517,7 @@ function initialize(root, raw) {
       const chart = element("div", "Loading figures…", "ce-quantitative");
       list.replaceChildren(chart);
       renderQuantitative(state.caseId, state.through, ledger, chart).then(() => {
-        const heading = chart.querySelector("#ce-sec-filings");
+        const heading = openingDataLink ? chart.querySelector(`#${requestedPanel}`) : null;
         if (openingDataLink && chart.isConnected && heading) {
           openingDataLink = false;
           heading.scrollIntoView({ block: "start" });

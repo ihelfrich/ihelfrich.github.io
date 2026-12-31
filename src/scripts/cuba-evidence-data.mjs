@@ -654,6 +654,107 @@ function renderEarlyBuyerCash(audit, through, container) {
   section.append(source);
 }
 
+function renderAsxReopening(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Australian shares after the Cuba strike");
+  heading.id = "ce-asx-reopening";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.capture_date) {
+    section.append(el("p", "The Australian historical comparison had yet to be compiled by this date."));
+    return;
+  }
+  section.append(el("p", "The ASX reopened on December 29. Both shares had last closed on December 24. The S&P/ASX 200 rose 0.57% on reopening."));
+  const controls = el("div", null, "ce-form4-controls");
+  const listingLabel = el("label", "Listing");
+  const listingControl = el("select");
+  listingControl.append(...audit.listings.map(({ symbol, company }) => new Option(`${company} (${symbol})`, symbol)));
+  listingLabel.append(listingControl);
+  const comparisonLabel = el("label", "Earlier trading windows");
+  const comparison = el("select");
+  comparisonLabel.append(comparison);
+  controls.append(listingLabel, comparisonLabel);
+  const body = el("div");
+  section.append(controls, body);
+
+  const subsets = [
+    ["all", "All adjacent quoted sessions", () => true],
+    ["same", "Same starting price", (row) => row.same_start_price],
+    ["gap", "At least three calendar days apart", (row) => row.calendar_days >= 3],
+    ["range", "Both closes within reported ranges", (row) => row.both_closes_inside_range],
+    ["recent", "After the Antilles offer result", (row) => row.inside_recent_period],
+  ];
+  const selected = () => audit.listings.find(({ symbol }) => symbol === listingControl.value);
+  function draw() {
+    const listing = selected();
+    const subset = subsets.find(([id]) => id === comparison.value);
+    const earlier = listing.earlier_windows.filter(subset[2]);
+    const atLeast = earlier.filter((row) => row.at_least_reopening).length;
+    const summary = el("p", `${atLeast} of ${earlier.length} earlier windows gained at least as much as the ${signedReturn.format(listing.close_change_pct)}% reopening move.`);
+    summary.setAttribute("role", "status");
+    body.replaceChildren(
+      el("p", `${listing.company} returned ${signedReturn.format(listing.close_change_pct)}% on reopening and ${signedReturn.format(listing.next_change_pct)}% through December 30, both measured from the December 24 close.`),
+      el("p", `Reopening volume was ${number.format(listing.reopening.volume_shares)} shares, ${Math.round(listing.reopening.volume_shares / listing.prior_20_volume_median)} times its median over 20 quoted sessions before December 24. ${listing.prior_volume_at_least} of ${listing.prior_quoted_sessions} earlier observed sessions matched or exceeded that volume.`),
+      summary,
+    );
+    const range = [listing.close_change_pct, ...earlier.map((row) => row.close_change_pct)];
+    const minimum = Math.min(0, ...range);
+    const maximum = Math.max(1, ...range);
+    const scale = (value) => (value - minimum) / (maximum - minimum);
+    const bins = Array(20).fill(0);
+    for (const row of earlier) bins[Math.min(19, Math.floor(scale(row.close_change_pct) * 20))] += 1;
+    const plot = el("div", null, "ce-rolling-plot");
+    plot.setAttribute("aria-hidden", "true");
+    plot.style.setProperty("--ce-event-position", `${Math.min(99.5, scale(listing.close_change_pct) * 100)}%`);
+    const largest = Math.max(1, ...bins);
+    for (const count of bins) {
+      const bar = el("span");
+      bar.style.setProperty("--ce-frequency", `${count / largest * 100}%`);
+      plot.append(bar);
+    }
+    const axis = el("div", null, "ce-rolling-axis");
+    axis.setAttribute("aria-hidden", "true");
+    axis.append(el("span", `${signedReturn.format(minimum)}%`), el("span", `${signedReturn.format(maximum)}%`));
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Inspect the comparison dates"));
+    const optionLabel = el("label", "Earlier window");
+    const chooser = el("select");
+    chooser.append(...earlier.map((row, index) => new Option(
+      `${formatDay(row.start)} to ${formatDay(row.end)} · ${signedReturn.format(row.close_change_pct)}%`, index)));
+    optionLabel.append(chooser);
+    if (earlier.length) {
+      const windowReadout = el("p");
+      windowReadout.setAttribute("aria-live", "polite");
+      function readWindow() {
+        const row = earlier[Number(chooser.value)];
+        windowReadout.textContent = `Closing return ${signedReturn.format(row.close_change_pct)}% over ${row.calendar_days} ${row.calendar_days === 1 ? "calendar day" : "calendar days"}.`;
+      }
+      chooser.addEventListener("change", readWindow);
+      readWindow();
+      details.append(optionLabel, windowReadout);
+    }
+    const note = el("p", `The audit found ${listing.missing_quotes.length} earlier dates without a usable quote and ${listing.closes_outside_range.length} closes outside the provider’s reported day range. The longest earlier window spanned ${Math.max(...listing.earlier_windows.map((row) => row.calendar_days))} calendar days. The reopening window spanned ${listing.reopening_calendar_days}.`);
+    const sources = el("p");
+    appendLink(sources, listing.company + " price history", listing.source);
+    sources.append(document.createTextNode(" · "));
+    appendLink(sources, "ASX calendar", audit.calendar_source);
+    sources.append(document.createTextNode(" · "));
+    appendLink(sources, "ASX 200 close reported by AAP", "https://www.riverineherald.com.au/aap-finance/aussie-shares-extend-gains-to-seventh-session/");
+    details.append(note, sources);
+    body.append(plot, axis, el("p", "Gold marks the reopening move. Bars count earlier closing moves in the selected sample.", "ce-rolling-note"), details);
+  }
+
+  function listingChanged() {
+    comparison.replaceChildren(...subsets.filter(([id]) => id !== "recent" || selected().comparison_since)
+      .map(([id, label]) => new Option(label, id)));
+    draw();
+  }
+  listingControl.addEventListener("change", listingChanged);
+  comparison.addEventListener("change", draw);
+  listingChanged();
+}
+
 function renderSecTransactions(audit, through, container) {
   const section = el("section", null, "ce-venue-activity ce-form4");
   const heading = el("h3", "Search December ownership filings");
@@ -803,15 +904,17 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
-      load("mateen-abtc-ownership.json"), load("sec-december-form4.json"),
+      load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
+    else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);

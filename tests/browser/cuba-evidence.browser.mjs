@@ -416,6 +416,39 @@ test("The equity charts compare the same horizon and expose the earlier forecast
   }
 });
 
+test("Australian reopening comparisons preserve dated quotes and sample restrictions", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-asx-reopening");
+  try {
+    const panel = page.getByRole("region", { name: "Australian shares after the Cuba strike" });
+    const filter = panel.getByRole("combobox", { name: "Earlier trading windows" });
+    await filter.waitFor();
+    const heading = await panel.getByRole("heading").boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.match(await panel.getByRole("status").innerText(), /13 of 125/);
+    await filter.selectOption("same");
+    assert.match(await panel.getByRole("status").innerText(), /7 of 36/);
+    await filter.selectOption("recent");
+    assert.match(await panel.getByRole("status").innerText(), /6 of 52/);
+    await panel.getByRole("combobox", { name: "Listing" }).selectOption("MAY");
+    assert.match(await panel.getByRole("status").innerText(), /0 of 111/);
+    assert.match(await panel.innerText(), /115,140,285 shares/);
+    await filter.selectOption("range");
+    assert.match(await panel.getByRole("status").innerText(), /0 of 93/);
+    await panel.locator("summary").click();
+    const windows = panel.getByRole("combobox", { name: "Earlier window" });
+    assert.equal(await windows.locator("option").count(), 93);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
+    await panel.getByText(/historical comparison had yet to be compiled/).waitFor();
+    assert.equal(await panel.getByRole("combobox").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The wallet chart compares equally broad Polymarket nights and respects the venue data", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,

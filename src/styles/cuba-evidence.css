@@ -596,7 +596,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-#ce-sec-filings { scroll-margin-block-start: 8rem; }
+:is(#ce-sec-filings, #ce-asx-reopening) { scroll-margin-block-start: 8rem; }
 .ce-form4-controls {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
