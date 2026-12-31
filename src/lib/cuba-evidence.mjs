@@ -8,6 +8,12 @@ export const cases = {
 };
 
 const displayNames = {
+  "cuba-block9-psc": "Block 9 production-sharing contract",
+  "melbana-energy-block9": "Melbana Energy Block 9 Pty Ltd",
+  "ma-advisory-purcell": "M&A Advisory, Purcell family account",
+  "riddhi-group-of-hotels": "Riddhi Group of Hotels",
+  "sonangol-pesquisa-producao": "Sonangol Pesquisa e Produção",
+  cupet: "CUPET",
   "acr-ocean-resources": "ACR Ocean Resources LLC",
   "acr-group-ocean-holdings": "ACR Group Ocean Holdings LP",
   "atlas-capital-resources-iv": "Atlas Capital Resources IV LP",

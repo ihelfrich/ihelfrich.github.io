@@ -151,7 +151,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-antilles-ownership", "ce-atlas-exposure"].includes(requestedPanel);
+  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {

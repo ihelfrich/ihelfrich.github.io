@@ -1,0 +1,96 @@
+{
+  "input": {
+    "annual": {
+      "through": "2026-06-30",
+      "published": "2026-09-29",
+      "gross_cash_calls": 34788608,
+      "loss_allowance": 12134433,
+      "net_cash_calls": 22654175,
+      "fiscal_partner_receipts": 9174312,
+      "later_partner_receipts": 14458712,
+      "closing_cash": 472504,
+      "exploration_impairment": 49864451,
+      "other_block9_impairments": 1710347,
+      "contract_liability_reversal": 15835242,
+      "net_block9_impairment_line": 35739556,
+      "inventory_write_down": 10765842,
+      "source": "https://www.melbana.com/site/cpfile/9aad049c-3f6d-4076-bde4-c7c248f42105/Platform/ListPage/Annual-Report-to-shareholders.pdf"
+    },
+    "quarter": {
+      "through": "2026-09-30",
+      "published": "2026-10-26",
+      "interest_aud_thousands": 3180,
+      "contributions_aud_thousands": 11279,
+      "gross_cash_calls_approx": 22700000,
+      "net_cash_calls_aud_thousands": 10824,
+      "opening_cash_aud_thousands": 472,
+      "operating_net_aud_thousands": 2245,
+      "investing_net_aud_thousands": 11243,
+      "foreign_exchange_aud_thousands": 14,
+      "closing_cash_aud_thousands": 13974,
+      "source": "https://company-announcements.afr.com/asx/may/a0e1c3d5-d0f5-11f1-abe0-c6baa93d4662.pdf"
+    },
+    "register": {
+      "date": "2026-09-09",
+      "published": "2026-09-29",
+      "denominator": 3781968808,
+      "positions": [
+        {
+          "name": "M&A Advisory Pty Ltd, Purcell family account",
+          "shares": 245394215,
+          "pct_bps": 649
+        },
+        {
+          "name": "Riddhi Group of Hotels Pty Ltd",
+          "shares": 222691354,
+          "pct_bps": 589
+        }
+      ],
+      "source": "https://www.melbana.com/site/cpfile/9aad049c-3f6d-4076-bde4-c7c248f42105/Platform/ListPage/Annual-Report-to-shareholders.pdf#page=88"
+    },
+    "rights": {
+      "published": "2026-11-19",
+      "reported_pct": 30,
+      "pending_pct": 70,
+      "source": "https://www.melbana.com/site/PDF/041315aa-7b4b-483f-82d4-aa208db3e475/2026ChairmarAddressandCompanyPresentation"
+    },
+    "options": {
+      "balance_date": "2026-11-30",
+      "expiry": "2027-01-12",
+      "outstanding": 436764704,
+      "strike_microunits": 20000,
+      "balance_source": "https://www.melbana.com/site/cpfile/ec4ea078-033e-48e9-a7e6-158a29bbe360/Platform/ListPage/Notification-of-cessation-of-securities-MAY.pdf",
+      "terms_source": "https://company-announcements.afr.com/asx/may/449b89ab-ef7b-11f0-8ddf-e2c3fe5e97d0.pdf"
+    },
+    "prices": {
+      "baseline_date": "2026-12-24",
+      "reopen_date": "2026-12-29",
+      "known_by": "2026-12-31",
+      "baseline_microunits": 3000,
+      "close_microunits": 8000,
+      "high_microunits": 13000,
+      "source": "https://ihelfrich.github.io/data/cuba-evidence/asx-reopening-audit.json"
+    }
+  },
+  "positions": [
+    {
+      "position": {
+        "name": "M&A Advisory Pty Ltd, Purcell family account",
+        "shares": 245394215,
+        "pct_bps": 649
+      },
+      "marked_close_change_microunits": 1226971075000
+    },
+    {
+      "position": {
+        "name": "Riddhi Group of Hotels Pty Ltd",
+        "shares": 222691354,
+        "pct_bps": 589
+      },
+      "marked_close_change_microunits": 1113456770000
+    }
+  ],
+  "reported_partner_receipts_aud_thousands": 14459,
+  "option_intrinsic_at_reopening_high_microunits": 0,
+  "combined_non_cash_charges": 46505398
+}

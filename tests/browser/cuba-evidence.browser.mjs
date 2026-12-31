@@ -463,6 +463,36 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
   }
 });
 
+test("Melbana separates Block 9 approvals, rounded cash receipts and dated market exposure", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-melbana-block9");
+  try {
+    const panel = page.getByRole("region", { name: "Melbana’s Block 9 rights and cash" });
+    const holder = panel.getByRole("combobox", { name: "September share register" });
+    await holder.waitFor();
+    const heading = await panel.getByRole("heading", { name: "Melbana’s Block 9 rights and cash" }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.match(await panel.innerText(), /reported a 30% interest/);
+    assert.match(await panel.innerText(), /remaining 70%/);
+    assert.match(await panel.innerText(), /14,458,712/);
+    assert.match(await panel.innerText(), /3,180,000 of interest and A\$11,279,000/);
+    assert.match(await panel.innerText(), /10,824,000 in net cash calls/);
+    await holder.selectOption("Riddhi Group of Hotels Pty Ltd");
+    assert.match(await panel.innerText(), /222,691,354 ordinary shares/);
+    assert.match(await panel.innerText(), /1,113,457 in quoted value/);
+    assert.match(await panel.innerText(), /zero intrinsic value/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-10-02#ce-melbana-block9");
+    await panel.getByText(/14,458,712/).waitFor();
+    assert.doesNotMatch(await panel.innerText(), /3,180,000|1,113,457|zero intrinsic value|reported a 30% interest/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Atlas links acquisition vehicles and dated fund disclosures to the Cuban Electric inquiry", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

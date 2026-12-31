@@ -667,7 +667,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-:is(#ce-sec-filings, #ce-asx-reopening, #ce-antilles-ownership, #ce-atlas-exposure) { scroll-margin-block-start: 8rem; }
+:is(#ce-sec-filings, #ce-asx-reopening, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-form4-controls {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -802,6 +802,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   border: 1px solid var(--ce-line);
 }
 .ce-moa-slices span { flex: 0 1 var(--ce-share); background: var(--ce-slice); }
+.ce-block9-rights { inline-size: min(100%, 30rem); }
+.ce-block9-rights [data-share-status="reported"] { --ce-slice: var(--accent); }
+.ce-block9-rights [data-share-status="pending"] {
+  background: repeating-linear-gradient(135deg, var(--cuba-rule) 0 3px, var(--ce-paper) 3px 7px);
+}
 .ce-moa-capital [data-slice="existing"] { --ce-slice: var(--cuba-graph-rule); }
 .ce-moa-capital [data-slice="other"] { --ce-slice: var(--cuba-active-line); }
 .ce-moa-capital [data-slice="creditor"] { --ce-slice: var(--cuba-conditional); }

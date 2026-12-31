@@ -755,6 +755,80 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderMelbanaAudit(audit, through, container) {
+  const { annual, quarter, register, rights, options, prices } = audit.input;
+  const aud = (value) => `A$${number.format(Math.round(value))}`;
+  const price = (microunits) => `A$${microunits / 1_000_000}`;
+  const section = el("section", null, "ce-market-benchmark");
+  const title = el("h3", "Melbana’s Block 9 rights and cash");
+  title.id = "ce-melbana-block9";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+  if (through < annual.published) {
+    section.append(el("p", "The annual accounts used in this comparison were published September 29, 2026."));
+    return;
+  }
+
+  if (through >= rights.published) {
+    const bar = el("div", null, "ce-moa-slices ce-block9-rights");
+    bar.setAttribute("aria-hidden", "true");
+    for (const [status, share] of [["reported", rights.reported_pct], ["pending", rights.pending_pct]]) {
+      const segment = el("span");
+      segment.dataset.shareStatus = status;
+      segment.style.setProperty("--ce-share", `${share}%`);
+      bar.append(segment);
+    }
+    const meeting = el("p");
+    appendLink(meeting, "November 19 annual meeting, Block 9 update", rights.source);
+    section.append(el("h4", "Cuban approval for the transfer remains open"),
+      el("p", `Melbana reported a ${rights.reported_pct}% interest. It invoked a default remedy for Sonangol’s remaining ${rights.pending_pct}%, with the transfer subject to Cuban approval.`),
+      bar, meeting);
+  }
+
+  const accounts = el("p");
+  appendLink(accounts, "Melbana annual report, Notes 16, 27 and 28", annual.source + "#page=67");
+  section.append(el("h4", "Payments from Sonangol"),
+    el("p", `At June 30 Melbana reported ${aud(annual.gross_cash_calls)} due gross, a loss allowance of ${aud(annual.loss_allowance)} and ${aud(annual.net_cash_calls)} net. It reported a later cash receipt of ${aud(annual.later_partner_receipts)} toward the joint-operation balance.`),
+    accounts);
+  if (through >= quarter.published) {
+    const filing = el("p");
+    appendLink(filing, "October 26 activities and cash-flow report", quarter.source);
+    section.append(el("p", `The September cash statement splits that receipt into ${aud(quarter.interest_aud_thousands * 1000)} of interest and ${aud(quarter.contributions_aud_thousands * 1000)} toward cash calls, with both figures rounded to the nearest thousand. It reports ${aud(quarter.net_cash_calls_aud_thousands * 1000)} in net cash calls still outstanding.`), filing);
+  }
+
+  const holderControl = el("div", null, "ce-form4-controls");
+  const label = el("label", "September share register");
+  const select = el("select");
+  select.append(...audit.positions.map(({ position }) => new Option(position.name, position.name)));
+  label.append(select);
+  holderControl.append(label);
+  const selection = el("div");
+  selection.setAttribute("aria-live", "polite");
+  function showPosition() {
+    const { position, marked_close_change_microunits } = audit.positions.find(({ position }) => position.name === select.value);
+    const filing = el("p");
+    appendLink(filing, "September share register and substantial-holder table", register.source);
+    selection.replaceChildren(el("p", `The register listed ${number.format(position.shares)} ordinary shares on ${formatDay(register.date)}, or ${(position.pct_bps / 100).toFixed(2)}% of shares on issue.`), filing);
+    if (through >= prices.known_by) {
+      selection.append(el("p", `At an unchanged share count, the move from ${price(prices.baseline_microunits)} to ${price(prices.close_microunits)} would add about ${aud(marked_close_change_microunits / 1_000_000)} in quoted value. The register gives no December holdings or sale record.`));
+    }
+  }
+  select.addEventListener("change", showPosition);
+  showPosition();
+  section.append(el("h4", "Substantial holdings and reopening marks"), holderControl, selection);
+  if (through >= options.balance_date) {
+    const terms = el("p");
+    appendLink(terms, "MAYOA option terms", options.terms_source);
+    terms.append(document.createTextNode(" · "));
+    appendLink(terms, "November securities balances", options.balance_source);
+    section.append(el("p", `The November filing lists ${number.format(options.outstanding)} MAYOA options. The strike is ${price(options.strike_microunits)} and the expiry date is January 12, 2027.`), terms);
+    if (through >= prices.known_by) {
+      section.append(el("p", `The ${price(prices.high_microunits)} reopening high stayed below the MAYOA strike. The options had zero intrinsic value at that ordinary-share price.`));
+    }
+  }
+}
+
 function renderAtlasExposure(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const title = el("h3", "Atlas funds and Cuban Electric");
@@ -1055,10 +1129,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1067,6 +1141,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
+    if (melbana.status === "fulfilled") renderMelbanaAudit(melbana.value, through, container);
+    else container.append(el("p", "The Melbana comparison could not load. The audit download is available below."));
     if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);
     else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
     if (atlas.status === "fulfilled") renderAtlasExposure(atlas.value, through, container);
