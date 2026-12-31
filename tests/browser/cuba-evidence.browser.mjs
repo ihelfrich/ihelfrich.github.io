@@ -1460,3 +1460,30 @@ test("The Moa comparison aligns both contracts, shows distinct outcomes and resp
     await context.close();
   }
 });
+
+test("Executed fees remain visible alongside the fee-free market setting", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-market-fees");
+  try {
+    const region = page.getByRole("region", { name: "What traders paid on the Cuba strike market" });
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
+    assert.match(await region.innerText(), /310\.46723 pUSD.*68 of the 747/);
+    assert.match(await region.innerText(), /10 of 105 settlements charged fees/);
+    const picker = region.getByLabel("Settlement window");
+    await picker.selectOption({ label: "Impact to public announcement" });
+    assert.match(await region.innerText(), /1 of 13 settlements charged fees, totaling 0\.03484 pUSD/);
+    await picker.selectOption({ label: "Announcement to settlement" });
+    assert.match(await region.innerText(), /MetaMask.*250\.741518 pUSD/s);
+    await region.getByText("Market fee settings and other settlement samples", { exact: true }).tap();
+    assert.match(await region.innerText(), /US strike on Cuba by December 31\?.*Market fee curve off/s);
+    assert.match(await region.innerText(), /Bitcoin Up or Down on December 28\?.*Market fee curve on/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-market-fees");
+    assert.match(await region.innerText(), /was compiled on Dec 31/);
+    assert.equal(await picker.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

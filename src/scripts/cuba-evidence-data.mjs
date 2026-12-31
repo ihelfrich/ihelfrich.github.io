@@ -3645,6 +3645,86 @@ function renderAdviserRegister(audit, through, container) {
   section.append(foot);
 }
 
+function renderFeeReceipts(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "What traders paid on the Cuba strike market");
+  heading.id = "ce-market-fees";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.as_of) {
+    section.append(el("p", `The Polygon settlement comparison was compiled on ${formatDay(audit.as_of)}.`, "ce-note"));
+    return;
+  }
+
+  const routes = audit.markets.find(({ id }) => id === "strike");
+  const intervals = [
+    ["pre-impact", "Before reported impact"],
+    ["impact-to-announcement", "Impact to public announcement"],
+    ["post-announcement", "Announcement to settlement"],
+  ].map(([stage, label]) => [label, routes.windows.find((row) => row.stage === stage)]);
+  const display = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+  const amount = (micros) => `${display.format(micros / 1_000_000)} pUSD`;
+  const total = intervals.reduce((sum, [, row]) => sum + row.charge, 0);
+  const receipts = intervals.reduce((sum, [, row]) => sum + row.count, 0);
+  const charged = intervals.reduce((sum, [, row]) => sum + row.charged_transactions, 0);
+  section.append(
+    el("p", `Exchange receipts record ${amount(total)} in gross fees across ${charged} of the ${receipts} settlements reviewed. Every charged fill carried an app-routing code. Polymarket’s December 31 market settings showed no market fee schedule.`),
+    el("p", "Two charged fills carried the code Polymarket identifies as MetaMask. They cost 8.00 pUSD before the reported impact and 250.741518 pUSD after the public announcement. MetaMask says it shares its 4% transaction fee with Polymarket. The split and any investor distribution remain unknown.")
+  );
+  const switches = el("div", null, "ce-form4-controls");
+  const label = el("label", "Settlement window");
+  const choice = el("select");
+  intervals.forEach(([name], index) => choice.add(new Option(name, String(index))));
+  label.append(choice);
+  switches.append(label);
+  const readout = el("div");
+  readout.setAttribute("aria-live", "polite");
+  section.append(switches, readout);
+  function drawWindow() {
+    const [, row] = intervals[Number(choice.value)];
+    readout.replaceChildren(
+      el("p", `${row.charged_transactions} of ${row.count} settlements charged fees, totaling ${amount(row.charge)}.`),
+    );
+    if (!row.apps.length) return;
+    const list = el("ul", null, "ce-platform-stages");
+    for (const app of row.apps) {
+      const entry = el("li");
+      entry.append(el("strong", app.app), el("p", `${amount(app.charge)} across ${app.events} ${app.events === 1 ? "charged fill" : "charged fills"}.`));
+      list.append(entry);
+    }
+    readout.append(list);
+  }
+  choice.addEventListener("change", drawWindow);
+  drawWindow();
+
+  const schedule = el("details");
+  schedule.append(el("summary", "Market fee settings and other settlement samples"));
+  const comparison = el("ul", null, "ce-platform-stages");
+  for (const row of audit.markets) {
+    const entry = el("li");
+    entry.append(el("strong", row.title), el("p", row.enabled
+      ? `Market fee curve on. Base parameter ${row.base_ppm / 10_000}%.`
+      : "Market fee curve off at capture."));
+    if (row.id !== "strike" && row.windows.length) {
+      const [window] = row.windows;
+      entry.append(el("p", `${window.count} settlement receipts · ${amount(window.charge)} in gross fees.`));
+    }
+    sourceLinks(entry, [["Market metadata", row.gamma], ["Order book settings", row.book]]);
+    comparison.append(entry);
+  }
+  schedule.append(comparison);
+  section.append(schedule,
+    el("p", `A separate check reconciled ${audit.account_pusd_activity_rows} buys, sales and redemptions across four accounts to a combined net inflow of ${amount(audit.account_net_micropusd)}.`, "ce-note"));
+  sourceLinks(section, [
+    ["Polymarket’s app-routing fees", "https://docs.polymarket.com/programs/builders/fees"],
+    ["MetaMask’s fee terms", "https://support.metamask.com/trade/predict/how-to-trade-predictions/"],
+    ["12:02 a.m. Eastern settlement", "https://polygonscan.com/tx/0x81ea70c1c2c6e3b7f20166a6345f98625d19c545bc081517d81e5029cd830497"],
+    ["2:10 a.m. Eastern settlement", "https://polygonscan.com/tx/0x44bfbb73bc5efa2bf6fc5c05bc0696cd6d9f68e8f7507f174753ba54bd053d8b"],
+    ["Download the receipt audit", "/data/cuba-evidence/polymarket-fee-audit.json"],
+  ]);
+}
+
 function renderPlatformCapital(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-platform-capital");
   const heading = el("h3", "Who financed Polymarket and who held ICE stock?");
@@ -3806,12 +3886,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3838,6 +3918,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
+    if (feeReceipts.status === "fulfilled") renderFeeReceipts(feeReceipts.value, through, container);
     if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
     if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);
     if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
