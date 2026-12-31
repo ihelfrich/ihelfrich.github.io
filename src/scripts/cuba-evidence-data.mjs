@@ -43,6 +43,12 @@ function appendLink(parent, text, href) {
   parent.append(link);
 }
 
+function sourceLinks(parent, sources) {
+  const links = el("div", null, "ce-audit-sources");
+  for (const [label, url] of sources) appendLink(links, label, url);
+  parent.append(links);
+}
+
 function gridChart(rows, width, detail) {
   const height = 238;
   const left = 46;
@@ -2954,12 +2960,6 @@ function renderHerzHoldings(audit, through, ledger, container) {
     parent.append(list);
   }
 
-  function sourceLinks(parent, sources) {
-    const links = el("div", null, "ce-audit-sources");
-    for (const [label, url] of sources) appendLink(links, label, url);
-    parent.append(links);
-  }
-
   function mapLink(label, criteria) {
     const link = el("a", label);
     const query = new URLSearchParams({ case: "cuba", ...criteria });
@@ -3143,6 +3143,70 @@ function renderHerzHoldings(audit, through, ledger, container) {
   }
 }
 
+function renderGillonRecords([entities, audit], through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "Gillon entities and the rival bidder’s cobalt orders");
+  heading.id = "ce-gillon-ownership";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (audit.retrieved_on > through) {
+    section.append(el("p", `The reviewed Texas and federal snapshots were captured on ${audit.retrieved_on}.`, "ce-note"));
+    return;
+  }
+
+  const caption = el("label", "Texas entity");
+  const picker = el("select");
+  for (const entity of entities) picker.add(new Option(entity.legal_name, entity.id));
+  caption.append(picker);
+  const registration = el("div");
+  registration.setAttribute("aria-live", "polite");
+  function showEntity() {
+    const entity = entities.find(({ id }) => id === picker.value);
+    const roles = entity.roles.map(({ title, name }) => `${title} ${name}`).join(", ");
+    registration.replaceChildren(
+      el("p", `SOS file ${entity.sos_file_number} · Effective ${entity.effective_sos_registration} · ${entity.state_status}`),
+      el("p", `Registered agent ${entity.registered_agent}`),
+      el("p", roles ? `Public Information Report for ${entity.public_information_report}. ${roles}.` : entity.public_information_report),
+    );
+    if (entity.id !== "gillon-capital") {
+      registration.append(el("p", entity.same_mailing_office_as_gillon_capital
+        ? "The Texas record shows the same mailing office as the bidder."
+        : "The Texas record shows a different mailing office from the bidder.", "ce-note"));
+    }
+    sourceLinks(registration, [["Texas account status", entity.source_url]]);
+  }
+  picker.addEventListener("change", showEntity);
+  showEntity();
+  section.append(caption, registration);
+  section.append(el("p", "The register identifies business entities and their reported roles. The acquisition fund, its investors and their rights to proceeds remain unresolved.", "ce-note"));
+  const ownershipPath = el("a", "Follow the mailing-office link in 3D");
+  ownershipPath.href = "?case=cuba&entity=gillon-capital&item=texas-gillon-holdings";
+  section.append(ownershipPath);
+
+  const { vehicle, summed_child_obligations_cents } = audit.vehicles[0];
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const usd = (cents) => "US" + dollars.format(cents / 100);
+  section.append(el("h4", "Defense Logistics Agency cobalt procurement"),
+    el("p", `The parent vehicle has a ${usd(vehicle.ceiling_cents)} ceiling. The two orders carried ${usd(summed_child_obligations_cents)} in cumulative obligations as of December 31.`));
+  const orders = el("div", null, "ce-rate");
+  for (const order of vehicle.orders) {
+    const orderLabel = el("p");
+    appendLink(orderLabel, order.piid, `https://www.usaspending.gov/award/${order.award_id}`);
+    orderLabel.append(document.createTextNode(` · ${usd(order.obligation_cents)}`));
+    const share = el("meter");
+    share.max = summed_child_obligations_cents;
+    share.value = order.obligation_cents;
+    share.setAttribute("aria-label", `Share of total obligations for ${order.piid}`);
+    orders.append(orderLabel, share);
+  }
+  section.append(orders, el("p", "USAspending reported zero in the direct-order outlay field for this snapshot. The orders leave the cobalt’s origin and any connection to financing the Sherritt bid open.", "ce-note"));
+  sourceLinks(section, [["Parent award", `https://www.usaspending.gov/award/${vehicle.id}`], ["Direct-order aggregate", vehicle.child_amounts_source]]);
+  const path = el("a", "Trace the cobalt orders and consortium in 3D");
+  path.href = "?case=cuba&entity=defense-logistics-agency&item=path&to=kyma-glencore-consortium&direction=forward";
+  section.append(path);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
@@ -3163,14 +3227,16 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
+      Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
+    if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
     if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);
     else container.append(el("p", "The claims comparison could not load. The workbook and audit are available in the downloads."));
     if (donorReceipts.status === "fulfilled") renderDonorReceipts(donorReceipts.value, through, container);

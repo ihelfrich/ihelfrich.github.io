@@ -1279,3 +1279,35 @@ test("Herzfeld reconciles advisory transactions and holds post-filing facts behi
     await context.close();
   }
 });
+
+
+test("Gillon’s legal entities and the federal cobalt orders respect the snapshot date", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 750 }, hasTouch: true, isMobile: true,
+  });
+  try {
+    const panel = page.getByRole("region", { name: "Gillon entities and the rival bidder’s cobalt orders" });
+    await page.goto(base + path + "?case=cuba&view=data#ce-gillon-ownership");
+    const picker = panel.getByRole("combobox", { name: "Texas entity" });
+    await picker.waitFor();
+    assert.match(await panel.innerText(), /0805968168/);
+    await picker.selectOption("gillon-holdings");
+    assert.match(await panel.innerText(), /6000103178/);
+    assert.match(await panel.innerText(), /same mailing office as the bidder/);
+    await picker.selectOption("gillon-asset-management");
+    assert.match(await panel.innerText(), /Jeffrey G Peterson/);
+    assert.match(await panel.innerText(), /US\$451,063,188.48/);
+    assert.match(await panel.innerText(), /US\$240,325,289.50/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the cobalt orders and consortium in 3D" }).tap();
+    await page.locator("[data-ce-focus-context]", { hasText: "2 links in the path" }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("direction"), "forward");
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-gillon-ownership");
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /captured on 2026-12-31/);
+    assert.equal(await panel.getByRole("combobox").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
