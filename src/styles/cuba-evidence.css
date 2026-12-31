@@ -756,7 +756,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
 :is(#ce-mariel-freight, #ce-ceiba-capital, #ce-carrier-political,
-    #ce-chevron-timing, #ce-house-trades, #ce-spacex-strike) { scroll-margin-block-start: 1.4rem; }
+    #ce-chevron-timing, #ce-house-trades, #ce-executive-trades, #ce-spacex-strike) { scroll-margin-block-start: 1.4rem; }
 :is(#ce-dominari-capital, #ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;

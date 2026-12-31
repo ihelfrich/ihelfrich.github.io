@@ -2518,12 +2518,125 @@ function renderSpacexMarket(result, through, container) {
   section.append(quotes);
 }
 
+function renderExecutiveTrades(audit, market, through, caseId, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Executive trade disclosures");
+  heading.id = "ce-executive-trades";
+  section.setAttribute("aria-labelledby", heading.id);
+  const reports = audit.reports.filter(({ published }) => published <= through);
+  const byId = new Map(reports.map((report) => [report.id, report]));
+  const scope = el("p", `${reports.length} public OGE transaction reports from searches for ${audit.filers.length} officials through ${filingDate(through)}. `);
+  appendLink(scope, "Office of Government Ethics collection", audit.index);
+  section.append(heading, scope);
+
+  const controls = el("div", null, "ce-form4-controls");
+  const issuerLabel = el("label", "Issuer");
+  const issuer = el("select");
+  issuer.append(...audit.assets.map(({ id, name }) => new Option(name, id)));
+  issuer.value = caseId === "cuba" ? "spacex" : "cvx";
+  issuerLabel.append(issuer);
+  const filerLabel = el("label", "Filer");
+  const filer = el("select");
+  const names = new Map(reports.map((report) => [report.filer, report.name]));
+  filer.append(new Option("All filers", ""), ...[...names].sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([id, name]) => new Option(name, id)));
+  filerLabel.append(filer);
+  controls.append(issuerLabel, filerLabel);
+
+  const details = el("div");
+  section.append(controls, details);
+  container.append(section);
+  const instrument = { equity: "Shares", bond: "Bond", unspecified: "Security" };
+  const assetNames = new Map(audit.assets.map(({ id, name }) => [id, name]));
+  function draw() {
+    const matching = reports.filter((report) => (!filer.value || filer.value === report.filer)
+      && report.hits.some(({ asset }) => asset === issuer.value));
+    const matches = new Set(matching.map(({ id }) => id));
+    const trades = audit.trades.filter((trade) => matches.has(trade.report) && trade.asset === issuer.value);
+    const events = audit.events.filter((event) => event.case_id === caseId && event.published <= through);
+    const status = el("p", `${matching.length} matching ${matching.length === 1 ? "report" : "reports"}. ${trades.length} reviewed transaction ${trades.length === 1 ? "row" : "rows"}.`, "ce-note");
+    status.setAttribute("role", "status");
+    details.replaceChildren(status);
+    if (trades.length) {
+      const note = el("p", "The filing reports a transaction band. Order time, current position and gain are separate questions.");
+      details.append(note);
+    }
+    const rows = trades.map((trade) => {
+      const report = byId.get(trade.report);
+      return { date: trade.traded, title: `${report.name} · ${instrument[trade.security]} ${trade.action}`,
+        source: `${report.source}#page=${trade.page}`,
+        detail: `${disclosureMoney.format(trade.minimum)}–${disclosureMoney.format(trade.maximum)}. OGE posted ${filingDate(report.published)}. Row ${trade.row}.` };
+    });
+    const relevant = caseId === "cuba" ? issuer.value === "spacex" : issuer.value === "cvx";
+    if (relevant) rows.push(...events);
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    if (rows.length) {
+      const timeline = el("ol", null, "ce-venue-clock");
+      for (const row of rows) {
+        const item = el("li");
+        const date = el("time", filingDate(row.date));
+        date.dateTime = row.date;
+        const linked = el("div");
+        appendLink(linked, row.title, row.source);
+        item.append(date, linked);
+        if (row.detail) item.append(el("small", row.detail));
+        timeline.append(item);
+      }
+      details.append(timeline);
+    }
+    if (matching.length) {
+      const pages = el("details", null, "ce-method");
+      pages.append(el("summary", `Open matching pages for ${assetNames.get(issuer.value)}`));
+      const list = el("ul", null, "ce-securities-list");
+      for (const report of matching) {
+        const entry = el("li", `${report.name} · ${filingDate(report.published)}. `);
+        for (const page of report.hits.find(({ asset }) => asset === issuer.value).pages) {
+          appendLink(entry, `PDF page ${page}`, `${report.source}#page=${page}`);
+          entry.append(" ");
+        }
+        list.append(entry);
+      }
+      pages.append(list);
+      details.append(pages);
+    }
+    if (relevant && trades.length) {
+      const graph = el("p");
+      const link = el("a", "Open Donald Trump’s connections in 3D");
+      const query = new URLSearchParams({ case: caseId, entity: "donald-trump", through });
+      if (caseId === "cuba" && through >= "2026-10-08") query.set("item", "oge-trump-spacex-note");
+      if (caseId === "venezuela" && through >= "2026-11-19") query.set("item", "oge-trump-chevron-stock");
+      link.href = "?" + query;
+      graph.append(link);
+      details.append(graph);
+    }
+    if (caseId === "cuba" && relevant && market && through >= market.listings[0].reopening.date) {
+      const [spacex, qqq] = market.listings;
+      const comparison = el("p", `SpaceX closed ${signedChange(spacex.close_change_pct)} on the NASA award date while QQQ moved ${signedChange(qqq.close_change_pct)}. Volume reached ${number.format(spacex.reopening.volume_shares)} shares. None of the preceding ${spacex.prior_quoted_sessions} sessions in this comparison reached that volume.`);
+      const sources = el("p");
+      appendLink(sources, "SpaceX price history", spacex.source);
+      sources.append(" · ");
+      appendLink(sources, "Nasdaq-100 rebalance schedule", "https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf");
+      details.append(el("h4", "SpaceX volume on the NASA award date"), comparison,
+        el("p", "Options expired on September 18. The Nasdaq-100 rebalance took effect on the next trading day."), sources);
+      if (through >= market.through) {
+        details.append(el("p", `On the next session, SpaceX closed at $${(spacex.following.close_microunits / 1e6).toFixed(2)}, ${signedChange(spacex.next_change_pct)} from the September 17 close.`));
+      }
+    }
+  }
+  issuer.addEventListener("change", draw);
+  filer.addEventListener("change", draw);
+  draw();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
-    const [chevron, house] = await Promise.all([load("chevron-timing.json"), load("house-ptr-audit.json")]);
+    const [chevron, house, executive] = await Promise.all([
+      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"),
+    ]);
     if (!container.isConnected) return;
     container.replaceChildren();
     renderChevronTiming(chevron, through, container);
+    renderExecutiveTrades(executive, null, through, caseId, container);
     renderHouseTrades(house, through, container, "cvx");
     return;
   }
@@ -2579,9 +2692,13 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
     else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
-    const [house, spacex] = await Promise.allSettled([load("house-ptr-audit.json"), load("spcx-strike-market.json")]);
+    const [house, spacex, executive, nasaMarket] = await Promise.allSettled([
+      load("house-ptr-audit.json"), load("spcx-strike-market.json"),
+      load("oge-ptr-audit.json"), load("spacex-award-market.json"),
+    ]);
     if (!container.isConnected) return;
     if (house.status === "fulfilled") renderHouseTrades(house.value, through, container, "spacex");
+    if (executive.status === "fulfilled") renderExecutiveTrades(executive.value, nasaMarket.value, through, caseId, container);
     if (spacex.status === "fulfilled") renderSpacexMarket(spacex.value, through, container);
   } else renderTariffs(result, through, ledger, container);
 }

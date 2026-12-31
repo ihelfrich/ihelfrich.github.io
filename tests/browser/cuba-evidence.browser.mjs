@@ -428,6 +428,30 @@ test("House filings distinguish SpaceX page matches from reviewed transactions",
   }
 });
 
+test("Executive trade disclosures separate equities, debt and public availability", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-executive-trades");
+  try {
+    const panel = page.getByRole("region", { name: "Executive trade disclosures" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    await panel.getByText("4 matching reports. 7 reviewed transaction rows.", { exact: true }).waitFor();
+    assert.match(await panel.innerText(), /\$1,000,001–\$5,000,000/);
+    assert.match(await panel.innerText(), /335,670,484 shares/);
+    await panel.getByRole("combobox", { name: "Issuer" }).selectOption("cvx");
+    await panel.getByRole("combobox", { name: "Filer" }).selectOption("mullin");
+    await panel.getByRole("link", { name: "Mullin, Markwayne · Shares sale" }).waitFor();
+    assert.match(await panel.innerText(), /\$100,001–\$250,000/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-09-18#ce-executive-trades");
+    await panel.getByText("1 matching report. 1 reviewed transaction row.", { exact: true }).waitFor();
+    assert.doesNotMatch(await panel.innerText(), /\$1,000,001–\$5,000,000|9\.2 million/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Chevron timeline filters transaction disclosures by filing date", async () => {
   const { context, page, errors } = await open({}, "?case=venezuela&view=data#ce-chevron-timing");
   try {
