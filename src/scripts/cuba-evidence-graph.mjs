@@ -77,7 +77,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("offset", (_, index) => ["0%", "58%", "100%"][index])
       .style("stop-color", (color) => color);
   }
-  for (const status of [...Object.keys(stateNames), "selected"]) {
+  for (const status of Object.keys(stateNames)) {
     defs.append("marker").attr("id", `ce-arrow-${status}`)
       .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
       .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
@@ -88,6 +88,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
   const edgeLayer = field.append("g").attr("aria-hidden", "true");
   const nodeLayer = field.append("g");
+  let highlightedStatus = "";
   let edgeMarks = edgeLayer.selectAll(".ce-edge-group");
   let nodeMarks = nodeLayer.selectAll(".ce-node");
 
@@ -395,12 +396,18 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         if (id === selectedEdge || pathIds.has(id)) return false;
         return onPath.size > 0 || Boolean(focusLink) || (from !== selectedEntity && to !== selectedEntity);
       });
-    edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ id, state }) =>
-      `url(#ce-arrow-${id === selectedEdge || pathIds.has(id) ? "selected" : state})`);
+    edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ state }) => `url(#ce-arrow-${state})`);
+    highlightStatus(highlightedStatus);
     edgeMarks.order().filter(({ id }) => id === selectedEdge || pathIds.has(id)).raise();
     nodeMarks.order().filter(({ id }) => id === otherEndpoint).raise();
     nodeMarks.filter(({ id }) => id === selectedEntity).raise();
     draw();
+  }
+
+  function highlightStatus(status) {
+    highlightedStatus = status;
+    edgeMarks.classed("is-category-match", (link) => status === link.state)
+      .classed("is-category-context", (link) => Boolean(status) && status !== link.state);
   }
 
   function setMotion(value) {
@@ -412,7 +419,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   reduced.addEventListener("change", ({ matches }) => setMotion(matches));
   return {
-    update, zoom, resize, setMotion,
+    update, zoom, resize, setMotion, highlightStatus,
     setSpotlight(active) {
       root.classed("ce-spotlight", active);
       draw();

@@ -39,6 +39,7 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(layout.center > 0.32 && layout.center < 0.68, "the selected entity should start near the center");
     assert.equal(new Set(layout.types.map(([color]) => color)).size, 3);
     assert.deepEqual(layout.types.map(([, dash]) => dash), ["solid", "dotted", "dashed"]);
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /Sherritt-2026-MIC-Final\.pdf$/);
     assert.match(await inspector.innerText(), /Board nominee right/);
     assert.match(await inspector.innerText(), /Conditional/);
     assert.ok(await inspector.getByRole("link").count());
@@ -134,6 +135,19 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     assert.ok(await other.evaluate((line) => Number(getComputedStyle(line).opacity)) > originalDim);
     assert.equal(await selected.evaluate((line) => getComputedStyle(line).strokeDasharray), original);
     assert.equal(await graph.locator(".ce-edge-group").count(), initialLinks);
+    const documented = page.getByRole("button", { name: "Documented", exact: true });
+    await documented.tap();
+    assert.equal(await documented.getAttribute("aria-pressed"), "true");
+    const matches = graph.locator(".ce-edge-group.is-category-match .ce-edge-visible");
+    assert.ok(await matches.count() > 0);
+    assert.equal(await matches.first().getAttribute("data-state"), "documented");
+    assert.equal(await matches.first().evaluate((line) => getComputedStyle(line).opacity), "1");
+    const contextLine = graph.locator(".is-category-context:not(.is-selected) .ce-edge-visible").first();
+    assert.equal(await contextLine.evaluate((line) => getComputedStyle(line).opacity), "0.17");
+    assert.equal(await selected.evaluate((line) => getComputedStyle(line).opacity), "1");
+    await documented.tap();
+    assert.equal(await documented.getAttribute("aria-pressed"), "false");
+    assert.equal(await matches.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

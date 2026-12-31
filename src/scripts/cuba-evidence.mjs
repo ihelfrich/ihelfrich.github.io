@@ -110,6 +110,8 @@ function initialize(root, raw) {
   const expand = map.querySelector("[data-ce-expand]");
   const currentFocus = root.querySelector("[data-ce-focus]");
   const currentContext = root.querySelector("[data-ce-focus-context]");
+  const selectionSource = root.querySelector("[data-ce-focus-source]");
+  const statusButtons = [...map.querySelectorAll("[data-ce-status]")];
   const inspectorLink = root.querySelector("[data-ce-inspect]");
   const detail = root.querySelector("[data-ce-detail]");
   const detailTitle = root.querySelector("#ce-detail-title");
@@ -135,6 +137,7 @@ function initialize(root, raw) {
   let scoped;
   let paused;
   let graph;
+  let highlightedStatus = "";
   let route = [];
   let inspectAfterClose = false;
   let documents = null;
@@ -247,6 +250,13 @@ function initialize(root, raw) {
     currentFocus.textContent = text;
     currentContext.textContent = context;
     currentContext.dataset.status = status;
+    const selectedRecord = status ? ledger.evidenceById.get(edge.evidence) : record;
+    const citation = scoped.available.has(selectedRecord?.id) ? selectedRecord.citation : null;
+    selectionSource.hidden = !citation?.url;
+    if (!selectionSource.hidden) {
+      selectionSource.href = citation.url;
+      selectionSource.textContent = citation.title;
+    }
     inspectorLink.disabled = !state.focus && !record && !claim;
     for (const shortcut of root.querySelectorAll("[data-ce-preset]")) {
       const preset = presets[shortcut.dataset.cePreset];
@@ -771,6 +781,12 @@ function initialize(root, raw) {
       renderRegister();
     } else if (trigger === motion) {
       graph.setMotion(!paused);
+    } else if (trigger.dataset.ceStatus) {
+      highlightedStatus = highlightedStatus === trigger.dataset.ceStatus ? "" : trigger.dataset.ceStatus;
+      for (const button of statusButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.ceStatus === highlightedStatus));
+      }
+      graph.highlightStatus(highlightedStatus);
     } else if (trigger.matches("[data-ce-lens]")) {
       const active = trigger.getAttribute("aria-pressed") !== "true";
       trigger.setAttribute("aria-pressed", String(active));

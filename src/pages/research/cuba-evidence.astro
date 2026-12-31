@@ -37,15 +37,16 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
               <p data-ce-focus></p>
               <p data-ce-focus-context></p>
+              <a data-ce-focus-source hidden></a>
             </div>
             <button type="button" data-ce-inspect>Read selection</button>
           </div>
           <div class="ce-map-key">
-            <div class="ce-legend" aria-label="Relationship status">
-              <span data-ce-status="documented">Documented</span>
-              <span data-ce-status="reported">Reported</span>
-              <span data-ce-status="conditional">Conditional</span>
-              <span data-ce-status="historical">Historical</span>
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
             </div>
             <div class="ce-map-actions" aria-label="Graph controls">
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
@@ -144,9 +145,9 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <p>The ledger links observations to dated sources, relationships and the records a claim would still require. For a historical view, “Known by” requires both the event and the source publication to fall on or before the selected date.</p>
         <details class="ce-method">
           <summary>How to read the map</summary>
-          <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The near halves of the rings are solid, and the far halves are dotted. Node size changes with distance from the camera. Arrows follow the direction recorded in the source.</p>
-          <p>Gold marks your selection. The stroke pattern still tells you what kind of link it is. Solid mint lines are documented, dotted lavender lines are reported, dashed coral lines are conditional, and dash-dot blue lines are historical. The paper-colored sections are where you can read and verify the records.</p>
-          <p>When several relationships cross, dimming the surrounding lines and showing fewer labels helps isolate the one you selected. Turn off “Dim other links” to see more context. The design draws on <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney’s work on visual attention</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments on color and mark size</a>, and <a href="https://neuroaesthetics.med.upenn.edu/assets/user-content/documents/publications/chatterjee-vartanian-2014-01.pdf">Chatterjee and Vartanian’s review of how perception, action, and interpretation shape aesthetic experience</a>.</p>
+          <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. Solid arcs are nearer to you and dotted arcs are farther away. As you drag, the rings turn with the network and nodes change size with distance from the camera. Arrows follow the direction recorded in the source.</p>
+          <p>Gold marks your selection while each link keeps the color and line pattern of its evidence status. Solid mint means documented, dotted lilac means reported, dashed coral means conditional, and dash-dot blue means historical. Tap a status to bring those links forward, then tap it again to clear the highlight.</p>
+          <p>The graph limits competing labels around a selection, drawing on <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney’s experiments on visual attention</a>. Line patterns reinforce color because small marks can be hard to tell apart, as <a href="https://pubmed.ncbi.nlm.nih.gov/28866544/">Szafir’s experiments</a> show. Keeping the source next to the graph connects what you see and do to what the link means, an idea informed by <a href="https://neuroaesthetics.med.upenn.edu/assets/user-content/documents/publications/chatterjee-vartanian-2014-01.pdf">Chatterjee and Vartanian’s review of neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>
