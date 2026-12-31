@@ -106,6 +106,7 @@ const displayNames = {
   "gillon-management": "Gillon Management LLC",
   "glencore-ltd": "Glencore Ltd.",
   "polymarket-us": "Polymarket US",
+  "miguel-diaz-canel": "Miguel Díaz-Canel",
   "adventure-one-qss": "Adventure One QSS",
   "moa-restart-license-contract": "Moa restart-license contract",
   "intercontinental-exchange": "Intercontinental Exchange",

@@ -1508,6 +1508,9 @@ test("Díaz-Canel’s U.S. tape keeps the event clock and same-clock comparison 
     assert.equal(await section.getByRole("img").count(), 0);
     await section.getByText("Polymarket International and Kalshi").click();
     assert.match(await section.innerText(), /latest closed Dec 1/);
+    await section.getByRole("link", { name: "See the U.S. contract in the network" }).click();
+    await page.locator(".ce-edge-group.is-selected").waitFor();
+    assert.equal(await page.locator("[data-ce-focus]").innerText(), "Polymarket US → Miguel Díaz-Canel");
     await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-cuba-office");
     await section.waitFor();
     assert.match(await section.innerText(), /completed on December 31/);
