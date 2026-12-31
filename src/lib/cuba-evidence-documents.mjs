@@ -46,6 +46,18 @@ export function searchDocuments(documents, eligible, through, terms) {
     left.document.title.localeCompare(right.document.title));
 }
 
+export function searchSourceCatalog(sources, observationCounts, { caseId, kind, through }, terms) {
+  const wanted = terms.map(padded);
+  return sources.filter((source) => {
+    if (source.published > through || (kind !== "all" && source.kind !== kind) ||
+        (caseId !== "all" && !observationCounts.has(source.id))) return false;
+    if (!wanted.length) return true;
+    const searchable = padded(searchText([source.title, source.publisher, source.url, source.id].join(" ")));
+    return wanted.every((term) => searchable.includes(term));
+  })
+    .sort((left, right) => right.published.localeCompare(left.published) || left.title.localeCompare(right.title));
+}
+
 export function documentHighlights(text, terms) {
   if (!terms.length) return [];
   const lexemes = tokens(text);

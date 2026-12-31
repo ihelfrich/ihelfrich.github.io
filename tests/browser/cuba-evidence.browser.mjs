@@ -240,6 +240,38 @@ test("The certified claims register opens directly to a match without loading ev
   }
 });
 
+test("The source catalog distinguishes linked citations from dated document text", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=all&view=sources");
+  try {
+    const register = page.locator("[data-ce-list]");
+    const query = page.getByRole("searchbox", { name: "Search source citations" });
+    await query.fill("michael schwab merger footnotes");
+    const row = register.locator("li").filter({ hasText: "Michael Schwab's Form 4 tables and merger footnotes" });
+    await row.getByText("Publisher link", { exact: true }).waitFor();
+    assert.match(await row.getByRole("link").getAttribute("href"), /sec\.gov.*040467/);
+    assert.equal(await row.getByRole("button", { name: "Read indexed text" }).count(), 0);
+    await row.getByRole("button", { name: "1 linked observation" }).tap();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "cuba-djt-schwab-form4");
+    assert.match(await register.innerText(), /11,276,143/);
+    await page.getByRole("button", { name: "Sources", exact: true }).tap();
+    await query.fill('"cuba general license 1"');
+    await page.getByLabel("Known by date").fill("2026-05-06");
+    await register.getByText("No sources match these filters.").waitFor();
+    await page.getByLabel("Known by date").fill("2026-05-07");
+    const license = register.locator("li").filter({ hasText: "Cuba General License 1, May 7, 2026" });
+    await license.getByRole("button", { name: "Read indexed text" }).tap();
+    assert.match(await register.locator(".ce-document-reader").innerText(), /31 CFR Chapter V/);
+    assert.match(await register.getByRole("link", { name: "Original PDF page 1" }).getAttribute("href"), /cuba_gl1\.pdf#page=1$/);
+    assert.equal(new URL(page.url()).searchParams.get("view"), "documents");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A source link narrows the register to that document and retains the date cutoff", async () => {
   const { context, page, errors } = await open();
   try {
