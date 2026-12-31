@@ -117,7 +117,7 @@
 }
 .ce-field-loading {
   position: absolute;
-  inset: 50% 1rem auto;
+  inset: clamp(10.5rem, 23vw, 19rem) 1rem auto;
   margin: 0;
   translate: 0 -50%;
   color: var(--ce-muted-dark);
@@ -126,9 +126,7 @@
 }
 .ce-no-map { color: var(--ce-muted-dark); }
 [data-ce-map-pending] .ce-map > :not(.ce-scene),
-[data-ce-map-pending] .ce-scene > :not([data-ce-loading]) {
-  visibility: hidden;
-}
+[data-ce-map-pending] .ce-scene > * { opacity: 0; }
 [data-ce-map-pending] .ce-focus-strip { min-block-size: 13rem; }
 .ce-start {
   grid-area: trails;
@@ -169,7 +167,7 @@
 .ce-filters input::placeholder { color: var(--ce-quiet); opacity: 1; }
 .ce-filters button { width: fit-content; font: 0.83rem/1.25 var(--font-sans); }
 
-.ce-map-slot { grid-area: map; min-inline-size: 0; }
+.ce-map-slot { grid-area: map; position: relative; min-inline-size: 0; }
 .ce-map {
   --ink: var(--ce-plot-text);
   --ce-paper: var(--cuba-graph-control);

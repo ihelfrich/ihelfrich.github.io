@@ -22,7 +22,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
       </div>
 
       <div class="ce-map-slot" data-ce-map-slot data-ce-map-pending>
-        <section class="ce-map" aria-labelledby="ce-map-title">
+        <section class="ce-map" aria-labelledby="ce-map-title" inert>
           <div class="ce-map-head">
             <div>
               <h2 id="ce-map-title">Relationships in 3D</h2>
@@ -47,7 +47,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
               <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
             </div>
-            <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
           <div class="ce-focus-strip">
@@ -93,6 +92,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </details>
           </div>
         </section>
+        <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
       </div>
 
       <noscript><p class="ce-no-map">The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-map-slot], [data-ce-documents-link]{display:none!important}</style></noscript>
