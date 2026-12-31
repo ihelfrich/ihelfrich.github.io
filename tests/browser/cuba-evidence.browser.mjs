@@ -147,6 +147,30 @@ test("The fuel explorer matches July corrections and exposes October values and 
   }
 });
 
+test("The paired Polymarket feeds show the overnight reversal and the statement window", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-order-sides");
+  try {
+    const panel = page.getByRole("region", { name: "Who bought Yes before the Cuba strike?" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    const selected = panel.locator(".ce-order-selection");
+    assert.match(await selected.innerText(), /4,801.77.*1,057.32.*5,859.10.*43.*11 additional/s);
+    const windowSelect = panel.getByLabel("Trading window");
+    await windowSelect.selectOption("overnight-26");
+    assert.match(await selected.innerText(), /4,000.02.*7,421.02.*63/s);
+    await windowSelect.selectOption("after-15");
+    assert.match(await selected.innerText(), /251,494.42.*250,503.42/s);
+    assert.match(await panel.getByRole("link", { name: "December 30 Senate letter" }).getAttribute("href"), /20261230polymarketcubabets\.pdf$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
+    await page.locator("#ce-licensing-clock").waitFor();
+    assert.equal(await panel.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The phone map expands and returns to the current evidence selection", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 },

@@ -3866,6 +3866,78 @@ function renderMoaMarketMilestones(audit, through, container) {
   draw();
 }
 
+function renderOrderSides(audit, through, container) {
+  if (through && through < audit.observed_on) return;
+  const panel = el("section", null, "ce-quantitative ce-order-sides");
+  panel.id = "ce-order-sides";
+  panel.setAttribute("aria-labelledby", "ce-order-title");
+  const title = el("h3", "Who bought Yes before the Cuba strike?");
+  title.id = "ce-order-title";
+  panel.append(title, el("p", "Including resting orders brings pre-impact Yes buying to 5,859.10 in quoted collateral across 43 public proxies. The same hours on December 26 recorded 7,421.02 across 63 proxies."));
+  const label = el("label", "Trading window ");
+  const select = el("select");
+  for (const window of audit.windows) {
+    const option = el("option", window.label);
+    option.value = window.id;
+    select.append(option);
+  }
+  select.value = "pre-impact";
+  label.append(select);
+  const selected = el("div", null, "ce-order-selection");
+  selected.setAttribute("aria-live", "polite");
+  const time = el("p", null, "ce-note");
+  const figures = el("dl", null, "ce-audit-figures");
+  const bar = el("div", null, "ce-order-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const takerBar = el("span", null, "ce-order-taker");
+  const restingBar = el("span", null, "ce-order-resting");
+  bar.append(takerBar, restingBar);
+  const detail = el("p", null, "ce-note");
+  selected.append(time, figures, bar, detail);
+  panel.append(label, selected, el("p", "Prices multiplied by shares measure quoted Yes buying. Public proxy keys identify venue accounts. Account control, other positions and realized payouts need separate records.", "ce-note"));
+  sourceLinks(panel, [
+    ["Market and settlement terms", audit.market],
+    ["Taker feed", audit.documents.find(({ taker_only }) => taker_only).first_url],
+    ["Feed including resting orders", audit.documents.find(({ taker_only }) => !taker_only).first_url],
+    ["December 30 Senate letter", "https://www.blumenthal.senate.gov/imo/media/doc/20261230polymarketcubabets.pdf"],
+    ["Download the paired-feed results", resource + "order-sides-audit.json"],
+  ]);
+  container.append(panel);
+
+  const formatTime = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/New_York",
+  });
+  const decimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const amount = (micros) => decimal.format(micros / 1e6);
+  function update() {
+    const window = audit.windows.find(({ id }) => id === select.value);
+    const taker = window.taker.yes_buy_micro_notional;
+    const resting = window.added.yes_buy_micro_notional;
+    const total = window.both.yes_buy_micro_notional;
+    time.textContent = `${formatTime.format(new Date(window.start * 1000))} to ${formatTime.format(new Date(window.end * 1000))} Eastern, ending just before the second time`;
+    figures.replaceChildren(...[
+      ["Taker Yes buying", amount(taker)],
+      ["Additional Yes buying", amount(resting)],
+      ["Combined Yes buying", amount(total)],
+      ["Combined buyers", number.format(window.both.yes_buyers)],
+    ].map(([key, text]) => {
+      const item = el("div");
+      item.append(el("dt", key), el("dd", text));
+      return item;
+    }));
+    bar.hidden = !total;
+    takerBar.style.flexGrow = String(total ? taker / total : 0);
+    restingBar.style.flexGrow = String(total ? resting / total : 0);
+    const extra = window.added_yes_buyers_without_taker_buy;
+    detail.textContent = `All ${number.format(window.taker.rows)} taker rows matched. The combined feed has ${number.format(window.both.yes_buys)} Yes-buy rows and ${number.format(extra)} additional Yes-buying proxies.`;
+    if (window.repeated_yes_buy_rows) {
+      detail.append(` Counting identical visible rows once gives ${amount(total - window.repeated_yes_buy_micro_notional)} in quoted Yes buying.`);
+    }
+  }
+  select.addEventListener("change", update);
+  update();
+}
+
 function renderCubaAnnouncement(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-announcement");
   const heading = el("h3", "What traded as Trump posted about the strike");
@@ -4991,13 +5063,14 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
       load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
+      load("order-sides-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
@@ -5032,6 +5105,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
+    if (orderSides.status === "fulfilled") renderOrderSides(orderSides.value, through, container);
     if (cubaAnnouncement.status === "fulfilled") renderCubaAnnouncement(cubaAnnouncement.value, through, container);
     if (feeReceipts.status === "fulfilled") renderFeeReceipts(feeReceipts.value, through, container);
     if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
