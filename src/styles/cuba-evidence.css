@@ -913,8 +913,13 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   list-style: none;
   border-block-end: 1px solid var(--ce-line);
 }
-.ce-licensing-records li { border-block-start: 1px solid var(--ce-line); }
-.ce-licensing-records details { padding-block: 0.55rem; }
+.ce-register .ce-licensing-records > li {
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ce-line);
+  border-block-end: 0;
+}
+.ce-licensing-records details { border-block-end: 0; padding-block: 0.55rem; }
 .ce-licensing-records summary {
   min-block-size: 2.75rem;
   padding-block: 0.25rem;

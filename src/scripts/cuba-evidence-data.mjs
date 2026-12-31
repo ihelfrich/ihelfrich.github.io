@@ -802,7 +802,7 @@ function renderLicensingClock(audit, through, container) {
       const item = el("li");
       const opened = el("details");
       const summary = el("summary");
-      const stamp = el("time", disclosure.date);
+      const stamp = el("time", `Published ${formatDay(disclosure.date)}, ${disclosure.date.slice(0, 4)}`);
       stamp.dateTime = disclosure.date;
       summary.append(stamp, el("strong", name), el("small", `${trail} · ${stage}`));
       opened.append(summary, el("p", finding));
