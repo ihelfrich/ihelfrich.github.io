@@ -1013,7 +1013,9 @@ function renderClaimRegister(audit, through, container) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const terms = normalize(query.value).split(" ").filter(Boolean);
+    const search = normalize(query.value);
+    const claimId = /^cu ?(?:[0-9]{4,5}[a-z]?|2 [0-9]{3})$/.test(search) ? search.replace(/^cu ?/, "cu ") : null;
+    const terms = search.split(" ").filter(Boolean);
     const type = filter.value;
     submit.disabled = true;
     more.hidden = true;
@@ -1024,12 +1026,13 @@ function renderClaimRegister(audit, through, container) {
         const register = await load("cuba-claims-register.json");
         searchableRows = register.rows.map((row) => ({
           row,
+          claim: normalize(row.claim),
           text: normalize([row.claim, row.claim_as_listed, row.claim.replaceAll("-", ""), row.claimant,
             row.loss, row.detail, row.denial, row.location, row.decision].join(" ")),
         }));
       }
-      matches = searchableRows.filter(({ row, text }) =>
-        terms.every((term) => text.includes(term)) &&
+      matches = searchableRows.filter(({ row, claim, text }) =>
+        (claimId ? claim === claimId : terms.every((term) => text.includes(term))) &&
         (type === "all" || (type === "amount" && row.amount_cents !== null) ||
           (type === "denial" && row.denial) || (type === "unlisted" && row.amount_cents === null)));
       shown = 0;

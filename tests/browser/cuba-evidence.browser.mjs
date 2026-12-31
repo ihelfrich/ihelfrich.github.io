@@ -362,10 +362,12 @@ test("Cuba claims workbook keeps listed amounts and final decisions visible toge
     await submit.tap();
     await region.getByText("Workbook amount $4,973,028.81").waitFor();
     await region.getByText("Final decision amount $4,863,731.04").waitFor();
+    assert.equal(await region.locator(".ce-claim-results li").count(), 1);
     assert.match(await region.getByRole("link", { name: "Signed final decision" }).getAttribute("href"), /2628\.pdf#page=2$/);
-    await search.fill("Starwood");
+    await search.fill("CU-2-001");
     await submit.tap();
     await region.getByText("Workbook amount $50,703,926.95").waitFor();
+    assert.equal(await region.locator(".ce-claim-results li").count(), 1);
     await region.getByText("Final decision amount $51,128,926.95").waitFor();
     await search.fill("CU-2627");
     await region.getByRole("combobox", { name: "Workbook row type" }).selectOption("unlisted");
