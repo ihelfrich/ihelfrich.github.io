@@ -626,6 +626,57 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-quantitative > p { margin: 0 0 0.75rem; }
 .ce-quantitative svg { display: block; inline-size: 100%; block-size: auto; }
 .ce-quantitative svg text { fill: var(--ink-muted); font: 0.78rem var(--font-sans); }
+#ce-fuel-trade { scroll-margin-block-start: 6rem; }
+.ce-fuel-controls, .ce-fuel-measures { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ce-fuel-controls { justify-content: space-between; font: 0.85rem/1.4 var(--font-sans); }
+.ce-fuel-controls select { font-size: 1rem; }
+.ce-fuel .ce-fuel-legend { margin: 0.7rem 0 0.35rem; color: var(--ce-quiet); font: 0.82rem/1.4 var(--font-sans); }
+.ce-fuel-chart {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(0.08rem, 0.45vw, 0.4rem);
+  padding: 0.35rem;
+  border-radius: 0.68rem;
+  background: var(--ce-plot);
+}
+.ce-fuel-chart .ce-fuel-month {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.24rem;
+  block-size: 8.15rem;
+  justify-items: center;
+  padding: 0.27rem 0 0.32rem;
+  border-color: transparent;
+  color: var(--ce-muted-dark);
+  background: transparent;
+  font: 0.68rem/1.15 var(--font-sans);
+}
+.ce-fuel-chart .ce-fuel-month:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--cuba-graph-rule);
+  background: var(--cuba-graph-control);
+  color: var(--ce-plot-text);
+}
+.ce-fuel-chart .ce-fuel-month:focus-visible { outline-color: var(--ce-selected); }
+.ce-fuel-plot { position: relative; inline-size: 57%; border-block-end: 1px solid var(--cuba-graph-rule); }
+.ce-fuel-bar, .ce-fuel-tick { position: absolute; inset-inline: 0; background: var(--ce-selected); }
+.ce-fuel-bar { inset-block-end: 0; block-size: max(1px, var(--ce-fuel-height)); border-radius: 0.18rem 0.18rem 0 0; }
+.ce-fuel-tick {
+  inset-inline: -14%;
+  inset-block-end: var(--ce-fuel-height);
+  block-size: 3px;
+  border: 1px solid var(--ce-plot);
+  background: var(--ce-conditional);
+}
+.ce-fuel-records {
+  display: grid;
+  gap: 0.38rem;
+  max-block-size: 17rem;
+  margin: 0.4rem 0;
+  padding-inline-start: 1.2rem;
+  overflow: auto;
+}
+.ce-fuel details label { display: grid; gap: 0.24rem; max-inline-size: 28rem; padding-block-start: 0.4rem; }
+.ce-fuel details input { font-size: 1rem; }
 .ce-axis-rule { stroke: var(--ce-line); stroke-width: 1; }
 .ce-strike-rule { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .ce-chart-observed, .ce-chart-forecast { fill: none; stroke: var(--ink); stroke-width: 2; }

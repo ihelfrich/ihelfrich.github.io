@@ -121,6 +121,32 @@ test("A dated source and its qualifications are visible, and graph controls move
   }
 });
 
+test("The fuel explorer matches July corrections and exposes October values and source rows", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-fuel-trade");
+  try {
+    const fuel = page.getByRole("region", { name: "U.S. fuel exports to Cuba" });
+    await waitForPanelHeading(page, fuel.getByRole("heading", { level: 3 }));
+    const metrics = fuel.locator(".ce-audit-figures");
+    assert.match(await metrics.innerText(), /3,222,061 bbl.*410,261 bbl/s);
+    await fuel.getByText("Census correction records", { exact: true }).tap();
+    assert.match(await fuel.locator("ol").innerText(), /Workbook rows 347–349.*Repeated instruction/);
+    await fuel.getByRole("button", { name: "Export value" }).tap();
+    await fuel.getByRole("button", { name: "October, $52,748,740" }).tap();
+    assert.match(await metrics.innerText(), /52,748,740.*337,160,163.*389,837 bbl/s);
+    await fuel.getByText("Search the selected month’s Census rows", { exact: true }).tap();
+    await fuel.getByRole("searchbox", { name: /Search by product code/ }).fill("2710121519");
+    assert.match(await fuel.locator("ul").innerText(), /18,625,281/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
+    await page.locator("#ce-licensing-clock").waitFor();
+    assert.equal(await fuel.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The phone map expands and returns to the current evidence selection", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 },

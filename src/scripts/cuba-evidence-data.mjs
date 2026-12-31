@@ -4807,6 +4807,169 @@ function renderCitgoEconomics(audit, through, container) {
   select(0);
 }
 
+function renderFuelTrade(audit, eia, through, container) {
+  if (through && through < "2026-12-31") return;
+  const amounts = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const measure = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const name = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+  const observed = new Map(eia.series[0].observations.filter(({ year }) => year === audit.year)
+    .map(({ month, thousand_barrels }) => [month, thousand_barrels * 1000]));
+  const replays = new Map(audit.replays.map((replay) => [replay.month, replay]));
+  const matched = new Map(audit.matches.map(({ errata_line, archive_lines }) => [errata_line, archive_lines]));
+  const monthName = (month) => name.format(new Date(Date.UTC(audit.year, month - 1)));
+  const panel = el("section", null, "ce-quantitative ce-fuel");
+  panel.id = "ce-fuel-trade";
+  panel.setAttribute("aria-labelledby", "ce-fuel-title");
+  const title = el("h3", "U.S. fuel exports to Cuba");
+  title.id = "ce-fuel-title";
+  panel.append(title, el("p", "The July Census records reproduce EIA’s 3.222 million barrels after rounding. Replaying the published corrections gives about 410,261 barrels and leaves the declared value at $61.14 million."));
+
+  const tools = el("div", null, "ce-fuel-controls");
+  const monthLabel = el("label", "Export month ");
+  const select = el("select");
+  for (const { month } of audit.months) {
+    const option = el("option", monthName(month));
+    option.value = String(month);
+    select.append(option);
+  }
+  select.value = "7";
+  monthLabel.append(select);
+  const measures = el("div", null, "ce-fuel-measures");
+  measures.setAttribute("role", "group");
+  measures.setAttribute("aria-label", "Chart measure");
+  const volume = el("button", "Volume");
+  const value = el("button", "Export value");
+  volume.type = value.type = "button";
+  measures.append(volume, value);
+  tools.append(monthLabel, measures);
+  const chart = el("div", null, "ce-fuel-chart");
+  chart.setAttribute("role", "group");
+  const legend = el("p", null, "ce-fuel-legend");
+  const figures = el("dl", null, "ce-audit-figures");
+  figures.setAttribute("aria-live", "polite");
+  const caveat = el("p", null, "ce-note");
+  const sources = el("div");
+  const corrections = el("details", null, "ce-method");
+  const correctionTitle = el("summary", "Census correction records");
+  const correctionRows = el("ol", null, "ce-fuel-records");
+  corrections.append(correctionTitle, correctionRows);
+  const records = el("details", null, "ce-method");
+  const recordTitle = el("summary", "Search the selected month’s Census rows");
+  const searchLabel = el("label", "Search by product code, description or district ");
+  const search = el("input");
+  search.type = "search";
+  searchLabel.append(search);
+  const recordList = el("ul", null, "ce-fuel-records");
+  records.append(recordTitle, searchLabel, recordList);
+  panel.append(tools, legend, chart, figures, caveat, sources, corrections, records);
+  panel.append(el("p", "Chapter 27 covers petroleum and other mineral fuels. Volume adds quantities reported in barrels to quantities reported in cubic meters, using EIA’s petroleum-barrel conversion. Rows measured in kilograms have no volume in this comparison. A customs value can locate trade by district and product. Invoices, costs, payment records and ownership are needed to determine who profited.", "ce-note"));
+  container.append(panel);
+
+  let mode = "volume";
+  function renderChart() {
+    const showVolume = mode === "volume";
+    volume.setAttribute("aria-pressed", String(showVolume));
+    value.setAttribute("aria-pressed", String(!showVolume));
+    chart.setAttribute("aria-label", showVolume ? "Monthly export volume in barrels" : "Monthly export value in U.S. dollars");
+    legend.textContent = showVolume
+      ? "Bars show Census archive volume. Amber marks show the result where all posted corrections match."
+      : "Declared export value in U.S. dollars";
+    const series = audit.months.map((entry) => showVolume ? entry.barrel_equivalent : entry.value);
+    const maximum = Math.max(...series);
+    chart.replaceChildren(...audit.months.map(({ month }, i) => {
+      const button = el("button", null, "ce-fuel-month");
+      button.type = "button";
+      const key = monthName(month);
+      const estimate = replays.get(month).barrel_equivalent;
+      button.setAttribute("aria-label", `${key}, ${showVolume ? `${measure.format(series[i])} barrels` : amounts.format(series[i])}`);
+      button.setAttribute("aria-pressed", String(month === Number(select.value)));
+      const plot = el("span", null, "ce-fuel-plot");
+      const bar = el("i", null, "ce-fuel-bar");
+      bar.style.setProperty("--ce-fuel-height", `${100 * series[i] / maximum}%`);
+      plot.append(bar);
+      if (showVolume && estimate !== null) {
+        const tick = el("i", null, "ce-fuel-tick");
+        tick.style.setProperty("--ce-fuel-height", `${100 * estimate / maximum}%`);
+        plot.append(tick);
+      }
+      const label = el("span", key.slice(0, 3));
+      plot.setAttribute("aria-hidden", "true");
+      label.setAttribute("aria-hidden", "true");
+      button.append(plot, label);
+      button.addEventListener("click", () => {
+        select.value = String(month);
+        renderMonth();
+        for (const mark of chart.children) mark.setAttribute("aria-pressed", String(mark === button));
+      });
+      return button;
+    }));
+  }
+
+  function renderRecords() {
+    const archive = audit.archives.find(({ month }) => month === Number(select.value));
+    const query = search.value.trim().toLowerCase();
+    const rows = archive.rows.filter((row) => (row.quantity || row.value) &&
+      `${row.code} ${row.description} ${row.district_name}`.toLowerCase().includes(query))
+      .sort((left, right) => right.value - left.value);
+    recordList.replaceChildren(...rows.map((row) => el("li",
+      `${row.code} · ${row.district_name} · ${row.description}. ${measure.format(row.quantity)} ${row.unit} · ${amounts.format(row.value)} · line ${row.line}`)));
+    if (!rows.length) recordList.append(el("li", "No rows match this search."));
+  }
+
+  function renderMonth() {
+    const month = Number(select.value);
+    const census = audit.months.find((entry) => entry.month === month);
+    const archive = audit.archives.find((entry) => entry.month === month);
+    const replay = replays.get(month);
+    const displayEia = observed.has(month) ? `${measure.format(observed.get(month))} bbl` : "Outside November release";
+    const displayReplay = replay.barrel_equivalent === null
+      ? (replay.unresolved_groups.length ? "Unmatched correction groups" : "No corrections listed")
+      : `${measure.format(replay.barrel_equivalent)} bbl`;
+    figures.replaceChildren(...[
+      ["Export value", amounts.format(census.value)],
+      ["Value year to date", amounts.format(census.value_ytd)],
+      ["Census archive volume", `${measure.format(census.barrel_equivalent)} bbl`],
+      ["EIA November 30 table", displayEia],
+      ["After matching corrections", displayReplay],
+    ].map(([label, amount]) => {
+      const group = el("div");
+      group.append(el("dt", label), el("dd", amount));
+      return group;
+    }));
+    caveat.textContent = replay.revised_units
+      ? `The replay uses ${replay.applied_groups.length} matched correction groups. Declared value after replay is ${amounts.format(replay.revised_units.value)}. This calculation applies the workbook to the archived file.`
+      : (replay.unresolved_groups.length
+        ? `${replay.unresolved_groups.length} correction groups lack a unique match or a usable replacement. The archive volume is shown as published.`
+        : "The selected Census workbook has no Chapter 27 correction groups for this month.");
+    sources.replaceChildren();
+    sourceLinks(sources, [
+      [`Census ${monthName(month)} ZIP`, archive.source],
+      ["Census corrections workbook", audit.errata.source],
+      ["EIA series", eia.series[0].source],
+      ["EIA conversion factors", "https://www.eia.gov/totalenergy/conversion/factors/"],
+      ["Download the calculation and rows", resource + "fuel-trade-audit.json"],
+    ]);
+    const groups = audit.errata.groups.filter((group) => group.month === month);
+    corrections.hidden = !groups.length;
+    correctionRows.replaceChildren(...groups.map((group) => {
+      const first = group.rows[0];
+      const sourceLines = matched.get(first.line);
+      const rows = group.rows.map((row) => `${row.code} ${row.quantity === null ? "quantity unavailable" : `${measure.format(row.quantity)} ${row.unit}`} (${amounts.format(row.value)})`);
+      const state = replay.repeated_groups.includes(first.line) ? "Repeated instruction" :
+        (sourceLines ? `Census archive line ${sourceLines.join(", ")}` : "Original row lacks a district-level match");
+      return el("li", `${group.posted} · Workbook rows ${first.line}–${group.rows.at(-1).line} · ${first.district_name || "National"} · ${state}. ${rows[0]} → ${rows.slice(1).join(" + ")}.`);
+    }));
+    renderRecords();
+  }
+
+  select.addEventListener("change", () => { renderMonth(); renderChart(); });
+  volume.addEventListener("click", () => { mode = "volume"; renderChart(); });
+  value.addEventListener("click", () => { mode = "value"; renderChart(); });
+  search.addEventListener("input", renderRecords);
+  renderChart();
+  renderMonth();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock, citgo] = await Promise.all([
@@ -4828,14 +4991,16 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
       load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
+      Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
     ]);
     if (!container.isConnected) return;
+    if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
