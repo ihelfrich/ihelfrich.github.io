@@ -4660,13 +4660,161 @@ function renderPlatformCapital(audit, through, container) {
   selectView(0);
 }
 
+function renderCitgoEconomics(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-citgo-economics");
+  const heading = el("h3", "CITGO bids and payments");
+  heading.id = "ce-citgo-economics";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const { amber, rival } = audit;
+  if (through < amber.published) {
+    section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
+    return;
+  }
+
+  const amount = (millions) => millions === 0 ? "$0" : millions >= 1000
+    ? `$${number.format(millions / 1000)} billion`
+    : `$${number.format(millions)} million`;
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const body = el("div");
+  const tabs = el("div", null, "ce-audit-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "CITGO records");
+  section.append(tabs, body);
+
+  function drawBids() {
+    body.append(
+      el("p", `The court selected Amber’s bid. Its opinion values the attached judgment consideration at ${amount(amber.creditor_value_m)}, including ${amount(amber.court_cash_m)} described as cash. A separate agreement with the 2020 bondholders adds ${amount(amber.bond_agreement_m)} in the court’s main comparison. The sale order excludes that agreement from its approval and requires Treasury authorization to transfer the shares.`),
+      el("p", `One passage of the opinion gives ${amount(amber.alternative_bond_figure_m)} for the bond agreement. The opinion’s recommendation, discount calculation and payment comparison use ${amount(amber.bond_agreement_m)}. The dashboard follows that comparison.`, "ce-note"),
+    );
+    sourceLinks(body, [["Court comparison", amber.opinion], ["Cash discussion", amber.opinion_cash], ["Other bond figure", amber.alternative_figure], ["Sale order and agreement", amber.order]]);
+    if (through < rival.published) return;
+
+    body.append(el("p", `Gold Reserve proposed ${amount(audit.rival_total_m)} in cash and securities for creditors, compared with Amber’s ${amount(audit.amber_total_m)}. The estimates use ${filingDate(rival.valuation_date)} for Gold Reserve and ${filingDate(amber.valuation_date)} for Amber. Gold Reserve’s proposal needs ${amount(audit.total_cash_uses_m)} including ${amount(audit.other_cash_uses_m)} of other cash uses. Its ${amount(audit.debt_m)} of proposed debt was backed by financing letters subject to further conditions.`));
+    const controls = el("div", null, "ce-form4-controls ce-citgo-funding");
+    const label = el("label", "CITGO cash at closing");
+    const cash = el("select");
+    cash.setAttribute("aria-label", "CITGO cash at closing");
+    cash.add(new Option(`${amount(rival.target_cash_low_m)} forecast low`, rival.target_cash_low_m));
+    if (rival.target_cash_high_m !== rival.target_cash_low_m) cash.add(new Option(`${amount(rival.target_cash_high_m)} bid assumption`, rival.target_cash_high_m));
+    cash.value = String(rival.target_cash_high_m);
+    label.append(cash);
+    const checkLabel = el("label", null, "ce-citgo-deposit");
+    const deposit = el("input");
+    deposit.type = "checkbox";
+    checkLabel.append(deposit, document.createTextNode(` Count ${amount(rival.proposed_deposit_m)} of additional bidder cash`));
+    controls.append(label, checkLabel);
+    const balance = el("p", null, "ce-note");
+    balance.setAttribute("aria-live", "polite");
+    const refresh = () => {
+      const row = audit.funding.find((item) => item.target_cash_m === Number(cash.value) && item.deposit_cash_m === (deposit.checked ? rival.proposed_deposit_m : 0));
+      const result = row.balance_m === 0 ? "Balances under these assumptions." : row.balance_m < 0
+        ? `Implied funding gap ${amount(-row.balance_m)}.` : `Implied excess ${amount(row.balance_m)}.`;
+      balance.textContent = `${amount(row.available_m)} available after retaining ${amount(rival.retained_cash_m)} at CITGO. ${result}`;
+    };
+    controls.addEventListener("change", refresh);
+    refresh();
+    body.append(controls, balance, el("p", "The checkbox assumes the deposit is separately funded and credited toward the price. Gold Reserve proposed a deposit. Its public declaration leaves its funding and treatment in the financing table unresolved.", "ce-note"));
+    sourceLinks(body, [["Gold Reserve declaration", `${rival.declaration}#page=3`], ["CITGO cash forecast", rival.forecast], ["Treasury approval rule", rival.license]]);
+  }
+
+  function drawWaterfall() {
+    const label = el("label", "Recipient of the $3 billion reserve", "ce-form4-controls");
+    const recipient = el("select");
+    recipient.setAttribute("aria-label", "Recipient of the $3 billion reserve");
+    recipient.add(new Option("2020 bondholders", "bonds"));
+    recipient.add(new Option("ConocoPhillips’s junior claim", "writ"));
+    label.append(recipient);
+    const readout = el("p", null, "ce-note");
+    readout.setAttribute("aria-live", "polite");
+    const bars = el("div", null, "ce-citgo-bars");
+    const details = el("details");
+    details.append(el("summary", "See all 15 attached claims"));
+    const lines = el("dl", null, "ce-moa-allocation");
+    details.append(lines);
+    body.append(el("p", "Gold Reserve filed two allocations. Either allocates the same total. The reserve changes which creditors would receive the cash."), label, bars, readout, details);
+    const refresh = () => {
+      const toBonds = recipient.value === "bonds";
+      const bondCash = toBonds ? rival.reserve_m : 0;
+      const writCash = audit.base_writ_cash_m + rival.reserve_m - bondCash;
+      bars.replaceChildren(...[
+        ["Cash for attached judgments", writCash, "cash"],
+        ["Dalinar securities", audit.writ_securities_m, "securities"],
+        ["Cash for bondholders", bondCash, "bonds"],
+      ].map(([name, value, form]) => {
+        const line = el("div");
+        const meter = el("meter");
+        meter.dataset.citgoForm = form;
+        meter.max = audit.rival_total_m;
+        meter.value = value;
+        meter.setAttribute("aria-label", `${name} ${amount(value)}`);
+        line.append(el("span", name), el("strong", amount(value)), meter);
+        return line;
+      }));
+      const junior = rival.claims.find(({ holder }) => holder === rival.reserve_holder);
+      const juniorCash = toBonds ? junior.base_m : rival.reserve_holder_full_m;
+      readout.textContent = `ConocoPhillips’s junior claim receives ${amount(juniorCash)} of an estimated ${amount(junior.face_m)}. Gold Reserve’s own claim receives ${amount(rival.claims.find(({ holder }) => holder === "Gold Reserve").base_m)} in Dalinar securities in either scenario.`;
+      lines.replaceChildren(...rival.claims.map((claim) => {
+        const line = el("div");
+        const value = claim.holder === junior.holder ? juniorCash : claim.base_m;
+        line.append(el("dt", claim.holder), el("dd", `${amount(value)} · ${claim.form}`));
+        return line;
+      }));
+    };
+    recipient.addEventListener("change", refresh);
+    refresh();
+    sourceLinks(body, [["Bondholder scenario", `${rival.declaration}#page=7`], ["Judgment creditor scenario", `${rival.declaration}#page=8`]]);
+  }
+
+  function drawFees() {
+    const reports = audit.fara.filter((report) => report.published <= through);
+    if (!reports.length) {
+      body.append(el("p", "The first of the two invoice schedules was filed on January 30, 2026.", "ce-note"));
+      return;
+    }
+    const count = reports.reduce((total, report) => total + report.payments.length, 0);
+    const cents = reports.reduce((total, report) => total + report.declared_cents, 0);
+    body.append(el("p", `Vinson & Elkins reported ${dollars.format(cents / 100)} in ${count} invoice payments from PDV Chalmette for the PDVSA Ad Hoc Board. The filings cover legal and other representation. They give no matter-level amounts or personal distributions. These receipts are outside the proposed creditor payments.`));
+    for (const report of reports) {
+      const region = el("div", null, "ce-citgo-receipts");
+      region.append(el("h4", `Statement filed ${filingDate(report.published)}`));
+      const rows = el("dl", null, "ce-moa-allocation");
+      for (const payment of report.payments) {
+        const row = el("div");
+        row.append(el("dt", filingDate(payment.date)), el("dd", dollars.format(payment.cents / 100)));
+        rows.append(row);
+      }
+      region.append(rows);
+      sourceLinks(region, [["Item 14(a) invoice schedule", report.source]]);
+      body.append(region);
+    }
+  }
+
+  const views = [["Bids and funding", drawBids], ["Reported fees", drawFees]];
+  if (through >= rival.published) views.splice(1, 0, ["Creditor payments", drawWaterfall]);
+  const buttons = views.map(([label]) => el("button", label));
+  function select(index) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    body.replaceChildren();
+    views[index][1]();
+  }
+  buttons.forEach((button, index) => {
+    button.type = "button";
+    button.addEventListener("click", () => select(index));
+  });
+  tabs.append(...buttons);
+  select(0);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
-    const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
-      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"),
+    const [chevron, house, executive, pacificCoast, bareBlock, citgo] = await Promise.all([
+      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"), load("citgo-economics.json").catch(() => null),
     ]);
     if (!container.isConnected) return;
     container.replaceChildren();
+    if (citgo) renderCitgoEconomics(citgo, through, container);
     renderBareBlock(bareBlock, through, container);
     renderPacificCoast(pacificCoast, through, container);
     renderChevronTiming(chevron, through, container);

@@ -1206,6 +1206,41 @@ test("Pacific Coast keeps contract disclosures, financing and the California tru
   }
 });
 
+test("CITGO models the reserve and funding choices and dates both invoice statements", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    const region = page.getByRole("region", { name: "CITGO bids and payments" });
+    const cash = region.getByRole("combobox", { name: "CITGO cash at closing" });
+    const deposit = region.getByRole("checkbox", { name: /additional bidder cash/ });
+    await cash.waitFor();
+    assert.match(await region.innerText(), /Implied funding gap \$50 million/);
+    await cash.selectOption("6700");
+    assert.match(await region.innerText(), /Implied funding gap \$350 million/);
+    await deposit.check();
+    assert.match(await region.innerText(), /Implied funding gap \$300 million/);
+    await cash.selectOption("7000");
+    assert.match(await region.innerText(), /Balances under these assumptions/);
+    await region.getByRole("button", { name: "Creditor payments" }).tap();
+    assert.match(await region.innerText(), /junior claim receives \$500 million/);
+    await region.getByRole("combobox", { name: "Recipient of the $3 billion reserve" }).selectOption("writ");
+    assert.match(await region.innerText(), /junior claim receives \$3\.5 billion/);
+    assert.match(await region.innerText(), /Gold Reserve’s own claim receives \$1\.3 billion in Dalinar securities/);
+    await region.getByRole("button", { name: "Reported fees" }).tap();
+    assert.match(await region.innerText(), /\$9,109,919\.98 in 8 invoice payments/);
+    assert.equal(await region.getByRole("link", { name: "Item 14(a) invoice schedule" }).count(), 2);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-02-01#ce-citgo-economics");
+    await region.getByRole("button", { name: "Reported fees" }).tap();
+    assert.match(await region.innerText(), /\$5,456,559\.01 in 5 invoice payments/);
+    assert.equal(await region.getByRole("link", { name: "Item 14(a) invoice schedule" }).count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Bare Block links the tax formula, share issuance and timed trading to their sources", async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
     "?case=venezuela&view=data#ce-bare-block");
