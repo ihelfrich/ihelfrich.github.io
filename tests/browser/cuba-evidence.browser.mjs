@@ -366,7 +366,7 @@ test("Mariel compares the published cargo sample and preserves conflicting Seabo
     await section.getByRole("button", { name: "Terminal transfer" }).tap();
     const edge = await section.getByRole("link", { name: "Follow the terminal transfer in 3D" }).getAttribute("href");
     await page.goto(base + path + edge);
-    assert.match(await page.locator("[data-ce-focus]").innerText(), /Terminal de Contenedores Mariel → Coral Marítima/);
+    await page.locator("[data-ce-focus]").filter({ hasText: /Terminal de Contenedores Mariel → Coral Marítima/ }).waitFor();
     await page.goto(base + path + "?case=cuba&view=data&through=2026-07-01#ce-mariel-freight");
     await section.getByRole("link", { name: "Terminal notified clients of an asset sale" }).waitFor();
     assert.doesNotMatch(await section.innerText(), /Reported operational handover|Both terminal companies listed/);
