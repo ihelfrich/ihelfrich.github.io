@@ -48,7 +48,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   let motionListener = null;
   let selection = "";
   let otherEndpoint = "";
-  let ringPaths = [];
+  let guideRadius = 0;
   camera.position.copy(homeAngle).multiplyScalar(470);
   camera.lookAt(0, 0, 0);
 
@@ -86,6 +86,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
   const field = root.append("g");
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
+  const ticks = rings.append("path").attr("class", "ce-orbit-ticks");
   const edgeLayer = field.append("g").attr("aria-hidden", "true");
   const nodeLayer = field.append("g");
   let highlightedStatus = "";
@@ -115,6 +116,22 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     return "M" + segments.join("L");
   }
 
+  function tickPath(radius) {
+    const start = {};
+    const end = {};
+    const segments = [];
+    for (let tick = 0; tick < 36; tick += 1) {
+      const angle = tick * Math.PI / 18;
+      const x = Math.cos(angle);
+      const z = Math.sin(angle);
+      const inset = tick % 3 === 0 ? 9 : 4;
+      project(bounds.set(x * (radius - inset), 0, z * (radius - inset)), start);
+      project(bounds.set(x * radius, 0, z * radius), end);
+      segments.push(`M${start.screenX.toFixed(1)},${start.screenY.toFixed(1)}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
+    }
+    return segments.join("");
+  }
+
   function draw() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(cameraDirection);
@@ -128,7 +145,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       node.screenOpacity = Math.max(0.66, Math.min(1, 0.87 + (ratio - 1) * 0.72));
     }
 
-    rings.selectAll("path").attr("d", ringPath);
+    rings.selectAll(".ce-orbit-ring").attr("d", ringPath);
+    ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
     edgeMarks.selectAll("path").attr("d", arc);
     edgeMarks.attr("opacity", (edge) => Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
     nodeMarks.attr("transform", (node) => `translate(${node.screenX},${node.screenY})`)
@@ -324,10 +342,12 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       })));
       springs = [...grouped.values()].map(([{ from, to }]) => ({ source: byId.get(from), target: byId.get(to) }));
       const levels = Math.min(3, Math.max(0, ...nodes.map(({ hops }) => hops)));
-      ringPaths = Array.from({ length: levels }, (_, i) => ({ radius: spacing * (i + 1), axis: "ground" }));
+      guideRadius = levels * spacing;
+      const ringPaths = Array.from({ length: levels }, (_, i) => ({ radius: spacing * (i + 1), axis: "ground" }));
       if (levels) ringPaths.push({ radius: spacing, axis: "upright" });
-      rings.selectAll("path").data(ringPaths.flatMap((ring) =>
+      rings.selectAll(".ce-orbit-ring").data(ringPaths.flatMap((ring) =>
         ["back", "front"].map((side) => ({ ...ring, side })))).join("path")
+        .attr("class", "ce-orbit-ring")
         .attr("data-axis", ({ axis }) => axis).attr("data-side", ({ side }) => side);
 
       edgeMarks = edgeLayer.selectAll(".ce-edge-group").data(links, ({ id }) => id).join((enter) => {

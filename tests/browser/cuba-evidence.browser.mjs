@@ -44,6 +44,8 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.match(await inspector.innerText(), /Conditional/);
     assert.ok(await inspector.getByRole("link").count());
     assert.match(await page.locator("[data-ce-focus]").innerText(), /Sherritt International → Gillon Capital/);
+    assert.equal(await page.locator("[data-ce-focus-status]").innerText(), "Conditional");
+    assert.match(await page.locator("[data-ce-focus-summary]").textContent(), /OFAC emergency mine restart license/);
     assert.equal(await page.locator(".ce-node.is-endpoint").getAttribute("data-entity"), "gillon-capital");
     await page.getByRole("button", { name: "Read selection" }).click();
     assert.equal(await inspector.locator("h2").evaluate((heading) => heading === document.activeElement), true);
@@ -55,6 +57,8 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(Number(await viewport.getAttribute("data-distance")) < before);
     const focus = page.locator(".ce-node[data-entity='gillon-capital']");
     const priorDepth = await focus.getAttribute("data-depth");
+    const ticks = viewport.locator(".ce-orbit-ticks");
+    const ticksBefore = await ticks.getAttribute("d");
     const nearGuide = viewport.locator('.ce-rings [data-side="front"]').first();
     const farGuide = viewport.locator('.ce-rings [data-side="back"]').first();
     assert.equal(await farGuide.evaluate((arc) => getComputedStyle(arc).strokeDasharray), "2px, 5px");
@@ -64,6 +68,7 @@ test("A dated source and its qualifications are visible, and graph controls move
     await page.keyboard.press("ArrowRight");
     assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
     assert.notEqual(await nearGuide.getAttribute("d"), guideBefore);
+    assert.notEqual(await ticks.getAttribute("d"), ticksBefore);
     await page.locator(".ce-node[data-entity='sherritt']").focus();
     await page.keyboard.press("Enter");
     assert.match(await inspector.innerText(), /Sherritt International/);
@@ -128,6 +133,12 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     const originalDim = await other.evaluate((line) => Number(getComputedStyle(line).opacity));
     const selection = await page.getByRole("button", { name: "Read selection" }).boundingBox();
     assert.ok(selection.y >= 0 && selection.y + selection.height < 844);
+    const { y: stageTop } = await graph.boundingBox();
+    for (const statusButton of await page.locator(".ce-legend button").all()) {
+      const bounds = await statusButton.boundingBox();
+      assert.ok(bounds.height >= 44 && bounds.y + bounds.height <= stageTop);
+    }
+    assert.equal(await page.locator("body").evaluate((body) => body.scrollWidth <= innerWidth), true);
     assert.ok(originalDim < 0.5);
     assert.equal(await lens.getAttribute("aria-pressed"), "true");
     await lens.tap();
@@ -157,7 +168,7 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
 test("A directed two-step path survives a reload and retains both sources", async () => {
   const { context, page } = await open();
   try {
-    await page.getByRole("button", { name: "The fee from Base Co." }).click();
+    await page.getByRole("button", { name: "Base Co. fee" }).click();
     await page.locator("[data-ce-trace] summary").click();
     await page.getByRole("combobox", { name: "Path destination" }).selectOption("korea-aluminium");
     await page.getByLabel("Follow arrow direction").check();

@@ -110,6 +110,8 @@ function initialize(root, raw) {
   const expand = map.querySelector("[data-ce-expand]");
   const currentFocus = root.querySelector("[data-ce-focus]");
   const currentContext = root.querySelector("[data-ce-focus-context]");
+  const currentStatus = root.querySelector("[data-ce-focus-status]");
+  const currentSummary = root.querySelector("[data-ce-focus-summary]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
   const statusButtons = [...map.querySelectorAll("[data-ce-status]")];
   const inspectorLink = root.querySelector("[data-ce-inspect]");
@@ -235,7 +237,7 @@ function initialize(root, raw) {
     let status = "";
     if (edge && scoped.available.has(edge.evidence)) {
       text = `${edge.fromName} → ${edge.toName}`;
-      context = `${edge.relation} · ${stateNames[edge.state]}`;
+      context = edge.relation[0].toUpperCase() + edge.relation.slice(1);
       status = edge.state;
     } else if (record && scoped.available.has(record.id)) {
       text = record.citation.title;
@@ -249,7 +251,11 @@ function initialize(root, raw) {
     }
     currentFocus.textContent = text;
     currentContext.textContent = context;
-    currentContext.dataset.status = status;
+    currentStatus.dataset.status = status;
+    currentStatus.hidden = !status;
+    currentStatus.textContent = stateNames[status] ?? "";
+    currentSummary.hidden = !status || !edge.terms;
+    currentSummary.textContent = currentSummary.hidden ? "" : edge.terms;
     const selectedRecord = status ? ledger.evidenceById.get(edge.evidence) : record;
     const citation = scoped.available.has(selectedRecord?.id) ? selectedRecord.citation : null;
     selectionSource.hidden = !citation?.url;
@@ -603,7 +609,7 @@ function initialize(root, raw) {
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;
     graphCaption.textContent = network.nodes.length
-      ? `${network.nodes.length} of ${network.entities.length} entities shown · ${network.edges.length} relationships`
+      ? `${network.nodes.length} of ${network.entities.length} entities · ${network.edges.length} links`
       : "";
     entity.disabled = !network.entities.length;
     populateOptions(entity, network.entities.length
