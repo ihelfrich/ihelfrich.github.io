@@ -1713,6 +1713,46 @@ test("The mobile map separates selection from status and keeps its source readab
   }
 });
 
+test("The licensing chronology keeps assurance, application and approval dates distinct", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-licensing-clock");
+  const panel = page.getByRole("region", { name: "What did U.S. agencies authorize?" });
+  const trail = panel.getByRole("combobox", { name: "Licensing trail" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    await trail.selectOption("Rival consortium");
+    assert.match(await panel.getByRole("status").innerText(), /3 records/);
+    assert.equal(await panel.getByText("79 days", { exact: true }).count(), 1);
+    assert.equal(await panel.getByText("42 days", { exact: true }).count(), 1);
+    await panel.getByText("Noteholders give the June 26 bid date and describe State’s letter", { exact: false }).click();
+    assert.match(await panel.innerText(), /The source puts the event on 2026-06-26/);
+    assert.match(await panel.getByRole("link", { name: /opening and paragraphs/i }).getAttribute("href"), /302846028/);
+    await trail.selectOption("Sherritt and Moa Bay");
+    assert.equal(await panel.getByText("26 days", { exact: true }).count(), 1);
+    assert.equal(await panel.getByText("71 days", { exact: true }).count(), 1);
+    await trail.selectOption("Antilles and GEM");
+    assert.equal(await panel.getByText("46 days", { exact: true }).count(), 1);
+    await panel.getByText("Antilles says OFAC allows talks on a contingent contract").click();
+    assert.match(await panel.innerText(), /gives neither the confirmation date nor the formal disposition/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-08-06#ce-licensing-clock");
+    await trail.selectOption("Rival consortium");
+    assert.match(await panel.getByRole("status").innerText(), /1 record/);
+    assert.match(await panel.innerText(), /Noteholders acknowledge an alternate bid/);
+    assert.doesNotMatch(await panel.innerText(), /79 days|42 days|describe State’s letter/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-10-19#ce-licensing-clock");
+    await trail.waitFor();
+    assert.doesNotMatch(await panel.innerText(), /26 days|Sherritt reports fuel and supplier authorization/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-10-20#ce-licensing-clock");
+    await trail.selectOption("Sherritt and Moa Bay");
+    assert.match(await panel.innerText(), /26 days/);
+    assert.doesNotMatch(await panel.innerText(), /71 days/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The rival bid panel separates the Aethon funding, closing and FEC receipts", async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
     "?case=cuba&view=data#ce-rival-capital");

@@ -763,6 +763,73 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderLicensingClock(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-licensing-clock");
+  const title = el("h3", "What did U.S. agencies authorize?");
+  title.id = "ce-licensing-clock";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+
+  const records = audit.records.filter(({ disclosure }) => disclosure.date <= through)
+    .sort((left, right) => left.disclosure.date.localeCompare(right.disclosure.date));
+  if (!records.length) {
+    section.append(el("p", "The earliest regulatory text in this comparison is the July 2025 edition of the contingent-contract rule."));
+    return;
+  }
+  section.append(el("p", "The records distinguish talks from permission to buy fuel, pay under the consent agreement, restart a mine or complete a transaction. The elapsed days come from dated records. Agency receipt and decision dates are needed to compare review times."));
+  const field = el("div", null, "ce-form4-controls");
+  const label = el("label", "Licensing trail");
+  const select = el("select");
+  select.append(new Option("All trails", ""), ...Array.from(new Set(records.map(({ trail }) => trail)), (trail) => new Option(trail)));
+  label.append(select);
+  field.append(label);
+  const result = el("p", null, "ce-note");
+  result.setAttribute("role", "status");
+  const elapsed = el("dl", null, "ce-audit-figures ce-licensing-intervals");
+  const list = el("ol", null, "ce-licensing-records");
+  function showTrail() {
+    const selected = records.filter(({ trail }) => !select.value || trail === select.value);
+    result.textContent = `${selected.length} ${selected.length === 1 ? "record" : "records"} available by ${through}.`;
+    elapsed.replaceChildren();
+    for (const { interval, days, known_by: knownBy } of audit.elapsed) {
+      if (knownBy > through || !selected.some(({ id }) => id === interval.from || id === interval.to)) continue;
+      const value = el("div");
+      value.append(el("dt", interval.label), el("dd", `${number.format(days)} days`));
+      elapsed.append(value);
+    }
+    list.replaceChildren(...selected.map(({ title: name, stage, trail, event_date: eventDate, disclosure, finding, missing }) => {
+      const item = el("li");
+      const opened = el("details");
+      const summary = el("summary");
+      const stamp = el("time", disclosure.date);
+      stamp.dateTime = disclosure.date;
+      summary.append(stamp, el("strong", name), el("small", `${trail} · ${stage}`));
+      opened.append(summary, el("p", finding));
+      if (eventDate && eventDate !== disclosure.date) opened.append(el("p", `The source puts the event on ${eventDate}.`, "ce-note"));
+      opened.append(el("p", missing, "ce-licensing-needed"));
+      sourceLinks(opened, [[`Read the source (${disclosure.locator})`, disclosure.source]]);
+      item.append(opened);
+      return item;
+    }));
+  }
+  select.addEventListener("change", showTrail);
+  section.append(field, result, elapsed, list);
+  showTrail();
+
+  if (records.some(({ id }) => id === "gillon-talks")) {
+    const request = el("details", null, "ce-method");
+    const lastDate = through < audit.as_of ? through : audit.as_of;
+    request.append(el("summary", "Draft requests for State and Treasury records"),
+      el("p", `For State, request the non-objection letters or emails, their attachments and Treasury referrals concerning Sherritt, Gillon Capital and any rival consortium from April 1 through ${lastDate}. Include any record showing when each request was received, reviewed and answered.`),
+      el("p", `For Treasury, request the corresponding case index and releasable decision records from April 1 through ${lastDate}. Seek case identifiers, submission and completeness dates, referrals, disposition dates and notices. Identify Moa fuel, Moa Bay consent, operating restart and transaction authority as separate requests or topics. Ask for releasable portions where any document is withheld in part.`));
+    sourceLinks(request, [["State’s public records portal", "https://pal.foia.state.gov/app/home.aspx"],
+      ["Treasury’s public records portal", "https://home.treasury.gov/footer/freedom-of-information-act/submit-a-request"]]);
+    section.append(request);
+  }
+  sourceLinks(section, [["Download the licensing chronology", resource + "licensing-clock.json"]]);
+}
+
 function renderRivalCapital(audit, through, container) {
   const { input } = audit;
   const section = el("section", null, "ce-market-benchmark");
@@ -4490,12 +4557,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4507,6 +4574,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (licensingClock.status === "fulfilled") renderLicensingClock(licensingClock.value, through, container);
     if (rivalCapital.status === "fulfilled") renderRivalCapital(rivalCapital.value, through, container);
     if (sherrittGovernance.status === "fulfilled") renderSherrittGovernance(sherrittGovernance.value, through, container);
     if (sherrittOwners.status === "fulfilled") renderSherrittOwners(sherrittOwners.value, through, container);
