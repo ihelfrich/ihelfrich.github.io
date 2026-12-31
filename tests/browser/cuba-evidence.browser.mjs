@@ -20,6 +20,18 @@ async function open(options = {}, query = "") {
   return { context, page, errors };
 }
 
+async function waitForPanelHeading(page, heading) {
+  const node = await heading.elementHandle();
+  try {
+    await page.waitForFunction((element) => {
+      const top = element.getBoundingClientRect().top;
+      return top >= 0 && top < 300;
+    }, node, { timeout: 3000 });
+  } finally {
+    await node.dispose();
+  }
+}
+
 test.after(async () => { await browser.close(); built?.server.close(); });
 
 test("A dated source and its qualifications are visible, and graph controls move the view", async () => {
@@ -440,10 +452,7 @@ test("Carrier disclosures preserve signed adjustments, recipient committees and 
   try {
     const panel = page.getByRole("region", { name: "Crowley and Seaboard political filings" });
     await panel.getByText("The unreconciled amount is $1,000.", { exact: false }).waitFor();
-    await page.waitForFunction(() => {
-      const top = document.querySelector("#ce-carrier-political").getBoundingClientRect().top;
-      return top >= 0 && top < 300;
-    });
+    await waitForPanelHeading(page, page.locator("#ce-carrier-political"));
     await panel.getByRole("combobox", { name: "Carrier", exact: true }).selectOption({ label: "Seaboard Corporation" });
     assert.match(await panel.innerText(), /\$180,000/);
     assert.match(await panel.innerText(), /-\$35,000/);
@@ -516,8 +525,7 @@ test("The Dominari filing audit keeps reported shares, quoted marks and dividend
   try {
     const region = page.getByRole("region", { name: "Dominari shares, warrants and cash" });
     await region.getByRole("heading", { name: "1,398,414 common shares reported in September" }).waitFor();
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     await region.getByText(/the two September share counts would be worth \$2,116,359\.75/).waitFor();
     await region.getByRole("combobox", { name: "Reported holder" }).selectOption({ label: "Eric Trump" });
     assert.match(await region.getByRole("link", { name: "Series B exercise filing" }).getAttribute("href"), /063163/);
@@ -549,8 +557,7 @@ test("The earlier Polymarket screen compares full days and a partial impact wind
     await region.getByRole("heading", { name: "nuttyosprey0105" }).waitFor();
     assert.match(await region.getByRole("link", { name: "The Atlantic, Dec 11" }).getAttribute("href"), /20261222234610/);
     assert.match(await region.getByRole("link", { name: "CNN, Dec 17" }).getAttribute("href"), /2026\/12\/17/);
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     await region.getByText("46,670.50 USDC net cash across this contract through Dec 30 UTC").waitFor();
     const saturday = region.getByRole("button", { name: "Dec 26 67,286.03 USDC" });
     await saturday.tap();
@@ -577,8 +584,7 @@ test("Cuba claims workbook keeps listed amounts and final decisions visible toge
   try {
     const region = page.getByRole("region", { name: "Cuba claims and final decisions" });
     await region.waitFor();
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
       ["10,177", "$1,904,842,129.12", "$1,902,202,284.95"]);
     const search = region.getByRole("searchbox", { name: "Search the claims workbook" });
@@ -620,8 +626,7 @@ test("Kyma share dispositions keep equity proceeds, principal and retained-share
   }, "?case=cuba&view=data#ce-kyma-exposure");
   try {
     const region = page.getByRole("region", { name: "Kyma’s Sherritt sales before the strike" });
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
       ["94,562,842", "11,465,831", "83,097,011", "C$2,465,153.67"]);
     await region.getByText(/Dec 22 · Private disposition · 1,910,972 shares/).tap();
@@ -648,8 +653,7 @@ test("Washburne receipts distinguish original giving, in-kind offsets and party 
   }, "?case=cuba&view=data#ce-washburne-fec");
   try {
     const region = page.getByRole("region", { name: "Ray Washburne’s campaign-finance receipts" });
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
       ["$493,000", "$481,078.56", "$11,921.44", "$125,000"]);
     const switcher = region.getByRole("combobox", { name: "Filing entries" });
@@ -675,8 +679,7 @@ test("The venue audit distinguishes time zones, sparse closes and absent FINRA r
   }, "?case=cuba&view=data#ce-venue-timing");
   try {
     const region = page.getByRole("region", { name: "Trading before the home exchanges reopened" });
-    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     assert.match(await region.locator(".ce-venue-clock").innerText(), /28 Dec · 23:08/);
     await region.getByRole("combobox", { name: "Show times in" }).selectOption("Australia/Sydney");
     assert.match(await region.locator(".ce-venue-clock").innerText(), /29 Dec · 10:08/);
@@ -816,8 +819,7 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
     const panel = page.getByRole("region", { name: "Australian shares after the Cuba strike" });
     const filter = panel.getByRole("combobox", { name: "Earlier trading windows" });
     await filter.waitFor();
-    const heading = await panel.getByRole("heading").boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, panel.getByRole("heading"));
     assert.match(await panel.getByRole("status").innerText(), /13 of 125/);
     await filter.selectOption("same");
     assert.match(await panel.getByRole("status").innerText(), /7 of 36/);
@@ -849,8 +851,7 @@ test("Melbana separates Block 9 approvals, rounded cash receipts and dated marke
     const panel = page.getByRole("region", { name: "Melbana’s Block 9 rights and cash" });
     const holder = panel.getByRole("combobox", { name: "September share register" });
     await holder.waitFor();
-    const heading = await panel.getByRole("heading", { name: "Melbana’s Block 9 rights and cash" }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, panel.getByRole("heading", { name: "Melbana’s Block 9 rights and cash" }));
     assert.match(await panel.innerText(), /reported a 30% interest/);
     assert.match(await panel.innerText(), /remaining 70%/);
     assert.match(await panel.innerText(), /14,458,712/);
@@ -878,8 +879,7 @@ test("Atlas links acquisition vehicles and dated fund disclosures to the Cuban E
   try {
     const panel = page.getByRole("region", { name: "Atlas funds and Cuban Electric" });
     await panel.getByText(/298,600,000 in commitments/).waitFor();
-    const heading = await panel.getByRole("heading", { name: "Atlas funds and Cuban Electric" }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, panel.getByRole("heading", { name: "Atlas funds and Cuban Electric" }));
     await panel.getByText("Florida pension fund balances and flows", { exact: true }).tap();
     await panel.getByText(/US\$18,626,162/).waitFor();
     await panel.getByText(/US\$87,647,403/).waitFor();
@@ -906,8 +906,7 @@ test("Antilles ownership distinguishes allotted shares and conversions at dated 
     const panel = page.getByRole("region", { name: "Antilles Gold ownership filings" });
     const director = panel.getByRole("combobox", { name: "Director notice" });
     await director.waitFor();
-    const heading = await panel.getByRole("heading", { name: "Antilles Gold ownership filings" }).boundingBox();
-    assert.ok(heading.y >= 0 && heading.y < 300);
+    await waitForPanelHeading(page, panel.getByRole("heading", { name: "Antilles Gold ownership filings" }));
     assert.ok((await director.boundingBox()).height >= 44);
     assert.match(await panel.innerText(), /655,555,556 ordinary shares/);
     assert.match(await panel.innerText(), /114,831,762 ordinary shares/);
@@ -1013,8 +1012,7 @@ test("The December filing reader separates purchases and option exchanges using 
     const region = page.getByRole("region", { name: "Search December ownership filings" });
     const query = region.getByRole("searchbox", { name: "Search filings" });
     await query.waitFor();
-    const title = await region.getByRole("heading").boundingBox();
-    assert.ok(title.y >= 0 && title.y < 300);
+    await waitForPanelHeading(page, region.getByRole("heading"));
     assert.match(await region.getByRole("status").innerText(), /28 transactions in 11 filings/);
     assert.ok((await query.boundingBox()).height >= 44);
     await query.fill("TORETTA option");
