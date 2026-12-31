@@ -89,6 +89,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
   const floor = rings.append("path").attr("class", "ce-orbit-floor");
   const ticks = rings.append("path").attr("class", "ce-orbit-ticks");
+  const groundMarks = rings.append("g").attr("class", "ce-ground-marks");
   const edgeLayer = field.append("g").attr("aria-hidden", "true");
   const nodeLayer = field.append("g");
   let highlightedStatus = "";
@@ -160,6 +161,14 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       floor.attr("d", null);
     }
     ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
+    const groundPoint = {};
+    groundMarks.selectAll("line").data(nodes.filter((node) => priority(node))).join("line")
+      .attr("x1", (node) => node.screenX)
+      .attr("y1", (node) => node.screenY)
+      .each(function(node) {
+        project(bounds.set(node.position.x, 0, node.position.z), groundPoint);
+        select(this).attr("x2", groundPoint.screenX).attr("y2", groundPoint.screenY);
+      });
     edgeMarks.selectAll("path").attr("d", arc);
     edgeMarks.attr("opacity", (edge) => Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
     nodeMarks.attr("transform", (node) => `translate(${node.screenX},${node.screenY})`)

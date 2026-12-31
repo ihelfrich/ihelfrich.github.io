@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-ceiba-capital", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-house-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -324,6 +324,9 @@ function initialize(root, raw) {
       for (const [recordId, panel, label] of [
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],
+        ["vca-chevron-license-change", "ce-chevron-timing", "Compare Chevron’s licenses, filings and share prices"],
+        ["cuba-spacex-house-screen", "ce-house-trades", "Search the House trade disclosures"],
+        ["cuba-spacex-market-dec28", "ce-spacex-strike", "Compare SpaceX trading around the strike"],
         ["ceiba-grumasa-acquired-votes", "ce-ceiba-capital", "Trace the CEIBA stake and payments"],
         ["domh-warrant-cash-reconcile", "ce-dominari-capital", "Trace Dominari shares and cash"],
         ["cuba-poly-earlier-taker-days", "ce-polymarket-wave", "Compare Polymarket buying by day"],
@@ -336,7 +339,7 @@ function initialize(root, raw) {
         if (!scoped.available.has(recordId) || !claim.links.some(({ evidence }) => evidence === recordId)) continue;
         const figures = element("a", label);
         const params = new URLSearchParams({
-          case: "cuba", entity: state.focus, item: claim.id, view: "data", through: state.through,
+          case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
         figures.href = `?${params}#${panel}`;
         const navigation = element("p");
@@ -631,7 +634,7 @@ function initialize(root, raw) {
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
     const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route) : initial;
-    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea"].includes(state.caseId);
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;

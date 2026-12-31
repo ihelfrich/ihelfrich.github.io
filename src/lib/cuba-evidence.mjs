@@ -8,6 +8,11 @@ export const cases = {
 };
 
 const displayNames = {
+  "chevron-corporation": "Chevron Corporation",
+  "space-exploration-technologies": "SpaceX",
+  "petroindependencia": "Petroindependencia",
+  "carabobo-acreage": "Carabobo development areas",
+  "us-department-of-energy": "U.S. Department of Energy",
   "ceiba-investments": "CEIBA Investments",
   grumasa: "GRUMASA S.A.",
   "enrique-martinon-garcia": "Enrique Martinón García",

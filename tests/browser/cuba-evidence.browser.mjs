@@ -395,6 +395,44 @@ test("Mariel compares the published cargo sample and preserves conflicting Seabo
   }
 });
 
+test("House filings distinguish SpaceX page matches from reviewed transactions", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-house-trades");
+  try {
+    const house = page.getByRole("region", { name: "House trade disclosures" });
+    await house.getByText("14 matching reports", { exact: true }).waitFor();
+    await house.getByRole("searchbox", { name: "Filer or district" }).fill("McClain");
+    await house.getByText("2 matching reports", { exact: true }).waitFor();
+    assert.match(await house.innerText(), /\$100,001–\$250,000 · Spouse · Private stock/);
+    assert.match(await house.getByRole("link", { name: "Lisa McClain · Purchase" }).getAttribute("href"), /20032129\.pdf#page=10$/);
+    const market = page.getByRole("region", { name: "SpaceX shares around the Cuba strike" });
+    assert.match(await market.innerText(), /38 of 40 comparisons/);
+    assert.match(await market.innerText(), /Yahoo Finance reports a \$151\.00 December 30 close/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Chevron timeline filters transaction disclosures by filing date", async () => {
+  const { context, page, errors } = await open({}, "?case=venezuela&view=data#ce-chevron-timing");
+  try {
+    const timing = page.getByRole("region", { name: "Chevron’s Venezuela agreement and the disclosed purchase" });
+    await timing.getByRole("link", { name: "Salazar reports buying Chevron common stock" }).waitFor();
+    assert.match(await timing.innerText(), /\$1,001–\$15,000/);
+    await timing.getByRole("combobox", { name: "Price and volume window" }).selectOption("license");
+    assert.match(await timing.innerText(), /[-−]0\.22%/);
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-02#ce-chevron-timing");
+    await timing.getByRole("link", { name: "Venezuela energy agreements signed" }).waitFor();
+    assert.equal(await timing.getByRole("link", { name: "Salazar reports buying Chevron common stock" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Carrier disclosures preserve signed adjustments, recipient committees and reported lobbying issues", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

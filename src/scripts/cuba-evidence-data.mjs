@@ -2332,7 +2332,201 @@ function renderOwnershipReconciliation(audit, through, container) {
   section.append(details);
 }
 
+const filingDate = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
+const disclosureMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const signedChange = (value) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}%`;
+
+function auditLink(parent, text, caseId, anchor, through) {
+  const link = el("a", text);
+  link.href = "?" + new URLSearchParams({ case: caseId, view: "data", through }) + "#" + anchor;
+  parent.append(link);
+}
+
+function renderHouseTrades(audit, through, container, initialAsset) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "House trade disclosures");
+  heading.id = "ce-house-trades";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const reports = audit.reports.filter(({ filed }) => filed <= through);
+  const reportById = new Map(reports.map((report) => [report.id, report]));
+  const incomplete = reports.filter(({ available, failed_pages }) => !available || failed_pages.length).length;
+  const scope = el("p", `${number.format(reports.length)} indexed 2025–26 House reports through ${filingDate(through)}. `);
+  if (incomplete) scope.append(`${number.format(incomplete)} had at least one unavailable or low-text page. `);
+  appendLink(scope, "House Clerk index", audit.index);
+  section.append(scope, el("p", "A page match identifies a reference to an issuer. The reviewed rows give the filing’s transaction date and dollar band."));
+  const lag = el("p", "Certain transactions can appear up to 45 days after execution. ");
+  appendLink(lag, "House Ethics filing rules", "https://ethics.house.gov/financial-disclosure/");
+  section.append(lag);
+
+  const controls = el("div", null, "ce-form4-controls");
+  const assetLabel = el("label", "Issuer");
+  const issuer = el("select");
+  issuer.append(...audit.assets.map(({ id, name }) => new Option(name, id)));
+  issuer.value = initialAsset;
+  assetLabel.append(issuer);
+  const filerLabel = el("label", "Filer or district");
+  const search = el("input");
+  search.type = "search";
+  filerLabel.append(search);
+  controls.append(assetLabel, filerLabel);
+
+  const details = el("div");
+  section.append(controls, details);
+  const owner = { SP: "Spouse", DC: "Dependent child", JT: "Joint holding", "": "Owner code omitted" };
+  const action = { P: "Purchase", S: "Sale", "S (partial)": "Partial sale", E: "Exchange" };
+  function draw() {
+    const query = search.value.trim().toLowerCase();
+    const matching = reports.filter(({ filer, district, hits }) =>
+      hits.some(({ asset }) => asset === issuer.value) && `${filer} ${district}`.toLowerCase().includes(query));
+    const ids = new Set(matching.map(({ id }) => id));
+    const rows = audit.transactions.filter(({ asset, report }) => asset === issuer.value && ids.has(report));
+    const stats = el("p", `${matching.length} matching ${matching.length === 1 ? "report" : "reports"}`, "ce-note");
+    stats.setAttribute("role", "status");
+    details.replaceChildren(stats);
+    if (rows.length) {
+      const transactions = el("ul", null, "ce-venue-clock");
+      for (const row of rows) {
+        const report = reportById.get(row.report);
+        const item = el("li");
+        const date = el("time", filingDate(row.traded));
+        date.dateTime = row.traded;
+        const text = el("div");
+        appendLink(text, `${report.filer} · ${action[row.action]}`, row.source);
+        const band = `${disclosureMoney.format(row.minimum)}–${disclosureMoney.format(row.maximum)}`;
+        item.append(date, text, el("small", `${band} · ${owner[row.owner]}${row.private_stock ? " · Private stock" : ""}. Filed ${filingDate(report.filed)}.`));
+        transactions.append(item);
+      }
+      details.append(transactions);
+    }
+    if (matching.length) {
+      const pages = el("details", null, "ce-method");
+      pages.append(el("summary", "Open matching filing pages"));
+      const list = el("ul", null, "ce-securities-list");
+      for (const report of matching) {
+        const item = el("li", `${report.filer} · ${report.district} · ${filingDate(report.filed)}. `);
+        for (const page of report.hits.find(({ asset }) => asset === issuer.value).pages) {
+          appendLink(item, `PDF page ${page}`, `${report.source}#page=${page}`);
+          item.append(" ");
+        }
+        const repeat = audit.repeated_rows.find(({ report: id, kept_report }) => id === report.id && reportById.has(kept_report));
+        if (repeat) item.append("Reviewed as a repeat of the same transaction.");
+        list.append(item);
+      }
+      pages.append(list);
+      details.append(pages);
+    }
+  }
+  issuer.addEventListener("change", draw);
+  search.addEventListener("input", draw);
+  draw();
+}
+
+function renderChevronTiming(result, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Chevron’s Venezuela agreement and the disclosed purchase");
+  heading.id = "ce-chevron-timing";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const published = result.timeline.filter(({ published }) => published <= through);
+  if (!published.length) {
+    section.append(el("p", "The cited records fall after this date."));
+    return;
+  }
+  const timeline = el("ol", null, "ce-venue-clock");
+  for (const event of [...published].sort((a, b) => a.date.localeCompare(b.date))) {
+    const item = el("li");
+    const date = el("time", filingDate(event.date));
+    date.dateTime = event.date;
+    const text = el("div");
+    appendLink(text, event.title, event.source);
+    item.append(date, text, el("small", event.detail));
+    timeline.append(item);
+  }
+  section.append(timeline);
+  const windows = result.market.filter(({ date }) => date <= through);
+  if (!windows.length) return;
+
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Price and volume window");
+  const select = el("select");
+  select.append(...windows.map(({ id, label }) => new Option(label, id)));
+  select.value = windows.at(-1).id;
+  label.append(select);
+  controls.append(label);
+  const data = el("div");
+  section.append(controls, data);
+  function draw() {
+    const chosen = windows.find(({ id }) => id === select.value);
+    const changes = el("dl", null, "ce-audit-figures");
+    for (const listing of chosen.listings) {
+      const item = el("div");
+      item.append(el("dt", `${listing.symbol} at the close`), el("dd", signedChange(listing.change_pct)));
+      changes.append(item);
+    }
+    const cvx = chosen.listings[0];
+    const rank = el("p", `For Chevron, ${cvx.earlier_abs_move_at_least} of ${cvx.earlier_price_change_count} earlier absolute price moves and ${cvx.earlier_volume_at_least} of ${cvx.earlier_quoted_sessions} earlier volumes equaled or exceeded the selected session. `);
+    appendLink(rank, "Chevron price history", cvx.source);
+    data.replaceChildren(changes, rank);
+    if (through >= result.bridge.through && chosen.id === "transaction") {
+      data.append(el("p", `From ${formatDay(result.bridge.baseline)} through ${formatDay(result.bridge.through)}, close-to-close changes were ${result.bridge.rows.map(({ symbol, change_pct }) => `${symbol} ${signedChange(change_pct)}`).join(", ")}.`));
+    }
+  }
+  select.addEventListener("change", draw);
+  draw();
+  const related = el("p");
+  auditLink(related, "Search the House reports", "venezuela", "ce-house-trades", through);
+  section.append(related);
+}
+
+function renderSpacexMarket(result, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "SpaceX shares around the Cuba strike");
+  heading.id = "ce-spacex-strike";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const spcx = result.listings[0];
+  const settled = spcx.sessions.filter(({ date }) => date <= through);
+  if (!settled.length) {
+    section.append(el("p", "The first post-strike close falls after this date."));
+    return;
+  }
+  const stats = el("p", `SpaceX closed at $${(settled[0].close_microunits / 1e6).toFixed(2)} on December 28, ${signedChange(spcx.first_close_change_pct)} from the shortened December 24 session. Earlier moves met or exceeded that magnitude in ${spcx.prior_abs_change_at_least} of ${spcx.prior_price_changes} comparisons. December 28 volume was at or below ${spcx.prior_volume_at_least} of ${spcx.prior_volume_sessions} earlier full sessions.`);
+  section.append(stats);
+  const timeline = el("ol", null, "ce-venue-clock");
+  for (const { date } of settled) {
+    const item = el("li");
+    item.append(el("time", filingDate(date)), el("span", result.listings.map((listing) => {
+      const quote = listing.sessions.find((row) => row.date === date);
+      return `${listing.symbol} $${(quote.close_microunits / 1e6).toFixed(2)}`;
+    }).join(" · ")));
+    timeline.append(item);
+  }
+  section.append(timeline);
+  const quotes = el("p");
+  appendLink(quotes, "SpaceX price history", spcx.source);
+  quotes.append(" · ");
+  appendLink(quotes, "Nasdaq trading calendar", result.calendar);
+  if (settled.at(-1).date === "2026-12-30") {
+    quotes.append(" · ");
+    appendLink(quotes, "Yahoo Finance reports a $151.00 December 30 close", result.alternate);
+  }
+  section.append(quotes);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
+  if (caseId === "venezuela") {
+    const [chevron, house] = await Promise.all([load("chevron-timing.json"), load("house-ptr-audit.json")]);
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderChevronTiming(chevron, through, container);
+    renderHouseTrades(house, through, container, "cvx");
+    return;
+  }
   const cuba = caseId === "cuba";
   const result = await load(cuba ? "cuba-grid-daily.json" : "korea-aluminium-review.json");
   if (!container.isConnected) return;
@@ -2385,5 +2579,9 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
     else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
+    const [house, spacex] = await Promise.allSettled([load("house-ptr-audit.json"), load("spcx-strike-market.json")]);
+    if (!container.isConnected) return;
+    if (house.status === "fulfilled") renderHouseTrades(house.value, through, container, "spacex");
+    if (spacex.status === "fulfilled") renderSpacexMarket(spacex.value, through, container);
   } else renderTariffs(result, through, ledger, container);
 }

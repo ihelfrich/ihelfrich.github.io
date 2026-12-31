@@ -213,8 +213,8 @@
   isolation: isolate;
   block-size: clamp(21rem, 44vw, 29rem);
   background:
-    radial-gradient(ellipse 51% 55% at 49% 53%, var(--cuba-graph-light), transparent),
-    radial-gradient(ellipse 90% 90% at 24% 85%, var(--cuba-graph-mid), transparent),
+    radial-gradient(ellipse 78% 63% at 59% 54%, var(--cuba-graph-light), transparent 76%),
+    radial-gradient(ellipse 85% 100% at 7% 88%, var(--cuba-graph-mid), transparent 80%),
     var(--ce-plot);
 }
 .ce-scene::before {
@@ -222,8 +222,8 @@
   z-index: -1;
   inset: 0;
   content: "";
-  background: radial-gradient(circle, color-mix(in srgb, var(--cuba-guide) 34%, transparent) 0.6px, transparent 0.9px) 50% 50% / 23px 23px;
-  mask-image: radial-gradient(ellipse at center, var(--ce-plot), transparent 72%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--cuba-guide) 28%, transparent) 0.55px, transparent 0.9px) 50% 50% / 20px 20px;
+  mask-image: radial-gradient(ellipse 66% 57% at 51% 63%, var(--ce-plot), transparent 85%);
   pointer-events: none;
 }
 .ce-scene svg { display: block; inline-size: 100%; block-size: 100%; cursor: grab; }
@@ -277,14 +277,16 @@
 .ce-rings path { fill: none; stroke: var(--cuba-guide); stroke-opacity: 0.36; stroke-width: 0.85; vector-effect: non-scaling-stroke; }
 .ce-rings .ce-orbit-floor { fill: color-mix(in srgb, var(--cuba-guide) 8%, transparent); stroke: none; }
 .ce-rings .ce-orbit-ticks { stroke-opacity: 0.52; }
+.ce-ground-marks line { stroke: var(--ce-selected); stroke-width: 1; stroke-opacity: 0.39; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .ce-rings [data-side="back"] { stroke-dasharray: 2 5; stroke-opacity: 0.23; }
 .ce-rings [data-axis="upright"][data-side="front"] { stroke-opacity: 0.25; }
 .ce-node .ce-node-dot { fill: url(#ce-node-neutral); stroke: var(--cuba-node-outline); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
 .ce-node .ce-node-halo { fill: transparent; stroke: transparent; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ce-node.is-endpoint .ce-node-halo { stroke: var(--ce-selected); stroke-dasharray: 1 3; stroke-opacity: 0.65; }
 .ce-node.is-selected .ce-node-halo, .ce-node:focus-visible .ce-node-halo {
-  fill: color-mix(in srgb, var(--ce-selected) 15%, transparent);
-  stroke: color-mix(in srgb, var(--ce-selected) 75%, transparent);
+  fill: color-mix(in srgb, var(--ce-selected) 12%, transparent);
+  stroke: var(--ce-selected);
+  filter: drop-shadow(0 0 6px var(--ce-selected));
 }
 .ce-node.is-selected .ce-node-dot, .ce-node:hover .ce-node-dot, .ce-node:focus-visible .ce-node-dot {
   fill: url(#ce-node-selected);
@@ -478,7 +480,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 @media (max-width: 60rem) {
   .ce-field {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "files" "map" "lede";
+    grid-template-areas: "intro" "map" "files" "lede";
   }
   .ce-intro-summary { display: contents; }
   .ce-intro-summary nav { grid-area: files; margin: 0; }
@@ -503,7 +505,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   }
   .ce-start { margin: 0.48rem; }
   .ce-orbit-hint { inset: 0.55rem auto auto 0.48rem; }
-  .ce-scene { block-size: clamp(17.25rem, 77vw, 26rem); }
+  .ce-scene { block-size: clamp(19rem, 92vw, 28rem); }
   .ce-map-key { padding: 0.04rem 0.25rem; }
   .ce-legend { gap: 0; }
   .cuba-evidence .ce-legend button {
@@ -753,7 +755,8 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-:is(#ce-mariel-freight, #ce-ceiba-capital, #ce-carrier-political) { scroll-margin-block-start: 1.4rem; }
+:is(#ce-mariel-freight, #ce-ceiba-capital, #ce-carrier-political,
+    #ce-chevron-timing, #ce-house-trades, #ce-spacex-strike) { scroll-margin-block-start: 1.4rem; }
 :is(#ce-dominari-capital, #ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;
