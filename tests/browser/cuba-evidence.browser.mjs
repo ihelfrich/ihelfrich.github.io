@@ -1120,6 +1120,7 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     for (const button of await page.locator(".ce-scene-zoom button").all()) {
       const target = await button.boundingBox();
       assert.ok(target.width >= 44 && target.height >= 44);
+      assert.ok(target.y >= firstFrame.y + firstFrame.height, "camera controls should leave the plotted network clear");
     }
     await scene.scrollIntoViewIfNeeded();
     const bounds = await scene.boundingBox();

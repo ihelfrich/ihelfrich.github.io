@@ -55,65 +55,52 @@
 .cuba-evidence button[disabled] { cursor: default; opacity: 0.55; }
 .cuba-evidence a { text-underline-offset: 0.2em; }
 .ce-field {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.7fr);
-  grid-template-areas: "intro map" "lede map";
-  grid-template-rows: auto 1fr;
-  gap: 1rem clamp(1.7rem, 4.1vw, 4.5rem);
-  align-items: start;
-  padding-block: clamp(1.35rem, 3.3vw, 3.65rem) clamp(1.6rem, 3.3vw, 3.65rem);
-  color: var(--ce-plot-text);
+  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.65fr);
+  grid-template-areas: "intro lede" "map map";
+  gap: clamp(0.85rem, 2.4vw, 2.2rem) clamp(1.4rem, 5vw, 6.5rem);
+  align-items: end;
+  padding-block: clamp(1.25rem, 3.1vw, 3rem) clamp(1.1rem, 2.8vw, 2.4rem);
+  color: var(--ink);
 }
-.ce-field::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc((100% - 100vw) / 2);
-  background:
-    radial-gradient(ellipse 54% 110% at 18% 0%, var(--cuba-graph-mid), transparent),
-    var(--ce-plot);
-}
-.ce-intro { grid-area: intro; padding-block-start: clamp(0.85rem, 2.3vw, 2.15rem); }
+.ce-intro { grid-area: intro; }
 .ce-intro h1 {
   margin: 0;
-  max-inline-size: 13ch;
-  color: var(--ce-plot-text);
-  font: 480 clamp(2.65rem, 5.25vw, 6rem)/0.95 var(--font-serif);
-  letter-spacing: -0.047em;
-  text-wrap: pretty;
+  max-inline-size: 21ch;
+  color: var(--ink);
+  font: 660 clamp(2.45rem, 4.4vw, 5rem)/1.01 var(--font-sans);
+  letter-spacing: -0.062em;
+  text-wrap: balance;
 }
 .ce-intro-summary { grid-area: lede; }
 .ce-intro-summary nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.05rem;
-  margin-block-start: 1rem;
-  font: 650 0.875rem/1.3 var(--font-sans);
+  gap: 0.15rem 1rem;
+  margin-block-start: 0.5rem;
+  font: 660 0.875rem/1.3 var(--font-sans);
 }
 .ce-intro-summary nav a {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  color: var(--ce-plot-text);
+  color: var(--cuba-link);
 }
-.ce-intro-summary nav a:focus-visible { outline-color: var(--ce-selected); }
 .ce-intro-summary [data-ce-documents-link] {
   padding-inline: 0.82rem;
-  border: 1px solid var(--cuba-guide);
-  border-radius: 0.22rem;
+  border: 1px solid var(--cuba-active-line);
+  border-radius: 0.42rem;
   text-decoration: none;
-  color: var(--ce-plot-text);
-  background: var(--cuba-graph-control);
+  color: var(--cuba-action);
+  background: var(--ce-paper);
 }
-.ce-intro-summary [data-ce-documents-link]:hover { background: var(--cuba-graph-light); }
+.ce-intro-summary [data-ce-documents-link]:hover { background: var(--cuba-active-fill); }
 .ce-lede {
-  max-inline-size: 34ch;
+  max-inline-size: 50ch;
   margin: 0;
-  color: var(--ce-muted-dark);
-  font: clamp(0.94rem, 1.23vw, 1.12rem)/1.55 var(--font-sans);
+  color: var(--ce-quiet);
+  font: clamp(0.92rem, 1.1vw, 1.05rem)/1.52 var(--font-sans);
 }
 .ce-field-loading {
   position: absolute;
@@ -124,7 +111,7 @@
   font: 0.9rem/1.4 var(--font-sans);
   text-align: center;
 }
-.ce-no-map { color: var(--ce-muted-dark); }
+.ce-no-map { color: var(--ce-quiet); }
 [data-ce-map-pending] .ce-map > :not(.ce-scene),
 [data-ce-map-pending] .ce-scene > * { opacity: 0; }
 [data-ce-map-pending] .ce-focus-strip { min-block-size: 13rem; }
@@ -132,14 +119,15 @@
   grid-area: trails;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-inline: 0.45rem;
+  gap: 0.28rem;
+  padding: 0.38rem;
   border-block-end: 1px solid var(--cuba-frame);
   background: var(--ce-plot);
 }
 .cuba-evidence .ce-start button {
   padding-inline: 0.22rem;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 0.52rem;
   background: transparent;
   color: var(--ce-muted-dark);
   font: 650 clamp(0.72rem, 1.4vw, 0.91rem)/1.2 var(--font-sans);
@@ -148,7 +136,7 @@
 .cuba-evidence .ce-start button[aria-pressed="true"] {
   color: var(--ce-plot-text);
   background: var(--cuba-graph-control);
-  box-shadow: inset 0 -3px var(--ce-selected);
+  border-color: var(--cuba-graph-rule);
 }
 .ce-controls {
   min-inline-size: 0;
@@ -178,7 +166,7 @@
   grid-template-areas: "trails" "scene" "focus" "key" "head" "camera" "navigation";
   min-inline-size: 0;
   border: 1px solid var(--cuba-frame);
-  border-radius: 0.38rem;
+  border-radius: 0.9rem;
   overflow: clip;
   background: var(--ce-plot);
   color: var(--ce-plot-text);
@@ -217,10 +205,10 @@
   background: var(--cuba-graph-control);
 }
 .ce-scene-zoom {
-  position: absolute;
-  inset: auto clamp(0.5rem, 1.6vw, 1.1rem) 0.55rem auto;
+  grid-area: 2 / 2;
   display: flex;
   gap: 0.25rem;
+  padding: 0.25rem clamp(0.45rem, 1.5vw, 1rem) 0.25rem 0;
 }
 .ce-scene .ce-scene-zoom button {
   border-radius: 0.55rem;
@@ -243,22 +231,32 @@
 .ce-scene {
   grid-area: scene;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   overflow: clip;
   isolation: isolate;
-  block-size: clamp(21rem, 39vw, 39rem);
+  block-size: clamp(23rem, 36vw, 36rem);
   background:
-    radial-gradient(ellipse 56% 43% at 56% 69%, var(--cuba-graph-light), transparent),
-    radial-gradient(ellipse 100% 83% at 57% 59%, var(--cuba-graph-mid), transparent),
+    radial-gradient(ellipse 55% 60% at 53% 58%, var(--cuba-graph-light), transparent),
+    radial-gradient(ellipse 82% 100% at 55% 70%, var(--cuba-graph-mid), transparent),
     var(--ce-plot);
 }
-.ce-scene [data-ce-svg] { display: block; inline-size: 100%; block-size: 100%; cursor: grab; }
+.ce-scene [data-ce-svg] {
+  grid-area: 1 / 1 / 2 / -1;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: grab;
+}
 .ce-scene [data-ce-svg]:active { cursor: grabbing; }
 .ce-scene [data-ce-svg]:focus-visible { outline: 2px solid var(--ce-selected); outline-offset: -3px; }
 .ce-map .ce-orientation {
-  position: absolute;
-  inset: 0.55rem 0.62rem auto auto;
+  grid-area: 2 / 1;
+  justify-self: start;
   display: flex;
   align-items: center;
+  margin: 0.25rem 0 0.25rem clamp(0.45rem, 1.5vw, 1rem);
   gap: 0.18rem;
   padding-inline: 0.28rem 0.5rem;
   border-color: transparent;
@@ -273,7 +271,7 @@
 
 .ce-orbit-hint {
   position: absolute;
-  inset: auto auto 0.9rem clamp(0.6rem, 2vw, 1.35rem);
+  inset: 0.7rem auto auto clamp(0.6rem, 2vw, 1.35rem);
   pointer-events: none;
   color: var(--ce-muted-dark);
   background: color-mix(in srgb, var(--ce-plot) 84%, transparent);
@@ -331,7 +329,7 @@
 .ce-node .ce-node-halo { fill: transparent; stroke: transparent; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ce-node.is-endpoint .ce-node-halo { stroke: var(--ce-selected); stroke-dasharray: 1 3; stroke-opacity: 0.65; }
 .ce-node.is-selected .ce-node-halo, .ce-node:focus-visible .ce-node-halo {
-  fill: color-mix(in srgb, var(--ce-selected) 13%, transparent);
+  fill: color-mix(in srgb, var(--ce-selected) 17%, transparent);
   stroke: var(--ce-selected);
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ce-selected) 58%, transparent));
 }
@@ -361,8 +359,8 @@
   display: none;
   fill: var(--ce-plot);
   stroke: var(--ce-selected);
-  stroke-opacity: 0.58;
-  stroke-width: 0.85;
+  stroke-opacity: 0.76;
+  stroke-width: 1;
 }
 .ce-node:is(.is-selected, .is-endpoint) .ce-node-label-plate.is-visible { display: inline; }
 .ce-map-key, .ce-map-navigation { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 0.85rem; }
@@ -421,21 +419,24 @@
 }
 @media (min-width: 61rem) {
   .ce-map {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    grid-template-areas: "trails trails" "scene scene" "focus focus" "key key" "head camera" "navigation navigation";
+    grid-template-columns: minmax(0, 1fr) clamp(17.5rem, 27vw, 23rem);
+    grid-template-areas: "trails focus" "scene focus" "key focus" "head camera" "navigation navigation";
   }
-  .ce-map .ce-start { padding-inline: 0; }
-  .ce-map .ce-start button { min-block-size: 3rem; }
+  .ce-map .ce-start { grid-template-columns: repeat(4, minmax(0, 9rem)); padding-inline: 0.75rem; }
+  .ce-map .ce-start button { min-block-size: 2.75rem; }
   .ce-map .ce-focus-strip {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: end;
-    padding: 0.95rem clamp(1.1rem, 2vw, 1.8rem);
+    padding: clamp(1.1rem, 2.3vw, 2rem);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--cuba-graph-rule);
+    box-shadow: inset 0 3px var(--ce-current-status);
   }
-  .ce-focus-strip [data-ce-focus] { font: 500 clamp(1.35rem, 2.02vw, 2rem)/1.04 var(--font-serif); }
-  .ce-focus-strip .ce-nearby { grid-column: 1 / -1; }
+  .ce-focus-strip [data-ce-focus] {
+    font: 550 clamp(1.65rem, 2.5vw, 2.45rem)/1.03 var(--font-serif);
+  }
+  .ce-map .ce-focus-actions { flex-direction: column; align-items: start; gap: 0.55rem; }
+  .ce-map .ce-focus-actions a { flex-basis: auto; }
   .ce-map .ce-map-actions { justify-content: end; }
-  .ce-map .ce-nearby ul { max-block-size: 10rem; }
+  .ce-map .ce-nearby ul { max-block-size: 12rem; }
   .ce-map-navigation { align-content: start; }
   .ce-map-navigation > label { inline-size: min(100%, 18rem); }
 }
@@ -537,7 +538,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   .ce-intro-summary { display: contents; }
   .ce-intro-summary nav { grid-area: files; margin: 0; }
   .ce-lede { grid-area: lede; max-inline-size: 56ch; }
-  .ce-intro h1 { max-inline-size: 22ch; }
+  .ce-intro h1 { max-inline-size: 20ch; }
   .ce-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ce-filters .ce-search { grid-column: 1 / -1; }
   .ce-workspace { grid-template-columns: minmax(0, 1fr); }
@@ -545,7 +546,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 @media (max-width: 39rem) {
   .ce-field { padding-block-start: 1rem; gap: 0.59rem; }
-  .ce-intro h1 { font-size: clamp(2.08rem, 9.15vw, 3.5rem); text-wrap: balance; }
+  .ce-intro h1 { font-size: clamp(1.75rem, 8.25vw, 3.5rem); letter-spacing: -0.062em; }
   .ce-map-head {
     position: absolute;
     inline-size: 1px;
@@ -555,7 +556,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
     overflow: hidden;
   }
   .ce-orbit-hint { inset: 0.55rem auto auto 0.48rem; }
-  .ce-scene { block-size: clamp(16.5rem, 82vw, 26rem); }
+  .ce-scene { block-size: clamp(16.5rem, 86vw, 26rem); }
   .ce-map-key { padding: 0.04rem 0.25rem; }
   .ce-legend { gap: 0; }
   .cuba-evidence .ce-legend button {
@@ -646,6 +647,8 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-focus-strip {
   --ink: var(--cuba-ink);
   --accent: var(--cuba-action);
+  --ce-paper: var(--cuba-paper);
+  --ce-line: var(--cuba-rule);
   grid-area: focus;
   display: flex;
   flex-direction: column;
@@ -655,7 +658,6 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   --ce-current-status: var(--cuba-guide);
   border-block-start: 1px solid var(--ce-current-status);
   background: var(--cuba-selection-pane);
-  box-shadow: inset 3px 0 var(--ce-selected);
   color: var(--ink);
   padding: 0.8rem clamp(0.75rem, 2vw, 1.55rem);
   color-scheme: light;

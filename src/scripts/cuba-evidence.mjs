@@ -114,7 +114,6 @@ function initialize(root, raw) {
   const currentSummary = root.querySelector("[data-ce-focus-summary]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
   const nearby = map.querySelector("[data-ce-nearby]");
-  nearby.open = matchMedia("(min-width: 58rem)").matches;
   const nearbyTitle = nearby.querySelector("[data-ce-nearby-title]");
   const nearbyList = nearby.querySelector("[data-ce-nearby-list]");
   let nearbyKey = "";

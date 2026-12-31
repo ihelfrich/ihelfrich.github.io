@@ -320,7 +320,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    const margin = width < 500 ? 0.98 : 1.05;
+    const margin = width < 500 ? 1.12 : 1.05;
     placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
   }
 
