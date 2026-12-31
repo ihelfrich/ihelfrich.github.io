@@ -60,6 +60,19 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(await inspector.getByRole("link").count());
     assert.match(await page.locator("[data-ce-focus]").innerText(), /Sherritt International → Gillon Capital/);
     assert.equal(await page.locator("[data-ce-focus-status]").innerText(), "Conditional");
+    const visual = await page.evaluate(() => {
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      return {
+        stripe: style(".ce-focus-strip").borderLeftColor,
+        edge: style(".ce-edge-group.is-selected .ce-edge-visible").stroke,
+        endpoint: style(".ce-node.is-endpoint .ce-node-label-plate").fill,
+        sourcePaper: style(".ce-focus-strip").backgroundColor,
+        graphField: style(".ce-scene").backgroundColor,
+      };
+    });
+    assert.equal(visual.stripe, visual.edge, "the reading panel stripe identifies the selected link");
+    assert.equal(visual.endpoint, visual.edge, "the destination label carries the link color");
+    assert.notEqual(visual.sourcePaper, visual.graphField, "the graph and its reading panel use distinct surfaces");
     assert.match(await page.locator("[data-ce-focus-summary]").textContent(), /OFAC emergency mine restart license/);
     assert.equal(await page.locator(".ce-node.is-endpoint").getAttribute("data-entity"), "gillon-capital");
     await page.getByRole("button", { name: "Read selection" }).click();
@@ -89,6 +102,7 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(angledOrientation.startsWith("M"));
     const orbitFloor = viewport.locator(".ce-orbit-floor");
     const angledFloor = await orbitFloor.getAttribute("d");
+    assert.notEqual(await viewport.locator(".ce-orbit-rim").getAttribute("d"), angledFloor);
     const angledDistance = await viewport.getAttribute("data-distance");
     await page.getByRole("button", { name: "View from above" }).click();
     assert.notEqual(await orbitFloor.getAttribute("d"), angledFloor);
@@ -1799,19 +1813,21 @@ test("The mobile map separates selection from status and keeps its source readab
         contextContrast: contrast(colorOf("[data-ce-focus-context]"), panelColor),
         statusContrast: contrast(colorOf("[data-ce-focus-status]"), panelColor),
         statusColor: getComputedStyle(selectedStatus).color,
+        statusStripe: getComputedStyle(panel).borderTopColor,
         statusPattern: getComputedStyle(selectedStatus, "::before").borderTopStyle,
         selectionColor: getComputedStyle(document.querySelector(".is-selected .ce-node-key")).stroke,
       };
     });
     assert.ok(Math.min(cue.sourceContrast, cue.contextContrast, cue.statusContrast) >= 4.5);
-    assert.equal(cue.statusColor, await current.evaluate((edge) => getComputedStyle(edge).stroke));
-    assert.notEqual(cue.statusColor, cue.selectionColor);
+    assert.equal(cue.statusStripe, await current.evaluate((edge) => getComputedStyle(edge).stroke));
+    assert.notEqual(cue.statusStripe, cue.selectionColor);
+    assert.notEqual(cue.statusColor, cue.statusStripe, "status text uses a darker shade for the light panel");
     assert.equal(cue.statusPattern, "dashed");
     assert.match(await surrounding.evaluate((edge) => getComputedStyle(edge).markerEnd), /#ce-arrow-context/);
     await page.getByRole("button", { name: "Documented", exact: true }).click();
     const documented = graph.locator(".is-category-match .ce-edge-visible").first();
     assert.match(await documented.evaluate((edge) => getComputedStyle(edge).markerEnd), /#ce-arrow-documented/);
-    assert.equal(await current.evaluate((edge) => getComputedStyle(edge).stroke), cue.statusColor);
+    assert.equal(await current.evaluate((edge) => getComputedStyle(edge).stroke), cue.statusStripe);
     assert.equal(await page.locator("[data-ce-focus-status]").innerText(), "Conditional");
   } finally {
     await context.close();

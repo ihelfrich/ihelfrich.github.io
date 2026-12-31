@@ -87,7 +87,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const defs = root.append("defs");
   defs.append("linearGradient").attr("id", "ce-ground-wash")
     .attr("x1", 0).attr("x2", 0).attr("y1", 0).attr("y2", 1)
-    .selectAll("stop").data([[0, 0.03], [1, 0.16]]).join("stop")
+    .selectAll("stop").data([[0, 0.02], [0.55, 0.09], [1, 0.23]]).join("stop")
+    .attr("offset", ([offset]) => offset)
+    .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
+  defs.append("linearGradient").attr("id", "ce-rim-wash")
+    .selectAll("stop").data([[0, 0.08], [0.5, 0.34], [1, 0.08]]).join("stop")
     .attr("offset", ([offset]) => offset)
     .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
   defs.append("radialGradient").attr("id", "ce-focus-wash")
@@ -117,6 +121,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const focusLight = field.append("circle").attr("class", "ce-focus-light")
     .attr("fill", "url(#ce-focus-wash)").attr("aria-hidden", "true");
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
+  const rim = rings.append("path").attr("class", "ce-orbit-rim");
   const floor = rings.append("path").attr("class", "ce-orbit-floor");
   const grid = rings.append("path").attr("class", "ce-orbit-grid");
   const ticks = rings.append("path").attr("class", "ce-orbit-ticks");
@@ -133,7 +138,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     result.screenY = (1 - screen.y) * height / 2;
   }
 
-  function ringPath({ radius, axis, side }) {
+  function ringPath({ radius, axis, side, elevation = 0, reverse = false }) {
     const segments = [];
     const projection = {};
     const facing = Math.atan2(axis === "upright" ? -cameraDirection.y : -cameraDirection.z,
@@ -143,10 +148,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       const angle = start + i * Math.PI / 28;
       const a = radius * Math.cos(angle);
       const b = radius * Math.sin(angle);
-      bounds.set(a, axis === "upright" ? b : 0, axis === "upright" ? 0 : b);
+      bounds.set(a, axis === "upright" ? b : elevation, axis === "upright" ? 0 : b);
       project(bounds, projection);
       segments.push(`${projection.screenX.toFixed(1)},${projection.screenY.toFixed(1)}`);
     }
+    if (reverse) segments.reverse();
     return "M" + segments.join("L");
   }
 
@@ -230,9 +236,14 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     if (guideRadius) {
       const front = ringPath({ radius: guideRadius, axis: "ground", side: "front" });
       const back = ringPath({ radius: guideRadius, axis: "ground", side: "back" });
+      const lowerRim = ringPath({
+        radius: guideRadius, axis: "ground", side: "front", elevation: -5, reverse: true,
+      });
       floor.attr("d", front + "L" + back.slice(1) + "Z");
+      rim.attr("d", cameraDirection.y < 0 ? front + "L" + lowerRim.slice(1) + "Z" : null);
     } else {
       floor.attr("d", null);
+      rim.attr("d", null);
     }
     ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
     grid.attr("d", guideRadius ? gridPath(guideRadius) : null);
