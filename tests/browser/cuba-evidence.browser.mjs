@@ -345,6 +345,38 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("Mariel compares the published cargo sample and preserves conflicting Seaboard closes", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-mariel-freight");
+  try {
+    const section = page.getByRole("region", { name: "Mariel freight, terminal ownership and Seaboard shares" });
+    await section.getByRole("heading", { name: "92,083.91 in 2025 and 247,499.16 in 2026" }).waitFor();
+    assert.match(await section.innerText(), /2025: 910 of 938, 2026: 0 of 1,701/);
+    assert.match(await section.innerText(), /1,307.3 million/);
+    await section.getByRole("combobox", { name: "Cargo measure" }).selectOption("teu_ten_thousandths");
+    await section.getByRole("heading", { name: "8,237.73 in 2025 and 22,562.24 in 2026" }).waitFor();
+    await section.getByRole("combobox", { name: "Reporting months" }).selectOption("2");
+    assert.match(await section.innerText(), /5,418\.93/);
+    await section.getByRole("button", { name: "Seaboard shares" }).tap();
+    assert.match(await section.innerText(), /\$3,566\.90 \(-1\.49% from Dec 24\)/);
+    assert.match(await section.innerText(), /Disputed close: \$3,559\.81 and \$3,551\.58/);
+    assert.match(await section.innerText(), /6 of 40 prior full sessions/);
+    assert.match(await section.innerText(), /raised the program limit to \$200 million on December 15/);
+    await section.getByRole("button", { name: "Terminal transfer" }).tap();
+    const edge = await section.getByRole("link", { name: "Follow the terminal transfer in 3D" }).getAttribute("href");
+    await page.goto(base + path + edge);
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Terminal de Contenedores Mariel → Coral Marítima/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-07-01#ce-mariel-freight");
+    await section.getByRole("link", { name: "Terminal notified clients of an asset sale" }).waitFor();
+    assert.doesNotMatch(await section.innerText(), /Reported operational handover|Both terminal companies listed/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("CEIBA separates the property stakes, planned bond payments and the suspended market mark", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,

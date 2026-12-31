@@ -738,7 +738,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-#ce-ceiba-capital { scroll-margin-block-start: 1.4rem; }
+:is(#ce-mariel-freight, #ce-ceiba-capital) { scroll-margin-block-start: 1.4rem; }
 :is(#ce-dominari-capital, #ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;
@@ -811,17 +811,36 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-audit-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .ce-audit-tabs button { min-block-size: 2.75rem; font: 660 0.89rem/1.3 var(--font-sans); }
 .ce-audit-panel { margin-block-start: 0.85rem; font-variant-numeric: tabular-nums; }
-.ce-ceiba-sources {
+.ce-audit-sources {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
   font: 610 0.84rem/1.3 var(--font-sans);
 }
-.ce-ceiba-sources a {
+.ce-audit-sources a {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
   overflow-wrap: anywhere;
+}
+
+.ce-mariel-results { margin-block: 0.85rem; }
+.ce-mariel-bars { display: grid; gap: 0.65rem; list-style: none; margin-block: 0.7rem; padding-inline-start: 0; }
+.ce-mariel-bars li { display: grid; gap: 0.28rem; border-block-start: 1px solid var(--ce-line); padding-block-start: 0.42rem; }
+.ce-mariel-measure {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) minmax(5.25rem, auto);
+  align-items: center;
+  column-gap: 0.5rem;
+  font: 0.85rem/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.ce-mariel-measure > span:last-child { text-align: end; }
+.ce-mariel-track { display: block; block-size: 0.5rem; background: var(--cuba-active-fill); }
+.ce-mariel-track > span { display: block; block-size: 100%; inline-size: var(--ce-bar-size); background: var(--cuba-active-line); }
+.ce-mariel-track > [data-period="2025"] { background: var(--cuba-search-rule); opacity: 0.62; }
+@media (max-width: 30rem) {
+  .ce-mariel-measure { grid-template-columns: 2.45rem minmax(0, 1fr) minmax(4.85rem, auto); }
 }
 
 .ce-domh-steps li > p:last-child { font: 0.83rem/1.4 var(--font-sans); }

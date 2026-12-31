@@ -910,6 +910,195 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderMarielFreight(audit, through, container) {
+  const { input, market } = audit;
+  const { sources, seaboard } = input;
+  const section = el("section", null, "ce-market-benchmark ce-mariel-freight");
+  const heading = el("h3", "Mariel freight, terminal ownership and Seaboard shares");
+  heading.id = "ce-mariel-freight";
+  section.setAttribute("aria-labelledby", heading.id);
+  const controls = el("div", null, "ce-audit-tabs");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Mariel audit views");
+  const panel = el("div", null, "ce-audit-panel");
+  panel.id = "ce-mariel-selected";
+  const known = (source) => source.date <= through;
+  const date = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
+  const decimals = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const price = (cents) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+  const percent = (value) => `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const links = (entries) => {
+    const line = el("div", null, "ce-audit-sources");
+    for (const [name, source] of entries) appendLink(line, name, source.source);
+    return line;
+  };
+  const views = [
+    ["Carrier volumes", showCargo],
+    ["Terminal transfer", showTransfer],
+    ["Seaboard shares", showMarket],
+  ];
+  const switches = views.map(([name, draw]) => {
+    const button = el("button", name);
+    button.type = "button";
+    button.setAttribute("aria-controls", panel.id);
+    button.addEventListener("click", () => select(button, draw));
+    controls.append(button);
+    return button;
+  });
+  section.append(heading, controls, panel);
+  container.append(section);
+  const first = known(sources.workbooks) ? 0 : 1;
+  select(switches[first], views[first][1]);
+
+  function select(button, draw) {
+    switches.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
+    panel.replaceChildren();
+    draw();
+  }
+
+  function showCargo() {
+    if (!known(sources.workbooks)) {
+      panel.append(el("p", "The monthly carrier workbooks were reconciled on December 31. The terminal chronology is available for earlier dates."));
+      return;
+    }
+    const windows = [
+      ["May–August 2025 and 2026", [audit.may_aug_2025, audit.may_aug_2026]],
+      ["January–August 2025 and 2026", [audit.jan_aug_2025, audit.jan_aug_2026]],
+      ["September 2026", [audit.september_2026]],
+    ];
+    const options = el("div", null, "ce-form4-controls");
+    const periodLabel = el("label", "Reporting months");
+    const period = el("select");
+    period.append(...windows.map(([name], index) => new Option(name, String(index))));
+    periodLabel.append(period);
+    const unitLabel = el("label", "Cargo measure");
+    const unit = el("select");
+    unit.append(new Option("Metric tons", "metric_ton_ten_thousandths"), new Option("Container equivalents (TEU)", "teu_ten_thousandths"));
+    unitLabel.append(unit);
+    options.append(periodLabel, unitLabel);
+    const results = el("div", null, "ce-mariel-results");
+    results.setAttribute("aria-live", "polite");
+    panel.append(options, results);
+    period.addEventListener("change", draw);
+    unit.addEventListener("change", draw);
+    draw();
+    function draw() {
+      const rows = windows[Number(period.value)][1];
+      const key = unit.value;
+      const scale = Math.max(...rows.flatMap((entry) => entry.lines.map((line) => line[key])));
+      const names = [...new Set(rows.flatMap((entry) => entry.lines.map(({ line }) => line)))];
+      const value = (row, name) => row.lines.find(({ line }) => line === name)?.[key] ?? 0;
+      names.sort((left, right) => value(rows.at(-1), right) - value(rows.at(-1), left) || left.localeCompare(right));
+      const chart = el("ul", null, "ce-mariel-bars");
+      const labels = { "CROWLEY LINER SERVICES": "Crowley Liner Services", "SEABOARD MARINE LTD": "Seaboard Marine", "CMA-CGM": "CMA CGM",
+        "HAPAG LLOYD": "Hapag-Lloyd", "BULK CARGOES": "Bulk cargoes" };
+      for (const name of names) {
+        const line = el("li");
+        const nameLabel = el("strong", labels[name] ?? name);
+        line.append(nameLabel);
+        for (const row of rows) {
+          const amount = value(row, name);
+          const entry = el("div", null, "ce-mariel-measure");
+          const year = row.start.slice(0, 4);
+          entry.append(el("span", year));
+          const track = el("span", null, "ce-mariel-track");
+          track.setAttribute("aria-hidden", "true");
+          const bar = el("span");
+          bar.style.setProperty("--ce-bar-size", scale ? `${amount / scale * 100}%` : "0%");
+          bar.dataset.period = year;
+          track.append(bar);
+          entry.append(track, el("span", decimals.format(amount / 10000)));
+          line.append(entry);
+        }
+        chart.append(line);
+      }
+      const counts = rows.map((row) => `${row.start.slice(0, 4)}: ${number.format(row.foreign_port_mariel_rows)} of ${number.format(row.export_rows)}`);
+      const descriptor = unit.selectedOptions[0].textContent;
+      results.replaceChildren(
+        el("h4", rows.map((row) => `${decimals.format(row[key] / 10000)} in ${row.start.slice(0, 4)}`).join(" and ")),
+        el("p", `${descriptor} recorded in the selected export workbooks.`),
+        chart,
+        el("p", `Rows whose foreign-port field says Mariel (${counts.join(", ")}). The carrier totals cover Cuba-destination export rows. Port labels changed sharply across editions, so these figures cannot establish terminal throughput. A zero bar means no amount listed for that label in the selection.`),
+        links([["Monthly workbook archive", sources.workbooks]]),
+      );
+    }
+    if (known(sources.census)) {
+      const millions = (tenths) => "$" + decimals.format(tenths / 10) + " million";
+      panel.append(el("h4", "All U.S. merchandise exports to Cuba"));
+      panel.append(el("p", `The Census monthly rows sum to ${millions(audit.census_jan_oct_2025_tenths_millions_usd)} from January through October 2025 and ${millions(audit.census_jan_oct_2026_month_sum_tenths_millions_usd)} in the same months of 2026. The country totals cover all transport modes and give no carrier receipts.`));
+      panel.append(links([["Census bilateral trade table", sources.census]]));
+    }
+  }
+
+  function showTransfer() {
+    const rows = input.events.filter(({ date: eventDate, source_key: id }) => eventDate <= through && known(sources[id]));
+    const chronology = el("ol", null, "ce-venue-clock");
+    if (known(sources.crowley_history)) {
+      panel.append(el("p", "Crowley advertised its Mariel service in 2015 and dated its regularly scheduled Cuba service to December 2001."));
+      panel.append(links([["Crowley’s historic schedule", sources.crowley_history]]));
+    }
+    for (const event of rows) {
+      const item = el("li");
+      const time = el("time", date(event.date));
+      time.dateTime = event.date;
+      const text = el("div");
+      appendLink(text, event.title, sources[event.source_key].source);
+      item.append(time, text, el("small", event.detail));
+      chronology.append(item);
+    }
+    if (rows.length) panel.append(chronology);
+    if (known(sources.seller_notice)) {
+      const graph = el("a", "Follow the terminal transfer in 3D");
+      graph.href = "?" + new URLSearchParams({case:"cuba",entity:"mariel-container-terminal",item:"mariel-coral-asset-transfer",through});
+      const graphRow = el("p");
+      graphRow.append(graph);
+      panel.append(graphRow);
+    }
+    if (known(sources.state)) {
+      panel.append(el("p", "State attributed the transaction to sanctions evasion. A signed closing, the consideration and the successor’s ownership records would help establish what changed hands and who received payment."));
+      panel.append(links([["State’s designation account", sources.state]]));
+    }
+    if (!panel.childElementCount) panel.append(el("p", "No terminal or service record in this audit was public by the selected date."));
+  }
+
+  function showMarket() {
+    if (known(sources.seaboard_corporate) && known(sources.seaboard_owners)) {
+      panel.append(el("p", "Seaboard Marine is wholly owned by Seaboard Corporation. The parent’s Form 10-K says two Bresky family entities together held about 74% of its shares."));
+      panel.append(links([["Carrier ownership", sources.seaboard_corporate], ["Parent’s 10-K", sources.seaboard_owners]]));
+    }
+    if (known(sources.price) && known(sources.alternate)) {
+      panel.append(el("h4", "Seaboard’s strike-window closes"));
+      const prices = el("ol", null, "ce-venue-clock");
+      for (const observation of market.observed) {
+        const { row, second_close_cents: second, verified_close_change_since_baseline_pct: change } = observation;
+        const line = el("li");
+        const time = el("time", date(row.date));
+        time.dateTime = row.date;
+        const close = change === null ? `Disputed close: ${price(row.close_cents)} and ${price(second)}`
+          : `${price(row.close_cents)} (${percent(change)} from Dec 24)`;
+        line.append(time, el("strong", close));
+        const count = `${number.format(row.volume_shares)} shares in ChartExchange.`;
+        line.append(el("small", change === null ? `${count} The providers disagree on the close.`
+          : `${count} ${observation.prior_volume_at_least} of ${market.reference_sessions} prior full sessions met or exceeded that volume.`));
+        prices.append(line);
+      }
+      panel.append(prices, el("p", `December 24 provides the prior close but was a shortened session. The volume reference uses ${market.reference_sessions} earlier full sessions. The rank describes reported trading activity, with no participant identified.`));
+      panel.append(links([["ChartExchange history", sources.price], ["Yahoo Finance cross-check", sources.alternate], ["NYSE calendar", sources.calendar]]));
+    }
+    if (known(sources.seaboard_results)) {
+      panel.append(el("h4", "What the Marine segment reported"));
+      panel.append(el("p", `The third quarter produced $${seaboard.q3_marine_sales_current_million} million in Marine sales and $${seaboard.q3_marine_income_current_million} million in operating income, up from $${seaboard.q3_marine_sales_prior_million} million and $${seaboard.q3_marine_income_prior_million} million. Nine-month operating income fell from $${seaboard.nine_month_marine_income_prior_million} million to $${seaboard.nine_month_marine_income_current_million} million. The filing gives no standalone Cuba margin.`));
+      panel.append(links([["Seaboard 10-Q and Marine segment", sources.seaboard_results]]));
+    }
+    if (known(sources.seaboard_buyback)) {
+      panel.append(el("h4", "The buyback disclosure preceded the strike"));
+      panel.append(el("p", `The board raised the program limit to $${seaboard.repurchase_program_million} million on December 15. Seaboard said about $${audit.repurchase_remaining_approx_million} million remained under the expanded program. Any later execution would require a purchase record.`));
+      panel.append(links([["December 17 Form 8-K", sources.seaboard_buyback]]));
+    }
+    if (!panel.childElementCount) panel.append(el("p", "No issuer or market record in this audit was public by the selected date."));
+  }
+}
+
 function renderCeibaCapital(audit, through, container) {
   const { input, stake_bps: stake } = audit;
   const { equity, property, debt } = input;
@@ -952,7 +1141,7 @@ function renderCeibaCapital(audit, through, container) {
   }
 
   function note(parent, text, sources) {
-    const links = el("div", null, "ce-ceiba-sources");
+    const links = el("div", null, "ce-audit-sources");
     for (const [label, source] of sources) appendLink(links, label, source.source);
     parent.append(el("p", text), links);
   }
@@ -2018,10 +2207,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -2052,6 +2241,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
+    if (marielFreight.status === "fulfilled") renderMarielFreight(marielFreight.value, through, container);
+    else container.append(el("p", "The Mariel audit could not load. Its data are available in the downloads."));
     if (ceibaCapital.status === "fulfilled") renderCeibaCapital(ceibaCapital.value, through, container);
     else container.append(el("p", "The CEIBA audit could not load. Its data are available in the downloads."));
     if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);
