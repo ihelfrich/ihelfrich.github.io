@@ -825,6 +825,8 @@ function initialize(root, raw) {
       graph.setSpotlight(active);
     } else if (trigger.matches("[data-ce-fit]")) {
       graph.fit();
+    } else if (trigger.matches("[data-ce-overhead]")) {
+      graph.overhead();
     } else if (trigger.dataset.ceZoom) {
       graph.zoom(trigger.dataset.ceZoom === "in" ? 1.24 : 0.8);
     } else if (trigger === csv) {

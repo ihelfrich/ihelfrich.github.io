@@ -69,6 +69,17 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
     assert.notEqual(await nearGuide.getAttribute("d"), guideBefore);
     assert.notEqual(await ticks.getAttribute("d"), ticksBefore);
+    const orbitFloor = viewport.locator(".ce-orbit-floor");
+    const angledFloor = await orbitFloor.getAttribute("d");
+    await page.getByRole("button", { name: "View from above" }).click();
+    assert.notEqual(await orbitFloor.getAttribute("d"), angledFloor);
+    assert.match(await inspector.innerText(), /Board nominee right/);
+    await page.getByRole("button", { name: "Reset view" }).click();
+    const resetGuide = await nearGuide.getAttribute("d");
+    await viewport.focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Home");
+    assert.equal(await nearGuide.getAttribute("d"), resetGuide);
     await page.locator(".ce-node[data-entity='sherritt']").focus();
     await page.keyboard.press("Enter");
     assert.match(await inspector.innerText(), /Sherritt International/);
@@ -133,6 +144,13 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     const originalDim = await other.evaluate((line) => Number(getComputedStyle(line).opacity));
     const selection = await page.getByRole("button", { name: "Read selection" }).boundingBox();
     assert.ok(selection.y >= 0 && selection.y + selection.height < 844);
+    const sourceCode = await page.locator(".ce-focus-strip").evaluate((panel) => ({
+      stripe: getComputedStyle(panel).borderTopColor,
+      state: getComputedStyle(panel).getPropertyValue("--ce-conditional").trim(),
+      actualLine: getComputedStyle(document.querySelector(".ce-edge-group.is-selected .ce-edge-visible")).color,
+    }));
+    assert.ok(sourceCode.state);
+    assert.equal(sourceCode.stripe, sourceCode.actualLine);
     const stage = await graph.boundingBox();
     for (const statusButton of await page.locator(".ce-legend button").all()) {
       const bounds = await statusButton.boundingBox();

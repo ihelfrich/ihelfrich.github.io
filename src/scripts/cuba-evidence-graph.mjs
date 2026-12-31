@@ -24,7 +24,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const root = select(svg).classed("ce-spotlight", true);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const camera = new PerspectiveCamera(36, 1, 5, 4000);
-  const homeAngle = new Vector3(0.50, 0.50, 1).normalize();
+  const homeAngle = new Vector3(0.46, 0.62, 1).normalize();
+  const overheadAngle = new Vector3(0, 1, 0.10).normalize();
   const scratch = new Vector3();
   const cameraDirection = new Vector3();
   const bounds = new Vector3();
@@ -86,6 +87,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
   const field = root.append("g");
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
+  const floor = rings.append("path").attr("class", "ce-orbit-floor");
   const ticks = rings.append("path").attr("class", "ce-orbit-ticks");
   const edgeLayer = field.append("g").attr("aria-hidden", "true");
   const nodeLayer = field.append("g");
@@ -132,6 +134,10 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     return segments.join("");
   }
 
+  function priority(node) {
+    return node.id === selection ? 2 : Number(node.id === otherEndpoint);
+  }
+
   function draw() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(cameraDirection);
@@ -146,6 +152,13 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     }
 
     rings.selectAll(".ce-orbit-ring").attr("d", ringPath);
+    if (guideRadius) {
+      const front = ringPath({ radius: guideRadius, axis: "ground", side: "front" });
+      const back = ringPath({ radius: guideRadius, axis: "ground", side: "back" });
+      floor.attr("d", front + "L" + back.slice(1) + "Z");
+    } else {
+      floor.attr("d", null);
+    }
     ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
     edgeMarks.selectAll("path").attr("d", arc);
     edgeMarks.attr("opacity", (edge) => Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
@@ -157,7 +170,6 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(13, node.screenRadius + 5));
 
     const labels = [];
-    const priority = (node) => node.id === selection ? 2 : Number(node.id === otherEndpoint);
     const focused = root.classed("ce-spotlight") && Boolean(otherEndpoint);
     const labelBudget = width < 500 ? (focused ? 5 : 7) : (focused ? 9 : 13);
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
@@ -198,12 +210,12 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     draw();
   }
 
-  function frameView(reset = false) {
+  function frameView(viewAngle) {
     const center = nodes[0]?.position ?? new Vector3();
     const size = Math.max(spacing * 1.2, ...nodes.map((node) => node.position.distanceTo(center)));
     const halfY = camera.fov * Math.PI / 360;
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
-    const direction = reset ? homeAngle : camera.position.clone().sub(orbit.target).normalize();
+    const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
     placeCamera(size / Math.sin(Math.min(halfX, halfY)), direction);
   }
@@ -293,7 +305,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     if (event.target !== svg) return;
     if (event.key === "Home") {
       event.preventDefault();
-      frameView(true);
+      frameView(homeAngle);
       return;
     }
     if (event.key === "+" || event.key === "-") {
@@ -451,7 +463,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       root.classed("ce-spotlight", active);
       draw();
     },
-    fit: () => frameView(true),
+    fit: () => frameView(homeAngle),
+    overhead: () => frameView(overheadAngle),
     onMotion: (callback) => {
       motionListener = callback;
       motionListener(paused);
