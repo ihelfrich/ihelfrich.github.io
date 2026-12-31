@@ -216,22 +216,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.7809604434618875,
-              "difference_pp": 6.386953784194407
+              "difference_pp": 6.386953784194407,
+              "daily_expected_pct": -1.7809604434618846,
+              "daily_difference_pp": 6.386953784194404
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.41985883742868,
-              "difference_pp": 10.106873265841553
+              "difference_pp": 10.106873265841553,
+              "daily_expected_pct": -1.668615780979396,
+              "daily_difference_pp": 3.658005701403799
             },
             {
               "date": "2026-12-30",
               "expected_pct": -6.638959840036652,
-              "difference_pp": 11.619536976551636
+              "difference_pp": 11.619536976551636,
+              "daily_expected_pct": -3.3330879038469376,
+              "daily_difference_pp": 1.7336080598937518
             },
             {
               "date": "2026-12-31",
               "expected_pct": -9.038518374163774,
-              "difference_pp": 12.035188740423486
+              "difference_pp": 12.035188740423486,
+              "daily_expected_pct": -2.5701925878457974,
+              "daily_difference_pp": 0.6804079968586163
             }
           ]
         },
@@ -256,22 +264,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.949482113873946,
-              "difference_pp": 6.555475454606466
+              "difference_pp": 6.555475454606466,
+              "daily_expected_pct": -1.949482113873941,
+              "daily_difference_pp": 6.55547545460646
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.7562847199901994,
-              "difference_pp": 10.443299148403074
+              "difference_pp": 10.443299148403074,
+              "daily_expected_pct": -1.8427262242659768,
+              "daily_difference_pp": 3.8321161446903798
             },
             {
               "date": "2026-12-30",
               "expected_pct": -7.19916678262067,
-              "difference_pp": 12.179743919135653
+              "difference_pp": 12.179743919135653,
+              "daily_expected_pct": -3.577253904438134,
+              "daily_difference_pp": 1.977774060484948
             },
             {
               "date": "2026-12-31",
               "expected_pct": -9.795249613524582,
-              "difference_pp": 12.791919979784293
+              "difference_pp": 12.791919979784293,
+              "daily_expected_pct": -2.7974779330081745,
+              "daily_difference_pp": 0.9076933420209934
             }
           ]
         },
@@ -296,22 +312,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.6210410172924905,
-              "difference_pp": 6.22703435802501
+              "difference_pp": 6.22703435802501,
+              "daily_expected_pct": -1.6210410172924903,
+              "daily_difference_pp": 6.227034358025009
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.393985128071364,
-              "difference_pp": 10.080999556484239
+              "difference_pp": 10.080999556484239,
+              "daily_expected_pct": -1.8021578283731543,
+              "daily_difference_pp": 3.7915477487975577
             },
             {
               "date": "2026-12-30",
               "expected_pct": -5.2495212897374905,
-              "difference_pp": 10.230098426252475
+              "difference_pp": 10.230098426252475,
+              "daily_expected_pct": -1.9207252924427363,
+              "daily_difference_pp": 0.3212454484895504
             },
             {
               "date": "2026-12-31",
               "expected_pct": -7.282420876183515,
-              "difference_pp": 10.279091242443226
+              "difference_pp": 10.279091242443226,
+              "daily_expected_pct": -2.1455296206602013,
+              "daily_difference_pp": 0.25574502967302015
             }
           ]
         }
@@ -2055,22 +2079,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.7408051754626341,
-              "difference_pp": -7.437938785890022
+              "difference_pp": -7.437938785890022,
+              "daily_expected_pct": -1.74080517546263,
+              "daily_difference_pp": -7.437938785890027
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.843094220330856,
-              "difference_pp": -7.751108678219868
+              "difference_pp": -7.751108678219868,
+              "daily_expected_pct": -2.1395341663671337,
+              "daily_difference_pp": -0.5200403017179727
             },
             {
               "date": "2026-12-30",
               "expected_pct": -6.013653446415523,
-              "difference_pp": -15.48393109464728
+              "difference_pp": -15.48393109464728,
+              "daily_expected_pct": -2.257309767286209,
+              "daily_difference_pp": -8.944876025063518
             },
             {
               "date": "2026-12-31",
               "expected_pct": -8.648657510870539,
-              "difference_pp": -8.501100943235741
+              "difference_pp": -8.501100943235741,
+              "daily_expected_pct": -2.8036030349926673,
+              "daily_difference_pp": 8.342064573454206
             }
           ]
         },
@@ -2095,22 +2127,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.5298603266615474,
-              "difference_pp": -7.64888363469111
+              "difference_pp": -7.64888363469111,
+              "daily_expected_pct": -1.5298603266615438,
+              "daily_difference_pp": -7.6488836346911135
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.571889303895448,
-              "difference_pp": -8.022313594655277
+              "difference_pp": -8.022313594655277,
+              "daily_expected_pct": -2.073754524983987,
+              "daily_difference_pp": -0.5858199431011193
             },
             {
               "date": "2026-12-30",
               "expected_pct": -4.998496023456822,
-              "difference_pp": -16.499088517605983
+              "difference_pp": -16.499088517605983,
+              "daily_expected_pct": -1.4794510742384681,
+              "daily_difference_pp": -9.722734718111258
             },
             {
               "date": "2026-12-31",
               "expected_pct": -7.369208457611709,
-              "difference_pp": -9.780549996494571
+              "difference_pp": -9.780549996494571,
+              "daily_expected_pct": -2.4954472665403755,
+              "daily_difference_pp": 8.033908805001914
             }
           ]
         },
@@ -2135,22 +2175,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.7539860503798188,
-              "difference_pp": -7.424757910972838
+              "difference_pp": -7.424757910972838,
+              "daily_expected_pct": -1.7539860503798177,
+              "daily_difference_pp": -7.424757910972839
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.845179344381622,
-              "difference_pp": -7.749023554169103
+              "difference_pp": -7.749023554169103,
+              "daily_expected_pct": -2.128527367099246,
+              "daily_difference_pp": -0.5310471009858602
             },
             {
               "date": "2026-12-30",
               "expected_pct": -6.127625056014341,
-              "difference_pp": -15.369959485048462
+              "difference_pp": -15.369959485048462,
+              "daily_expected_pct": -2.3737194828820636,
+              "daily_difference_pp": -8.828466309467665
             },
             {
               "date": "2026-12-31",
               "expected_pct": -8.792290604968189,
-              "difference_pp": -8.357467849138091
+              "difference_pp": -8.357467849138091,
+              "daily_expected_pct": -2.838604595381623,
+              "daily_difference_pp": 8.377066133843162
             }
           ]
         }
@@ -3894,22 +3942,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.3545863198586638,
-              "difference_pp": -3.5182950360735394
+              "difference_pp": -3.5182950360735394,
+              "daily_expected_pct": -1.35458631985866,
+              "daily_difference_pp": -3.5182950360735434
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.183119267347634,
-              "difference_pp": -8.469423105533723
+              "difference_pp": -8.469423105533723,
+              "daily_expected_pct": -1.8536421302038524,
+              "daily_difference_pp": -5.273306644851827
             },
             {
               "date": "2026-12-30",
               "expected_pct": -6.094889434706518,
-              "difference_pp": -10.430534294107042
+              "difference_pp": -10.430534294107042,
+              "daily_expected_pct": -3.007502560838925,
+              "daily_difference_pp": -2.5080849691370943
             },
             {
               "date": "2026-12-31",
               "expected_pct": -9.222140117928246,
-              "difference_pp": -9.315995475292093
+              "difference_pp": -9.315995475292093,
+              "daily_expected_pct": -3.3302241639418626,
+              "daily_difference_pp": 0.9190566512515073
             }
           ]
         },
@@ -3934,22 +3990,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.0242309562423446,
-              "difference_pp": -3.8486503996898587
+              "difference_pp": -3.8486503996898587,
+              "daily_expected_pct": -1.0242309562423475,
+              "daily_difference_pp": -3.8486503996898556
             },
             {
               "date": "2026-12-29",
               "expected_pct": -2.6727629132855757,
-              "difference_pp": -8.97977945959578
+              "difference_pp": -8.97977945959578,
+              "daily_expected_pct": -1.665591460385022,
+              "daily_difference_pp": -5.461357314670658
             },
             {
               "date": "2026-12-30",
               "expected_pct": -4.696934119211171,
-              "difference_pp": -11.82848960960239
+              "difference_pp": -11.82848960960239,
+              "daily_expected_pct": -2.079758212104739,
+              "daily_difference_pp": -3.4358293178712804
             },
             {
               "date": "2026-12-31",
               "expected_pct": -7.439628895303163,
-              "difference_pp": -11.098506697917177
+              "difference_pp": -11.098506697917177,
+              "daily_expected_pct": -2.877866258282525,
+              "daily_difference_pp": 0.46669874559216984
             }
           ]
         },
@@ -3974,22 +4038,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -1.2784776730970782,
-              "difference_pp": -3.594403682835125
+              "difference_pp": -3.594403682835125,
+              "daily_expected_pct": -1.2784776730970804,
+              "daily_difference_pp": -3.594403682835123
             },
             {
               "date": "2026-12-29",
               "expected_pct": -3.171164022734685,
-              "difference_pp": -8.481378350146672
+              "difference_pp": -8.481378350146672,
+              "daily_expected_pct": -1.9171972889257436,
+              "daily_difference_pp": -5.209751486129936
             },
             {
               "date": "2026-12-30",
               "expected_pct": -5.432439561021907,
-              "difference_pp": -11.092984167791654
+              "difference_pp": -11.092984167791654,
+              "daily_expected_pct": -2.335332770930083,
+              "daily_difference_pp": -3.1802547590459365
             },
             {
               "date": "2026-12-31",
               "expected_pct": -8.39062549387235,
-              "difference_pp": -10.14751009934799
+              "difference_pp": -10.14751009934799,
+              "daily_expected_pct": -3.1281191130644457,
+              "daily_difference_pp": 0.7169516003740903
             }
           ]
         }
@@ -5544,22 +5616,30 @@
             {
               "date": "2026-12-28",
               "expected_pct": -2.814081878801422,
-              "difference_pp": -2.058799477130781
+              "difference_pp": -2.058799477130781,
+              "daily_expected_pct": -2.8140818788014217,
+              "daily_difference_pp": -2.0587994771307816
             },
             {
               "date": "2026-12-29",
               "expected_pct": -4.985528159697106,
-              "difference_pp": -6.667014213184251
+              "difference_pp": -6.667014213184251,
+              "daily_expected_pct": -2.234321929425743,
+              "daily_difference_pp": -4.892626845629937
             },
             {
               "date": "2026-12-30",
               "expected_pct": -4.066523776591035,
-              "difference_pp": -12.458899952222525
+              "difference_pp": -12.458899952222525,
+              "daily_expected_pct": 0.9672256923668533,
+              "daily_difference_pp": -6.482813222342873
             },
             {
               "date": "2026-12-31",
               "expected_pct": -1.496981286832344,
-              "difference_pp": -17.041154306387995
+              "difference_pp": -17.041154306387995,
+              "daily_expected_pct": 2.6784628170616527,
+              "daily_difference_pp": -5.0896303297520085
             }
           ]
         },
