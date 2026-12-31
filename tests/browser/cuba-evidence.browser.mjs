@@ -383,6 +383,7 @@ test("The early buyer cohort reconciles account cash and respects when it was co
     const cohort = page.getByRole("region", { name: "Cash flows for the 32 early buyers" });
     await cohort.getByText(/28,389\.35 USDC/).waitFor();
     assert.match(await cohort.innerText(), /matches all 49 early Yes taker buys/);
+    await cohort.getByText(/13 already had a recorded trade/).waitFor();
     await cohort.getByText("Compare cash by early buying rank").tap();
     const selector = cohort.getByRole("combobox", { name: "Rank by pre-impact taker buying" });
     assert.equal(await selector.locator("option").count(), 32);

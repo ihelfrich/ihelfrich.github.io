@@ -529,6 +529,10 @@ function renderEarlyBuyerCash(audit, through, container) {
     el("p", `The account feed matches all ${totals.taker_buys} early Yes taker buys. It also shows ${totals.extra_early_buys} early Yes buys in transactions with a compatible trade from a different taker. Those additional fills accounted for ${usdc(totals.extra_early_cash_microusdc)}.`),
     el("p", `Across their activity on this contract through December 30 UTC, the 32 wallets recorded a net inflow of ${usdc(totals.net_cash_microusdc)}. ${audit.positive_cash_wallets} had net inflows and ${audit.negative_cash_wallets} had net outflows. Some winning shares were still unredeemed.`),
   );
+  if (audit.prior_trades) {
+    const prior = audit.prior_trades;
+    section.append(el("p", `Of the ${prior.checked} buyers who appeared for the first time in the captured contract tape that night, ${prior.with_earlier_trade} already had a recorded trade elsewhere or earlier on Polymarket.`));
+  }
   const details = el("details", null, "ce-chart-table");
   details.append(el("summary", "Compare cash by early buying rank"));
   const label = el("label", "Rank by pre-impact taker buying");
