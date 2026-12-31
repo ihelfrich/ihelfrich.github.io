@@ -755,6 +755,101 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderAntillesHoldings(audit, through, container) {
+  const { directors, holder, old_options: options, attaching_option_strike, prices_known_by, baseline_price,
+    reopening_close, reopening_high } = audit.inputs;
+  const available = directors.filter(({ filed }) => filed <= through);
+  const showPrices = prices_known_by <= through;
+  const amount = (dollars, digits = 2) => `A$${dollars.toLocaleString("en-US", {
+    minimumFractionDigits: digits, maximumFractionDigits: digits,
+  })}`;
+  const price = (microunits) => `A$${microunits / 1_000_000}`;
+  const section = el("section", null, "ce-market-benchmark");
+  const title = el("h3", "Antilles Gold ownership filings");
+  title.id = "ce-antilles-ownership";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+  if (!available.length && holder.filed > through && options.letter > through) {
+    section.append(el("p", "The first ownership filing in this comparison was published October 9."));
+    return;
+  }
+
+  section.append(el("p", "These filings concern the ASX-listed parent. GEM’s proposed US$18 million subscription would buy shares in the subsidiary, Antilles Gold Inc."));
+  if (available.length) {
+    const shares = available.reduce((total, row) => total + row.allotted_shares, 0);
+    const paid = available.reduce((total, row) => total + row.paid_cents, 0);
+    const controls = el("div", null, "ce-form4-controls");
+    const label = el("label", "Director notice");
+    const select = el("select");
+    select.append(...available.map(({ name }) => new Option(name, name)));
+    if (available.some(({ name }) => name === "Zhongyi Zhang")) select.value = "Zhongyi Zhang";
+    label.append(select);
+    controls.append(label);
+    const selection = el("div");
+    selection.setAttribute("aria-live", "polite");
+    function showDirector() {
+      const { filing, close_mark_change_microunits } = audit.director_marks.find(({ filing }) => filing.name === select.value);
+      const filingLink = el("p");
+      appendLink(filingLink, `${formatDay(filing.filed)} Appendix 3Y for ${filing.name}`, filing.source);
+      selection.replaceChildren(
+        el("p", `${filing.name} reported ${number.format(filing.reported_shares)} ordinary shares after receiving ${number.format(filing.allotted_shares)} shares and ${number.format(filing.attaching_options)} attaching options. The notice lists ${amount(filing.paid_cents / 100)} in consideration.`),
+        filingLink,
+      );
+      if (showPrices) {
+        selection.append(el("p", `If that share count held through December 29, the rise from ${price(baseline_price)} to ${price(reopening_close)} would have added about ${amount(close_mark_change_microunits / 1_000_000, 0)} to the position’s quoted value. The notice provides no sale or December holding record.`));
+      }
+    }
+    select.addEventListener("change", showDirector);
+    showDirector();
+    section.append(el("h4", "October rights allotments"),
+      el("p", `The ${available.length} director notices report ${number.format(shares)} ordinary shares and the same number of attaching options for ${amount(paid / 100)} in consideration.`),
+      controls, selection);
+  }
+
+  if (holder.filed <= through) {
+    const details = el("details");
+    const changes = el("ul", null, "ce-securities-list");
+    const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
+    for (const row of holder.changes) {
+      changes.append(el("li", `${formatDay(row.date)}, ${row.holder}, ${signed.format(row.votes)} votes`));
+    }
+    details.append(el("summary", "All 11 changes reported in Form 604"), changes);
+    const filingLink = el("p");
+    appendLink(filingLink, "October 27 Form 604, sections 2 and 3", holder.source + "#page=1");
+    section.append(el("h4", "Substantial-holder notice"),
+      el("p", `${holder.name} reported ${number.format(holder.present_votes)} votes. That was up ${number.format(audit.group_net_votes)} from ${number.format(holder.previous_votes)}, while voting power fell from ${(holder.previous_power_bps / 100).toFixed(2)}% to ${(holder.present_power_bps / 100).toFixed(2)}% as Antilles issued equity.`),
+      filingLink, details);
+    if (showPrices) {
+      section.append(el("p", `At an unchanged October position, the two December closes imply about ${amount(audit.group_close_mark_change_microunits / 1_000_000, 0)} in additional quoted value. The notice concerns voting interests and supplies no December sale record.`));
+    }
+  }
+
+  if (options.letter <= through) {
+    const exercises = options.conversions.filter(({ filed }) => filed <= through);
+    const letter = el("p");
+    appendLink(letter, "December 1 AAUO expiry notice", options.source);
+    section.append(el("h4", "December AAUO exercises"),
+      el("p", `Antilles reported ${number.format(options.options_on_notice)} quoted AAUO options at an exercise price of ${price(options.strike_microunits)} and a December 31 expiry.`),
+      letter);
+    if (exercises.length) {
+      const converted = exercises.reduce((total, row) => total + row.exercised, 0);
+      const last = exercises.at(-1);
+      const filings = el("ul", null, "ce-securities-list");
+      for (const row of exercises) {
+        const item = el("li");
+        appendLink(item, `${formatDay(row.filed)} Appendix 2A`, row.source);
+        item.append(el("p", `${number.format(row.exercised)} ordinary shares issued on ${formatDay(row.date)}.`));
+        filings.append(item);
+      }
+      section.append(el("p", `The filings available by this date account for ${number.format(converted)} exercises and ${amount(converted * options.strike_microunits / 1_000_000)} in consideration to Antilles. The ${formatDay(last.filed)} filing reports ${number.format(last.options_after)} options outstanding. The notices leave the exercising holders unnamed.`), filings);
+    }
+    if (showPrices) {
+      section.append(el("p", `The ${price(reopening_high)} reopening high was below both AAUO’s ${price(options.strike_microunits)} strike and the October options’ ${price(attaching_option_strike)} strike. Both classes had zero intrinsic value at that price. The comparison does not measure trading prices of the options or the final expiry balance.`));
+    }
+  }
+}
+
 function renderSecTransactions(audit, through, container) {
   const section = el("section", null, "ce-venue-activity ce-form4");
   const heading = el("h3", "Search December ownership filings");
@@ -904,9 +999,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
+      load("antilles-holdings.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -915,6 +1011,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
+    if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);
+    else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);

@@ -1,0 +1,259 @@
+{
+  "inputs": {
+    "prices_known_by": "2026-12-31",
+    "reopening_date": "2026-12-29",
+    "price_source": "https://stockanalysis.com/quote/asx/AAU/history/",
+    "baseline_price": 6000,
+    "reopening_high": 8000,
+    "reopening_close": 7000,
+    "offer_price": 7000,
+    "attaching_option_strike": 20000,
+    "directors": [
+      {
+        "name": "Brian Johnson",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703148.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 172316122,
+        "allotted_shares": 47717667,
+        "reported_shares": 220033789,
+        "attaching_options": 47717667,
+        "reported_options": 82847667,
+        "paid_cents": 33402371
+      },
+      {
+        "name": "Zhongyi Zhang",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703153.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 590000000,
+        "allotted_shares": 65555556,
+        "reported_shares": 655555556,
+        "attaching_options": 65555556,
+        "reported_options": 65555556,
+        "paid_cents": 45888889
+      },
+      {
+        "name": "James Tyers",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703150.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 11877391,
+        "allotted_shares": 1319711,
+        "reported_shares": 13197102,
+        "attaching_options": 1319711,
+        "reported_options": 3824960,
+        "paid_cents": 923798
+      },
+      {
+        "name": "Angela Pankhurst",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703149.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 1112928,
+        "allotted_shares": 123660,
+        "reported_shares": 1236588,
+        "attaching_options": 123660,
+        "reported_options": 401892,
+        "paid_cents": 86563
+      },
+      {
+        "name": "Ugo Cario",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703145.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 1036512,
+        "allotted_shares": 115168,
+        "reported_shares": 1151680,
+        "attaching_options": 115168,
+        "reported_options": 374296,
+        "paid_cents": 80618
+      }
+    ],
+    "holder": {
+      "name": "ASEAN Deep Value Fund and associates",
+      "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21706298.pdf",
+      "previous_notice": "2026-04-22",
+      "last_change": "2026-10-19",
+      "filed": "2026-10-27",
+      "previous_votes": 407875957,
+      "present_votes": 425231374,
+      "previous_power_bps": 1244,
+      "present_power_bps": 1126,
+      "changes": [
+        {
+          "date": "2026-05-11",
+          "holder": "David P. O’Neil",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-06-17",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-06-17",
+          "holder": "David P. O’Neil",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-06-18",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-06-18",
+          "holder": "David P. O’Neil",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-08-26",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": -1000000
+        },
+        {
+          "date": "2026-10-07",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 2000000
+        },
+        {
+          "date": "2026-10-08",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 942887
+        },
+        {
+          "date": "2026-10-09",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 2798724
+        },
+        {
+          "date": "2026-10-09",
+          "holder": "David P. O’Neil",
+          "votes": 2611111
+        },
+        {
+          "date": "2026-10-19",
+          "holder": "ASEAN Group Investments Ltd",
+          "votes": 2695
+        }
+      ]
+    },
+    "old_options": {
+      "letter": "2026-12-01",
+      "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21714026.pdf",
+      "options_on_notice": 829221207,
+      "strike_microunits": 10000,
+      "expiry": "2026-12-31",
+      "conversions": [
+        {
+          "date": "2026-12-14",
+          "filed": "2026-12-15",
+          "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21716984.pdf",
+          "exercised": 366667,
+          "ordinary_after": 3777166762,
+          "options_after": 828854540
+        },
+        {
+          "date": "2026-12-22",
+          "filed": "2026-12-23",
+          "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21718588.pdf",
+          "exercised": 7500,
+          "ordinary_after": 3777174262,
+          "options_after": 828847040
+        }
+      ]
+    }
+  },
+  "director_marks": [
+    {
+      "filing": {
+        "name": "Brian Johnson",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703148.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 172316122,
+        "allotted_shares": 47717667,
+        "reported_shares": 220033789,
+        "attaching_options": 47717667,
+        "reported_options": 82847667,
+        "paid_cents": 33402371
+      },
+      "close_mark_change_microunits": 220033789000,
+      "gross_allotment_close_value_microunits": 334023669000
+    },
+    {
+      "filing": {
+        "name": "Zhongyi Zhang",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703153.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 590000000,
+        "allotted_shares": 65555556,
+        "reported_shares": 655555556,
+        "attaching_options": 65555556,
+        "reported_options": 65555556,
+        "paid_cents": 45888889
+      },
+      "close_mark_change_microunits": 655555556000,
+      "gross_allotment_close_value_microunits": 458888892000
+    },
+    {
+      "filing": {
+        "name": "James Tyers",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703150.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 11877391,
+        "allotted_shares": 1319711,
+        "reported_shares": 13197102,
+        "attaching_options": 1319711,
+        "reported_options": 3824960,
+        "paid_cents": 923798
+      },
+      "close_mark_change_microunits": 13197102000,
+      "gross_allotment_close_value_microunits": 9237977000
+    },
+    {
+      "filing": {
+        "name": "Angela Pankhurst",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703149.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 1112928,
+        "allotted_shares": 123660,
+        "reported_shares": 1236588,
+        "attaching_options": 123660,
+        "reported_options": 401892,
+        "paid_cents": 86563
+      },
+      "close_mark_change_microunits": 1236588000,
+      "gross_allotment_close_value_microunits": 865620000
+    },
+    {
+      "filing": {
+        "name": "Ugo Cario",
+        "source": "https://weblink-asx-announcements.old-mountain-2586.workers.dev/pdf/AAU/21703145.pdf",
+        "transaction_date": "2026-10-08",
+        "filed": "2026-10-09",
+        "previous_shares": 1036512,
+        "allotted_shares": 115168,
+        "reported_shares": 1151680,
+        "attaching_options": 115168,
+        "reported_options": 374296,
+        "paid_cents": 80618
+      },
+      "close_mark_change_microunits": 1151680000,
+      "gross_allotment_close_value_microunits": 806176000
+    }
+  ],
+  "total_allotted_shares": 114831762,
+  "total_attaching_options": 114831762,
+  "director_paid_cents": 80382239,
+  "group_net_votes": 17355417,
+  "voting_power_change_bps": -118,
+  "group_close_mark_change_microunits": 425231374000,
+  "option_exercises": 374167,
+  "exercise_cash_microunits": 3741670000,
+  "old_option_intrinsic_at_high_microunits": 0,
+  "attaching_option_intrinsic_at_high_microunits": 0
+}

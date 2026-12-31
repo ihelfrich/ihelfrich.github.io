@@ -463,6 +463,43 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
   }
 });
 
+test("Antilles ownership distinguishes allotted shares and conversions at dated disclosure cutoffs", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-antilles-ownership");
+  try {
+    const panel = page.getByRole("region", { name: "Antilles Gold ownership filings" });
+    const director = panel.getByRole("combobox", { name: "Director notice" });
+    await director.waitFor();
+    const heading = await panel.getByRole("heading", { name: "Antilles Gold ownership filings" }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.ok((await director.boundingBox()).height >= 44);
+    assert.match(await panel.innerText(), /655,555,556 ordinary shares/);
+    assert.match(await panel.innerText(), /114,831,762 ordinary shares/);
+    await director.selectOption("Brian Johnson");
+    assert.match(await panel.innerText(), /47,717,667 shares and 47,717,667 attaching options/);
+    assert.match(await panel.getByRole("link", { name: /Appendix 3Y for Brian Johnson/ }).getAttribute("href"), /21703148.pdf$/);
+    assert.match(await panel.innerText(), /17,355,417/);
+    assert.match(await panel.innerText(), /12.44% to 11.26%/);
+    await panel.getByText("All 11 changes reported in Form 604").tap();
+    await panel.getByText(/ASEAN Group Investments Ltd, \+2,798,724 votes/).waitFor();
+    assert.match(await panel.innerText(), /374,167 exercises and A\$3,741.67/);
+    assert.match(await panel.innerText(), /zero intrinsic value/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-22#ce-antilles-ownership");
+    await panel.getByText(/366,667 exercises and A\$3,666.67/).waitFor();
+    assert.equal(await panel.getByRole("link", { name: "Dec 23 Appendix 2A" }).count(), 0);
+    assert.doesNotMatch(await panel.innerText(), /zero intrinsic value/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-10-08#ce-antilles-ownership");
+    await panel.getByText(/first ownership filing in this comparison was published October 9/).waitFor();
+    assert.equal(await director.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The wallet chart compares equally broad Polymarket nights and respects the venue data", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,

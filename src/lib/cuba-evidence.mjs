@@ -8,6 +8,8 @@ export const cases = {
 };
 
 const displayNames = {
+  "antilles-gold-inc": "Antilles Gold Inc.",
+  "asean-deep-value-fund": "ASEAN Deep Value Fund",
   sherritt: "Sherritt International",
   "mellon-national-bank-and-trust": "Mellon National Bank and Trust Co.",
   "chemical-bank-new-york-trust": "Chemical Bank New York Trust Co.",
