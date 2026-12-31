@@ -387,6 +387,7 @@ test("The early buyer cohort reconciles account cash and respects when it was co
     await cohort.getByText("Compare cash by early buying rank").tap();
     const selector = cohort.getByRole("combobox", { name: "Rank by pre-impact taker buying" });
     assert.equal(await selector.locator("option").count(), 32);
+    assert.ok((await selector.boundingBox()).height >= 40);
     await selector.selectOption("2");
     await cohort.getByText("-121.89 USDC", { exact: true }).waitFor();
     await cohort.getByText("Collateral released by merging paired shares").waitFor();

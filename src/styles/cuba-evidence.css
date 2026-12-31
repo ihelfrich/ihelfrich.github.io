@@ -643,6 +643,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   font: 0.84rem/1.4 var(--font-sans);
 }
 .ce-cohort :is(select, .ce-cohort-flow) { max-inline-size: 100%; }
+.ce-cohort select { block-size: 2.75rem; }
 .ce-cohort-flow { margin-block: 0.75rem; }
 .ce-cohort-flow > div {
   display: grid;
