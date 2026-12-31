@@ -502,6 +502,34 @@ test("Moa’s historical contract model links the allocation, original text and 
   }
 });
 
+test("The Senate disclosure screen separates report receipts, transaction windows and amendments", async () => {
+  const settings = { viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true };
+  const sectionUrl = "?case=cuba&view=data";
+  const { context, page, errors } = await open(settings, sectionUrl + "#ce-senate-trades");
+  const section = page.getByRole("region", { name: "Senate trade disclosures around the Cuba strike" });
+  try {
+    await waitForPanelHeading(page, section.getByRole("heading", { level: 3 }));
+    assert.match(await section.innerText(), /159 reports from 32 filers.*1,942 electronic transaction rows.*52 paper pages/s);
+    assert.match(await section.innerText(), /through Dec 7, 2026/);
+    assert.deepEqual(await section.locator(".ce-senate-windows dd").allTextContents(), ["3", "0", "0", "0", "1", "0"]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await section.getByLabel("Issuer", { exact: true }).selectOption("cvx");
+    await section.getByLabel("Filer", { exact: true }).fill("Boozman");
+    assert.match(await section.getByRole("status").innerText(), /2 matching filed rows/);
+    assert.match(await section.locator(".ce-venue-clock").innerText(), /Amendment 1/);
+    await page.goto(base + path + sectionUrl + "&through=2026-07-20#ce-senate-trades");
+    await section.getByLabel("Issuer", { exact: true }).selectOption("fcx");
+    assert.match(await section.getByRole("status").innerText(), /0 matching filed rows/);
+    await page.goto(base + path + sectionUrl + "&through=2026-07-21#ce-senate-trades");
+    await section.getByLabel("Issuer", { exact: true }).selectOption("fcx");
+    assert.match(await section.getByRole("status").innerText(), /1 matching filed row/);
+    assert.match(await section.getByRole("link", { name: "Alan Armstrong" }).getAttribute("href"), /fda235b3-bad7-4637-8fa1-053f354d929c/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The certified claims register opens directly to a match without loading every passage", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

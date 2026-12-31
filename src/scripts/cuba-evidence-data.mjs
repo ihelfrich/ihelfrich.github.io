@@ -3036,6 +3036,95 @@ function auditLink(parent, text, caseId, anchor, through) {
   parent.append(link);
 }
 
+function renderSenateTrades(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-senate-disclosures");
+  const heading = el("h3", "Senate trade disclosures around the Cuba strike");
+  heading.id = "ce-senate-trades";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const reports = audit.reports.filter(({ received }) => received <= through);
+  const byId = new Map(reports.map((report) => [report.id, report]));
+  const trades = audit.trades.filter(({ report }) => byId.has(report));
+  const available = reports.filter(({ status }) => status === "electronic");
+  const paper = reports.reduce((sum, { paper_pages }) => sum + paper_pages, 0);
+  const latest = available.reduce((value, { last_traded }) =>
+    last_traded && last_traded > value ? last_traded : value, "");
+  section.append(el("p", `The Senate index lists ${number.format(reports.length)} reports from ${number.format(new Set(reports.map(({ name }) => name)).size)} filers with a received date through ${filingDate(through)}. The audit checked ${number.format(available.reduce((sum, { rows_reviewed }) => sum + rows_reviewed, 0))} electronic transaction rows and screened ${number.format(paper)} paper pages for the tracked issuer names.`));
+  if (latest) {
+    section.append(el("p", `The electronic filings in this view contain transaction dates through ${filingDate(latest)}. Transactions around the strike can appear in later filings. The received date is the date shown in the index. This archive was first captured ${filingDate(audit.captured)}.`));
+  }
+
+  const periods = [
+    ["Dec 21–27", audit.lead_start, (date) => date >= audit.lead_start && date < audit.event],
+    ["Dec 28", audit.event, (date) => date === audit.event],
+    ["Dec 29–31", "2026-12-29", (date) => date > audit.event],
+  ];
+  const summary = el("div", null, "ce-senate-windows");
+  for (const [label, start, inWindow] of periods) {
+    const card = el("div");
+    card.append(el("h4", label));
+    if (through < start) {
+      card.append(el("p", "After the selected cutoff", "ce-note"));
+    } else {
+      const count = el("dl");
+      count.append(el("dt", "Filings received"), el("dd", String(reports.filter(({ received }) => inWindow(received)).length)),
+        el("dt", "Matching trade rows"), el("dd", String(trades.filter(({ traded }) => inWindow(traded)).length)));
+      card.append(count);
+    }
+    summary.append(card);
+  }
+  section.append(summary);
+  const timing = el("p", "Reportable transactions generally have a 45-day outside filing deadline. Paper searches can miss text. The displayed rows include separate amendments when the index lists them. ");
+  appendLink(timing, "Senate filing rules", "https://www.ethics.senate.gov/ethicsrules/financialdisclosure/");
+  appendLink(timing, "Public eFD search", audit.index);
+  timing.className = "ce-document-actions";
+  section.append(timing);
+
+  const controls = el("div", null, "ce-form4-controls");
+  const issuer = el("select");
+  issuer.setAttribute("aria-label", "Issuer");
+  issuer.append(new Option("All screened issuers", ""), ...audit.assets.map(({ id, name }) => new Option(name, id)));
+  const issuerLabel = el("label", "Issuer");
+  issuerLabel.append(issuer);
+  const filer = el("input");
+  filer.type = "search";
+  filer.setAttribute("aria-label", "Filer");
+  const filerLabel = el("label", "Filer");
+  filerLabel.append(filer);
+  controls.append(issuerLabel, filerLabel);
+  const result = el("div");
+  section.append(controls, result);
+
+  function draw() {
+    const name = filer.value.trim().toLowerCase();
+    const matching = trades.filter(({ asset, report }) =>
+      (!issuer.value || asset === issuer.value) && byId.get(report).name.toLowerCase().includes(name))
+      .sort((left, right) => right.traded.localeCompare(left.traded));
+    const status = el("p", `${matching.length} matching ${matching.length === 1 ? "filed row" : "filed rows"}`, "ce-note");
+    status.setAttribute("role", "status");
+    result.replaceChildren(status);
+    if (!matching.length) return;
+    const list = el("ul", null, "ce-venue-clock");
+    for (const trade of matching) {
+      const report = byId.get(trade.report);
+      const item = el("li");
+      const date = el("time", filingDate(trade.traded));
+      date.dateTime = trade.traded;
+      const terms = el("div");
+      appendLink(terms, report.name, report.url);
+      terms.append(el("p", trade.description));
+      item.append(date, terms, el("small", `${trade.action}. ${trade.owner}. ${trade.amount}. Received ${filingDate(report.received)}. Row ${trade.row}.${report.amendment ? ` Amendment ${report.amendment}.` : ""}`));
+      list.append(item);
+    }
+    result.append(list);
+  }
+  issuer.addEventListener("change", draw);
+  filer.addEventListener("input", draw);
+  draw();
+}
+
 function renderHouseTrades(audit, through, container, initialAsset) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "House trade disclosures");
@@ -6198,11 +6287,13 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
     else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
-    const [house, spacex, executive, nasaMarket] = await Promise.allSettled([
+    const [house, spacex, executive, nasaMarket, senate] = await Promise.allSettled([
       load("house-ptr-audit.json"), load("spcx-strike-market.json"),
       load("oge-ptr-audit.json"), load("spacex-award-market.json"),
+      load("senate-ptr-audit.json"),
     ]);
     if (!container.isConnected) return;
+    if (senate.status === "fulfilled") renderSenateTrades(senate.value, through, container);
     if (house.status === "fulfilled") renderHouseTrades(house.value, through, container, "spacex");
     if (executive.status === "fulfilled") renderExecutiveTrades(executive.value, nasaMarket.value, through, caseId, container);
     if (spacex.status === "fulfilled") renderSpacexMarket(spacex.value, through, container);

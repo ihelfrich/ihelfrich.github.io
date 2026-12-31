@@ -157,7 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-moa-financing", "ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-senate-trades", "ce-moa-financing", "ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -409,6 +409,7 @@ function initialize(root, raw) {
         ["domh-warrant-cash-reconcile", "ce-dominari-capital", "Trace Dominari shares and cash"],
         ["cuba-poly-earlier-taker-days", "ce-polymarket-wave", "Compare Polymarket buying by day"],
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
+        ["cuba-senate-trade-coverage", "ce-senate-trades", "Search the Senate trade reports"],
         ["moa-historical-termination", "ce-moa-financing", "Explore the historical nickel contracts and consent disclosures"],
         ["moa-2003-citibank-record", "ce-fcsc-register", "Compare Moa Bay and bank claims"],
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
