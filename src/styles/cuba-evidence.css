@@ -658,14 +658,15 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   min-inline-size: 0;
   --ce-current-status: var(--cuba-guide);
   border-block-start: 2px solid var(--ce-current-status);
+  transition-property: none;
   background: var(--cuba-selection-pane);
   color: var(--ink);
   padding: 0.8rem clamp(0.75rem, 2vw, 1.55rem);
 }
-.ce-focus-strip[data-status="documented"] { --ce-current-status: var(--ce-documented); }
-.ce-focus-strip[data-status="reported"] { --ce-current-status: var(--ce-reported); }
-.ce-focus-strip[data-status="conditional"] { --ce-current-status: var(--ce-conditional); }
-.ce-focus-strip[data-status="historical"] { --ce-current-status: var(--ce-historical); }
+.ce-focus-strip:has([data-status="documented"]:not([hidden])) { --ce-current-status: var(--ce-documented); }
+.ce-focus-strip:has([data-status="reported"]:not([hidden])) { --ce-current-status: var(--ce-reported); }
+.ce-focus-strip:has([data-status="conditional"]:not([hidden])) { --ce-current-status: var(--ce-conditional); }
+.ce-focus-strip:has([data-status="historical"]:not([hidden])) { --ce-current-status: var(--ce-historical); }
 .ce-focus-key { min-inline-size: 0; overflow-wrap: anywhere; }
 .ce-focus-key p { margin: 0; }
 .ce-focus-key .ce-focus-status {

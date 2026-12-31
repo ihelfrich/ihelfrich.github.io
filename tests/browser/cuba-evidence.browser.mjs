@@ -200,9 +200,11 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     const sourceCode = await page.locator(".ce-focus-strip").evaluate((panel) => ({
       stripe: getComputedStyle(panel).borderTopColor,
       state: getComputedStyle(panel).getPropertyValue("--ce-conditional").trim(),
+      transition: getComputedStyle(panel).transitionProperty,
       actualLine: getComputedStyle(document.querySelector(".ce-edge-group.is-selected .ce-edge-visible")).color,
     }));
     assert.ok(sourceCode.state);
+    assert.equal(sourceCode.transition, "none");
     assert.equal(sourceCode.stripe, sourceCode.actualLine);
     const stage = await graph.boundingBox();
     for (const statusButton of await page.locator(".ce-legend button").all()) {
