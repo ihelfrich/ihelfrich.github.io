@@ -113,6 +113,10 @@ function initialize(root, raw) {
   const currentStatus = root.querySelector("[data-ce-focus-status]");
   const currentSummary = root.querySelector("[data-ce-focus-summary]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
+  const nearby = map.querySelector("[data-ce-nearby]");
+  const nearbyTitle = nearby.querySelector("[data-ce-nearby-title]");
+  const nearbyList = nearby.querySelector("[data-ce-nearby-list]");
+  let nearbyKey = "";
   const statusButtons = [...map.querySelectorAll("[data-ce-status]")];
   const inspectorLink = root.querySelector("[data-ce-inspect]");
   const detail = root.querySelector("[data-ce-detail]");
@@ -226,6 +230,30 @@ function initialize(root, raw) {
     registerTitle.tabIndex = -1;
     registerTitle.focus({ preventScroll: true });
     registerTitle.scrollIntoView({ block: "nearest" });
+  }
+
+  function showNearbyLinks(network) {
+    const edges = network.edges.filter(({ from, to }) => from === state.focus || to === state.focus);
+    nearby.hidden = !edges.length;
+    const key = [state.focus, ...edges.map(({ id }) => id)].join("|");
+    if (key !== nearbyKey) {
+      nearbyKey = key;
+      nearbyTitle.textContent = edges.length === 1 ? "1 link at this entity" : `${edges.length} links at this entity`;
+      nearbyList.replaceChildren(...edges.map((edge) => {
+        const row = element("li");
+        const trigger = button("", "edge", edge.id);
+        const other = edge.from === state.focus ? edge.toName : edge.fromName;
+        trigger.append(
+          element("span", other, "ce-nearby-entity"),
+          element("span", `${edge.relation} · ${stateNames[edge.state]}`, "ce-nearby-relation"),
+        );
+        row.append(trigger);
+        return row;
+      }));
+    }
+    for (const trigger of nearbyList.querySelectorAll("button")) {
+      trigger.setAttribute("aria-pressed", String(trigger.dataset.id === state.item));
+    }
   }
 
   function showCurrentSelection() {
@@ -656,6 +684,7 @@ function initialize(root, raw) {
     routeForm.querySelector("button").disabled = !destinations.some(Boolean);
     graph.update(network, state.focus, state.item, new Set(route.map(({ edge }) => edge.id)));
     showCurrentSelection();
+    showNearbyLinks(network);
     renderDetail();
     renderRegister();
     writeAddress();

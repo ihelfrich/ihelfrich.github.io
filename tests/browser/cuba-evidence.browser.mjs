@@ -148,6 +148,31 @@ test("The phone map expands and returns to the current evidence selection", asyn
   }
 });
 
+test("The nearby links list updates the same graph, selection and source on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
+  try {
+    const nearby = page.locator("[data-ce-nearby]");
+    const source = page.locator("[data-ce-focus-source]");
+    const before = await source.getAttribute("href");
+    await nearby.locator("summary").tap();
+    const next = nearby.getByRole("button", { name: /Moa Bay Mining Co/ }).first();
+    const label = await next.locator(".ce-nearby-relation").textContent();
+    await next.tap();
+    assert.equal(await next.getAttribute("aria-pressed"), "true");
+    assert.equal(await nearby.getByRole("button", { pressed: true }).count(), 1);
+    assert.match(await page.locator("[data-ce-focus]").textContent(), /Moa Bay Mining Co/);
+    assert.match(label, new RegExp(await page.locator("[data-ce-focus-status]").textContent()));
+    assert.notEqual(await source.getAttribute("href"), before);
+    assert.equal(await page.locator(".ce-edge-group.is-selected").count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The phone opens on the graph and can bring surrounding links forward", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,

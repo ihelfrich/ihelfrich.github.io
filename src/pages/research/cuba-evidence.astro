@@ -49,6 +49,22 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
+          <div class="ce-focus-strip">
+            <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
+              <p class="ce-focus-status" data-ce-focus-status hidden></p>
+              <p data-ce-focus></p>
+              <p data-ce-focus-context></p>
+              <p class="ce-focus-summary" data-ce-focus-summary hidden></p>
+            </div>
+            <div class="ce-focus-actions">
+              <a data-ce-focus-source hidden></a>
+              <button type="button" data-ce-inspect>Read selection</button>
+            </div>
+            <details class="ce-nearby" data-ce-nearby hidden>
+              <summary data-ce-nearby-title></summary>
+              <ul data-ce-nearby-list></ul>
+            </details>
+          </div>
           <div class="ce-map-key">
             <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
               <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
@@ -56,16 +72,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
               <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
             </div>
-          </div>
-          <div class="ce-focus-strip">
-            <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
-              <p class="ce-focus-status" data-ce-focus-status hidden></p>
-              <p data-ce-focus></p>
-              <p data-ce-focus-context></p>
-              <p class="ce-focus-summary" data-ce-focus-summary hidden></p>
-              <a data-ce-focus-source hidden></a>
-            </div>
-            <button type="button" data-ce-inspect>Read selection</button>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -157,12 +163,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Dotted guides project the selected nodes onto the ring plane. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>
-          <p>Peach marks the entities you’re reading, and the lines between them carry the same patterns as the evidence status in the source panel. Tap a status to bring those links forward, then tap it again to see all statuses.</p>
+          <p>Amber marks the entities in the current selection. Each line’s pattern shows its evidence status. Tap a status to bring matching links forward. Use the nearby links list to select a connection without rotating the map.</p>
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>The blue-green field recedes so the peach selection can hold your eye while the network moves. Brightness and label placement reinforce the warm–cool contrast. Thin lines are harder to distinguish by hue, so each evidence status also has its own line pattern. <a href="https://doi.org/10.1109/TVCG.2011.127">Healey and Enns</a>, <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
-          <p>The map starts with one legible connection and its source. As you orbit or trace a path, the surrounding network supplies context. The design draws on research on how ease of perception and the discovery of meaning contribute to aesthetic experience. The effect on readers of this dashboard has yet to be measured. <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman</a>, <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian</a>.</p>
+          <p>The selected entities stand out in amber against the indigo field. Line patterns carry evidence status because hue is harder to distinguish on thin marks. <a href="https://doi.org/10.1109/TVCG.2011.127">Healey and Enns</a>, <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
+          <p>The warm reading area keeps the relationship, its qualification and its source together while the network rotates. Readers can follow nearby connections from the same panel. This layout draws on perceptual grouping and processing fluency. Research in neuroaesthetics also considers how meaning contributes to an aesthetic experience. We haven’t measured engagement or comprehension on this dashboard. <a href="https://doi.org/10.1016/0010-0285(92)90014-S">Palmer</a>, <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman</a>, <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian</a>.</p>
         </details>
       </div>
       <dl>

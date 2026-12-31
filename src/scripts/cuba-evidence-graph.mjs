@@ -249,7 +249,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
     const labels = [];
     const focused = root.classed("ce-spotlight") && Boolean(otherEndpoint);
-    const labelBudget = width < 500 ? (focused ? 4 : 7) : (focused ? 7 : 13);
+    const labelBudget = width < 500 ? (focused ? 3 : 7) : (focused ? 6 : 13);
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
       const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
