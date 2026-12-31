@@ -763,6 +763,115 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderSherrittOwners(audit, through, container) {
+  const { input, balances, sessions, volume_comparison: volumes } = audit;
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Who held Sherritt shares when the price rebounded?");
+  heading.id = "ce-sherritt-owners";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const available = input.vehicles.map((vehicle, index) => ({ vehicle, index }))
+    .filter(({ vehicle }) => vehicle.disclosure.date <= through);
+  if (!available.length) {
+    section.append(el("p", "The first ownership and cost disclosures in this comparison became public on December 2."));
+    return;
+  }
+
+  const dollars = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", currencyDisplay: "code" });
+  const cash = (microunits) => dollars.format(microunits / 1_000_000);
+  const price = (microunits) => `CAD ${(microunits / 1_000_000).toFixed(3)}`;
+  const byDate = sessions.filter(({ quote }) => quote.record.date <= through);
+  const controls = el("div", null, "ce-form4-controls");
+  const holderLabel = el("label", "Shareholder account");
+  const holder = el("select");
+  holder.append(...available.map(({ vehicle, index }) => new Option(vehicle.name, String(index))));
+  if (available.some(({ index }) => index === 1)) holder.value = "1";
+  holderLabel.append(holder);
+  controls.append(holderLabel);
+  const close = el("select");
+  if (byDate.length) {
+    const closeLabel = el("label", "Toronto closing date");
+    close.append(...byDate.map(({ quote }) => new Option(formatDay(quote.record.date), quote.record.date)));
+    close.value = byDate[Math.min(1, byDate.length - 1)].quote.record.date;
+    closeLabel.append(close);
+    controls.append(closeLabel);
+  }
+
+  section.append(el("p", "The December disclosures trace Nevada Capital and the retirement fund to Seymour Schulich. The Schulich Foundation disclosed its shares separately. A price rebound can raise the quoted value of a position even when it remains below the holder’s purchase cost."), controls);
+  const output = el("div");
+  output.setAttribute("aria-live", "polite");
+  const terms = el("details", null, "ce-method");
+  const trades = el("ul");
+  terms.append(el("summary", "Reported transactions for this account"), trades);
+  function draw() {
+    const index = Number(holder.value);
+    const position = balances[index];
+    const vehicle = input.vehicles[index];
+    const mark = byDate.find(({ quote }) => quote.record.date === close.value);
+    const figures = el("dl", null, "ce-audit-figures");
+    const items = [
+      ["Shares disclosed", number.format(position.current_shares)],
+      ["Disclosed purchase cost", cash(position.priced_cost_cents * 10_000)],
+    ];
+    if (mark) {
+      const value = mark.marks[index];
+      items.push(["Change from December 24", cash(value.move_microunits)],
+        ["Priced shares above or below cost", cash(value.priced_lots_mark_less_cost_microunits)]);
+    }
+    for (const [label, value] of items) {
+      const entry = el("div");
+      entry.append(el("dt", label), el("dd", value));
+      figures.append(entry);
+    }
+    const coverage = el("p", `The disclosed purchase costs cover ${number.format(position.priced_shares)} shares. `);
+    if (position.other_shares) coverage.append(`The cost of the other ${number.format(position.other_shares)} shares is unverified. `);
+    if (mark) coverage.append(`At ${price(mark.quote.close_microunits)} per share, the position would be worth ${cash(mark.marks[index].position_microunits)} if held unchanged. These quoted values exclude commissions and taxes. `);
+    if (position.reported_sale_cents) coverage.append(`The account’s separate April sale brought in ${cash(position.reported_sale_cents * 10_000)} in reported gross proceeds.`);
+    output.replaceChildren(figures, coverage);
+    sourceLinks(output, [["Ownership and cost disclosure", vehicle.disclosure.source], ...(mark ? [["Toronto price history", mark.quote.record.source]] : [])]);
+    trades.replaceChildren(...vehicle.trades.map((trade) => el("li",
+      `${formatDay(trade.date)}. ${number.format(Math.abs(trade.shares))} shares ${trade.shares > 0 ? "bought" : "sold"}. ${trade.consideration_cents === null ? "Consideration undisclosed." : cash(trade.consideration_cents * 10_000)}`)));
+  }
+  holder.addEventListener("change", draw);
+  close.addEventListener("change", draw);
+  section.append(output, terms);
+  draw();
+
+  if (through >= input.schulich_undertaking.date) {
+    section.append(el("h4", "Who could vote at the December meeting?"),
+      el("p", "Schulich and Nevada Capital disclosed that they would abstain at the December 29 meeting under an undertaking to Ontario Securities Commission staff. Their standstills provided for management’s director nominees if the holders elected to vote. The undertaking also restricted trading and transfers through the meeting, with at least 10 days’ written notice thereafter."));
+    sourceLinks(section, [["Schulich’s undertaking", input.schulich_undertaking.source], ["Issuer’s settlement announcement", input.settlement.source]]);
+  }
+  if (through >= input.foundation_undertaking.date) {
+    section.append(el("p", "The Foundation disclosed a separate undertaking covering acquisitions, disposals, transfers and voting through December 29, also with at least 10 days’ written notice thereafter."));
+    sourceLinks(section, [["Foundation’s undertaking", input.foundation_undertaking.source]]);
+  }
+  if (through >= input.meeting.disclosure.date) {
+    const { record_date: date, shares_represented: represented, directors } = input.meeting;
+    const morris = directors.find(({ name }) => name === "Robert Morris");
+    section.append(el("p", `The voting record date was ${formatDay(date)}. Sherritt reported ${number.format(represented)} shares represented at the meeting, or ${(audit.represented_bps / 100).toFixed(2)}% of outstanding shares. Robert Morris received ${number.format(morris.votes_for)} votes for and ${number.format(morris.votes_against)} against. All four nominees were elected and the results give no holder-by-holder votes.`));
+    sourceLinks(section, [["Issuer’s voting results", input.meeting.disclosure.source]]);
+  }
+  if (through >= input.as_of) {
+    const volume = el("details", null, "ce-method");
+    volume.append(el("summary", "August purchases versus published daily volume"),
+      el("p", "Each of the seven August purchases exceeded the daily volume displayed by both listing vendors. These comparisons use vendor listing series. CIRO’s broader half-month coverage can accommodate the purchases, but its aggregate rows cannot identify the trading venues or explain the date-level differences."));
+    const rows = el("ul");
+    for (const { vehicle, listing, reported_purchase: shares } of volumes) {
+      rows.append(el("li", `${formatDay(listing.date)}. ${vehicle} reported ${number.format(shares)} shares bought. Vendor volumes were ${number.format(listing.shares)} and ${number.format(listing.second_vendor_shares)}.`));
+    }
+    volume.append(rows);
+    for (const { period, estimated_covered_shares: covered, reported_purchases: purchases } of audit.covered_comparison) {
+      volume.append(el("p", `${formatDay(period.start)} to ${formatDay(period.end)}. CIRO’s short-marked share count and rounded percentage imply about ${number.format(covered)} shares within its scope, against ${number.format(purchases)} disclosed purchases on the dates shown above.`));
+    }
+    sourceLinks(volume, [["S&P Global data via Stock Analysis", input.volume_source.source], ["Yahoo Finance’s Toronto series", input.second_volume_source.source],
+      ...audit.covered_comparison.map(({ period }) => [`CIRO, ${formatDay(period.end)}`, period.disclosure.source])]);
+    section.append(volume);
+  }
+  sourceLinks(section, [["Download the holder and vote audit", resource + "sherritt-owner-audit.json"]]);
+}
+
 function renderKymaExposure(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Kyma’s Sherritt sales before the strike");
@@ -4227,12 +4336,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4244,6 +4353,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (sherrittOwners.status === "fulfilled") renderSherrittOwners(sherrittOwners.value, through, container);
+    else container.append(el("p", "The shareholding comparison could not load. The audit download is available below."));
     if (kymaExposure.status === "fulfilled") renderKymaExposure(kymaExposure.value, through, container);
     else container.append(el("p", "The Kyma share comparison could not load. The audit download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);

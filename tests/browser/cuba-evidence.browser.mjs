@@ -1608,3 +1608,32 @@ test("Sherritt’s German chart keeps zero-volume prices separate from positive-
     await context.close();
   }
 });
+
+test("Sherritt ownership keeps price marks, costs and voting undertakings distinct", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=cuba&view=data#ce-sherritt-owners");
+  try {
+    const region = page.getByRole("region", { name: "Who held Sherritt shares when the price rebounded?" });
+    await region.waitFor();
+    await waitForPanelHeading(page, region.getByRole("heading", { name: "Who held Sherritt shares when the price rebounded?" }));
+    assert.match(await region.innerText(), /30,434,950\.00.*12,000,000\.00.*2,434,950\.00/s);
+    assert.match(await region.innerText(), /201,122,655.*197,105,846/s);
+    assert.match(await region.innerText(), /would abstain.*separate undertaking/s);
+    await region.getByLabel("Toronto closing date").selectOption("2026-12-30");
+    assert.match(await region.innerText(), /5,234,950\.00.*0\.315 per share/s);
+    await region.getByLabel("Shareholder account").selectOption({ label: "The Schulich Foundation" });
+    assert.match(await region.innerText(), /90,001,400.*4,658,100\.00.*10,350,161\.00/s);
+    await region.getByText("August purchases versus published daily volume").click();
+    assert.match(await region.innerText(), /1,721,267 and 1,721,300/);
+    assert.match(await region.innerText(), /172,628,019/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-06#ce-sherritt-owners");
+    await region.waitFor();
+    assert.equal(await region.getByLabel("Toronto closing date").count(), 0);
+    assert.match(await region.innerText(), /Foundation.*separate undertaking/s);
+    assert.doesNotMatch(await region.innerText(), /201,122,655/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
