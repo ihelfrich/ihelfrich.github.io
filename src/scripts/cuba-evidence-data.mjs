@@ -910,6 +910,138 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderCarrierPolitical(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Crowley and Seaboard political filings");
+  heading.id = "ce-carrier-political";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD",
+    maximumFractionDigits: 2, minimumFractionDigits: 0 });
+  const usd = (cents) => money.format(cents / 100);
+  const opened = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
+  const controls = el("div", null, "ce-form4-controls");
+  const companyLabel = el("label", "Carrier");
+  const company = el("select");
+  company.append(...audit.lobbying.map(({ subject }, i) => new Option(subject, i)));
+  companyLabel.append(company);
+  const filingLabel = el("label", "Filing type");
+  const filing = el("select");
+  filing.append(new Option("PAC contributions", "pac"), new Option("Federal lobbying", "lobbying"));
+  filingLabel.append(filing);
+  controls.append(companyLabel, filingLabel);
+  const panel = el("div");
+  section.append(controls, panel);
+
+  function figures(entries) {
+    const list = el("dl", null, "ce-audit-figures");
+    for (const [label, amount] of entries) {
+      const figure = el("div");
+      figure.append(el("dt", label), el("dd", usd(amount)));
+      list.append(figure);
+    }
+    panel.append(list);
+  }
+
+  function showContributions(pac) {
+    const rows = pac.rows.filter(({ filed }) => filed <= through);
+    if (!rows.length) {
+      panel.append(el("p", "The cited PAC filings fall after this date."));
+      return;
+    }
+    const groups = new Map();
+    let gross = 0;
+    let adjustments = 0;
+    for (const row of rows) {
+      if (row.cents > 0) gross += row.cents;
+      else adjustments += row.cents;
+      if (!groups.has(row.recipient_id)) groups.set(row.recipient_id, []);
+      groups.get(row.recipient_id).push(row);
+    }
+    const net = gross + adjustments;
+    panel.append(el("p", pac.name + " reported these contributions to other committees on Schedule B, line 23. Negative entries are retained at the dates and amounts filed."));
+    figures([["Positive entries", gross], ["Negative adjustments", adjustments], ["Net itemized", net]]);
+    if (through >= audit.as_of && pac.summary) {
+      const { reported_cents: reported, source, through: coverage } = pac.summary;
+      const note = el("p", `The FEC summary gives ${usd(reported)} through ${opened(coverage)}. `
+        + (reported === net ? "The itemized net reconciles to that total. " : `The unreconciled amount is ${usd(reported - net)}. `));
+      appendLink(note, "FEC committee summary", source);
+      panel.append(note);
+    }
+    const list = el("ul", null, "ce-securities-list");
+    const recipients = [...groups.values()].map((entries) => ({
+      name: entries[0].recipient, entries, total: entries.reduce((sum, row) => sum + row.cents, 0),
+    })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    for (const { name, entries, total } of recipients) {
+      const item = el("li");
+      const details = el("details");
+      details.append(el("summary", `${name} · ${usd(total)} net`));
+      for (const row of entries) {
+        const text = el("p", `${opened(row.date)} · ${usd(row.cents)}. ${row.description ? row.description + ". " : ""}`);
+        appendLink(text, `FEC filing ${row.report}`, row.source);
+        details.append(text);
+      }
+      item.append(details);
+      list.append(item);
+    }
+    const records = el("details", null, "ce-method");
+    records.append(el("summary", `Browse ${groups.size} recipient committees`), list);
+    panel.append(records);
+  }
+
+  function showLobbying(lobby) {
+    const filings = lobby.selected.filter(({ posted }) => posted.slice(0, 10) <= through);
+    if (!filings.length) {
+      panel.append(el("p", "The cited quarterly lobbying reports fall after this date."));
+      return;
+    }
+    const income = filings.reduce((sum, row) => sum + (row.income_cents ?? 0), 0);
+    const expenses = filings.reduce((sum, row) => sum + (row.expenses_cents ?? 0), 0);
+    const figuresToShow = [["Outside firms’ reported income", income]];
+    if (filings.some(({ expenses_cents }) => expenses_cents != null)) {
+      figuresToShow.push(["In-house reported expenses", expenses]);
+    }
+    figures(figuresToShow);
+    panel.append(el("p", "The amounts cover the work on each filing and can overlap across reporters. A filing with no stated dollar amount is shown as filed."));
+    const list = el("ul", null, "ce-securities-list");
+    for (const row of [...filings].reverse()) {
+      const item = el("li");
+      const details = el("details");
+      const amount = row.income_cents ?? row.expenses_cents;
+      const bill = row.kind === "no_activity" ? "No activity reported" : amount == null ? "No dollar amount stated" : usd(amount);
+      details.append(el("summary", `${row.year} Q${row.quarter} · ${row.firm} · ${bill}`));
+      for (const issue of row.issues) {
+        details.append(el("p", issue.description));
+        if (issue.agencies.length) details.append(el("p", issue.agencies.join(", ")));
+      }
+      const source = el("p");
+      appendLink(source, "Read the LD-2 filing", row.source);
+      details.append(source);
+      item.append(details);
+      list.append(item);
+    }
+    panel.append(list);
+  }
+
+  function draw() {
+    panel.replaceChildren();
+    const index = Number(company.value);
+    if (filing.value === "pac") showContributions(audit.pacs[index]);
+    else showLobbying(audit.lobbying[index]);
+    const graph = el("a", "Follow the political filings in 3D");
+    graph.href = "?" + new URLSearchParams({
+      case: "cuba", through, entity: ["crowley-federal-pac", "seaboard-corporation-pac"][index],
+    });
+    const link = el("p");
+    link.append(graph);
+    panel.append(link);
+  }
+  company.addEventListener("change", draw);
+  filing.addEventListener("change", draw);
+  draw();
+}
+
 function renderMarielFreight(audit, through, container) {
   const { input, market } = audit;
   const { sources, seaboard } = input;
@@ -2207,10 +2339,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -2243,6 +2375,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
     if (marielFreight.status === "fulfilled") renderMarielFreight(marielFreight.value, through, container);
     else container.append(el("p", "The Mariel audit could not load. Its data are available in the downloads."));
+    if (carrierPolitical.status === "fulfilled") renderCarrierPolitical(carrierPolitical.value, through, container);
+    else container.append(el("p", "The carrier political filings could not load. Their audit is available in the downloads."));
     if (ceibaCapital.status === "fulfilled") renderCeibaCapital(ceibaCapital.value, through, container);
     else container.append(el("p", "The CEIBA audit could not load. Its data are available in the downloads."));
     if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);

@@ -395,6 +395,40 @@ test("Mariel compares the published cargo sample and preserves conflicting Seabo
   }
 });
 
+test("Carrier disclosures preserve signed adjustments, recipient committees and reported lobbying issues", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-carrier-political");
+  try {
+    const panel = page.getByRole("region", { name: "Crowley and Seaboard political filings" });
+    await panel.getByText("The unreconciled amount is $1,000.", { exact: false }).waitFor();
+    await page.waitForFunction(() => {
+      const top = document.querySelector("#ce-carrier-political").getBoundingClientRect().top;
+      return top >= 0 && top < 300;
+    });
+    await panel.getByRole("combobox", { name: "Carrier", exact: true }).selectOption({ label: "Seaboard Corporation" });
+    assert.match(await panel.innerText(), /\$180,000/);
+    assert.match(await panel.innerText(), /-\$35,000/);
+    assert.match(await panel.innerText(), /\$145,000/);
+    await panel.getByText("Browse 21 recipient committees", { exact: true }).tap();
+    const salazar = panel.getByText("SALAZAR FOR CONGRESS · $5,000 net", { exact: true });
+    await salazar.tap();
+    const entries = salazar.locator("..");
+    assert.match(await entries.innerText(), /Voided 10\/27\/2026 Distribution/);
+    assert.match(await entries.getByRole("link", { name: "FEC filing 2039558" }).getAttribute("href"), /202610229944924999/);
+    await panel.getByRole("combobox", { name: "Filing type" }).selectOption("lobbying");
+    assert.match(await panel.innerText(), /\$140,000/);
+    assert.doesNotMatch(await panel.innerText(), /In-house reported expenses/);
+    await panel.getByText("2026 Q3 · KING & SPALDING LLP · $20,000", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Federal Maritime Commission/);
+    await panel.getByRole("link", { name: "Follow the political filings in 3D" }).tap();
+    await page.locator("[data-ce-focus]").filter({ hasText: /Seaboard Corporation PAC/ }).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("CEIBA separates the property stakes, planned bond payments and the suspended market mark", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
