@@ -345,6 +345,34 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("The earlier Polymarket screen compares full days and a partial impact window", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-polymarket-wave");
+  try {
+    const region = page.getByRole("region", { name: "Polymarket buying in the days before impact" });
+    await region.getByRole("heading", { name: "nuttyosprey0105" }).waitFor();
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    await region.getByText("46,670.50 USDC net cash across this contract through Dec 30 UTC").waitFor();
+    const saturday = region.getByRole("button", { name: "Dec 26 67,286.03 USDC" });
+    await saturday.tap();
+    assert.equal(await saturday.getAttribute("aria-pressed"), "true");
+    await region.getByText("0 of 213 prior complete days had at least this much Yes buying.").waitFor();
+    await region.getByRole("button", { name: "Dec 28 before impact 4,801.77 USDC" }).tap();
+    await region.getByText("This window ends at the reported 1:57 a.m. Eastern impact minute.").waitFor();
+    await region.getByRole("heading", { name: "wobblypuma6966" }).waitFor();
+    await region.getByText("8,824.00 USDC net cash across this contract through Dec 30 UTC").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-polymarket-wave");
+    await region.getByText(/six-window account review was compiled/).waitFor();
+    assert.equal(await region.getByRole("group", { name: "Days and Yes taker buying in USDC" }).count(), 0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Cuba claims workbook keeps listed amounts and final decisions visible together", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

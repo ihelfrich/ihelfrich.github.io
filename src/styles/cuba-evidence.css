@@ -693,7 +693,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-:is(#ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
+:is(#ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;
   padding: 0;
@@ -761,6 +761,35 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   .ce-venue-windows li { grid-template-columns: minmax(0, 1fr); }
   .ce-venue-windows li > span { text-align: start; }
 }
+
+.ce-wave-chart {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 0.85rem;
+}
+.cuba-evidence .ce-wave-chart button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+  font: 650 0.86rem/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.cuba-evidence .ce-wave-chart button[aria-pressed="true"] {
+  background: var(--cuba-selection-pane);
+  color: var(--cuba-selection-ink);
+  border-color: var(--cuba-action);
+}
+.ce-wave-track {
+  grid-column: 1 / -1;
+  background: var(--cuba-active-fill);
+  block-size: 0.35rem;
+}
+.ce-wave-track > span { display: block; block-size: 100%; background: var(--cuba-active-line); }
+.ce-wave-chart button[aria-pressed="true"] .ce-wave-track > span { background: var(--cuba-selection-ink); }
+.ce-wave-details h4 { margin-block-end: 0.25rem; overflow-wrap: anywhere; }
 
 .ce-claim-comparisons {
   border-block: 1px solid var(--ce-line);

@@ -908,6 +908,92 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderPolymarketWave(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Polymarket buying in the days before impact");
+  heading.id = "ce-polymarket-wave";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.balances.observed_on) {
+    section.append(el("p", "The six-window account review was compiled Dec 31, 2026."));
+    return;
+  }
+
+  const decimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const clock = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
+    timeZone: "America/New_York" });
+  const amount = (micros) => decimal.format(micros / 1_000_000);
+  const max = Math.max(...audit.days.map(({ day }) => day.yes_buy_microusdc));
+  const profiles = new Map(audit.profiles.map((wallet) => [wallet.wallet, wallet]));
+  const byRank = new Map(audit.balances.wallets.map(({ rank, flow }) => [rank, flow]));
+  const chart = el("div", null, "ce-wave-chart");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Days and Yes taker buying in USDC");
+  const figures = el("div", null, "ce-wave-details");
+  const source = el("p", null, "ce-document-actions");
+  appendLink(source, "Associated Press account review",
+    "https://montreal.citynews.ca/2026/12/30/suspicious-polymarket-bets-hit-big-just-before-the-us-strike-on-cuba/");
+  appendLink(source, "Polymarket contract rules", audit.balances.market);
+
+  const buttons = audit.days.map(({ day, earlier_full_day_rank }, index) => {
+    const name = formatDay(day.date) + (earlier_full_day_rank === null ? " before impact" : "");
+    const button = el("button");
+    button.type = "button";
+    button.setAttribute("aria-controls", "ce-wave-selected-day");
+    const label = el("span", name);
+    const value = el("span", amount(day.yes_buy_microusdc) + " USDC");
+    const track = el("span", null, "ce-wave-track");
+    const bar = el("span");
+    track.setAttribute("aria-hidden", "true");
+    bar.style.inlineSize = `${day.yes_buy_microusdc / max * 100}%`;
+    track.append(bar);
+    button.append(label, value, track);
+    button.addEventListener("click", () => select(index));
+    chart.append(button);
+    return button;
+  });
+
+  function select(index) {
+    const { day, earlier_full_day_rank, top_three_microusdc } = audit.days[index];
+    buttons.forEach((button, ordinal) => button.setAttribute("aria-pressed", String(ordinal === index)));
+    const summary = el("p", `${day.taker_buys} Yes buys by ${day.buying_proxies} proxies. The top three accounted for ${number.format(Math.round(top_three_microusdc / day.yes_buy_microusdc * 100))}% of the Yes taker buying.`);
+    const comparison = earlier_full_day_rank === null
+      ? "This window ends at the reported 1:57 a.m. Eastern impact minute."
+      : `${number.format(earlier_full_day_rank - 1)} of ${number.format(audit.earlier_full_days)} prior complete days had at least this much Yes buying.`;
+    const list = el("ol", null, "ce-securities-list ce-claim-results");
+    for (const buyer of day.ranked_proxies) {
+      const profile = profiles.get(buyer.wallet);
+      const flow = byRank.get(profile.rank);
+      const alias = profile.name.startsWith("0x") ? profile.wallet.slice(0, 10) + "…" : profile.name;
+      const entry = el("li");
+      entry.append(el("h4", alias),
+        el("p", `${amount(buyer.yes_buy_microusdc)} USDC of Yes taker buying in this window`),
+        el("p", `${amount(flow.net_cash_microusdc)} USDC net cash across this contract through Dec 30 UTC`));
+      if (profile.other_contract_seen) {
+        entry.append(el("p", "The public platform sample shows trades on other contracts.", "ce-note"));
+      } else if (profile.platform_terminal) {
+        entry.append(el("p", `The complete returned trade history shows ${profile.platform_trade_rows} trades, all on this contract.`, "ce-note"));
+        entry.append(el("p", `First screened Yes buy ${clock.format(profile.first_window_yes * 1_000)} Eastern.`, "ce-note"));
+      }
+      const links = el("p", null, "ce-document-actions");
+      appendLink(links, "Contract account activity", profile.source);
+      appendLink(links, "Platform trade sample", profile.platform_source);
+      entry.append(links);
+      list.append(entry);
+    }
+    figures.replaceChildren(el("h4", `${formatDay(day.date)} buying`), summary,
+      el("p", comparison), el("h4", "Largest Yes taker buyers"), list);
+  }
+
+  figures.id = "ce-wave-selected-day";
+  const context = el("p", `Taking the three largest Yes buyers per window gives ${audit.balances.wallet_count} distinct proxies. The public records show that ${audit.with_other_contract} traded another contract and ${audit.balances.negative_cash_wallets} had net cash outflows on the strike contract.`);
+  const timing = el("p", "AP identified nuttyosprey0105 and wobblypuma6966. The second bought about 59 minutes before the reported impact and 70 minutes before the public announcement.");
+  const note = el("p", "The tape counts purchases by takers at printed trade prices. Each account balance includes both outcomes and trading outside the selected day. Wallet control and advance knowledge remain open.");
+  section.append(context, timing, chart, figures, note, source);
+  select(0);
+}
+
 function renderClaimRegister(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-claim-register");
   const heading = el("h3", "Cuba claims and final decisions");
@@ -1568,10 +1654,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1594,6 +1680,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
     if (atlas.status === "fulfilled") renderAtlasExposure(atlas.value, through, container);
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
+    if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
+    else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
