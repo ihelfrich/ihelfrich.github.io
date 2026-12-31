@@ -28,7 +28,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <h2 id="ce-map-title">Relationships in 3D</h2>
               <p data-ce-map-caption></p>
             </div>
-            <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
           </div>
           <nav class="ce-start" aria-label="Starting points">
             <button type="button" data-ce-preset="moa">Moa deal</button>
@@ -36,17 +35,14 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             <button type="button" data-ce-preset="market">Strike trades</button>
             <button type="button" data-ce-preset="korea">Base Co. fee</button>
           </nav>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
-          </div>
           <div class="ce-scene" data-ce-scene>
             <svg id="ce-graph" data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
             <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to rotate</span><span>Pinch to zoom</span></span>
+            <div class="ce-scene-zoom" role="group" aria-label="Graph zoom">
+              <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
+              <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
+              <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
+            </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
           <div class="ce-focus-strip">
@@ -59,10 +55,16 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <button type="button" data-ce-inspect>Read selection</button>
           </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
+          </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
-              <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
-              <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
               <button type="button" data-ce-fit>Reset view</button>
               <button type="button" data-ce-lens aria-pressed="true" aria-controls="ce-graph">Dim other links</button>
               <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
@@ -151,12 +153,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>
-          <p>Amber rings mark your selection. Link colors and line patterns show evidence status. Documented links are solid teal, reported links are dotted blue, conditional links are dashed coral, and historical links use a lilac dash-dot pattern. Tap a status to highlight those links, then tap it again to clear the highlight.</p>
+          <p>Amber rings mark your selection. Documented links are solid mint, reported links are dotted sky blue, conditional links are dashed coral, and historical links use a lilac dash-dot pattern. Tap a status to highlight those links, then tap it again to clear the highlight.</p>
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>Amber outlines mark your selection. Brighter labels help it stand out from surrounding links. Each status has a color and a line pattern because small colored marks can be hard to tell apart. Selecting a category gives you one set of links to look for at a time. <a href="https://whitneylab.berkeley.edu/PDFs/Haroz_Whitney_2012_InfoVis.pdf">Haroz and Whitney on visual attention</a>, <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color differences in visualizations</a>.</p>
-          <p>The warm paper, deep teal and amber are editorial choices. Color associations vary. The legend gives each hue a written meaning. Orbiting changes the view, and selecting a link puts the underlying record next to it. That pairing draws on research on sensory experience and meaning. <a href="https://doi.org/10.1073/pnas.0906172107">Palmer and Schloss on color preference</a>, <a href="https://neuroaesthetics.med.upenn.edu/assets/user-content/documents/publications/chatterjee-vartanian-2014-01.pdf">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
+          <p>Against the indigo field, amber marks where you are looking. Pick a connection and the surrounding links recede. The selected link keeps its status color and line pattern, so the same distinction survives in grayscale. <a href="https://authors.library.caltech.edu/records/rzx35-x4792">Itti, Koch and Niebur on visual salience</a>, <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color differences in visualizations</a>.</p>
+          <p>The graph and its source share one reading area. The labels and line patterns repeat as you move through the graph. Each connection points to the record behind it. The palette is an editorial choice. <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman on processing fluency</a>, <a href="https://neuroaesthetics.med.upenn.edu/assets/user-content/documents/publications/chatterjee-vartanian-2014-01.pdf">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>

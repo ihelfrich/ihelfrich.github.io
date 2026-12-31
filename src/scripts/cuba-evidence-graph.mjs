@@ -24,7 +24,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const root = select(svg).classed("ce-spotlight", true);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const camera = new PerspectiveCamera(36, 1, 5, 4000);
-  const homeAngle = new Vector3(0.43, 0.29, 1).normalize();
+  const homeAngle = new Vector3(0.50, 0.50, 1).normalize();
   const scratch = new Vector3();
   const cameraDirection = new Vector3();
   const bounds = new Vector3();
@@ -142,7 +142,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       node.depth = bounds.subVectors(node.position, camera.position).dot(cameraDirection);
       const ratio = targetDistance / Math.max(55, node.depth);
       node.screenRadius = node.radius * Math.max(0.53, Math.min(1.6, ratio));
-      node.screenOpacity = Math.max(0.66, Math.min(1, 0.87 + (ratio - 1) * 0.72));
+      node.screenOpacity = Math.max(0.56, Math.min(1, 0.84 + (ratio - 1) * 0.9));
     }
 
     rings.selectAll(".ce-orbit-ring").attr("d", ringPath);
@@ -163,11 +163,12 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
       const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
-      const placements = [preferredSide, -preferredSide].map((side) => {
+      const heights = priority(node) ? [0, -18, 18, -36, 36] : [0];
+      const placements = heights.flatMap((dy) => [preferredSide, -preferredSide].map((side) => {
         const offset = side * (node.screenRadius + 7);
         const left = node.screenX + offset - (side < 0 ? node.labelWidth : 0);
-        return { side, offset, left, right: left + node.labelWidth, y: node.screenY };
-      });
+        return { side, offset, dy, left, right: left + node.labelWidth, y: node.screenY + dy };
+      }));
       const inBounds = ({ left, right, y }) => left >= 5 && right <= width - 5 && y >= 10 && y <= height - 9;
       const clearOfLabels = ({ left, right, y }) => inBounds({ left, right, y }) &&
         !labels.some((other) => Math.abs(other.y - y) < 17 && left < other.right + 7 && right > other.left - 7);
@@ -182,7 +183,12 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     }
     nodeMarks.select("text").attr("text-anchor", (node) => node.labelPlacement.side < 0 ? "end" : "start")
       .attr("x", (node) => node.labelPlacement.offset)
+      .attr("y", (node) => node.labelPlacement.dy + 4)
       .classed("ce-secondary-label", (node) => !node.labelVisible);
+    nodeMarks.select(".ce-label-leader")
+      .attr("x2", (node) => node.labelPlacement.offset - node.labelPlacement.side * 3)
+      .attr("y2", (node) => node.labelPlacement.dy)
+      .classed("is-visible", (node) => node.labelVisible && node.labelPlacement.dy !== 0);
   }
 
   function placeCamera(distance, direction) {
@@ -368,6 +374,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
       nodeMarks = nodeLayer.selectAll(".ce-node").data(nodes, ({ id }) => id).join((enter) => {
         const group = enter.append("g").attr("class", "ce-node").attr("tabindex", 0).attr("role", "button");
+        group.append("line").attr("class", "ce-label-leader");
         group.append("circle").attr("class", "ce-node-target");
         group.append("circle").attr("class", "ce-node-halo");
         group.append("circle").attr("class", "ce-node-dot");
@@ -375,7 +382,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         group.append("title");
         return group;
       }).attr("data-entity", ({ id }) => id).attr("aria-label", ({ label }) => label);
-      nodeMarks.select("text").text(({ label }) => label).attr("y", 4).each(function (node) {
+      nodeMarks.select("text").text(({ label }) => label).each(function (node) {
         node.labelWidth = this.getComputedTextLength() || node.label.length * 6;
       });
       nodeMarks.select("title").text(({ label }) => label);

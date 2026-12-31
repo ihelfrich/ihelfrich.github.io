@@ -133,10 +133,10 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     const originalDim = await other.evaluate((line) => Number(getComputedStyle(line).opacity));
     const selection = await page.getByRole("button", { name: "Read selection" }).boundingBox();
     assert.ok(selection.y >= 0 && selection.y + selection.height < 844);
-    const { y: stageTop } = await graph.boundingBox();
+    const stage = await graph.boundingBox();
     for (const statusButton of await page.locator(".ce-legend button").all()) {
       const bounds = await statusButton.boundingBox();
-      assert.ok(bounds.height >= 44 && bounds.y + bounds.height <= stageTop);
+      assert.ok(bounds.height >= 44 && bounds.y >= stage.y + stage.height);
     }
     assert.equal(await page.locator("body").evaluate((body) => body.scrollWidth <= innerWidth), true);
     assert.ok(originalDim < 0.5);
@@ -879,6 +879,16 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
   });
   try {
     const scene = page.locator("[data-ce-svg]");
+    const firstFrame = await scene.boundingBox();
+    const source = await page.locator("[data-ce-focus-source]").boundingBox();
+    const legend = await page.locator(".ce-legend").boundingBox();
+    assert.ok(firstFrame.y <= 290, "the initial phone viewport should open on the network");
+    assert.ok(firstFrame.y + firstFrame.height <= legend.y, "the legend should follow the graph");
+    assert.ok(source.y + source.height <= 844, "the selected source should be visible on the first screen");
+    for (const button of await page.locator(".ce-scene-zoom button").all()) {
+      const target = await button.boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44);
+    }
     await scene.scrollIntoViewIfNeeded();
     const bounds = await scene.boundingBox();
     const beforeFilters = await page.locator(".ce-controls").boundingBox();
