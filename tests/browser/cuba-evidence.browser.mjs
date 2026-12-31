@@ -344,6 +344,33 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("Washburne receipts distinguish original giving, in-kind offsets and party accounts", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-washburne-fec");
+  try {
+    const region = page.getByRole("region", { name: "Ray Washburne’s campaign-finance receipts" });
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
+      ["$493,000", "$481,078.56", "$11,921.44", "$125,000"]);
+    const switcher = region.getByRole("combobox", { name: "Filing entries" });
+    await switcher.selectOption("traces");
+    await region.getByText(/2024-09-24 · Trump 47 Committee ·/).tap();
+    await region.getByText(/Schedule B offset for the in-kind services/).waitFor();
+    await switcher.selectOption("party");
+    await region.getByText(/2026-03-16 · Republican National Committee · \$80,700/).tap();
+    assert.match(await region.getByRole("link", { name: "FEC filing 1970222 CSV" }).getAttribute("href"), /1970222\.csv$/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-04-19#ce-washburne-fec");
+    await region.getByText("$493,000", { exact: true }).waitFor();
+    assert.equal(await region.getByRole("option", { name: "Separate RNC accounts" }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The venue audit distinguishes time zones, sparse closes and absent FINRA rows", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

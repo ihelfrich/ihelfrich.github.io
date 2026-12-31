@@ -755,6 +755,86 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderDonorReceipts(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Ray Washburne’s campaign-finance receipts");
+  heading.id = "ce-washburne-fec";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const rows = audit.input.rows.filter(({ filed }) => filed <= through);
+  if (!rows.length) {
+    section.append(el("p", "The cited FEC filings fall after this date."));
+    return;
+  }
+
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD",
+    minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const money = (cents) => usd.format(cents / 100);
+  const sum = (kinds) => rows.filter(({ kind }) => kinds.includes(kind))
+    .reduce((total, { cents }) => total + cents, 0);
+  const jointKinds = ["joint_cash", "joint_in_kind"];
+  const partyKinds = ["party_general", "party_legal"];
+  const totals = rows.length === audit.input.rows.length
+    ? [audit.joint_gross_cents, audit.joint_monetary_cents, audit.joint_in_kind_cents,
+      audit.party_general_cents + audit.party_legal_cents]
+    : [sum(jointKinds), sum(["joint_cash"]), sum(["joint_in_kind"]), sum(partyKinds)];
+  section.append(el("p", "Trump Victory and Trump 47 pooled individual donations for several committees. The figures use the original receipts and show the separate Republican National Committee accounts alongside them."));
+
+  const figures = el("dl", null, "ce-audit-figures");
+  ["Gross joint receipts", "Monetary", "In kind", "Separate RNC receipts"].forEach((label, i) => {
+    const entry = el("div");
+    entry.append(el("dt", label), el("dd", money(totals[i])));
+    figures.append(entry);
+  });
+  section.append(figures);
+  const groups = [
+    { id: "joint", label: "Joint fundraising receipts", kinds: jointKinds },
+    { id: "traces", label: "Conduit, offsets and allocations", kinds: ["conduit", "expense_offset", "allocation"] },
+    { id: "party", label: "Separate RNC accounts", kinds: partyKinds },
+  ];
+  const classifications = {
+    joint_cash: "Monetary receipt",
+    joint_in_kind: "In-kind event services",
+    conduit: "Earmarked through WinRed",
+    expense_offset: "Schedule B offset for the in-kind services",
+    allocation: "Attribution from the joint fundraising transfer",
+    party_general: "Regular party account",
+    party_legal: "Legal proceedings account",
+  };
+  const controls = el("div", null, "ce-form4-controls");
+  const selectorLabel = el("label", "Filing entries");
+  const selector = el("select");
+  selector.append(...groups.filter(({ kinds }) => rows.some(({ kind }) => kinds.includes(kind)))
+    .map(({ id, label }) => new Option(label, id)));
+  selectorLabel.append(selector);
+  controls.append(selectorLabel);
+  const list = el("ul", null, "ce-securities-list");
+  list.setAttribute("aria-live", "polite");
+  section.append(controls, list);
+  function draw() {
+    const { kinds } = groups.find(({ id }) => id === selector.value);
+    list.replaceChildren(...rows.filter(({ kind }) => kinds.includes(kind)).map((row) => {
+      const entry = el("li");
+      const details = el("details");
+      const matched = audit.input.rows.find(({ id }) => id === row.related);
+      const note = el("p", classifications[row.kind] + ".");
+      if (matched) note.append(` Matched to the ${money(matched.cents)} receipt at ${matched.committee} on ${formatDay(matched.date)}.`);
+      const receipt = el("p", `Transaction ${row.transaction}. Cited filing dated ${row.filed}. `);
+      appendLink(receipt, `FEC filing ${row.filing} CSV`, row.source);
+      details.append(el("summary", `${row.date} · ${row.committee} · ${money(row.cents)}`), note, receipt);
+      entry.append(details);
+      return entry;
+    }));
+  }
+  selector.addEventListener("change", draw);
+  draw();
+  const boundary = el("p", "The records identify political contributions and the receiving committees. They leave the final use of the money and any relationship to the Cuba decision open. ");
+  appendLink(boundary, "FEC joint fundraising reporting guide",
+    "https://www.fec.gov/help-candidates-and-committees/candidate-taking-receipts/joint-fundraising-representative/");
+  section.append(boundary);
+}
+
 function renderVenueTiming(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Trading before the home exchanges reopened");
@@ -848,7 +928,7 @@ function renderVenueTiming(audit, through, container) {
       ["Dec 28 open", price(quote.open_microunits, "US")],
       ["Dec 28 close", price(quote.close_microunits, "US")],
     ].filter(Boolean);
-    const figures = el("dl", null, "ce-venue-figures");
+    const figures = el("dl", null, "ce-audit-figures");
     for (const [label, value] of marks) {
       const mark = el("div");
       mark.append(el("dt", label), el("dd", value));
@@ -1277,14 +1357,16 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
+    if (donorReceipts.status === "fulfilled") renderDonorReceipts(donorReceipts.value, through, container);
+    else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
