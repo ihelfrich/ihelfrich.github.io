@@ -693,7 +693,38 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-:is(#ce-sec-filings, #ce-asx-reopening, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
+:is(#ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
+.ce-venue-clock {
+  margin-block: 0.55rem 1.15rem;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--ce-line);
+}
+.ce-venue-clock li {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.7rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--ce-line);
+  font: 0.88rem/1.45 var(--font-sans);
+}
+.ce-venue-clock time { color: var(--cuba-link); font-variant-numeric: tabular-nums; }
+.ce-venue-clock small { grid-column: 2; font-size: 0.78rem; }
+.ce-venue-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-block: 0.65rem;
+  font: 0.86rem/1.4 var(--font-sans);
+}
+.ce-venue-figures dt { color: var(--ce-quiet); }
+.ce-venue-figures dd { margin: 0; font-weight: 690; font-variant-numeric: tabular-nums; }
+.ce-venue-detail p { margin-block: 0.48rem; }
+@media (max-width: 30rem) {
+  .ce-venue-clock li { grid-template-columns: minmax(0, 1fr); }
+  .ce-venue-clock small { grid-column: 1; }
+}
 .ce-form4-controls {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

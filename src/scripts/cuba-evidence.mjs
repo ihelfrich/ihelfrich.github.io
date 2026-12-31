@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -321,6 +321,17 @@ function initialize(root, raw) {
     }
     if (claim && (state.caseId === "all" || claim.case_id === state.caseId)) {
       detailTitle.textContent = "What would answer this?";
+      if (scoped.available.has("cuba-venue-timing-audit") &&
+          claim.links.some(({ evidence }) => evidence === "cuba-venue-timing-audit")) {
+        const figures = element("a", "Compare U.S. and Australian trading");
+        const params = new URLSearchParams({
+          case: "cuba", entity: state.focus, item: claim.id, view: "data", through: state.through,
+        });
+        figures.href = `?${params}#ce-venue-timing`;
+        const navigation = element("p");
+        navigation.append(figures);
+        detail.append(navigation);
+      }
       claimDetails(claim, scoped, ledger, detail);
       return;
     }

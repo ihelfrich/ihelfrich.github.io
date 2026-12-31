@@ -755,6 +755,154 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderVenueTiming(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Trading before the home exchanges reopened");
+  heading.id = "ce-venue-timing";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.known_by) {
+    section.append(el("p", `The venue comparison was compiled ${formatDay(audit.known_by)}.`));
+    return;
+  }
+
+  const cashHours = "https://www.asx.com.au/markets/market-resources/trading-hours-calendar/cash-market-trading-hours";
+  const finraMethod = "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files";
+  const finraDay = audit.orf.find(({ date }) => date === audit.event_date);
+  const earlierFiles = audit.orf.filter(({ date }) => date < audit.event_date).length;
+  const { times } = audit;
+  const price = (microunits, currency) => `${currency}$${microunits / 1_000_000}`;
+  const percent = (value) => `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+  section.append(el("p", "Sherritt and Melbana rose in U.S. over-the-counter trading after the public announcement, while Toronto and Sydney were closed. Antilles fell from a previous close based on 100 shares."));
+
+  const controls = el("div", null, "ce-form4-controls");
+  const zoneLabel = el("label", "Show times in");
+  const zone = el("select");
+  zone.append(new Option("UTC", "UTC"), new Option("New York", "America/New_York"), new Option("Sydney", "Australia/Sydney"));
+  zoneLabel.append(zone);
+  controls.append(zoneLabel);
+  const chronology = el("ol", null, "ce-venue-clock");
+  section.append(controls, chronology);
+
+  const milestones = [
+    ["Public strike announcement", times.announcement, null, "Reuters on the public announcement",
+      "https://d2233.cms.socastsrm.com/2026/12/28/trump-says-us-struck-military-targets-in-cuba-destroyed-weapons/"],
+    ["U.S. regular-hours reporting session", times.orf_open, times.orf_close, "FINRA session hours",
+      "https://www.finra.org/sites/default/files/2024-04/TRAQS_ORF_User_Guide.pdf#page=9"],
+    ["ASX opening auction window begins", times.asx_auction_start, null, "ASX cash-market hours", cashHours],
+    ["ASX continuous trading scheduled to start", times.asx_continuous_earliest, times.asx_continuous_latest,
+      "ASX phase schedule", cashHours, true],
+    ["Melbana A$0.013 high alert", times.melbana_high_alert, null, "Financial Times market feed",
+      "https://markets.ft.com/data/equities/tearsheet/summary?s=MAY:ASX"],
+    ["Melbana’s price-query response goes public", times.melbana_reply, null, "ASX announcement mirror",
+      "https://boldinvestors.com.au/asx/may/announcements/3709889/response-to-asx-price-query?date=2026-12-29"],
+  ];
+
+  function drawClock() {
+    const timeZone = zone.value;
+    const date = new Intl.DateTimeFormat("en-GB", { timeZone, month: "short", day: "numeric" });
+    chronology.replaceChildren(...milestones.map(([label, start, end, citation, url, seconds]) => {
+      const part = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit",
+        ...(seconds ? { second: "2-digit" } : {}), hourCycle: "h23" });
+      const source = el("small");
+      if (citation) appendLink(source, citation, url);
+      const when = el("span");
+      const first = new Date(start * 1000);
+      const time = el("time", `${date.format(first)} · ${part.format(first)}`);
+      time.dateTime = first.toISOString();
+      when.append(time);
+      if (end) {
+        const last = new Date(end * 1000);
+        const endTime = el("time", `${date.format(last) === date.format(first) ? "" : date.format(last) + " · "}${part.format(last)}`);
+        endTime.dateTime = last.toISOString();
+        when.append("–", endTime);
+      }
+      const item = el("li");
+      item.append(when, el("strong", label));
+      if (citation) item.append(source);
+      return item;
+    }));
+  }
+  zone.addEventListener("change", drawClock);
+  drawClock();
+
+  const quoteControls = el("div", null, "ce-form4-controls");
+  const quoteLabel = el("label", "U.S. OTC listing");
+  const quoteControl = el("select");
+  quoteControl.append(...audit.otc.map(({ opening }) => new Option(`${opening.issuer} (${opening.ticker})`, opening.ticker)));
+  quoteLabel.append(quoteControl);
+  quoteControls.append(quoteLabel);
+  const quoteReadout = el("div", null, "ce-venue-detail");
+  quoteReadout.setAttribute("aria-live", "polite");
+  section.append(el("h4", "Prices and reported volume"), quoteControls, quoteReadout);
+
+  function drawQuote() {
+    const result = audit.otc.find(({ opening }) => opening.ticker === quoteControl.value);
+    const quote = result.opening;
+    const base = quote.baseline;
+    const earlier = quote.earlier_baseline;
+    const finraRow = finraDay.symbols.find(({ ticker }) => ticker === quote.ticker);
+    const marks = [
+      base && [formatDay(base.date) + " close", price(base.close_microunits, "US")],
+      ["Dec 28 open", price(quote.open_microunits, "US")],
+      ["Dec 28 close", price(quote.close_microunits, "US")],
+    ].filter(Boolean);
+    const figures = el("dl", null, "ce-venue-figures");
+    for (const [label, value] of marks) {
+      const mark = el("div");
+      mark.append(el("dt", label), el("dd", value));
+      figures.append(mark);
+    }
+    const change = el("p", base
+      ? `${percent(result.close_to_close_pct)} from the ${formatDay(base.date)} close.`
+      : `${percent(result.open_to_close_pct)} from open to close on December 28. A comparable prior traded close remains unverified.`);
+    const quoteSource = el("p", `The price feed shows ${number.format(quote.quote_vendor_shares)} shares on December 28. `);
+    appendLink(quoteSource, `${quote.ticker} historical prices`, quote.source);
+    quoteReadout.replaceChildren(figures, change);
+    if (earlier) {
+      const check = el("p", `Only ${number.format(base.volume)} shares traded on ${formatDay(base.date)}. Using the ${formatDay(earlier.date)} close of ${price(earlier.close_microunits, "US")} on ${number.format(earlier.volume)} shares gives ${percent(result.earlier_close_to_close_pct)} instead. `);
+      appendLink(check, "Earlier Antilles trades", earlier.volume_source);
+      quoteReadout.append(check);
+    }
+    quoteReadout.append(quoteSource);
+    const reported = el("p", finraRow
+      ? `FINRA lists ${number.format(finraRow.total_shares)} regular-hours shares, including ${number.format(finraRow.short_shares)} marked short. `
+      : `The December 28 FINRA file contains no row for ${quote.ticker}. Vendor history can contain trades beyond the file’s coverage. `);
+    appendLink(reported, "December 28 FINRA file", finraDay.source);
+    quoteReadout.append(reported);
+    if (finraRow && result.pre_event_orf_rows) {
+      quoteReadout.append(el("p", `Of ${earlierFiles} earlier December files, ${result.pre_event_orf_rows} included ${quote.ticker}. ${result.pre_event_at_or_above_event} of those rows reached the December 28 volume.`));
+    } else if (finraRow) {
+      quoteReadout.append(el("p", `None of the ${earlierFiles} earlier December files included ${quote.ticker}.`));
+    }
+  }
+  quoteControl.addEventListener("change", drawQuote);
+  drawQuote();
+  const scope = el("p", "FINRA reports how trades were marked. A short mark can reflect broker facilitation. The file gives neither customer positions nor beneficial owners. ");
+  appendLink(scope, "FINRA file coverage", finraMethod);
+  section.append(scope);
+
+  section.append(el("h4", "Listed options on the ASX"), el("p", "Both series traded at A$0.001 on December 29. A displayed price on a zero-volume date can be a carried quote."));
+  const options = el("ul", null, "ce-securities-list");
+  for (const option of audit.asx_options) {
+    const entry = el("li");
+    const details = el("details");
+    const count = number.format(option.reopening_approx_volume);
+    const source = el("p");
+    appendLink(source, `${option.symbol} option history`, option.source);
+    details.append(el("summary", `${option.symbol} · about ${count} on December 29`),
+      el("p", `Gross turnover was about A$${number.format(option.reopening_approx_turnover_aud)} at the reported price of ${price(option.reopening_trade_price_microunits, "A")}. The ${price(option.strike_microunits, "A")} strike exceeded the ${price(option.underlying_high_microunits, "A")} share high, leaving zero intrinsic value.`),
+      el("p", `Trading volume reached the December 29 level on ${option.earlier_at_or_above_reopen_volume} of ${option.earlier_sessions_shown} earlier displayed sessions. EODData reported ${number.format(option.next_approx_volume)} options traded on December 30.`),
+      source);
+    entry.append(details);
+    options.append(entry);
+  }
+  const old = el("p", `The older Antilles series AAUO ceased quotation ${formatDay(audit.old_antilles_quotation_end)}. `);
+  appendLink(old, "AAUO quotation-end notice", audit.old_antilles_notice);
+  section.append(options, old);
+}
+
 function renderMelbanaAudit(audit, through, container) {
   const { annual, quarter, register, rights, options, prices } = audit.input;
   const aud = (value) => `A$${number.format(Math.round(value))}`;
@@ -1129,10 +1277,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1141,6 +1289,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
+    if (venueTiming.status === "fulfilled") renderVenueTiming(venueTiming.value, through, container);
+    else container.append(el("p", "The venue timing comparison could not load. The audit download is available below."));
     if (melbana.status === "fulfilled") renderMelbanaAudit(melbana.value, through, container);
     else container.append(el("p", "The Melbana comparison could not load. The audit download is available below."));
     if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);

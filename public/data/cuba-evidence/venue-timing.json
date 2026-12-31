@@ -1,0 +1,339 @@
+{
+  "known_by": "2026-12-31",
+  "event_date": "2026-12-28",
+  "times": {
+    "announcement": 1798441680,
+    "orf_open": 1798468200,
+    "orf_close": 1798491600,
+    "asx_auction_start": 1798498740,
+    "asx_continuous_earliest": 1798498785,
+    "asx_continuous_latest": 1798498800,
+    "melbana_high_alert": 1798499280,
+    "melbana_reply": 1798508880
+  },
+  "orf": [
+    {
+      "date": "2026-12-01",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261201.txt",
+      "receipt": "8f1694e70df4",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 10000,
+          "exempt_shares": 0,
+          "total_shares": 10000
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261202.txt",
+      "receipt": "c927a8036421",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-03",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261203.txt",
+      "receipt": "22281960b45b",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 175,
+          "exempt_shares": 0,
+          "total_shares": 175
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261204.txt",
+      "receipt": "7f0593c6df43",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-07",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261207.txt",
+      "receipt": "5333a7431f3f",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-08",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261208.txt",
+      "receipt": "2f57965807db",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-09",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261209.txt",
+      "receipt": "cdcbc08262b8",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 40000,
+          "exempt_shares": 0,
+          "total_shares": 45500
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261210.txt",
+      "receipt": "be37af179693",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 20000,
+          "exempt_shares": 0,
+          "total_shares": 100000
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261211.txt",
+      "receipt": "3cbc12b896e9",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 152000,
+          "exempt_shares": 0,
+          "total_shares": 300100
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261214.txt",
+      "receipt": "a0be8da3046d",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 28000,
+          "exempt_shares": 0,
+          "total_shares": 174000
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261215.txt",
+      "receipt": "304a65ca5fa7",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-16",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261216.txt",
+      "receipt": "8006b9ca8eea",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-17",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261217.txt",
+      "receipt": "b6c2b41eb10e",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-18",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261218.txt",
+      "receipt": "3ea8841c2a89",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-21",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261221.txt",
+      "receipt": "a8ba0eb758c9",
+      "symbols": []
+    },
+    {
+      "date": "2026-12-22",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261222.txt",
+      "receipt": "fbd8ca39c246",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 35000,
+          "exempt_shares": 0,
+          "total_shares": 37000
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261223.txt",
+      "receipt": "80e825592ed5",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 3205,
+          "exempt_shares": 0,
+          "total_shares": 3205
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261224.txt",
+      "receipt": "ea51f3e50115",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 42255,
+          "exempt_shares": 0,
+          "total_shares": 57355
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261228.txt",
+      "receipt": "4238df50a11f",
+      "symbols": [
+        {
+          "ticker": "MEOAF",
+          "short_shares": 1005000,
+          "exempt_shares": 0,
+          "total_shares": 1005000
+        },
+        {
+          "ticker": "SHERF",
+          "short_shares": 596265,
+          "exempt_shares": 0,
+          "total_shares": 758681
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261229.txt",
+      "receipt": "23f48cb1f1da",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 498077,
+          "exempt_shares": 0,
+          "total_shares": 683898
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261230.txt",
+      "receipt": "7024c742dfb2",
+      "symbols": [
+        {
+          "ticker": "SHERF",
+          "short_shares": 461256,
+          "exempt_shares": 0,
+          "total_shares": 612342
+        }
+      ]
+    }
+  ],
+  "otc": [
+    {
+      "opening": {
+        "ticker": "SHERF",
+        "issuer": "Sherritt International",
+        "baseline": {
+          "date": "2026-12-24",
+          "close_microunits": 143000,
+          "volume": 57355,
+          "volume_source": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261224.txt"
+        },
+        "earlier_baseline": null,
+        "open_microunits": 224900,
+        "high_microunits": 295000,
+        "close_microunits": 275000,
+        "secondary_close_microunits": 275000,
+        "quote_vendor_shares": 775084,
+        "source": "https://chartexchange.com/symbol/otc-sherf/historical/"
+      },
+      "close_to_close_pct": 92.3076923076923,
+      "earlier_close_to_close_pct": null,
+      "open_to_close_pct": 22.276567363272566,
+      "pre_event_orf_rows": 9,
+      "pre_event_at_or_above_event": 0
+    },
+    {
+      "opening": {
+        "ticker": "MEOAF",
+        "issuer": "Melbana Energy",
+        "baseline": null,
+        "earlier_baseline": null,
+        "open_microunits": 2000,
+        "high_microunits": 5600,
+        "close_microunits": 5600,
+        "secondary_close_microunits": 5600,
+        "quote_vendor_shares": 1005000,
+        "source": "https://finance.yahoo.com/quote/MEOAF/history/"
+      },
+      "close_to_close_pct": null,
+      "earlier_close_to_close_pct": null,
+      "open_to_close_pct": 180.0,
+      "pre_event_orf_rows": 0,
+      "pre_event_at_or_above_event": 0
+    },
+    {
+      "opening": {
+        "ticker": "ANTMF",
+        "issuer": "Antilles Gold",
+        "baseline": {
+          "date": "2026-12-24",
+          "close_microunits": 19800,
+          "volume": 100,
+          "volume_source": "https://chartexchange.com/symbol/otc-antmf/historical/"
+        },
+        "earlier_baseline": {
+          "date": "2026-12-10",
+          "close_microunits": 5500,
+          "volume": 25000,
+          "volume_source": "https://chartexchange.com/symbol/otc-antmf/historical/"
+        },
+        "open_microunits": 19500,
+        "high_microunits": 19500,
+        "close_microunits": 9465,
+        "secondary_close_microunits": 9500,
+        "quote_vendor_shares": 131600,
+        "source": "https://www.marketscreener.com/quote/stock/ANTILLES-GOLD-LIMITED-9063425/quotes/120793417"
+      },
+      "close_to_close_pct": -52.196969696969695,
+      "earlier_close_to_close_pct": 72.0909090909091,
+      "open_to_close_pct": -51.46153846153846,
+      "pre_event_orf_rows": 0,
+      "pre_event_at_or_above_event": null
+    }
+  ],
+  "asx_options": [
+    {
+      "symbol": "MAYOA",
+      "strike_microunits": 20000,
+      "underlying_high_microunits": 13000,
+      "reopening_intrinsic_microunits": 0,
+      "reopening_trade_price_microunits": 1000,
+      "reopening_approx_turnover_aud": 1850,
+      "reopening_approx_volume": 1850000,
+      "next_approx_volume": 0,
+      "earlier_sessions_shown": 8,
+      "earlier_positive_volume": 1,
+      "earlier_at_or_above_reopen_volume": 0,
+      "source": "https://www.eoddata.com/stockquote/ASX/MAYOA.htm"
+    },
+    {
+      "symbol": "AAUOD",
+      "strike_microunits": 20000,
+      "underlying_high_microunits": 8000,
+      "reopening_intrinsic_microunits": 0,
+      "reopening_trade_price_microunits": 1000,
+      "reopening_approx_turnover_aud": 2770,
+      "reopening_approx_volume": 2770000,
+      "next_approx_volume": 6950000,
+      "earlier_sessions_shown": 8,
+      "earlier_positive_volume": 3,
+      "earlier_at_or_above_reopen_volume": 2,
+      "source": "https://www.eoddata.com/stockquote/ASX/AAUOD.htm"
+    }
+  ],
+  "old_antilles_quotation_end": "2026-12-23",
+  "old_antilles_expiry": "2026-12-31",
+  "old_antilles_notice": "https://company-announcements.afr.com/asx/aau/c973dce1-ed08-11f1-9eb7-d24b9fe974a6.pdf"
+}

@@ -344,6 +344,48 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("The venue audit distinguishes time zones, sparse closes and absent FINRA rows", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-venue-timing");
+  try {
+    const region = page.getByRole("region", { name: "Trading before the home exchanges reopened" });
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.match(await region.locator(".ce-venue-clock").innerText(), /28 Dec · 23:08/);
+    await region.getByRole("combobox", { name: "Show times in" }).selectOption("Australia/Sydney");
+    assert.match(await region.locator(".ce-venue-clock").innerText(), /29 Dec · 10:08/);
+    assert.match(await region.locator(".ce-venue-clock").innerText(), /09:59:45–10:00:00/);
+    const readout = region.locator(".ce-venue-detail");
+    assert.match(await readout.innerText(), /758,681 regular-hours shares, including 596,265/);
+    assert.match(await readout.innerText(), /Of 18 earlier December files, 9 included SHERF/);
+    const quotes = region.getByRole("combobox", { name: "U.S. OTC listing" });
+    await quotes.selectOption("MEOAF");
+    assert.match(await readout.innerText(), /\+180\.0% from open to close/);
+    assert.match(await readout.innerText(), /1,005,000 regular-hours shares, including 1,005,000/);
+    await quotes.selectOption("ANTMF");
+    assert.match(await readout.innerText(), /Only 100 shares traded/);
+    assert.match(await readout.innerText(), /\+72\.1%/);
+    assert.match(await readout.innerText(), /no row for ANTMF/);
+    await region.getByText(/AAUOD · about 2,770,000/).tap();
+    await region.getByText(/6,950,000 options traded/).waitFor();
+    await region.getByText(/MAYOA · about 1,850,000/).tap();
+    await region.getByText(/EODData reported 0 options traded on December 30/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-venue-timing");
+    await region.getByText("The venue comparison was compiled Dec 31.").waitFor();
+    assert.equal(await region.getByRole("combobox").count(), 0);
+    await page.goto(base + path);
+    await page.getByRole("button", { name: "Strike trades" }).tap();
+    await page.getByRole("link", { name: "Compare U.S. and Australian trading" }).tap();
+    await region.getByRole("combobox", { name: "U.S. OTC listing" }).waitFor();
+    assert.equal(new URL(page.url()).hash, "#ce-venue-timing");
+  } finally {
+    await context.close();
+  }
+});
+
 test("The mobile chart separates reports from forecasts and the page fits its viewport", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
