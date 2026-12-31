@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -331,6 +331,7 @@ function initialize(root, raw) {
         ["oge-trump-spacex-aug-bond", "ce-executive-trades", "Search the executive branch trade filings"],
         ["cuba-spacex-house-screen", "ce-house-trades", "Search the House trade disclosures"],
         ["cuba-spacex-market-dec28", "ce-spacex-strike", "Compare SpaceX trading around the strike"],
+        ["herz-dec21-buy", "ce-herz-holdings", "Compare the Herzfeld portfolio and trading disclosures"],
         ["ceiba-grumasa-acquired-votes", "ce-ceiba-capital", "Trace the CEIBA stake and payments"],
         ["domh-warrant-cash-reconcile", "ce-dominari-capital", "Trace Dominari shares and cash"],
         ["cuba-poly-earlier-taker-days", "ce-polymarket-wave", "Compare Polymarket buying by day"],

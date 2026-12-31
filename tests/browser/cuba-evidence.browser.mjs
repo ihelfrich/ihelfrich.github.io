@@ -1208,3 +1208,49 @@ test("Bare Block links the tax formula, share issuance and timed trading to thei
     await context.close();
   }
 });
+
+test("Herzfeld reconciles advisory transactions and holds post-filing facts behind the date cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-herz-holdings");
+  try {
+    const region = page.getByRole("region", { name: "Herzfeld’s Cuba holdings and advisory trades" });
+    const day = region.getByRole("combobox", { name: "Market session" });
+    await day.waitFor();
+    await waitForPanelHeading(page, region.getByRole("heading", { name: "Herzfeld’s Cuba holdings and advisory trades" }));
+    assert.match(await region.innerText(), /\$13\.75 \(\+0\.36%\)/);
+    assert.match(await region.innerText(), /8 of 40 earlier full sessions/);
+    await day.selectOption("2026-12-21");
+    assert.match(await region.innerText(), /23,324 shares on this day, equivalent to 64\.6%/);
+    assert.match(await region.innerText(), /5 of 39 earlier full sessions/);
+
+    await region.getByRole("button", { name: "Advisory filings" }).tap();
+    assert.match(await region.innerText(), /73,058/);
+    assert.match(await region.innerText(), /74,924/);
+    assert.equal(await region.getByRole("link", { name: "Read Item 5" }).count(), 2);
+    await region.getByText("See all 28 purchases and sales", { exact: true }).tap();
+    assert.equal(await region.getByText("Bought 23,324 at $13.6462").count(), 1);
+    assert.match(await region.innerText(), /2,527\.6334 client shares/);
+
+    await region.getByRole("button", { name: "Cuba holdings" }).tap();
+    assert.match(await region.innerText(), /8\.55¢/);
+    await region.getByRole("combobox", { name: "Hypothetical share of bond principal recovered" }).selectOption("25");
+    assert.match(await region.innerText(), /\$41,250/);
+    assert.match(await region.innerText(), /2\.14¢/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await region.getByRole("link", { name: "Follow the fund’s links to Cuban Electric in 3D" }).tap();
+    await page.locator("[data-ce-focus]", { hasText: "Herzfeld Credit Income Fund → Cuban Electric Company" }).waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-21#ce-herz-holdings");
+    await region.getByRole("combobox", { name: "Market session" }).waitFor();
+    assert.doesNotMatch(await region.innerText(), /23,324|Vendor displays for December 30/);
+    await region.getByRole("button", { name: "Advisory filings" }).tap();
+    assert.match(await region.innerText(), /outside this date filter/);
+    await region.getByRole("button", { name: "Cuba holdings" }).tap();
+    assert.match(await region.innerText(), /September schedule/);
+    assert.equal(await region.getByRole("combobox", { name: "Hypothetical share of bond principal recovered" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

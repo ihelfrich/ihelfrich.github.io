@@ -2901,6 +2901,248 @@ function renderBareBlock(result, through, container) {
   }
 }
 
+function renderHerzHoldings(audit, through, ledger, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "Herzfeld’s Cuba holdings and advisory trades");
+  heading.id = "ce-herz-holdings";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const fraction = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+  const price = (microunits) => "$" + (microunits / 1_000_000).toFixed(2);
+  const changes = (value) => (value > 0 ? "+" : "") + value.toFixed(2) + "%";
+  const known = (id) => ledger.evidenceById.get(id)?.citation?.published <= through;
+  const accounts = audit.accounts?.positions[0]?.published <= through ? audit.accounts : null;
+  const holdings = audit.holdings?.june_published <= through ? audit.holdings : null;
+  const portfolio = audit.september?.published <= through ? audit.september : null;
+  const sessions = audit.days.filter(({ session }) => session.date <= through);
+
+  const controls = el("div", null, "ce-audit-tabs");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Herzfeld audit views");
+  const panel = el("div", null, "ce-audit-panel");
+  panel.id = "ce-herz-panel";
+
+  const views = [["Trading", showTrading], ["Advisory filings", showAccounts], ["Cuba holdings", showHoldings]];
+  const buttons = views.map(([label, draw]) => {
+    const button = el("button", label);
+    button.type = "button";
+    button.setAttribute("aria-controls", panel.id);
+    button.addEventListener("click", () => select(button, draw));
+    controls.append(button);
+    return button;
+  });
+  section.append(controls, panel);
+  const first = !sessions.length && holdings ? 2 : 0;
+  select(buttons[first], views[first][1]);
+
+  function select(button, draw) {
+    for (const control of buttons) control.setAttribute("aria-pressed", String(control === button));
+    panel.replaceChildren();
+    draw();
+  }
+
+  function facts(parent, rows) {
+    const list = el("dl", null, "ce-audit-figures");
+    for (const [term, value] of rows) {
+      const group = el("div");
+      group.append(el("dt", term), el("dd", value));
+      list.append(group);
+    }
+    parent.append(list);
+  }
+
+  function sourceLinks(parent, sources) {
+    const links = el("div", null, "ce-audit-sources");
+    for (const [label, url] of sources) appendLink(links, label, url);
+    parent.append(links);
+  }
+
+  function mapLink(label, criteria) {
+    const link = el("a", label);
+    const query = new URLSearchParams({ case: "cuba", ...criteria });
+    if (through !== audit.as_of) query.set("through", through);
+    link.href = "?" + query.toString();
+    const location = el("p");
+    location.append(link);
+    panel.append(location);
+  }
+
+  function showTrading() {
+    if (!sessions.length) {
+      panel.append(el("p", "The selected date precedes the December trading window."));
+      return;
+    }
+    const eventNames = new Map([
+      ["2026-12-21", "Reported purchase"],
+      ["2026-12-22", "Filings after the close"],
+      ["2026-12-23", "First session after filings"],
+      ["2026-12-24", "Holiday half-day"],
+      ["2026-12-28", "Strike session"],
+    ]);
+    const controls = el("label", "Market session ", "ce-herz-select");
+    const days = el("select");
+    for (const { session } of sessions) {
+      const event = eventNames.get(session.date);
+      const name = session.date === "2026-12-21" && !accounts ? null : event;
+      const option = el("option", [filingDate(session.date), name].filter(Boolean).join(" · "));
+      option.value = session.date;
+      days.append(option);
+    }
+    days.value = sessions.some(({ session }) => session.date === "2026-12-28")
+      ? "2026-12-28" : sessions.at(-1).session.date;
+    controls.append(days);
+    const detail = el("div", null, "ce-herz-market");
+    detail.setAttribute("aria-live", "polite");
+    days.addEventListener("change", renderSession);
+    panel.append(controls, detail);
+
+    function renderSession() {
+      detail.replaceChildren();
+      const row = sessions.find(({ session }) => session.date === days.value);
+      const { session } = row;
+      facts(detail, [
+        ["HERZ close", price(session.close_microunits) + " (" + changes(row.return_pct) + ")"],
+        ["Eagle Point Credit", changes(row.peer_return_pct)],
+        ["HERZ volume", number.format(session.volume) + " shares"],
+      ]);
+      if (session.shortened) {
+        detail.append(el("p", "Nasdaq ended its regular session early."));
+      } else {
+        const rank = el("label", row.prior_volume_at_least + " of " + row.prior_full_sessions + " earlier full sessions had at least this volume.", "ce-herz-volume");
+        const meter = el("meter");
+        meter.max = row.prior_full_sessions;
+        meter.value = row.prior_volume_at_least;
+        rank.append(meter);
+        detail.append(rank);
+      }
+      if (accounts && row.filed_buy_shares !== null) {
+        detail.append(el("p", "Accounts reported buying " + number.format(row.filed_buy_shares)
+          + " shares on this day, equivalent to " + row.filed_buy_volume_pct.toFixed(1)
+          + "% of reported daily volume. The filing gives no execution timestamps."));
+      }
+    }
+
+    renderSession();
+    panel.append(el("p", "The comparison uses daily price changes and up to 40 earlier full sessions. Eagle Point is a closed-end CLO peer. The spread leaves other news and portfolio differences unresolved.", "ce-note"));
+    sourceLinks(panel, [["HERZ quotes", audit.herz_quotes], ["ECC quotes", audit.peer_quotes], ["Nasdaq holiday hours", audit.calendar]]);
+    if (known("herz-dec30-yahoo") && known("herz-dec30-marketbeat") && known("herz-dec30-chart")) {
+      panel.append(el("p", "The matched series ends December 29. Vendor displays for December 30 disagree on the HERZ close."));
+      sourceLinks(panel, [
+        ["Yahoo Finance at $13.72", ledger.sourceById.get("herz-dec30-yahoo").url],
+        ["MarketBeat at $13.55", ledger.sourceById.get("herz-dec30-marketbeat").url],
+        ["ChartExchange at $13.58", ledger.sourceById.get("herz-dec30-chart").url],
+      ]);
+    }
+    if (accounts) mapLink("Follow the advisory account purchase in 3D", {
+      entity: "herzfeld-advisory-accounts", item: "herz-account-buy",
+    });
+  }
+
+  function showAccounts() {
+    if (!accounts) {
+      panel.append(el("p", "Both Schedule 13D amendments became public after the December 22 close. Their transactions are outside this date filter."));
+      return;
+    }
+    facts(panel, [
+      ["Shares bought", number.format(accounts.buy_shares)],
+      ["Shares sold", number.format(accounts.sale_shares)],
+      ["Shared account shares", number.format(accounts.positions[0].shared_shares)],
+    ]);
+    panel.append(el("p", "Both filings report the same 28 open-market entries for November 13 through December 21. Account owners retain rights to dividends and sale proceeds. The records leave individual trading instructions and any later disposition of the December 21 shares open."));
+    panel.append(el("p", "The December 21 buy followed public reporting on possible U.S. military action in Cuba."));
+    sourceLinks(panel, [
+      ["December 11 reporting", ledger.sourceById.get("cuba-dec11-atlantic-planning").url],
+      ["December 17 reporting", ledger.sourceById.get("cuba-dec17-cnn-planning").url],
+    ]);
+    const positions = el("ol", null, "ce-venue-clock");
+    for (const position of accounts.positions) {
+      const row = el("li");
+      const read = el("div");
+      read.append(el("p", number.format(position.sole_shares) + " shares with sole voting and dispositive power."));
+      sourceLinks(read, [["Read Item 5", position.filing], ["SEC acceptance at 4:30:01 p.m. Eastern", position.receipt]]);
+      row.append(el("strong", position.person), read);
+      positions.append(row);
+    }
+    panel.append(positions);
+    const details = el("details");
+    details.append(el("summary", "See all 28 purchases and sales"),
+      el("p", "Purchases totaled about " + dollars.format(accounts.buy_microunits / 1_000_000)
+        + " and sales totaled about " + dollars.format(accounts.sale_microunits / 1_000_000)
+        + " before fees. Dividend reinvestment added " + fraction.format(accounts.reinvested_client_1e4 / 10_000)
+        + " client shares. Thomas J. Herzfeld separately reported " + fraction.format(accounts.reinvested_thomas_1e4 / 10_000)
+        + " reinvested shares."));
+    const transactions = el("ol", null, "ce-venue-clock");
+    for (const trade of accounts.trades.toReversed()) {
+      const row = el("li");
+      const time = el("time", filingDate(trade.date));
+      time.dateTime = trade.date;
+      const text = (trade.side === "buy" ? "Bought " : "Sold ") + number.format(trade.shares)
+        + " at $" + (trade.price_microunits / 1_000_000).toFixed(4);
+      row.append(time, el("span", text));
+      transactions.append(row);
+    }
+    details.append(transactions);
+    panel.append(details);
+    mapLink("Trace the shared account relationship in 3D", {
+      entity: "thomas-j-herzfeld", item: "herz-thomas-shared",
+    });
+  }
+
+  function showHoldings() {
+    if (!holdings) {
+      panel.append(el("p", "The June annual report falls outside this date filter."));
+      return;
+    }
+    facts(panel, [
+      ["Defaulted Cuba bond principal", dollars.format(holdings.bond_principal_dollars)],
+      ["Restricted Cuban Electric shares", number.format(holdings.electric_shares)],
+      ["Recorded June fair value", dollars.format(holdings.bond_fair_value_dollars + holdings.electric_fair_value_dollars)],
+    ]);
+    const june = el("p", "Historic purchase cost totaled "
+      + dollars.format(holdings.bond_historical_cost_dollars + holdings.electric_historical_cost_dollars)
+      + ". The Cuban Electric shares and the certified claim have distinct payment questions.");
+    panel.append(june);
+    sourceLinks(panel, [["June annual report, Note 3", holdings.june_filing]]);
+    if (portfolio) {
+      panel.append(el("p", "Both positions still carried zero fair value in the September schedule, which reported net assets of "
+        + dollars.format(portfolio.net_assets_dollars) + "."));
+      sourceLinks(panel, [["September investment schedule", portfolio.filing]]);
+    }
+    if (portfolio && accounts && audit.recovery.length) {
+      const label = el("label", "Hypothetical share of bond principal recovered ", "ce-herz-select");
+      const share = el("select");
+      for (const scenario of audit.recovery) {
+        const option = el("option", scenario.percent_of_face + "%");
+        option.value = String(scenario.percent_of_face);
+        share.append(option);
+      }
+      share.value = "100";
+      label.append(share);
+      const outcome = el("div");
+      outcome.setAttribute("aria-live", "polite");
+      function calcRecovery() {
+        const scenario = audit.recovery.find((row) => String(row.percent_of_face) === share.value);
+        outcome.replaceChildren();
+        facts(outcome, [
+          ["Bond principal recovered", dollars.format(scenario.bond_dollars)],
+          ["Share of September net assets", scenario.percent_of_september_net_assets.toFixed(2) + "%"],
+          ["Per December 22 fund share", scenario.cents_per_december_share.toFixed(2) + "¢"],
+        ]);
+      }
+      share.addEventListener("change", calcRecovery);
+      panel.append(label, outcome, el("p", "This face-value scenario excludes interest, fees, taxes and any proceeds from the Cuban Electric shares.", "ce-note"));
+      calcRecovery();
+    }
+    if (known("herz-nav-estimate")) sourceLinks(panel, [["Issuer’s November NAV estimate", ledger.sourceById.get("herz-nav").url]]);
+    mapLink("Follow the fund’s links to Cuban Electric in 3D", {
+      entity: "herzfeld-credit-income-fund", item: "herz-holds-electric",
+    });
+  }
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
@@ -2921,10 +3163,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -2959,6 +3201,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Mariel audit could not load. Its data are available in the downloads."));
     if (carrierPolitical.status === "fulfilled") renderCarrierPolitical(carrierPolitical.value, through, container);
     else container.append(el("p", "The carrier political filings could not load. Their audit is available in the downloads."));
+    if (herzHoldings.status === "fulfilled") renderHerzHoldings(herzHoldings.value, through, ledger, container);
+    else container.append(el("p", "The Herzfeld audit could not load. The audit download is available below."));
     if (ceibaCapital.status === "fulfilled") renderCeibaCapital(ceibaCapital.value, through, container);
     else container.append(el("p", "The CEIBA audit could not load. Its data are available in the downloads."));
     if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);

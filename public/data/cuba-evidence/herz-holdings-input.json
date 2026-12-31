@@ -1,0 +1,727 @@
+{
+  "as_of": "2026-12-31",
+  "filings": [
+    {
+      "position": {
+        "person": "Thomas J. Herzfeld",
+        "published": "2026-12-22",
+        "accepted_et": "16:30:01",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1310710/000139834426022159/primary_doc.xml",
+        "receipt": "https://www.sec.gov/Archives/edgar/data/1310710/000139834426022159/0001398344-26-022159-index.htm",
+        "outstanding_shares": 1929068,
+        "sole_shares": 190304,
+        "shared_shares": 479751,
+        "reported_shares": 670055
+      },
+      "trades": [
+        {
+          "date": "2026-11-13",
+          "side": "sell",
+          "shares": 703,
+          "price_microunits": 13050000
+        },
+        {
+          "date": "2026-11-18",
+          "side": "sell",
+          "shares": 107,
+          "price_microunits": 13030000
+        },
+        {
+          "date": "2026-11-19",
+          "side": "sell",
+          "shares": 6999,
+          "price_microunits": 12990600
+        },
+        {
+          "date": "2026-11-20",
+          "side": "sell",
+          "shares": 2377,
+          "price_microunits": 12950000
+        },
+        {
+          "date": "2026-11-24",
+          "side": "sell",
+          "shares": 7016,
+          "price_microunits": 12919900
+        },
+        {
+          "date": "2026-11-30",
+          "side": "buy",
+          "shares": 1410,
+          "price_microunits": 13548400
+        },
+        {
+          "date": "2026-11-30",
+          "side": "sell",
+          "shares": 393,
+          "price_microunits": 13550000
+        },
+        {
+          "date": "2026-12-01",
+          "side": "buy",
+          "shares": 80,
+          "price_microunits": 13598800
+        },
+        {
+          "date": "2026-12-02",
+          "side": "buy",
+          "shares": 440,
+          "price_microunits": 13592400
+        },
+        {
+          "date": "2026-12-03",
+          "side": "buy",
+          "shares": 4000,
+          "price_microunits": 13840000
+        },
+        {
+          "date": "2026-12-04",
+          "side": "buy",
+          "shares": 2816,
+          "price_microunits": 13632100
+        },
+        {
+          "date": "2026-12-07",
+          "side": "buy",
+          "shares": 1063,
+          "price_microunits": 13632100
+        },
+        {
+          "date": "2026-12-07",
+          "side": "sell",
+          "shares": 100,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-08",
+          "side": "buy",
+          "shares": 10771,
+          "price_microunits": 13243200
+        },
+        {
+          "date": "2026-12-08",
+          "side": "sell",
+          "shares": 3715,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-09",
+          "side": "buy",
+          "shares": 5058,
+          "price_microunits": 13445900
+        },
+        {
+          "date": "2026-12-09",
+          "side": "sell",
+          "shares": 2807,
+          "price_microunits": 13450000
+        },
+        {
+          "date": "2026-12-10",
+          "side": "buy",
+          "shares": 399,
+          "price_microunits": 13200000
+        },
+        {
+          "date": "2026-12-10",
+          "side": "sell",
+          "shares": 5558,
+          "price_microunits": 13169500
+        },
+        {
+          "date": "2026-12-14",
+          "side": "sell",
+          "shares": 10963,
+          "price_microunits": 13467700
+        },
+        {
+          "date": "2026-12-15",
+          "side": "buy",
+          "shares": 1594,
+          "price_microunits": 13689300
+        },
+        {
+          "date": "2026-12-15",
+          "side": "sell",
+          "shares": 2311,
+          "price_microunits": 13702600
+        },
+        {
+          "date": "2026-12-16",
+          "side": "buy",
+          "shares": 9029,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-16",
+          "side": "sell",
+          "shares": 14008,
+          "price_microunits": 13600600
+        },
+        {
+          "date": "2026-12-17",
+          "side": "buy",
+          "shares": 165,
+          "price_microunits": 13450900
+        },
+        {
+          "date": "2026-12-18",
+          "side": "buy",
+          "shares": 12909,
+          "price_microunits": 13547100
+        },
+        {
+          "date": "2026-12-18",
+          "side": "sell",
+          "shares": 17867,
+          "price_microunits": 13550000
+        },
+        {
+          "date": "2026-12-21",
+          "side": "buy",
+          "shares": 23324,
+          "price_microunits": 13646200
+        }
+      ],
+      "reinvested_client_1e4": 25276334,
+      "reinvested_personal_1e4": 11519200
+    },
+    {
+      "position": {
+        "person": "Erik M. Herzfeld",
+        "published": "2026-12-22",
+        "accepted_et": "16:30:01",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1413260/000139834426022158/primary_doc.xml",
+        "receipt": "https://www.sec.gov/Archives/edgar/data/1413260/000139834426022158/0001398344-26-022158-index.htm",
+        "outstanding_shares": 1929068,
+        "sole_shares": 66415,
+        "shared_shares": 479751,
+        "reported_shares": 546166
+      },
+      "trades": [
+        {
+          "date": "2026-11-13",
+          "side": "sell",
+          "shares": 703,
+          "price_microunits": 13050000
+        },
+        {
+          "date": "2026-11-18",
+          "side": "sell",
+          "shares": 107,
+          "price_microunits": 13030000
+        },
+        {
+          "date": "2026-11-19",
+          "side": "sell",
+          "shares": 6999,
+          "price_microunits": 12990600
+        },
+        {
+          "date": "2026-11-20",
+          "side": "sell",
+          "shares": 2377,
+          "price_microunits": 12950000
+        },
+        {
+          "date": "2026-11-24",
+          "side": "sell",
+          "shares": 7016,
+          "price_microunits": 12919900
+        },
+        {
+          "date": "2026-11-30",
+          "side": "buy",
+          "shares": 1410,
+          "price_microunits": 13548400
+        },
+        {
+          "date": "2026-11-30",
+          "side": "sell",
+          "shares": 393,
+          "price_microunits": 13550000
+        },
+        {
+          "date": "2026-12-01",
+          "side": "buy",
+          "shares": 80,
+          "price_microunits": 13598800
+        },
+        {
+          "date": "2026-12-02",
+          "side": "buy",
+          "shares": 440,
+          "price_microunits": 13592400
+        },
+        {
+          "date": "2026-12-03",
+          "side": "buy",
+          "shares": 4000,
+          "price_microunits": 13840000
+        },
+        {
+          "date": "2026-12-04",
+          "side": "buy",
+          "shares": 2816,
+          "price_microunits": 13632100
+        },
+        {
+          "date": "2026-12-07",
+          "side": "buy",
+          "shares": 1063,
+          "price_microunits": 13632100
+        },
+        {
+          "date": "2026-12-07",
+          "side": "sell",
+          "shares": 100,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-08",
+          "side": "buy",
+          "shares": 10771,
+          "price_microunits": 13243200
+        },
+        {
+          "date": "2026-12-08",
+          "side": "sell",
+          "shares": 3715,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-09",
+          "side": "buy",
+          "shares": 5058,
+          "price_microunits": 13445900
+        },
+        {
+          "date": "2026-12-09",
+          "side": "sell",
+          "shares": 2807,
+          "price_microunits": 13450000
+        },
+        {
+          "date": "2026-12-10",
+          "side": "buy",
+          "shares": 399,
+          "price_microunits": 13200000
+        },
+        {
+          "date": "2026-12-10",
+          "side": "sell",
+          "shares": 5558,
+          "price_microunits": 13169500
+        },
+        {
+          "date": "2026-12-14",
+          "side": "sell",
+          "shares": 10963,
+          "price_microunits": 13467700
+        },
+        {
+          "date": "2026-12-15",
+          "side": "buy",
+          "shares": 1594,
+          "price_microunits": 13689300
+        },
+        {
+          "date": "2026-12-15",
+          "side": "sell",
+          "shares": 2311,
+          "price_microunits": 13702600
+        },
+        {
+          "date": "2026-12-16",
+          "side": "buy",
+          "shares": 9029,
+          "price_microunits": 13600000
+        },
+        {
+          "date": "2026-12-16",
+          "side": "sell",
+          "shares": 14008,
+          "price_microunits": 13600600
+        },
+        {
+          "date": "2026-12-17",
+          "side": "buy",
+          "shares": 165,
+          "price_microunits": 13450900
+        },
+        {
+          "date": "2026-12-18",
+          "side": "buy",
+          "shares": 12909,
+          "price_microunits": 13547100
+        },
+        {
+          "date": "2026-12-18",
+          "side": "sell",
+          "shares": 17867,
+          "price_microunits": 13550000
+        },
+        {
+          "date": "2026-12-21",
+          "side": "buy",
+          "shares": 23324,
+          "price_microunits": 13646200
+        }
+      ],
+      "reinvested_client_1e4": 25276334,
+      "reinvested_personal_1e4": 0
+    }
+  ],
+  "holdings": {
+    "june_published": "2026-09-04",
+    "june_filing": "https://www.sec.gov/Archives/edgar/data/880406/000139834426016681/fp0099490-1_ncsrixbrl.htm",
+    "bond_principal_dollars": 165000,
+    "bond_historical_cost_dollars": 63038,
+    "electric_shares": 700,
+    "electric_historical_cost_dollars": 5817,
+    "bond_fair_value_dollars": 0,
+    "electric_fair_value_dollars": 0
+  },
+  "september": {
+    "published": "2026-11-30",
+    "filing": "https://www.sec.gov/Archives/edgar/data/880406/000091047226019014/herzfeld_nport.htm",
+    "net_assets_dollars": 37747404
+  },
+  "sessions": [
+    {
+      "date": "2026-10-23",
+      "shortened": false,
+      "close_microunits": 14730000,
+      "peer_close_microunits": 2630000,
+      "volume": 97040
+    },
+    {
+      "date": "2026-10-26",
+      "shortened": false,
+      "close_microunits": 14420000,
+      "peer_close_microunits": 2620000,
+      "volume": 12996
+    },
+    {
+      "date": "2026-10-27",
+      "shortened": false,
+      "close_microunits": 13830000,
+      "peer_close_microunits": 2650000,
+      "volume": 14995
+    },
+    {
+      "date": "2026-10-28",
+      "shortened": false,
+      "close_microunits": 13910000,
+      "peer_close_microunits": 2620000,
+      "volume": 4976
+    },
+    {
+      "date": "2026-10-29",
+      "shortened": false,
+      "close_microunits": 13890000,
+      "peer_close_microunits": 2640000,
+      "volume": 43811
+    },
+    {
+      "date": "2026-10-30",
+      "shortened": false,
+      "close_microunits": 13780000,
+      "peer_close_microunits": 2650000,
+      "volume": 60099
+    },
+    {
+      "date": "2026-11-02",
+      "shortened": false,
+      "close_microunits": 13550000,
+      "peer_close_microunits": 2670000,
+      "volume": 6155
+    },
+    {
+      "date": "2026-11-03",
+      "shortened": false,
+      "close_microunits": 13580000,
+      "peer_close_microunits": 2630000,
+      "volume": 3169
+    },
+    {
+      "date": "2026-11-04",
+      "shortened": false,
+      "close_microunits": 13640000,
+      "peer_close_microunits": 2630000,
+      "volume": 16443
+    },
+    {
+      "date": "2026-11-05",
+      "shortened": false,
+      "close_microunits": 13230000,
+      "peer_close_microunits": 2270000,
+      "volume": 9675
+    },
+    {
+      "date": "2026-11-06",
+      "shortened": false,
+      "close_microunits": 13230000,
+      "peer_close_microunits": 2310000,
+      "volume": 9588
+    },
+    {
+      "date": "2026-11-09",
+      "shortened": false,
+      "close_microunits": 13190000,
+      "peer_close_microunits": 2300000,
+      "volume": 7877
+    },
+    {
+      "date": "2026-11-10",
+      "shortened": false,
+      "close_microunits": 13080000,
+      "peer_close_microunits": 2180000,
+      "volume": 30494
+    },
+    {
+      "date": "2026-11-11",
+      "shortened": false,
+      "close_microunits": 13200000,
+      "peer_close_microunits": 2120000,
+      "volume": 6872
+    },
+    {
+      "date": "2026-11-12",
+      "shortened": false,
+      "close_microunits": 13150000,
+      "peer_close_microunits": 2130000,
+      "volume": 63587
+    },
+    {
+      "date": "2026-11-13",
+      "shortened": false,
+      "close_microunits": 13250000,
+      "peer_close_microunits": 2330000,
+      "volume": 6724
+    },
+    {
+      "date": "2026-11-16",
+      "shortened": false,
+      "close_microunits": 13270000,
+      "peer_close_microunits": 2430000,
+      "volume": 10572
+    },
+    {
+      "date": "2026-11-17",
+      "shortened": false,
+      "close_microunits": 13100000,
+      "peer_close_microunits": 2320000,
+      "volume": 1884
+    },
+    {
+      "date": "2026-11-18",
+      "shortened": false,
+      "close_microunits": 13000000,
+      "peer_close_microunits": 2380000,
+      "volume": 4511
+    },
+    {
+      "date": "2026-11-19",
+      "shortened": false,
+      "close_microunits": 13000000,
+      "peer_close_microunits": 2470000,
+      "volume": 15165
+    },
+    {
+      "date": "2026-11-20",
+      "shortened": false,
+      "close_microunits": 12960000,
+      "peer_close_microunits": 2420000,
+      "volume": 16576
+    },
+    {
+      "date": "2026-11-23",
+      "shortened": false,
+      "close_microunits": 12960000,
+      "peer_close_microunits": 2550000,
+      "volume": 919
+    },
+    {
+      "date": "2026-11-24",
+      "shortened": false,
+      "close_microunits": 12980000,
+      "peer_close_microunits": 2460000,
+      "volume": 21899
+    },
+    {
+      "date": "2026-11-25",
+      "shortened": false,
+      "close_microunits": 13040000,
+      "peer_close_microunits": 2520000,
+      "volume": 2347
+    },
+    {
+      "date": "2026-11-27",
+      "shortened": true,
+      "close_microunits": 13080000,
+      "peer_close_microunits": 2540000,
+      "volume": 3938
+    },
+    {
+      "date": "2026-11-30",
+      "shortened": false,
+      "close_microunits": 13550000,
+      "peer_close_microunits": 2650000,
+      "volume": 6591
+    },
+    {
+      "date": "2026-12-01",
+      "shortened": false,
+      "close_microunits": 13600000,
+      "peer_close_microunits": 2630000,
+      "volume": 4167
+    },
+    {
+      "date": "2026-12-02",
+      "shortened": false,
+      "close_microunits": 13600000,
+      "peer_close_microunits": 2640000,
+      "volume": 1353
+    },
+    {
+      "date": "2026-12-03",
+      "shortened": false,
+      "close_microunits": 13840000,
+      "peer_close_microunits": 2740000,
+      "volume": 7426
+    },
+    {
+      "date": "2026-12-04",
+      "shortened": false,
+      "close_microunits": 13600000,
+      "peer_close_microunits": 2720000,
+      "volume": 9027
+    },
+    {
+      "date": "2026-12-07",
+      "shortened": false,
+      "close_microunits": 13350000,
+      "peer_close_microunits": 2670000,
+      "volume": 1933
+    },
+    {
+      "date": "2026-12-08",
+      "shortened": false,
+      "close_microunits": 13250000,
+      "peer_close_microunits": 2640000,
+      "volume": 21568
+    },
+    {
+      "date": "2026-12-09",
+      "shortened": false,
+      "close_microunits": 13450000,
+      "peer_close_microunits": 2620000,
+      "volume": 7014
+    },
+    {
+      "date": "2026-12-10",
+      "shortened": false,
+      "close_microunits": 13000000,
+      "peer_close_microunits": 2590000,
+      "volume": 13266
+    },
+    {
+      "date": "2026-12-11",
+      "shortened": false,
+      "close_microunits": 13220000,
+      "peer_close_microunits": 2510000,
+      "volume": 11564
+    },
+    {
+      "date": "2026-12-14",
+      "shortened": false,
+      "close_microunits": 13510000,
+      "peer_close_microunits": 2530000,
+      "volume": 17803
+    },
+    {
+      "date": "2026-12-15",
+      "shortened": false,
+      "close_microunits": 13690000,
+      "peer_close_microunits": 2450000,
+      "volume": 39824
+    },
+    {
+      "date": "2026-12-16",
+      "shortened": false,
+      "close_microunits": 13600000,
+      "peer_close_microunits": 2370000,
+      "volume": 20263
+    },
+    {
+      "date": "2026-12-17",
+      "shortened": false,
+      "close_microunits": 13450000,
+      "peer_close_microunits": 2640000,
+      "volume": 3953
+    },
+    {
+      "date": "2026-12-18",
+      "shortened": false,
+      "close_microunits": 13590000,
+      "peer_close_microunits": 2480000,
+      "volume": 33750
+    },
+    {
+      "date": "2026-12-21",
+      "shortened": false,
+      "close_microunits": 13800000,
+      "peer_close_microunits": 2520000,
+      "volume": 36120
+    },
+    {
+      "date": "2026-12-22",
+      "shortened": false,
+      "close_microunits": 13650000,
+      "peer_close_microunits": 2470000,
+      "volume": 29184
+    },
+    {
+      "date": "2026-12-23",
+      "shortened": false,
+      "close_microunits": 13770000,
+      "peer_close_microunits": 2490000,
+      "volume": 6268
+    },
+    {
+      "date": "2026-12-24",
+      "shortened": true,
+      "close_microunits": 13700000,
+      "peer_close_microunits": 2530000,
+      "volume": 11416
+    },
+    {
+      "date": "2026-12-28",
+      "shortened": false,
+      "close_microunits": 13750000,
+      "peer_close_microunits": 2530000,
+      "volume": 27268
+    },
+    {
+      "date": "2026-12-29",
+      "shortened": false,
+      "close_microunits": 13730000,
+      "peer_close_microunits": 2500000,
+      "volume": 5419
+    }
+  ],
+  "herz_quotes": "https://chartexchange.com/symbol/nasdaq-herz/historical/",
+  "peer_quotes": "https://chartexchange.com/symbol/nyse-ecc/historical/",
+  "calendar": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-79",
+  "through_session": "2026-12-29",
+  "events": [
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-28",
+    "2026-12-29"
+  ]
+}
