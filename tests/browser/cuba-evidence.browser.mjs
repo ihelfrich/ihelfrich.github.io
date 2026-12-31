@@ -213,7 +213,9 @@ test("Florida purchase timing separates deed values, later mortgages and reporte
     assert.equal(await records.getByRole("listitem").count(), 7);
     assert.match(await records.innerText(), /Look up clerk file 5973125.*Reported acquisition in May 2026/s);
     await panel.getByRole("button", { name: "Loans and trust transfers" }).tap();
-    assert.match(await panel.locator("dl").innerText(), /510,400.*4,146,200.*603,750/s);
+    assert.match(await panel.locator("dl").innerText(), /510,400.*4,952,700.*321,500.*603,750/s);
+    assert.match(await panel.getByRole("list", { name: "Loan and affidavit records" }).innerText(), /6627809|806,500/);
+    assert.match(await panel.innerText(), /Each releases a City of Marco Island code-enforcement lien/);
     assert.match(await panel.getByRole("list", { name: "Loan and affidavit records" }).innerText(), /Affidavit of authority/);
     assert.equal(await panel.getByRole("list", { name: "Trustee deed records" }).getByRole("listitem").count(), 3);
     await panel.getByRole("button", { name: "Mortgage sizes" }).tap();
@@ -227,6 +229,8 @@ test("Florida purchase timing separates deed values, later mortgages and reporte
     assert.match(await rank.innerText(), /585 records.*In this band\s+0.*Above this band\s+37/s);
     await panel.getByLabel("Recorded principal").selectOption("5973126");
     assert.match(await rank.innerText(), /214 records.*In this band\s+5.*Above this band\s+2/s);
+    await panel.getByLabel("Recorded principal").selectOption("6627809");
+    assert.match(await rank.innerText(), /36 records.*In this band\s+1.*Above this band\s+0/s);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await panel.getByRole("link", { name: "Follow the company roles in 3D" }).tap();
     await page.locator(".ce-node.is-selected[data-entity='tbtm-global']").waitFor();
@@ -238,6 +242,9 @@ test("Florida purchase timing separates deed values, later mortgages and reporte
     await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30&mortgage=sizes#ce-mesa-transactions");
     await panel.waitFor();
     assert.equal(await panel.getByRole("button", { name: "Mortgage sizes" }).count(), 0);
+    await panel.getByRole("button", { name: "Loans and trust transfers" }).tap();
+    assert.match(await panel.locator("dl").innerText(), /4,146,200/);
+    assert.equal(await panel.getByText(/321,500|806,500/).count(), 0);
     await page.goto(base + path + "?case=cuba&view=data&through=2026-12-08");
     await page.locator("#ce-fuel-routes").waitFor();
     assert.equal(await panel.count(), 0);

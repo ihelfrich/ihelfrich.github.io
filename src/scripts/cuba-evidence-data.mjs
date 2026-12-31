@@ -4972,11 +4972,18 @@ function renderMesaProperty(audit, benchmark, through, container) {
   }
 
   function drawFinancing() {
-    body.append(figure([
-      ["Mortgage recorded with purchase", formatMoney(audit.mortgage_principal_at_recording_cents)],
-      ["Principal in three later mortgages", formatMoney(audit.mortgage_principal_after_recording_cents)],
-      ["Mortgage authority in affidavit", formatMoney(audit.affidavit_principal_cents)],
-    ]));
+    const amounts = { purchase: 0, later: 0, credit_limit: 0, affidavit: 0 };
+    for (const loan of loans) {
+      const asset = purchases.find(({ purchase }) => purchase.id === loan.asset)?.purchase;
+      if (!asset) continue;
+      const category = loan.kind === "mortgage" ? (loan.recorded === asset.recorded ? "purchase" : "later") : loan.kind;
+      amounts[category] += loan.principal_cents;
+    }
+    const totals = [["Mortgage recorded with purchase", formatMoney(amounts.purchase)],
+      ["Principal in later mortgages", formatMoney(amounts.later)]];
+    if (amounts.credit_limit) totals.push(["Revolving credit limit", formatMoney(amounts.credit_limit)]);
+    totals.push(["Mortgage authority in affidavit", formatMoney(amounts.affidavit)]);
+    body.append(figure(totals));
     body.append(el("p", "A mortgage records an obligation. Later borrowing may replace an earlier loan. The Midtown affidavit authorizes a mortgage and the reviewed packet leaves execution and disbursement open."));
     const debt = el("ul", null, "ce-fuel-records");
     debt.setAttribute("aria-label", "Loan and affidavit records");
@@ -4984,14 +4991,22 @@ function renderMesaProperty(audit, benchmark, through, container) {
       const asset = purchases.find(({ purchase }) => purchase.id === item.asset)?.purchase;
       if (!asset) continue;
       const entry = el("li");
+      const kindLabel = { mortgage: "Recorded mortgage", credit_limit: "Secured revolving credit limit",
+        affidavit: "Affidavit of authority" };
       entry.append(el("strong", `${asset.label} · ${formatMoney(item.principal_cents)}`),
-        el("p", `${fullDate(item.recorded)} · ${item.lender} · ${item.kind === "mortgage" ? "Recorded mortgage" : "Affidavit of authority"}`));
+        el("p", `${fullDate(item.recorded)} · ${item.lender} · ${kindLabel[item.kind]}`));
       appendLink(entry, `Look up clerk file ${item.instrument}`, item.source);
       debt.append(entry);
     }
     body.append(debt);
-    if (benchmark && benchmark.observed <= date) {
-      body.append(el("p", "The Collier clerk’s index shows no linked affected record on the original mortgage. The reviewed filings leave assignments, payoff dates and balances open.", "ce-note"));
+    if (amounts.credit_limit) {
+      body.append(el("p", "The revolving mortgage directs the initial advance toward the purchase. Its $321,500 ceiling sets the borrowing limit. The amount advanced remains unknown.", "ce-note"));
+      body.append(el("p", "The lot search returned three satisfactions. Each releases a City of Marco Island code-enforcement lien. The original mortgage and the 2024 mortgage have no linked satisfaction in the reviewed index.", "ce-note"));
+      sourceLinks(body, [
+        ["Release 6779455", "https://app.collierclerk.com/CORPublicAccess/Document/Detail/8155605"],
+        ["Release 6779456", "https://app.collierclerk.com/CORPublicAccess/Document/Detail/8155606"],
+        ["Release 6832288", "https://app.collierclerk.com/CORPublicAccess/Document/Detail/8226581"],
+      ]);
     }
     const title = el("h4", "Transfers to trustees");
     const deeds = el("ul", null, "ce-fuel-records");
