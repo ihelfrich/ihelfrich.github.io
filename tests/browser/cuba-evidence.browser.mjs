@@ -463,6 +463,33 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
   }
 });
 
+test("Atlas links acquisition vehicles and dated fund disclosures to the Cuban Electric inquiry", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-atlas-exposure");
+  try {
+    const panel = page.getByRole("region", { name: "Atlas funds and Cuban Electric" });
+    await panel.getByText(/298,600,000 in commitments/).waitFor();
+    const heading = await panel.getByRole("heading", { name: "Atlas funds and Cuban Electric" }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    await panel.getByText("Florida pension fund balances and flows", { exact: true }).tap();
+    await panel.getByText(/US\$18,626,162/).waitFor();
+    await panel.getByText(/US\$87,647,403/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await panel.getByRole("link", { name: "Trace the acquisition and fund links in 3D" }).tap();
+    await page.locator("[data-ce-focus]", { hasText: "ACR Ocean Resources LLC → ODP Corporation" }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /d76250d8k.htm$/);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-06-15#ce-atlas-exposure");
+    await panel.getByText(/200,000,000 in commitments/).waitFor();
+    assert.equal(await panel.getByText("Florida pension fund balances and flows").count(), 0);
+    assert.equal(await panel.getByText("Alaska Permanent Fund Corporation").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Antilles ownership distinguishes allotted shares and conversions at dated disclosure cutoffs", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

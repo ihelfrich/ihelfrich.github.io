@@ -1,0 +1,54 @@
+{
+  "capture_date": "2026-12-31",
+  "commitments": [
+    {
+      "investor": "San Francisco Employees’ Retirement System",
+      "fund": "Atlas Capital Resources V LP",
+      "reported": "2025-04-25",
+      "known_by": "2025-05-14",
+      "dollars": 75000000,
+      "source": "https://cdn.mysfers.org/uploads/2025/07/Retirement-Board-Minutes-May-14-2025-Approved.pdf#page=13"
+    },
+    {
+      "investor": "State of Wisconsin Investment Board",
+      "fund": "Atlas Capital Resources V LP",
+      "reported": "2025-06-30",
+      "known_by": "2025-09-10",
+      "dollars": 125000000,
+      "source": "https://www.swib.state.wi.us/wp-content/uploads/2026/02/SWIB-Board-of-Trustees-Meeting-of-September-10-2025.pdf#page=159"
+    },
+    {
+      "investor": "Alaska Permanent Fund Corporation",
+      "fund": "Atlas Capital Resources V LP",
+      "reported": "2026-06-30",
+      "known_by": "2026-12-31",
+      "dollars": 98600000,
+      "source": "https://apfc.org/download/239/2026/8083/2026june30-apfc-private-equity-report.pdf#page=1"
+    }
+  ],
+  "fund_balances": [
+    {
+      "investor": "Florida Retirement System Pension Plan",
+      "fund": "Atlas Capital Resources IV LP",
+      "as_of": "2026-06-30",
+      "known_by": "2026-12-18",
+      "opening_dollars": 73911393,
+      "net_contributions_and_transfers_dollars": -9107901,
+      "investment_gain_loss_dollars": 22843911,
+      "ending_dollars": 87647403,
+      "source": "https://frs.fl.gov/forms/2025-26_ACFR.pdf#page=136"
+    },
+    {
+      "investor": "Florida Retirement System Pension Plan",
+      "fund": "Atlas Capital Resources V LP",
+      "as_of": "2026-06-30",
+      "known_by": "2026-12-18",
+      "opening_dollars": 0,
+      "net_contributions_and_transfers_dollars": 18689830,
+      "investment_gain_loss_dollars": -63668,
+      "ending_dollars": 18626162,
+      "source": "https://frs.fl.gov/forms/2025-26_ACFR.pdf#page=136"
+    }
+  ],
+  "verified_commitments_dollars": 298600000
+}

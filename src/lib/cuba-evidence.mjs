@@ -8,6 +8,17 @@ export const cases = {
 };
 
 const displayNames = {
+  "acr-ocean-resources": "ACR Ocean Resources LLC",
+  "acr-group-ocean-holdings": "ACR Group Ocean Holdings LP",
+  "atlas-capital-resources-iv": "Atlas Capital Resources IV LP",
+  "atlas-capital-resources-v": "Atlas Capital Resources V LP",
+  "atlas-capital-resources-p-iv": "Atlas Capital Resources (P) IV LP",
+  "atlas-capital-resources-p-v": "Atlas Capital Resources (P) V LP",
+  "odp-corporation": "ODP Corporation",
+  "sfers": "San Francisco Employees’ Retirement System",
+  "wisconsin-investment-board": "State of Wisconsin Investment Board",
+  "alaska-permanent-fund": "Alaska Permanent Fund Corporation",
+  "florida-retirement-pension": "Florida Retirement System Pension Plan",
   "antilles-gold-inc": "Antilles Gold Inc.",
   "asean-deep-value-fund": "ASEAN Deep Value Fund",
   sherritt: "Sherritt International",

@@ -755,6 +755,62 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderAtlasExposure(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const title = el("h3", "Atlas funds and Cuban Electric");
+  title.id = "ce-atlas-exposure";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+  const commitments = audit.commitments.filter(({ known_by }) => known_by <= through);
+  const balances = audit.fund_balances.filter(({ known_by }) => known_by <= through);
+  if (!commitments.length && !balances.length) {
+    section.append(el("p", "The reviewed fund disclosures were first available on May 14, 2025."));
+    return;
+  }
+
+  const usd = (value) => `US$${number.format(Math.abs(value))}`;
+  if (through >= "2025-12-10") {
+    section.append(el("p", "ACR Ocean Resources bought ODP, the parent of Cuban Electric. Four Atlas vehicles signed the merger equity commitment and limited guarantee."));
+    const path = el("p");
+    const link = el("a", "Trace the acquisition and fund links in 3D");
+    link.href = "?case=cuba&entity=acr-ocean-resources&item=acr-ocean-closed-odp";
+    path.append(link);
+    section.append(path);
+  }
+  if (commitments.length) {
+    const list = el("ul", null, "ce-securities-list");
+    for (const row of commitments) {
+      const line = el("li");
+      const filing = el("p");
+      appendLink(filing, row.investor, row.source);
+      line.append(filing, el("p", `${usd(row.dollars)} committed to Atlas Capital Resources V.`));
+      list.append(line);
+    }
+    const total = commitments.reduce((sum, row) => sum + row.dollars, 0);
+    section.append(el("h4", "Disclosed Atlas V commitments"),
+      el("p", `The records available by this date identify ${usd(total)} in commitments to the pooled fund.`), list);
+  }
+  if (balances.length) {
+    const details = el("details");
+    details.append(el("summary", "Florida pension fund balances and flows"));
+    const list = el("ul", null, "ce-securities-list");
+    for (const row of balances) {
+      const line = el("li");
+      const flow = row.net_contributions_and_transfers_dollars;
+      const gain = row.investment_gain_loss_dollars;
+      line.append(el("h4", row.fund),
+        el("p", `The reported June 30, 2026 market value was ${usd(row.ending_dollars)}. Opening value was ${usd(row.opening_dollars)}, net contributions and transfers were ${flow < 0 ? "−" : "+"}${usd(flow)}, and investment gain or loss was ${gain < 0 ? "−" : "+"}${usd(gain)}.`));
+      list.append(line);
+    }
+    const filing = el("p");
+    appendLink(filing, "Florida’s 2025–26 pension report, p. 135", balances[0].source);
+    details.append(list, filing);
+    section.append(details);
+  }
+  section.append(el("p", "These amounts describe investors’ positions in pooled funds. Any payment tied to Cuban Electric would require an award, settlement or release and a record tracing the money to its recipients."));
+}
+
 function renderAntillesHoldings(audit, through, container) {
   const { directors, holder, old_options: options, attaching_option_strike, prices_known_by, baseline_price,
     reopening_close, reopening_high } = audit.inputs;
@@ -999,10 +1055,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1013,6 +1069,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
     if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);
     else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
+    if (atlas.status === "fulfilled") renderAtlasExposure(atlas.value, through, container);
+    else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
