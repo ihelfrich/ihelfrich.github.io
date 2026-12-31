@@ -634,3 +634,24 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: var(--ce-selected);
   border: 1px solid var(--ce-quiet);
 }
+
+.ce-cohort label {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.6rem;
+  max-inline-size: 26rem;
+  font: 0.84rem/1.4 var(--font-sans);
+}
+.ce-cohort :is(select, .ce-cohort-flow) { max-inline-size: 100%; }
+.ce-cohort-flow { margin-block: 0.75rem; }
+.ce-cohort-flow > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-block: 0.27rem;
+  border-block-end: 1px solid var(--ce-line);
+  font: 0.84rem/1.4 var(--font-sans);
+}
+.ce-cohort-flow dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ce-cohort-flow > div:nth-last-child(2) { font-weight: 675; }

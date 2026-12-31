@@ -511,6 +511,62 @@ function renderSecuritiesScreen(result, through, ledger, container) {
   section.append(rows);
 }
 
+function renderEarlyBuyerCash(audit, through, container) {
+  const section = el("section", null, "ce-venue-activity ce-cohort");
+  const heading = el("h3", "Cash flows for the 32 early buyers");
+  heading.id = "ce-early-buyer-cash";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.observed_on) {
+    section.append(el("p", "The account histories had yet to be collected by this date."));
+    return;
+  }
+  const computeCash = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usdc = (micros) => `${computeCash.format(micros / 1_000_000)} USDC`;
+  const { totals } = audit;
+  section.append(
+    el("p", `The account feed matches all ${totals.taker_buys} early Yes taker buys. It also shows ${totals.extra_early_buys} early Yes buys in transactions with a compatible trade from a different taker. Those additional fills accounted for ${usdc(totals.extra_early_cash_microusdc)}.`),
+    el("p", `Across their activity on this contract through December 30 UTC, the 32 wallets recorded a net inflow of ${usdc(totals.net_cash_microusdc)}. ${audit.positive_cash_wallets} had net inflows and ${audit.negative_cash_wallets} had net outflows. Some winning shares were still unredeemed.`),
+  );
+  const details = el("details", null, "ce-chart-table");
+  details.append(el("summary", "Compare cash by early buying rank"));
+  const label = el("label", "Rank by pre-impact taker buying");
+  const selector = el("select");
+  const reading = el("div");
+  reading.setAttribute("aria-live", "polite");
+  for (const row of audit.wallets) {
+    selector.append(new Option(`Rank ${row.rank} · ${usdc(row.flow.taker_notional_microusdc)} before impact`, row.rank));
+  }
+  label.append(selector);
+  details.append(label, reading);
+  function update() {
+    const { flow } = audit.wallets.find((row) => String(row.rank) === selector.value);
+    const values = [
+      ["Purchases across this contract", usdc(flow.trade_debits_microusdc)],
+      ["Sales", usdc(flow.trade_credits_microusdc)],
+      ["Redemptions", usdc(flow.redemption_microusdc)],
+      ["Collateral released by merging paired shares", usdc(flow.merge_microusdc)],
+      ["Collateral posted to split into paired shares", usdc(flow.split_microusdc)],
+      ["Net observed cash", usdc(flow.net_cash_microusdc)],
+      ["Yes shares remaining in the records", computeCash.format(flow.remaining_yes_microshares / 1_000_000)],
+    ];
+    const list = el("dl", null, "ce-cohort-flow");
+    for (const [name, value] of values) {
+      const row = el("div");
+      row.append(el("dt", name), el("dd", value));
+      list.append(row);
+    }
+    reading.replaceChildren(list);
+  }
+  selector.addEventListener("change", update);
+  update();
+  section.append(details);
+  const source = el("p", "Beneficial owners and the return on the early fills alone remain unverified. ");
+  appendLink(source, "Polymarket activity documentation", "https://data-api.polymarket.com/v2/docs");
+  section.append(source);
+}
+
 function renderOwnershipReconciliation(audit, through, container) {
   const section = el("section", null, "ce-venue-activity");
   const heading = el("h3", "American Bitcoin ownership filings");
@@ -559,8 +615,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [market, activity, securities, ownership] = await Promise.allSettled([
-      load("tsx-return-benchmark.json"), load("venue-activity.json"), load("us-equities.json"),
+    const [market, activity, cohort, securities, ownership] = await Promise.allSettled([
+      load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"),
     ]);
     if (!container.isConnected) return;
@@ -568,6 +624,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
+    if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
+    else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);

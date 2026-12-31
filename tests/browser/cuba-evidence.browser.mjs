@@ -374,6 +374,31 @@ test("The wallet chart compares equally broad Polymarket nights and respects the
   }
 });
 
+test("The early buyer cohort reconciles account cash and respects when it was collected", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    await page.getByRole("button", { name: "Data", exact: true }).tap();
+    const cohort = page.getByRole("region", { name: "Cash flows for the 32 early buyers" });
+    await cohort.getByText(/28,389\.35 USDC/).waitFor();
+    assert.match(await cohort.innerText(), /matches all 49 early Yes taker buys/);
+    await cohort.getByText("Compare cash by early buying rank").tap();
+    const selector = cohort.getByRole("combobox", { name: "Rank by pre-impact taker buying" });
+    assert.equal(await selector.locator("option").count(), 32);
+    await selector.selectOption("2");
+    await cohort.getByText("-121.89 USDC", { exact: true }).waitFor();
+    await cohort.getByText("Collateral released by merging paired shares").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await cohort.getByText("The account histories had yet to be collected by this date.").waitFor();
+    assert.equal(await selector.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The ownership reconciliation uses filing dates and links to the underlying Form 4s", async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true },
     "?case=cuba&view=data&through=2026-12-06");
