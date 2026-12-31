@@ -34,7 +34,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const pointer = new Vector2();
   const hit = new Vector3();
   const positions = new Map();
-  const orientation = svg.parentElement.querySelector("[data-ce-orientation]");
+  const orientationButton = svg.parentElement.querySelector("[data-ce-overhead]");
+  const orientation = orientationButton.querySelector("[data-ce-orientation]");
+  const orientationLabel = orientationButton.querySelector("[data-ce-orientation-label]");
   const compassBack = orientation.querySelector(".ce-orientation-back");
   const compassFront = orientation.querySelector(".ce-orientation-front");
   const cameraInverse = new Quaternion();
@@ -44,6 +46,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const cubeEdges = cube.flatMap((_, index) => [1, 2, 4]
     .filter((bit) => !(index & bit)).map((bit) => [index, index | bit]));
   let compassAngle = "";
+  let savedView = null;
   let activeDrag = null;
   const touchPointers = new Set();
   let touchTap = null;
@@ -91,7 +94,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     ["selected", ["var(--cuba-selected-highlight)", "var(--cuba-selection)", "var(--cuba-selected-shadow)"]],
   ]) {
     defs.append("radialGradient").attr("id", `ce-node-${key}`)
-      .attr("cx", "38%").attr("cy", "32%").attr("r", "67%")
+      .attr("cx", "35%").attr("cy", "29%").attr("r", "72%")
       .selectAll("stop").data(colors).join("stop")
       .attr("offset", (_, index) => ["0%", "58%", "100%"][index])
       .style("stop-color", (color) => color);
@@ -194,6 +197,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     camera.updateMatrixWorld();
     camera.getWorldDirection(cameraDirection);
     drawOrientation();
+    if (savedView && cameraDirection.y > -0.98) setSavedView(null);
     const targetDistance = camera.position.distanceTo(orbit.target);
     svg.dataset.distance = targetDistance.toFixed(3);
     for (const node of nodes) {
@@ -318,6 +322,27 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     orbit.target.copy(center);
     const margin = width < 500 ? 0.98 : 1.05;
     placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
+  }
+
+  function setSavedView(view) {
+    savedView = view;
+    const label = view ? "Return to previous view" : "View from above";
+    orientationButton.setAttribute("aria-label", label);
+    orientationButton.title = label;
+    orientationLabel.textContent = view ? "Return" : "Above";
+  }
+
+  function toggleOverhead() {
+    if (savedView) {
+      const { direction, distance } = savedView;
+      setSavedView(null);
+      placeCamera(distance, direction);
+      return;
+    }
+    const offset = camera.position.clone().sub(orbit.target);
+    const distance = offset.length();
+    setSavedView({ direction: offset.normalize(), distance });
+    placeCamera(distance, overheadAngle);
   }
 
   function zoom(factor) {
@@ -602,8 +627,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       root.classed("ce-spotlight", active);
       draw();
     },
-    fit: () => frameView(homeAngle),
-    overhead: () => frameView(overheadAngle),
+    fit() {
+      setSavedView(null);
+      frameView(homeAngle);
+    },
+    overhead: toggleOverhead,
     onMotion: (callback) => {
       motionListener = callback;
       motionListener(paused);

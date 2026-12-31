@@ -89,9 +89,13 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(angledOrientation.startsWith("M"));
     const orbitFloor = viewport.locator(".ce-orbit-floor");
     const angledFloor = await orbitFloor.getAttribute("d");
+    const angledDistance = await viewport.getAttribute("data-distance");
     await page.getByRole("button", { name: "View from above" }).click();
     assert.notEqual(await orbitFloor.getAttribute("d"), angledFloor);
     assert.notEqual(await orientation.getAttribute("d"), angledOrientation);
+    await page.getByRole("button", { name: "Return to previous view" }).click();
+    assert.equal(await orbitFloor.getAttribute("d"), angledFloor);
+    assert.equal(await viewport.getAttribute("data-distance"), angledDistance);
     assert.match(await inspector.innerText(), /Board nominee right/);
     await page.getByRole("button", { name: "Reset view" }).click();
     const resetGuide = await nearGuide.getAttribute("d");

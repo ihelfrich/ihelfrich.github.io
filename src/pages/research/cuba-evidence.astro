@@ -40,7 +40,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to orbit</span><span>Pinch to zoom</span></span>
             <button type="button" class="ce-orientation" data-ce-overhead aria-label="View from above" title="View from above">
               <svg data-ce-orientation viewBox="0 0 32 32" aria-hidden="true"><path class="ce-orientation-back"></path><path class="ce-orientation-front"></path></svg>
-              <span>Above</span>
+              <span data-ce-orientation-label>Above</span>
             </button>
             <div class="ce-scene-zoom" role="group" aria-label="Graph zoom">
               <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
@@ -163,13 +163,13 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Dotted guides project the selected nodes onto the ring plane. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>
-          <p>Amber marks the entities in the current selection. Each line’s pattern shows its evidence status. Tap a status to bring matching links and their endpoints forward. Use the nearby links list to select a connection without rotating the map.</p>
+          <p>Coral marks the selected entities. Each line’s pattern shows its evidence status. Tap a status to bring matching links and their endpoints forward. Use the nearby links list to select a connection without rotating the map. Tap Above for a view down onto the rings. Tap Return to restore your angle and zoom.</p>
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>The stage uses closely related indigos so the pale amber selection stands out by hue and lightness as you orbit. Amber follows your selection regardless of the quality of the underlying evidence. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color harmony and figure–ground contrast</a>.</p>
-          <p>Every relationship has a line pattern as well as a color. The pattern repeats beside a written status in the reading panel. That repetition matters on a phone because differences in hue become harder to distinguish as marks shrink. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color difference in visualization</a>.</p>
-          <p>Tap a link and the reading panel brings its claim, qualification and source together. Orbiting shows where the link sits in the network. The panel gives you the evidence to interpret it. That pairing draws on neuroaesthetic research linking perception and interpretation. The effect of this design on comprehension and engagement remains unmeasured. <a href="https://doi.org/10.1016/j.tics.2014.03.003">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
+          <p>The deep green stage keeps the background quiet so the coral nodes stand out by hue and lightness. Coral follows your selection as you move between relationships of different status. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer distinguish color harmony from the way a figure stands out against its background</a>.</p>
+          <p>A solid line marks a documented link, dots a reported link, dashes a conditional link, and alternating dashes and dots a historical link. The pattern appears beside the written status in the reading panel. Small marks are harder to distinguish by hue alone. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir measures how mark size affects color discrimination</a>.</p>
+          <p>You can rotate the network to untangle overlapping links while the reading panel keeps the selected relationship, its terms, and its source in one place. <a href="https://pubmed.ncbi.nlm.nih.gov/15582859/">Reber, Schwarz and Winkielman relate visual clarity to aesthetic experience</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/24768244/">Chatterjee and Vartanian discuss how perception, valuation and interpretation interact</a>. This site has yet to measure its effect on readers.</p>
         </details>
       </div>
       <dl>
