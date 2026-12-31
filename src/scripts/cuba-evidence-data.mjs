@@ -3299,6 +3299,104 @@ function renderMoaMarketMilestones(audit, through, container) {
   draw();
 }
 
+function renderCubaOfficeMarkets(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-office-market");
+  const heading = el("h3", "Díaz-Canel departure trades around the strike");
+  heading.id = "ce-cuba-office";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.as_of) {
+    section.append(el("p", "This comparison of the public tapes was completed on December 31.", "ce-note"));
+    return;
+  }
+
+  const eventDay = audit.sessions.find(({ date }) => date === audit.event_date);
+  const precision = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const contracts = (size) => precision.format(size / 10000);
+  const phaseNames = [
+    "Previous evening", "Midnight–1:57 a.m.", "1:57–2:08 a.m.",
+    "2:08–2:38 a.m.", "2:38 a.m.–5 p.m.",
+  ];
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Polymarket US trading date");
+  const picker = el("select");
+  for (const { date } of audit.sessions) picker.add(new Option(formatDay(date), date));
+  picker.value = audit.event_date;
+  label.append(picker);
+  controls.append(label);
+  const daily = el("div");
+  daily.setAttribute("aria-live", "polite");
+  const graphSlot = el("div");
+
+  const eventVolume = contracts(eventDay.daily_contracts);
+  const earlyVolume = contracts(eventDay.phases[1].contracts_1e4);
+  section.append(el("p", `Polymarket US recorded ${eventVolume} contracts on December 28, the busiest of the ${audit.sessions.length} sessions reviewed. Its contract paid on Díaz-Canel leaving his Cuban party office by December 31. Two earlier sessions had more volume than December 28 between midnight and the strike’s reported impact time. The December 28 count in that window was ${earlyVolume} contracts.`),
+    controls, daily, graphSlot);
+
+  function pricePlot(quotes) {
+    const figure = el("figure", null, "ce-office-figure");
+    const width = 384;
+    const height = 190;
+    const top = 14;
+    const bottom = 150;
+    const right = 368;
+    const left = 34;
+    const end = 3 * 3600;
+    const x = (second) => left + (right - left) * second / end;
+    const y = (price) => bottom - (bottom - top) * price / 30;
+    const graph = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-labelledby": "ce-office-plot-title" });
+    graph.append(svg("title", { id: "ce-office-plot-title" }, "December 28 transaction prices from midnight to 3 a.m. Eastern. No executions between reported impact at 1:57 and the public announcement at 2:08."));
+    for (const price of [0, 10, 20, 30]) {
+      graph.append(svg("line", { x1: left, x2: right, y1: y(price), y2: y(price), class: "ce-office-grid" }),
+        svg("text", { x: left - 7, y: y(price) + 4, "text-anchor": "end" }, `${price}¢`));
+    }
+    graph.append(svg("rect", { x: x(audit.impact_second), y: top, width: x(audit.announcement_second) - x(audit.impact_second), height: bottom - top, class: "ce-office-quiet" }));
+    for (const { second, yes } of quotes.filter(({ second }) => second >= 0 && second < end)) {
+      graph.append(svg("circle", { cx: x(second), cy: y(yes / 100), r: 2.1, class: "ce-office-print" }));
+    }
+    for (const [index, text] of ["Midnight", "1 a.m.", "2 a.m.", "3 a.m."].entries()) {
+      graph.append(svg("text", { x: x(index * 3600), y: 169,
+        "text-anchor": ["start", "middle", "middle", "end"][index] }, text));
+    }
+    figure.append(graph, el("figcaption", "Yes contract prices on December 28, Eastern time. The shaded interval runs from reported impact to the public announcement. The last print before impact was 12¢. The first after the announcement was 14¢."));
+    return figure;
+  }
+
+  function drawSession() {
+    const session = audit.sessions.find(({ date }) => date === picker.value);
+    const rows = el("dl", null, "ce-office-clock");
+    for (const [index, phase] of session.phases.entries()) {
+      const row = el("div");
+      row.append(el("dt", phaseNames[index]),
+        el("dd", `${contracts(phase.contracts_1e4)} contracts · ${number.format(phase.fills)} prints`));
+      rows.append(row);
+    }
+    daily.replaceChildren(el("p", `${formatDay(session.date)} traded ${contracts(session.daily_contracts)} contracts. The daily report and execution tape agree.`), rows);
+    graphSlot.replaceChildren(...(session.date === audit.event_date ? [pricePlot(session.quotes)] : []));
+    sourceLinks(daily, [["Daily report (CSV)", session.daily_url], ["Execution tape (large CSV)", session.tape_url]]);
+  }
+  picker.addEventListener("change", drawSession);
+  drawSession();
+
+  const comparisons = el("details");
+  comparisons.append(el("summary", "Polymarket International and Kalshi"));
+  for (const market of audit.international) {
+    const [before, gap, after] = market.windows.slice(-3);
+    const paragraph = el("p", `${market.rule} The public taker tape shows ${before.fills} fills from midnight to reported impact, ${gap.fills} up to the announcement, and ${after.fills} through 5 p.m. Eastern.`);
+    comparisons.append(el("h4", market.title), paragraph);
+    sourceLinks(comparisons, [["Contract and rules", market.url]]);
+  }
+  comparisons.append(el("h4", "Kalshi’s Díaz-Canel series"),
+    el("p", `The current and historical catalogues returned ${audit.kalshi.contracts_found} contracts. The latest closed ${formatDay(audit.kalshi.last_close.slice(0, 10))}, before the strike. Kalshi listed a separate Cuba trade-deal contract.`));
+  sourceLinks(comparisons, [["Current catalogue", audit.kalshi.source], ["Historical catalogue", audit.kalshi.archive]]);
+  const map = el("a", "See the U.S. contract in the network");
+  map.href = "?case=cuba&entity=polymarket-us&item=polymarket-us-diaz-canel-office";
+  section.append(comparisons,
+    el("p", "The U.S. tape reports price and size. The initiating side and the identity of the trader remain unknown.", "ce-note"), map);
+  sourceLinks(section, [["U.S. contract rules", audit.market_metadata], ["Audit data", resource + "cuba-office-audit.json"]]);
+}
+
 function renderPolymarketFollowup(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-polymarket-followup");
   const heading = el("h3", "Trading on the strike and related Cuba outcomes");
@@ -3889,12 +3987,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3926,6 +4024,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);
     if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
+    if (cubaOfficeMarkets.status === "fulfilled") renderCubaOfficeMarkets(cubaOfficeMarkets.value, through, container);
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);

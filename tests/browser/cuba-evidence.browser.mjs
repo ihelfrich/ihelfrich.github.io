@@ -1492,3 +1492,28 @@ test("Executed fees remain visible alongside the fee-free market setting", async
     await context.close();
   }
 });
+
+test("Díaz-Canel’s U.S. tape keeps the event clock and same-clock comparison distinct", async () => {
+  const query = "?case=cuba&view=data#ce-cuba-office";
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 } }, query);
+  try {
+    const section = page.getByRole("region", { name: "Díaz-Canel departure trades around the strike" });
+    await section.waitFor();
+    assert.match(await section.innerText(), /104,538\.11 contracts.*Two earlier sessions/s);
+    assert.match(await section.innerText(), /5,706\.74 contracts · 48 prints/);
+    assert.match(await section.innerText(), /1:57–2:08 a\.m\.\s+0\.00 contracts · 0 prints/);
+    assert.equal(await section.getByRole("img", { name: /December 28 transaction prices/ }).count(), 1);
+    await section.getByLabel("Polymarket US trading date").selectOption("2026-12-26");
+    assert.match(await section.innerText(), /8,798\.10 contracts/);
+    assert.equal(await section.getByRole("img").count(), 0);
+    await section.getByText("Polymarket International and Kalshi").click();
+    assert.match(await section.innerText(), /latest closed Dec 1/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-cuba-office");
+    await section.waitFor();
+    assert.match(await section.innerText(), /completed on December 31/);
+    assert.doesNotMatch(await section.innerText(), /104,538/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

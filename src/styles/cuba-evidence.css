@@ -1231,3 +1231,20 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   accent-color: var(--cuba-action);
 }
 .ce-herz-market { margin-block: 0.6rem; }
+
+.ce-office-clock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.5rem 1rem;
+  margin-block: 0.7rem;
+}
+.ce-office-clock > div { border-block-start: 1px solid var(--ce-line); padding-block-start: 0.35rem; }
+.ce-office-clock dt { font: 650 0.83rem/1.35 var(--font-sans); }
+.ce-office-clock dd { margin: 0.2rem 0 0; color: var(--cuba-muted); font: 0.83rem/1.35 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ce-office-figure { max-inline-size: 32rem; margin: 1rem 0; }
+.ce-office-figure svg { display: block; inline-size: 100%; background: var(--ce-paper); }
+.ce-office-figure text { fill: var(--cuba-muted); font: 10px var(--font-sans); }
+.ce-office-grid { stroke: var(--ce-line); stroke-width: 0.75; }
+.ce-office-quiet { fill: var(--ce-conditional); opacity: 0.55; }
+.ce-office-print { fill: var(--cuba-action); opacity: 0.77; }
+.ce-office-figure figcaption { color: var(--cuba-muted); font: 0.82rem/1.4 var(--font-sans); padding-block-start: 0.35rem; }
