@@ -3291,6 +3291,190 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function renderShortExposure(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-short-exposure");
+  const heading = el("h3", "Sherritt short positions and marked trades");
+  heading.id = "ce-short-exposure";
+  section.setAttribute("aria-labelledby", heading.id);
+  const controls = el("div", null, "ce-register-actions");
+  const output = el("div");
+  section.append(heading, controls, output);
+  container.append(section);
+
+  function showPositions() {
+    const sets = new Map([
+      ["S", "Sherritt · Canada"],
+      ["SHERF", "Sherritt · U.S. OTC"],
+      ["FM", "First Quantum · Canada"],
+      ["LUN", "Lundin Mining · Canada"],
+    ]);
+    const visible = audit.positions.filter((record) => record.published <= through);
+    const available = [...sets].filter(([symbol]) => visible.some((record) => record.symbol === symbol));
+    if (!available.length) {
+      output.append(el("p", "No reviewed short position was available by this date.", "ce-note"));
+      return;
+    }
+    const filters = el("div", null, "ce-form4-controls");
+    const securityLabel = el("label", "Security");
+    const security = el("select");
+    security.setAttribute("aria-label", "Security");
+    for (const [symbol, label] of available) security.add(new Option(label, symbol));
+    const sessionLabel = el("label", "Position date");
+    const session = el("select");
+    session.setAttribute("aria-label", "Position date");
+    securityLabel.append(security);
+    sessionLabel.append(session);
+    filters.append(securityLabel, sessionLabel);
+    const plot = el("div", null, "ce-chart ce-short-plot");
+    const result = el("p");
+    result.setAttribute("aria-live", "polite");
+    const sources = el("p", null, "ce-note");
+    output.append(filters, plot, result, sources);
+    function draw() {
+      const rows = visible.filter((row) => row.symbol === security.value);
+      const selected = rows.find((row) => row.day === session.value);
+      const graph = svg("svg", { viewBox: "0 0 360 150", role: "img",
+        "aria-label": `${sets.get(security.value)} shares short over the available reporting dates` });
+      const limit = Math.max(1, ...rows.map((row) => row.shares));
+      const times = rows.map((row) => Date.parse(row.day));
+      const start = times[0];
+      const span = Math.max(1, times.at(-1) - start);
+      const x = (index) => 46 + 296 * (times[index] - start) / span;
+      const y = (value) => 121 - 101 * value / limit;
+      for (const value of [0, limit]) {
+        graph.append(svg("line", {x1: 46, y1: y(value), x2: 342, y2: y(value), class: "ce-axis-rule"}));
+        graph.append(svg("text", {x: 40, y: y(value) + 4, "text-anchor": "end"}, value ? `${(value / 1e6).toFixed(2)}M` : "0"));
+      }
+      const path = rows.map((row, index) => `${index ? "L" : "M"}${x(index)},${y(row.shares)}`).join(" ");
+      graph.append(svg("path", {d: path, class: "ce-short-position-line"}));
+      rows.forEach((row, index) => graph.append(svg("circle", {
+        cx: x(index), cy: y(row.shares), r: row === selected ? 4.8 : 2,
+        class: row === selected ? "ce-short-position-active" : "ce-short-position-dot",
+      })));
+      for (const index of new Set([0, rows.length - 1])) {
+        graph.append(svg("text", {x: x(index), y: 144, "text-anchor": index === 0 ? "start" : "end"}, formatDay(rows[index].day)));
+      }
+      plot.replaceChildren(graph);
+      const change = new Intl.NumberFormat("en-US", { signDisplay: "always" }).format(selected.reported_change);
+      result.textContent = `${selected.day} · ${number.format(selected.shares)} shares short · ${change} from the prior report`;
+      sources.replaceChildren();
+      appendLink(sources, selected.market === "CA-CIRO" ? "CIRO position report" : "FINRA positions via ChartExchange", selected.source);
+      if (selected.market === "US-OTC") {
+        sources.append(" · ");
+        appendLink(sources, "FINRA release calendar", "https://www.finra.org/filing-reporting/regulatory-filing-systems/short-interest");
+      }
+    }
+    function pickSecurity() {
+      const rows = visible.filter((row) => row.symbol === security.value);
+      session.replaceChildren(...rows.map((row) => new Option(row.day, row.day)));
+      session.value = rows.at(-1).day;
+      draw();
+    }
+    security.addEventListener("change", pickSecurity);
+    session.addEventListener("change", draw);
+    pickSecurity();
+    if (through >= audit.through) {
+      output.append(el("p", "The latest Canadian and U.S. positions reviewed are dated December 15. The U.S. calendar lists January 12 for publication of its December 31 positions.", "ce-note"));
+    }
+  }
+
+  function showCanada() {
+    const rows = audit.ca_flows.filter(({ reported }) => reported.published <= through && reported.symbol === "S");
+    if (!rows.length) {
+      output.append(el("p", "No reviewed Canadian trading summary was available by this date.", "ce-note"));
+      return;
+    }
+    const filters = el("div", null, "ce-form4-controls");
+    const label = el("label", "Canadian reporting period");
+    const period = el("select");
+    period.setAttribute("aria-label", "Canadian reporting period");
+    for (const { reported } of rows) period.add(new Option(`${reported.begin} to ${reported.end}`, reported.end));
+    label.append(period);
+    filters.append(label);
+    period.value = rows.at(-1).reported.end;
+    const summary = el("p");
+    summary.setAttribute("aria-live", "polite");
+    const sources = el("p", null, "ce-note");
+    function draw() {
+      const row = rows.find(({ reported }) => reported.end === period.value);
+      const { reported, corrections } = row;
+      const applicable = corrections.filter(({ published }) => published <= through);
+      const marked = reported.marked_shares + applicable.reduce((sum, { change }) => sum + change, 0);
+      summary.textContent = `${number.format(marked)} shares marked short · ${(reported.marked_millipct / 1000).toFixed(3)}% of volume in the original summary`;
+      sources.replaceChildren();
+      appendLink(sources, "CIRO trading summary", reported.source);
+      for (const correction of applicable) {
+        sources.append(" · ");
+        appendLink(sources, "Trade marker correction", correction.source);
+      }
+    }
+    period.addEventListener("change", draw);
+    output.append(filters, summary, sources,
+      el("p", "Canada reports half-month totals across monitored markets. The share count includes the marker corrections available by the selected date. The percentage comes from the original summary.", "ce-note"));
+    draw();
+  }
+
+  function showUnitedStates() {
+    const visible = audit.us_sessions.filter(({ record }) => record.published <= through);
+    const earlier = visible.filter(({ record }) => record.day < audit.event_date);
+    const reported = earlier.filter(({ record }) => record.total !== null);
+    const days = visible.filter(({ record }) => record.day >= audit.event_date);
+    if (!visible.length) {
+      output.append(el("p", "No reviewed U.S. OTC trading file was available by this date.", "ce-note"));
+      return;
+    }
+    output.append(el("p", `FINRA files report SHERF on ${reported.length} of ${earlier.length} earlier December sessions. A missing row stays missing.`));
+    if (!days.length) output.append(el("p", "The date window ends before the first post-strike trading file.", "ce-note"));
+    const list = el("ul", null, "ce-venue-windows");
+    for (const { record, marked_millipct, earlier_at_least_as_many_short, earlier_at_least_as_high_share } of days) {
+      const item = el("li");
+      item.append(el("strong", record.day));
+      if (record.total === null) {
+        item.append(el("span", "No SHERF row"));
+      } else {
+        item.append(el("span", `${number.format(record.short)} of ${number.format(record.total)} · ${(marked_millipct / 1000).toFixed(2)}%`));
+        item.append(el("small", `${earlier_at_least_as_many_short} earlier sessions reached this share count. ${earlier_at_least_as_high_share} reached this proportion.`));
+        const track = el("span", null, "ce-venue-track");
+        track.setAttribute("aria-hidden", "true");
+        const fill = el("span");
+        fill.style.width = `${marked_millipct / 1000}%`;
+        track.append(fill);
+        item.append(track);
+      }
+      const link = el("small");
+      appendLink(link, "FINRA daily file", record.source);
+      item.append(link);
+      list.append(item);
+    }
+    const details = el("details");
+    details.append(el("summary", "Earlier December sessions"));
+    const comparison = el("ul", null, "ce-venue-windows");
+    for (const { record, marked_millipct } of earlier) {
+      const row = el("li");
+      row.append(el("strong", record.day), el("span", record.total === null ? "No SHERF row" :
+        `${number.format(record.short)} of ${number.format(record.total)} · ${(marked_millipct / 1000).toFixed(2)}%`));
+      comparison.append(row);
+    }
+    details.append(comparison);
+    output.append(list, details,
+      el("p", "The ORF files describe regular-hours reported trades. They give no trader identities, closing transactions or open positions.", "ce-note"));
+  }
+
+  const views = [["Positions", showPositions], ["Canada trades", showCanada], ["U.S. OTC trades", showUnitedStates]];
+  const buttons = views.map(([label]) => el("button", label));
+  function selectView(index) {
+    buttons.forEach((button, order) => button.setAttribute("aria-pressed", String(order === index)));
+    output.replaceChildren();
+    views[index][1]();
+  }
+  buttons.forEach((button, index) => {
+    button.type = "button";
+    button.addEventListener("click", () => selectView(index));
+  });
+  controls.append(...buttons);
+  selectView(0);
+}
+
 function renderAdviserRegister(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit");
   const heading = el("h3", "Who gets paid at 1789 Capital?");
@@ -3530,12 +3714,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3551,6 +3735,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Kyma share comparison could not load. The audit download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
+    if (shortExposure.status === "fulfilled") renderShortExposure(shortExposure.value, through, container);
     if (venueTiming.status === "fulfilled") renderVenueTiming(venueTiming.value, through, container);
     else container.append(el("p", "The venue timing comparison could not load. The audit download is available below."));
     if (melbana.status === "fulfilled") renderMelbanaAudit(melbana.value, through, container);

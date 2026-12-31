@@ -1402,3 +1402,34 @@ test("1789’s adviser filing joins the fund by identifier and preserves publica
     await context.close();
   }
 });
+
+test("The short exposure screen separates positions, short-marked trades and file coverage", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-short-exposure");
+  try {
+    const region = page.getByRole("region", { name: "Sherritt short positions and marked trades" });
+    await region.waitFor();
+    assert.match(await region.innerText(), /6,262,835 shares short/);
+    await region.getByLabel("Security", { exact: true }).selectOption("SHERF");
+    assert.match(await region.innerText(), /727,179 shares short/);
+    await region.getByRole("button", { name: "Canada trades", exact: true }).tap();
+    assert.match(await region.innerText(), /1,104,477 shares marked short · 15\.258%/);
+    await region.getByRole("button", { name: "U.S. OTC trades", exact: true }).tap();
+    assert.match(await region.innerText(), /596,265 of 758,681 · 78\.59%/);
+    assert.match(await region.innerText(), /0 earlier sessions reached this share count\. 5 reached this proportion\./);
+    await region.getByText("Earlier December sessions", { exact: true }).tap();
+    assert.match(await region.innerText(), /2026-12-02.*No SHERF row/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-20#ce-short-exposure");
+    await region.waitFor();
+    assert.doesNotMatch(await region.innerText(), /6,262,835|727,179/);
+    await region.getByRole("button", { name: "Canada trades", exact: true }).tap();
+    assert.match(await region.innerText(), /1,104,477 shares marked short/);
+    await region.getByRole("button", { name: "U.S. OTC trades", exact: true }).tap();
+    assert.doesNotMatch(await region.innerText(), /596,265|78\.59%/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

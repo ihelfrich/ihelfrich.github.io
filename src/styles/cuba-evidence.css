@@ -832,6 +832,13 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-market-track > .ce-market-negative { background: var(--ink-muted); }
 .ce-market-subject .ce-market-track > span { background: var(--ce-selected); border: 1px solid var(--ink-muted); }
 .ce-market-fits li { padding-block: 0.25rem; }
+.ce-short-plot { inline-size: min(100%, 34rem); }
+.ce-short-plot svg { display: block; inline-size: 100%; }
+.ce-short-position-line { fill: none; stroke: var(--cuba-action); stroke-width: 1.6; }
+.ce-short-position-dot { fill: var(--cuba-action); }
+.ce-short-position-active { fill: var(--ce-selected); stroke: var(--cuba-ink); stroke-width: 1.25; }
+.ce-short-exposure .ce-venue-windows li { align-items: baseline; }
+.ce-short-exposure .ce-register-actions button { min-block-size: 2.75rem; }
 .ce-venue-activity { border-block-start: 1px solid var(--ce-line); margin-block: 1.7rem 0.6rem; padding-block-start: 1rem; }
 .ce-venue-activity > label { display: grid; gap: 0.35rem; margin-block: 0.65rem; font: 0.82rem/1.35 var(--font-sans); }
 .ce-venue-activity select { inline-size: 100%; font: inherit; }

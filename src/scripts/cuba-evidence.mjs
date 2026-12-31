@@ -158,7 +158,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -356,6 +356,7 @@ function initialize(root, raw) {
       for (const [recordId, panel, label] of [
         ["texas-gillon-capital", "ce-gillon-ownership", "Browse Gillon’s Texas records and Glencore’s cobalt orders"],
         ["glencore-cobalt-vehicle", "ce-gillon-ownership", "Compare the cobalt vehicle and delivery orders"],
+        ["sherritt-ciro-short-positions", "ce-short-exposure", "Compare short positions with marked trade volume"],
         ["1789-brochure-management-and-carry", "ce-adviser-register", "Compare 1789’s ownership, fund assets and fee disclosures"],
         ["ice-polymarket-series-d", "ce-platform-capital", "Compare the platform financing, holdings and disclosures"],
         ["ice-polymarket-remeasurement", "ce-platform-capital", "Follow the financing and carrying-value adjustment"],
