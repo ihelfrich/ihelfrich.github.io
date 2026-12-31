@@ -64,6 +64,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   let motionListener = null;
   let selection = "";
   let otherEndpoint = "";
+  let focusLink = null;
   let guideRadius = 0;
   let depthOrder = "";
   camera.position.copy(homeAngle).multiplyScalar(470);
@@ -89,6 +90,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     .selectAll("stop").data([[0, 0.03], [1, 0.16]]).join("stop")
     .attr("offset", ([offset]) => offset)
     .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
+  defs.append("radialGradient").attr("id", "ce-focus-wash")
+    .selectAll("stop").data([[0, 0.15], [0.42, 0.09], [1, 0]]).join("stop")
+    .attr("offset", ([offset]) => offset)
+    .style("stop-color", "var(--ce-light, transparent)")
+    .attr("stop-opacity", ([, opacity]) => opacity);
   for (const [key, colors] of [
     ["neutral", ["var(--cuba-node-highlight)", "var(--cuba-node-mid)", "var(--cuba-node-shadow)"]],
     ["selected", ["var(--cuba-selected-highlight)", "var(--cuba-selection)", "var(--cuba-selected-shadow)"]],
@@ -108,6 +114,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("class", "ce-arrow").attr("data-state", status);
   }
   const field = root.append("g");
+  const focusLight = field.append("circle").attr("class", "ce-focus-light")
+    .attr("fill", "url(#ce-focus-wash)").attr("aria-hidden", "true");
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
   const floor = rings.append("path").attr("class", "ce-orbit-floor");
   const grid = rings.append("path").attr("class", "ce-orbit-grid");
@@ -206,6 +214,16 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       const ratio = targetDistance / Math.max(55, node.depth);
       node.screenRadius = node.radius * Math.max(0.53, Math.min(1.72, ratio ** 1.25));
       node.screenOpacity = Math.max(0.53, Math.min(1, 0.87 + (ratio - 1) * 1.1));
+    }
+    if (focusLink) {
+      const { source, target } = focusLink;
+      focusLight
+        .attr("cx", (source.screenX + target.screenX) / 2)
+        .attr("cy", (source.screenY + target.screenY) / 2)
+        .attr("r", Math.min(134, Math.max(55, Math.hypot(
+          source.screenX - target.screenX, source.screenY - target.screenY) * 0.9)));
+    } else {
+      focusLight.attr("r", 0);
     }
 
     rings.selectAll(".ce-orbit-ring").attr("d", ringPath);
@@ -320,7 +338,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    const margin = width >= 750 ? 0.93 : 1.12;
+    const margin = width >= 750 ? 0.84 : 1.05;
     placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
   }
 
@@ -478,6 +496,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   function update(graph, selectedEntity, selectedEdge, pathIds = new Set()) {
     selection = selectedEntity;
+    focusLink = null;
     const key = [graph.focusId, ...graph.edges.map(({ id }) => id)].join("|");
     if (key !== layoutKey) {
       layoutKey = key;
@@ -576,7 +595,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         onPath.add(link.to);
       }
     }
-    const focusLink = links.find(({ id, from, to }) => id === selectedEdge && (from === selection || to === selection));
+    focusLink = links.find(({ id, from, to }) => id === selectedEdge && (from === selection || to === selection)) ?? null;
+    root.attr("data-ce-focus-state", focusLink?.state ?? null);
     otherEndpoint = focusLink ? (focusLink.from === selection ? focusLink.to : focusLink.from) : "";
     root.classed("has-ce-path", onPath.size > 0);
     nodeMarks.classed("is-selected", ({ id }) => id === selectedEntity)

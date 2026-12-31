@@ -49,13 +49,21 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
+          </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
               <p class="ce-focus-status" data-ce-focus-status hidden></p>
               <p data-ce-focus></p>
               <p data-ce-focus-context></p>
-              <p class="ce-focus-summary" data-ce-focus-summary hidden></p>
             </div>
+            <p class="ce-focus-summary" data-ce-focus-summary hidden></p>
             <div class="ce-focus-actions">
               <a data-ce-focus-source hidden></a>
               <button type="button" data-ce-inspect>Read selection</button>
@@ -64,14 +72,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <summary data-ce-nearby-title></summary>
               <ul data-ce-nearby-list></ul>
             </details>
-          </div>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -167,9 +167,9 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>When you select a link, its endpoints brighten and surrounding links recede to slate. The selected line keeps its color and pattern as you orbit. Its source sits against the same dark surface, so the trail from line to citation is visible on a phone. <a href="https://pubmed.ncbi.nlm.nih.gov/21788672/">Healey and Enns review how visual features guide attention</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/15582859/">Reber, Schwarz and Winkielman connect figure–ground clarity and ease of perception with aesthetic judgment</a>.</p>
-          <p>Solid mint marks documented links, lilac dots mark reported links, amber dashes mark conditional links, and slate dashes with dots mark historical links. You can read the pattern and written status in the key and source panel. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir measured how the size and shape of a mark affect color discrimination</a>.</p>
-          <p>Readability during exploration and interest in following a trail are different design goals. The camera moves with you, while the status and citation sit still. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian review the roles of perception, valuation and meaning in aesthetic experience</a>.</p>
+          <p>The midnight background leaves room for a bright line and two clearly marked endpoints. Nearby links recede and the light follows the selected connection as you orbit. The matching status and citation stay still so you can read them at any angle. The design draws on work on visual search and figure–ground clarity. <a href="https://pubmed.ncbi.nlm.nih.gov/18217832/">Rosenholtz, Li and Nakano on visual clutter</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/15582859/">Reber, Schwarz and Winkielman on processing fluency</a>.</p>
+          <p>Mint, lilac, amber and slate distinguish documented, reported, conditional and historical links. Each color also has a line pattern and written label. The amber dashes on the Sherritt link identify a contractual condition. The ice-blue rings show which entities you selected. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir measured how the size and shape of a mark affect color discrimination</a>.</p>
+          <p>The research informs the hierarchy and how the map directs attention. The effect on visitors’ aesthetic experience is an open question. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian review perception, valuation and meaning in neuroaesthetics</a>.</p>
         </details>
       </div>
       <dl>

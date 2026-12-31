@@ -1118,6 +1118,7 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const legend = await page.locator(".ce-legend").boundingBox();
     assert.ok(firstFrame.y <= 290, "the initial phone viewport should open on the network");
     assert.ok(firstFrame.y + firstFrame.height <= legend.y, "the legend should follow the graph");
+    assert.ok(legend.y + legend.height <= source.y, "the evidence key should be visible above the citation");
     assert.ok(source.y + source.height <= 844, "the selected source should be visible on the first screen");
     for (const button of await page.locator(".ce-scene-zoom button").all()) {
       const target = await button.boundingBox();
@@ -1721,6 +1722,12 @@ test("The mobile map separates selection from status and keeps its source readab
     const current = graph.locator(".is-selected .ce-edge-visible");
     const surrounding = graph.locator(".is-context .ce-edge-visible").first();
     assert.equal(await current.getAttribute("data-state"), "conditional");
+    assert.equal(await graph.getAttribute("data-ce-focus-state"), "conditional");
+    const light = graph.locator(".ce-focus-light");
+    const initialLightX = await light.getAttribute("cx");
+    await graph.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.notEqual(await light.getAttribute("cx"), initialLightX);
     const cue = await page.evaluate(() => {
       const panel = document.querySelector(".ce-focus-strip");
       const colorOf = (selector) => getComputedStyle(document.querySelector(selector)).color;
