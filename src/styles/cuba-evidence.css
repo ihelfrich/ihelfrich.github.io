@@ -779,7 +779,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list p { margin-block: 0.45rem; }
 :is(#ce-mariel-freight, #ce-ceiba-capital, #ce-carrier-political,
     #ce-chevron-timing, #ce-house-trades, #ce-executive-trades, #ce-spacex-strike) { scroll-margin-block-start: 1.4rem; }
-:is(#ce-dominari-capital, #ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
+:is(#ce-pacific-coast, #ce-dominari-capital, #ce-polymarket-wave, #ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;
   padding: 0;
@@ -806,6 +806,9 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-audit-figures dt { color: var(--ce-quiet); }
 .ce-audit-figures dd { margin: 0; font-weight: 690; font-variant-numeric: tabular-nums; }
+.ce-field-audit .ce-form4-controls { grid-template-columns: minmax(0, 24rem); }
+.ce-field-audit .ce-venue-clock p { margin-block: 0.35rem; }
+.ce-field-audit .ce-audit-figures > div { flex: 1 1 11rem; }
 .ce-venue-detail p { margin-block: 0.48rem; }
 @media (max-width: 30rem) {
   .ce-venue-clock li { grid-template-columns: minmax(0, 1fr); }

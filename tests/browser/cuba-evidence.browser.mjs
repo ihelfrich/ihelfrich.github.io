@@ -17,6 +17,7 @@ async function open(options = {}, query = "") {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base + path + query, { waitUntil: "domcontentloaded" });
   await page.locator(".ce-map").waitFor({ state: "visible" });
+  await page.evaluate(() => document.fonts.ready);
   return { context, page, errors };
 }
 
@@ -1109,6 +1110,45 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     await page.getByRole("button", { name: "Reset view" }).tap();
     await node.locator(".ce-node-dot").tap();
     assert.equal(await scene.locator(".ce-node.is-selected").getAttribute("data-entity"), "gillon-capital");
+  } finally {
+    await context.close();
+  }
+});
+
+test("Pacific Coast keeps contract disclosures, financing and the California trust distinct", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=venezuela&view=data#ce-pacific-coast");
+  try {
+    const heading = page.getByRole("heading", { name: "Pacific Coast Energy’s Delta and Cabimas contracts" });
+    const region = page.getByRole("region", { name: "Pacific Coast Energy’s Delta and Cabimas contracts" });
+    await heading.waitFor();
+    await waitForPanelHeading(page, heading);
+    assert.match(await region.innerText(), /9 days before the reported revocation/);
+    assert.match(await region.innerText(), /20\.4% look-through interest/);
+    for (const amount of ["$800 million", "$80 million", "$3.5 billion", "More than $150 million"]) {
+      assert.ok(await region.getByText(amount, { exact: true }).isVisible());
+    }
+    await region.getByRole("combobox", { name: "Read a part of the record" }).selectOption("earlier");
+    assert.match(await region.innerText(), /October 25, 2027/);
+    assert.equal(await region.getByRole("link", { name: "Venezuelan presidency", exact: true }).count(), 2);
+    const market = region.getByRole("combobox", { name: "ROYTL trading window" });
+    assert.match(await region.innerText(), /11,380 units\. 6 of 20 prior quoted sessions/);
+    await market.selectOption("october");
+    assert.match(await region.innerText(), /no row for this date/);
+    assert.match(await region.innerText(), /other vendor shows 1 unit/);
+    assert.ok(await region.getByRole("link", { name: "FinanceCharts" }).isVisible());
+    await market.selectOption("september");
+    assert.match(await region.innerText(), /1,838 units\. 17 of 20 prior quoted sessions/);
+    await region.getByRole("link", { name: "Follow Pacific Coast’s Delta connection in 3D" }).click();
+    await page.locator("[data-ce-focus]", { hasText: "Pacific Coast Energy → Delta oil block" }).waitFor();
+    assert.equal(await page.locator("[data-ce-focus-status]").innerText(), "Reported");
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-08#ce-pacific-coast");
+    await heading.waitFor();
+    assert.doesNotMatch(await region.innerText(), /9 days before|More than \$150 million|March 10 flight/);
+    assert.match(await region.innerText(), /\$800 million/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }

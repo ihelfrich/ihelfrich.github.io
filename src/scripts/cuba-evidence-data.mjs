@@ -2628,13 +2628,150 @@ function renderExecutiveTrades(audit, market, through, caseId, container) {
   draw();
 }
 
+function renderPacificCoast(result, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "Pacific Coast Energy’s Delta and Cabimas contracts");
+  heading.id = "ce-pacific-coast";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const events = result.events.filter((event) => event.published <= through && event.date <= through);
+  if (!events.length) {
+    section.append(el("p", "The cited records fall after this date."));
+    return;
+  }
+  const known = new Set(events.map(({ id }) => id));
+  const sequence = result.sequence;
+  if (sequence && ["pcec-delta-signature", "pcec-delta-revocation", "pcec-delta-notice"].every((id) => known.has(id))) {
+    section.append(el("p", `El País’s timeline puts the Delta signature ${sequence.days_to_revocation} days before the reported revocation of Petrodelta’s rights. PDVSA’s notice came ${sequence.days_to_notice} days after signing and gave July 1 as the effective date.`));
+  }
+  if (result.ownership_bps != null && known.has("pcec-delta-2016-sale")) {
+    section.append(el("p", `In the 2016 sale, Delta Petroleum bought 51% of a holding company with an indirect 40% stake in Petrodelta. That conveyed a ${result.ownership_bps / 100}% look-through interest in that transaction.`));
+  }
+
+  const chooser = el("label", "Read a part of the record");
+  const select = el("select");
+  const categories = [
+    ["transfer", "Transfer and dispute", /(?:delta-signature|delta-revocation|delta-notice|operating-disclosure|prior-operators-dispute|nabep-disclosure|caracas-flight)$/],
+    ["earlier", "Original grants and ownership", /(?:petrodelta-|petrocabimas-|delta-2016-sale)/],
+    ["authority", "Venezuelan law and U.S. licenses", /(?:law-article|framework)/],
+    ["capital", "Finance and operations", /(?:finance-disclosure|operating-disclosure|invested-floor)/],
+  ].map(([id, label, pattern]) => ({ id, label, rows: events.filter((row) => pattern.test(row.id)) }))
+    .filter(({ rows }) => rows.length);
+  select.append(...categories.map(({ id, label }) => new Option(label, id)));
+  chooser.append(select);
+  const timeline = el("ol", null, "ce-venue-clock");
+  const band = el("div", null, "ce-form4-controls");
+  band.append(chooser);
+  section.append(band, timeline);
+  function drawTimeline() {
+    const chosen = categories.find(({ id }) => id === select.value);
+    timeline.replaceChildren();
+    for (const event of chosen?.rows ?? []) {
+      const item = el("li");
+      const date = el("time", filingDate(event.date));
+      date.dateTime = event.date;
+      const body = el("div");
+      body.append(el("strong", event.title), el("p", event.detail), el("p", event.qualification, "ce-note"));
+      const source = el("p", null, "ce-note");
+      appendLink(source, event.source_title, event.source);
+      if (event.published !== event.date) source.append(` · published ${filingDate(event.published)}`);
+      body.append(source);
+      item.append(date, body);
+      timeline.append(item);
+    }
+  }
+  select.addEventListener("change", drawTimeline);
+  drawTimeline();
+  const amounts = result.amounts.filter(({ published }) => published <= through);
+  if (amounts.length) {
+    const finance = el("dl", null, "ce-audit-figures");
+    for (const row of amounts) {
+      const item = el("div");
+      const source = el("small");
+      appendLink(source, filingDate(row.published), row.source);
+      const amount = row.dollars >= 1e9 ? `$${row.dollars / 1e9} billion` : `$${row.dollars / 1e6} million`;
+      const value = row.role === "reported_floor" ? `More than ${amount}` : amount;
+      item.append(el("dt", row.label), el("dd", value), source);
+      finance.append(item);
+    }
+    section.append(el("h4", "Financing, commitments and spending"), finance,
+      el("p", "The amounts describe different stages and can overlap. The sources do not identify the ultimate recipients."));
+    if (result.output && result.output.published <= through) {
+      section.append(el("p", `Pacific Coast reported a baseline of ${result.output.baseline_bpd.toLocaleString("en-US")} barrels per day and targeted ${result.output.goal_bpd.toLocaleString("en-US")} within six months, an increase of ${(result.goal_growth_bps / 100).toFixed(2)}%. The company supplied the baseline and the target.`));
+    }
+  }
+
+  const recent = result.quotes.filter(({ date }) => date <= through && (date !== "2026-03-10" || through >= "2026-12-29"));
+  if (known.has("pcec-roytl-scope") && recent.length) {
+    const heading = el("h4", "Trades in the California royalty trust");
+    section.append(heading, el("p", "ROYTL units represent interests in a royalty trust for specified California properties. The trust filing does not give unit holders a stake in the Venezuelan contracts."));
+    const label = el("label", "ROYTL trading window");
+    const window = el("select");
+    const windows = [
+      ["march", "March 10 flight, disclosed December 29", "2026-03-10", "2026-03-10", "2026-12-29"],
+      ["september", "September report", "2026-09-08", "2026-09-09", "2026-09-08"],
+      ["october", "October contract announcement", "2026-10-06", "2026-10-08", "2026-10-06"],
+      ["december", "December investigation", "2026-12-24", "2026-12-30", "2026-12-24"],
+    ].filter(([, , , , available]) => available <= through);
+    window.append(...windows.map(([id, label]) => new Option(label, id)));
+    window.value = windows.at(-1)[0];
+    label.append(window);
+    const market = el("div");
+    const controls = el("div", null, "ce-form4-controls");
+    controls.append(label);
+    section.append(controls, market);
+    function drawMarket() {
+      const [, , from, to] = windows.find(([id]) => id === window.value);
+      const list = el("ol", null, "ce-venue-clock");
+      for (const row of recent.filter(({ date }) => date >= from && date <= to)) {
+        const item = el("li");
+        const date = el("time", filingDate(row.date));
+        date.dateTime = row.date;
+        const move = row.close_change_bps == null ? "" : ` (${signedChange(row.close_change_bps / 100)} from the previous quoted close)`;
+        const detail = row.quote
+          ? `$${(row.quote.close_units / 10000).toFixed(4)} at the close${move}, ${row.quote.volume.toLocaleString("en-US")} units. ${row.prior_volume_higher} of ${row.prior_sessions} prior quoted sessions had higher volume${row.prior_volume_equal ? ` and ${row.prior_volume_equal} matched it` : ""}.`
+          : "ChartExchange has no row for this date.";
+        item.append(date, el("div", detail));
+        list.append(item);
+      }
+      market.replaceChildren(list);
+      const alternate = result.alternate_quote;
+      if (window.value === "october" && alternate?.through <= through) {
+        const row = el("p", `On October 7, the other vendor shows ${alternate.volume} unit and an adjusted close displayed as $${alternate.displayed_close}. `);
+        appendLink(row, "FinanceCharts", alternate.source);
+        market.append(row);
+      }
+      if (window.value === "march") {
+        market.append(el("p", "The charter became public in December. The March quote is shown as a historical observation."));
+      }
+      const source = el("p", "The close and volume comparison uses one vendor. FINRA’s corresponding files could not be retrieved. ");
+      appendLink(source, "ChartExchange history", result.quote_source);
+      market.append(source);
+    }
+    window.addEventListener("change", drawMarket);
+    drawMarket();
+  }
+
+  const map = el("p");
+  const query = new URLSearchParams({case: "venezuela", entity: "pacific-coast-energy", item: "pcec-operates-delta"});
+  if (through !== result.as_of) query.set("through", through);
+  if (known.has("pcec-operating-disclosure")) {
+    const link = el("a", "Follow Pacific Coast’s Delta connection in 3D");
+    link.href = `?${query}`;
+    map.append(link);
+    section.append(map);
+  }
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
-    const [chevron, house, executive] = await Promise.all([
-      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"),
+    const [chevron, house, executive, pacificCoast] = await Promise.all([
+      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"),
     ]);
     if (!container.isConnected) return;
     container.replaceChildren();
+    renderPacificCoast(pacificCoast, through, container);
     renderChevronTiming(chevron, through, container);
     renderExecutiveTrades(executive, null, through, caseId, container);
     renderHouseTrades(house, through, container, "cvx");

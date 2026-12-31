@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -325,6 +325,7 @@ function initialize(root, raw) {
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],
         ["vca-chevron-license-change", "ce-chevron-timing", "Compare Chevron’s licenses, filings and share prices"],
+        ["pcec-operating-disclosure", "ce-pacific-coast", "Trace Pacific Coast’s oil-field transfers and finances"],
         ["oge-trump-chevron-signing-buy", "ce-executive-trades", "Search the executive branch trade filings"],
         ["oge-trump-spacex-aug-bond", "ce-executive-trades", "Search the executive branch trade filings"],
         ["cuba-spacex-house-screen", "ce-house-trades", "Search the House trade disclosures"],
