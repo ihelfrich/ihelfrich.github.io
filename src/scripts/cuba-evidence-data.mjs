@@ -3291,6 +3291,84 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function renderAdviserRegister(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "Who gets paid at 1789 Capital?");
+  heading.id = "ce-adviser-register";
+  section.append(heading);
+  section.setAttribute("aria-labelledby", heading.id);
+  container.append(section);
+
+  const snapshot = audit.measurement;
+  const dollars = (value) => "US$" + number.format(value);
+  if (through >= snapshot.published) {
+    section.append(
+      el("p", "The August 11 brochure identifies Omeed Malik and Christopher Buskirk as the adviser’s ultimate majority owners and control persons. Part 1 lists Trump Jr. in an advisory-affiliate disclosure."),
+      el("p", `The ${snapshot.funds.length} private fund entries sum to ${dollars(audit.fund_total_usd)}, matching the adviser’s regulatory asset total. The brochure dates that total’s components to ${snapshot.assets_measured}.`),
+    );
+    const links = el("p", null, "ce-note");
+    appendLink(links, "Search the August Form ADV", "?case=cuba&view=documents&document=fund-1789-adv");
+    appendLink(links, " · Read the fee brochure", snapshot.brochure_url);
+    section.append(links);
+    section.append(el("p", `The brochure describes management fees of up to ${snapshot.management_fee_limit_bp / 100}% a year on commitments during the investment period and up to the same rate on invested capital afterward. Carry depends on each fund’s governing agreement. Trump Jr.’s allocation and actual payments remain unknown.`));
+
+    const controls = el("div", null, "ce-form4-controls");
+    const label = el("label", "Private fund");
+    const choice = el("select");
+    for (const fund of snapshot.funds) {
+      choice.add(new Option(fund.name, fund.private_fund_id));
+    }
+    choice.value = snapshot.fund_under_review;
+    label.append(choice);
+    controls.append(label);
+    const details = el("div");
+    details.setAttribute("aria-live", "polite");
+    function showFund() {
+      const fund = snapshot.funds.find(({ private_fund_id }) => private_fund_id === choice.value);
+      const fields = el("dl", null, "ce-audit-figures");
+      for (const [title, value] of [
+        ["Gross assets", dollars(fund.gross_assets_usd)],
+        ["Approximate beneficial owners", number.format(fund.beneficial_owners)],
+        ["Adviser and related persons", `${fund.related_person_pct}% approximate ownership`],
+      ]) {
+        const entry = el("div");
+        entry.append(el("dt", title), el("dd", value));
+        fields.append(entry);
+      }
+      const receipt = el("p", `SEC private fund ${fund.private_fund_id} · Form D file ${fund.form_d_file} · `, "ce-note");
+      appendLink(receipt, "Read the filing entry", `${snapshot.adv_url}#page=${fund.page}`);
+      details.replaceChildren(fields, receipt);
+      if (fund.private_fund_id === snapshot.fund_under_review) {
+        details.append(el("p", "The similarly sized Polymarket investment was reported separately. A holdings schedule or the issuer’s stock ledger would identify the investment vehicle."));
+      }
+    }
+    choice.addEventListener("change", showFund);
+    section.append(controls, details);
+    showFund();
+  } else {
+    section.append(el("p", "The ownership, fees and fund register appear when the August 11, 2026 amendment enters the date window.", "ce-note"));
+  }
+
+  const filings = audit.offerings.filter(({ published }) => published <= through);
+  if (!filings.length) return;
+  const foot = el("details");
+  foot.append(el("summary", "Pacific Alliance Special Situations offering notices"));
+  const notices = el("ul", null, "ce-platform-stages");
+  for (const filing of filings) {
+    const item = el("li");
+    const firstSale = filing.first_sale_pending ? "First sale pending. " : "";
+    item.append(el("p", `${filing.published} · ${firstSale}${dollars(filing.amount_sold_usd)} sold, ${filing.investors} investors in that offering.`));
+    appendLink(item, "SEC notice", filing.url);
+    if (filing.transcription_url) appendLink(item, " · Sales transcription", filing.transcription_url);
+    notices.append(item);
+  }
+  foot.append(notices);
+  if (through >= snapshot.published) {
+    foot.append(el("p", "The older notices count offering sales and investors. The later Form ADV measures fund gross assets and approximate beneficial owners.", "ce-note"));
+  }
+  section.append(foot);
+}
+
 function renderPlatformCapital(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-platform-capital");
   const heading = el("h3", "Who financed Polymarket and who held ICE stock?");
@@ -3452,12 +3530,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3484,6 +3562,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
     if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
+    if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));

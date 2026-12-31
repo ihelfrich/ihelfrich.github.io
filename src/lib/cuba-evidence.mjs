@@ -8,6 +8,11 @@ export const cases = {
 };
 
 const displayNames = {
+  "1789-capital": "1789 Capital",
+  "1789-capital-holdings": "1789 Capital Holdings LLC",
+  "1789-pacific-special-situations": "1789 Pacific Alliance Special Situations Fund",
+  "omeed-malik": "Omeed Malik",
+  "christopher-buskirk": "Christopher Buskirk",
   "chevron-corporation": "Chevron Corporation",
   "space-exploration-technologies": "SpaceX",
   "petroindependencia": "Petroindependencia",

@@ -1375,3 +1375,30 @@ test("Prediction-market financing keeps the share purchases, accounting gain and
     await context.close();
   }
 });
+
+test("1789’s adviser filing joins the fund by identifier and preserves publication dates", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-adviser-register");
+  try {
+    const region = page.getByRole("region", { name: "Who gets paid at 1789 Capital?" });
+    await region.waitFor();
+    assert.match(await region.innerText(), /US\$2,725,022,048/);
+    assert.match(await region.innerText(), /US\$200,000,000/);
+    assert.match(await region.innerText(), /805-9661753820 · Form D file 021-549651/);
+    assert.equal(await region.getByLabel("Private fund").locator("option").count(), 26);
+    await region.getByLabel("Private fund").selectOption("805-7946256324");
+    assert.match(await region.innerText(), /US\$890,248,571/);
+    assert.doesNotMatch(await region.innerText(), /805-9661753820/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2025-06-24#ce-adviser-register");
+    await region.waitFor();
+    assert.equal(await region.getByLabel("Private fund").count(), 0);
+    await region.getByText("Pacific Alliance Special Situations offering notices", { exact: true }).tap();
+    assert.match(await region.innerText(), /2025-06-24 · First sale pending. US\$0 sold/);
+    assert.doesNotMatch(await region.innerText(), /2025-11-17|US\$200,000,000/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
