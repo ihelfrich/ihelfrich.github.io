@@ -35,6 +35,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const hit = new Vector3();
   const positions = new Map();
   let activeDrag = null;
+  const touchPointers = new Set();
+  let touchTap = null;
   let ignoreClickUntil = 0;
   let width = 0;
   let height = 0;
@@ -50,6 +52,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   let selection = "";
   let otherEndpoint = "";
   let guideRadius = 0;
+  let depthOrder = "";
   camera.position.copy(homeAngle).multiplyScalar(470);
   camera.lookAt(0, 0, 0);
 
@@ -68,6 +71,11 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   orbit.update();
 
   const defs = root.append("defs");
+  defs.append("linearGradient").attr("id", "ce-ground-wash")
+    .attr("x1", 0).attr("x2", 0).attr("y1", 0).attr("y2", 1)
+    .selectAll("stop").data([[0, 0.03], [1, 0.16]]).join("stop")
+    .attr("offset", ([offset]) => offset)
+    .style("stop-color", "var(--cuba-guide)").attr("stop-opacity", ([, opacity]) => opacity);
   for (const [key, colors] of [
     ["neutral", ["var(--cuba-node-highlight)", "var(--cuba-node-mid)", "var(--cuba-node-shadow)"]],
     ["selected", ["var(--cuba-selected-highlight)", "var(--cuba-selection)", "var(--cuba-selected-shadow)"]],
@@ -88,6 +96,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const field = root.append("g");
   const rings = field.append("g").attr("class", "ce-rings").attr("aria-hidden", "true");
   const floor = rings.append("path").attr("class", "ce-orbit-floor");
+  const grid = rings.append("path").attr("class", "ce-orbit-grid");
   const ticks = rings.append("path").attr("class", "ce-orbit-ticks");
   const groundMarks = rings.append("g").attr("class", "ce-ground-marks");
   const edgeLayer = field.append("g").attr("aria-hidden", "true");
@@ -135,6 +144,22 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     return segments.join("");
   }
 
+  function gridPath(radius) {
+    const start = {};
+    const end = {};
+    const segments = [];
+    for (let offset = -radius + spacing / 2; offset < radius; offset += spacing / 2) {
+      const edge = Math.sqrt(radius ** 2 - offset ** 2);
+      project(bounds.set(offset, 0, -edge), start);
+      project(bounds.set(offset, 0, edge), end);
+      segments.push(`M${start.screenX.toFixed(1)},${start.screenY.toFixed(1)}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
+      project(bounds.set(-edge, 0, offset), start);
+      project(bounds.set(edge, 0, offset), end);
+      segments.push(`M${start.screenX.toFixed(1)},${start.screenY.toFixed(1)}L${end.screenX.toFixed(1)},${end.screenY.toFixed(1)}`);
+    }
+    return segments.join("");
+  }
+
   function priority(node) {
     return node.id === selection ? 2 : Number(node.id === otherEndpoint);
   }
@@ -148,8 +173,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       project(node.position, node);
       node.depth = bounds.subVectors(node.position, camera.position).dot(cameraDirection);
       const ratio = targetDistance / Math.max(55, node.depth);
-      node.screenRadius = node.radius * Math.max(0.53, Math.min(1.6, ratio));
-      node.screenOpacity = Math.max(0.56, Math.min(1, 0.84 + (ratio - 1) * 0.9));
+      node.screenRadius = node.radius * Math.max(0.53, Math.min(1.72, ratio ** 1.25));
+      node.screenOpacity = Math.max(0.53, Math.min(1, 0.87 + (ratio - 1) * 1.1));
     }
 
     rings.selectAll(".ce-orbit-ring").attr("d", ringPath);
@@ -161,6 +186,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       floor.attr("d", null);
     }
     ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
+    grid.attr("d", guideRadius ? gridPath(guideRadius) : null);
     const groundPoint = {};
     groundMarks.selectAll("line").data(nodes.filter((node) => priority(node))).join("line")
       .attr("x1", (node) => node.screenX)
@@ -176,7 +202,22 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("data-depth", (node) => node.depth.toFixed(2));
     nodeMarks.select(".ce-node-dot").attr("r", (node) => node.screenRadius);
     nodeMarks.select(".ce-node-halo").attr("r", (node) => node.screenRadius + 7);
-    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(13, node.screenRadius + 5));
+    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(15, node.screenRadius + 5));
+    nodeMarks.select(".ce-node-key").attr("d", ({ screenRadius }) => {
+      const a = screenRadius + 9;
+      const b = screenRadius + 5;
+      return `M${-a},${-b}V${-a}H${-b} M${b},${-a}H${a}V${-b} M${a},${b}V${a}H${b} M${-b},${a}H${-a}V${b}`;
+    });
+
+    // Keep closer nodes above distant nodes, with keyboard focus protected during reordering.
+    if (!document.activeElement?.closest?.(".ce-node") && !activeDrag && !touchPointers.size) {
+      const compareDepth = (a, b) => priority(a) - priority(b) || b.depth - a.depth || a.index - b.index;
+      const order = [...nodes].sort(compareDepth).map(({ id }) => id).join("|");
+      if (order !== depthOrder) {
+        nodeMarks.sort(compareDepth);
+        depthOrder = order;
+      }
+    }
 
     const labels = [];
     const focused = root.classed("ce-spotlight") && Boolean(otherEndpoint);
@@ -226,7 +267,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    placeCamera(size / Math.sin(Math.min(halfX, halfY)), direction);
+    const margin = width < 500 ? 0.98 : 1.05;
+    placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
   }
 
   function zoom(factor) {
@@ -276,7 +318,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
 
   function startNodeDrag(event, node) {
-    if (event.button !== 0 || activeDrag) return;
+    if (event.pointerType === "touch" || event.button !== 0 || activeDrag) return;
     event.stopPropagation();
     svg.setPointerCapture(event.pointerId);
     dragPlane.setFromNormalAndCoplanarPoint(cameraDirection, node.position);
@@ -286,6 +328,32 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     node.held = true;
     node.velocity.set(0, 0, 0);
   }
+
+  // Touch drags and pinches can start on marks. A stationary single touch selects its starting mark.
+  svg.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    touchPointers.add(event.pointerId);
+    const mark = event.target.closest(".ce-node, .ce-edge-hit");
+    touchTap = touchPointers.size === 1 && mark
+      ? { id: event.pointerId, mark, x: event.clientX, y: event.clientY } : null;
+  }, true);
+  svg.addEventListener("pointermove", (event) => {
+    if (event.pointerId === touchTap?.id &&
+        Math.hypot(event.clientX - touchTap.x, event.clientY - touchTap.y) >= 7) touchTap = null;
+  }, true);
+  function finishTouch(event) {
+    if (event.pointerType !== "touch") return;
+    touchPointers.delete(event.pointerId);
+    const tap = touchTap;
+    touchTap = null;
+    ignoreClickUntil = performance.now() + 250;
+    if (event.type !== "pointerup" || tap?.id !== event.pointerId || !tap.mark.isConnected) return;
+    const { id } = select(tap.mark).datum();
+    if (tap.mark.matches(".ce-node")) selectEntity(id);
+    else selectEdge(id);
+  }
+  svg.addEventListener("pointerup", finishTouch, true);
+  svg.addEventListener("pointercancel", finishTouch, true);
 
   svg.addEventListener("pointermove", (event) => {
     if (!activeDrag || activeDrag.id !== event.pointerId) return;
@@ -339,6 +407,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const key = [graph.focusId, ...graph.edges.map(({ id }) => id)].join("|");
     if (key !== layoutKey) {
       layoutKey = key;
+      depthOrder = "";
       for (const node of nodes) positions.set(node.id, node.position.clone());
       const byId = new Map();
       const shellSizes = new Map();
@@ -352,7 +421,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
           : prior && prior.length() > 1 ? prior.clone()
           : seedEvidencePosition(shellIndex, shellSizes.get(node.hops), node.hops, spacing);
         const next = { ...node, position, index, velocity: new Vector3(),
-          radius: node.hops === 0 ? 9.5 : 5.4 + Math.min(3, node.degree / 5) };
+          radius: node.hops === 0 ? 11 : 5.9 + Math.min(3.5, node.degree / 5) };
         byId.set(node.id, next);
         return next;
       });
@@ -386,7 +455,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         return group;
       });
       edgeMarks.select(".ce-edge-visible").attr("data-state", ({ state }) => state);
-      edgeMarks.select(".ce-edge-hit").on("pointerdown", (event) => event.stopPropagation())
+      edgeMarks.select(".ce-edge-hit").on("pointerdown", (event) => {
+        if (event.pointerType !== "touch") event.stopPropagation();
+      })
         .on("click", (event, link) => {
           event.stopPropagation();
           if (performance.now() > ignoreClickUntil) selectEdge(link.id);
@@ -399,6 +470,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         group.append("circle").attr("class", "ce-node-target");
         group.append("circle").attr("class", "ce-node-halo");
         group.append("circle").attr("class", "ce-node-dot");
+        group.append("path").attr("class", "ce-node-key").attr("pointer-events", "none");
         group.append("text");
         group.append("title");
         return group;
@@ -447,8 +519,6 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     edgeMarks.select(".ce-edge-visible").attr("marker-end", ({ state }) => `url(#ce-arrow-${state})`);
     highlightStatus(highlightedStatus);
     edgeMarks.order().filter(({ id }) => id === selectedEdge || pathIds.has(id)).raise();
-    nodeMarks.order().filter(({ id }) => id === otherEndpoint).raise();
-    nodeMarks.filter(({ id }) => id === selectedEntity).raise();
     draw();
   }
 

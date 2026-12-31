@@ -37,13 +37,21 @@ const title = "Who could profit from U.S. pressure on Cuba?";
           </nav>
           <div class="ce-scene" data-ce-scene>
             <svg id="ce-graph" data-ce-svg tabindex="0" role="group" aria-label="Three-dimensional relationship graph"><title>Relationships in three dimensions</title><desc>Drag the background to rotate. Pinch or use the zoom buttons to change distance. Arrow keys turn the view when this graph has focus. Tab reaches entities.</desc></svg>
-            <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to rotate</span><span>Pinch to zoom</span></span>
+            <span class="ce-orbit-hint" aria-hidden="true"><span>Drag to orbit</span><span>Pinch to zoom</span></span>
             <div class="ce-scene-zoom" role="group" aria-label="Graph zoom">
               <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
               <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
+          </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
           </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
@@ -54,14 +62,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <a data-ce-focus-source hidden></a>
             </div>
             <button type="button" data-ce-inspect>Read selection</button>
-          </div>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -154,12 +154,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Dotted guides project the selected nodes onto the ring plane. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>
-          <p>Amber rings mark your selection. Documented links are solid mint, reported links are dotted sky blue, conditional links are dashed coral, and historical links use a lilac dash-dot pattern. Tap a status to highlight those links, then tap it again to clear the highlight.</p>
+          <p>Amber marks your selection. The line patterns carry the status from the map to the source panel. Select a status to bring those links forward, then select it again to return to the full view.</p>
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>The pale amber selection stands out against an indigo field. Surrounding links recede to make the selected connection easier to follow. That link keeps its evidence color and line pattern, which also identify it in the source panel. <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman on processing fluency</a> and <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color differences in visualizations</a>.</p>
-          <p>Orbiting helps distinguish links that cross on screen. The source text stays steady while the network moves, and each selection leads to the dated record. The palette draws on work about how people associate colors with the things they encounter. Its effect on this audience has yet to be measured. <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian on neuroaesthetics</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2889342/">Palmer and Schloss on color preference</a>.</p>
+          <p>Amber marks the selected entities against a plum field. The strongest line belongs to the connection you’re reading. Its color and pattern stay the same in the legend and the source panel. The design draws on research into figure–ground contrast, visual attention and how people distinguish colors in a chart. <a href="https://pubmed.ncbi.nlm.nih.gov/15582859/">Reber, Schwarz and Winkielman</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21788672/">Healey and Enns</a> and <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
+          <p>The first view gives you a single connection to read. You can orbit the network or trace a longer path as your question develops. That progression draws on models of aesthetic experience that connect perception with interpretation. Palette and motion are design choices whose effect on readers has yet to be measured. <a href="https://pubmed.ncbi.nlm.nih.gov/15527534/">Leder and colleagues</a>, <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2889342/">Palmer and Schloss</a>.</p>
         </details>
       </div>
       <dl>

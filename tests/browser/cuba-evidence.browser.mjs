@@ -38,6 +38,8 @@ test("A dated source and its qualifications are visible, and graph controls move
   const { context, page, errors } = await open();
   try {
     const inspector = page.locator(".ce-inspector");
+    const activeDot = page.locator(".ce-node.is-selected .ce-node-dot");
+    await activeDot.waitFor({ state: "visible" });
     const layout = await page.evaluate(() => {
       const active = document.querySelector(".ce-node.is-selected .ce-node-dot").getBoundingClientRect();
       const scene = document.querySelector("[data-ce-svg]").getBoundingClientRect();
@@ -1093,12 +1095,20 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     await event("touchMove", [point(103, 47)]);
     await event("touchEnd", []);
     assert.notEqual(await node.getAttribute("data-depth"), depth);
+    const dot = await node.locator(".ce-node-dot").boundingBox();
+    const x = dot.x + dot.width / 2 - bounds.x;
+    const y = dot.y + dot.height / 2 - bounds.y;
+    const direction = x < bounds.width / 2 ? 1 : -1;
     const distance = Number(await scene.getAttribute("data-distance"));
-    await event("touchStart", [point(60, 35), point(bounds.width - 60, 35, 2)]);
-    await event("touchMove", [point(42, 35), point(bounds.width - 42, 35, 2)]);
-    await event("touchMove", [point(24, 35), point(bounds.width - 24, 35, 2)]);
+    await event("touchStart", [point(x, y), point(x + direction * 54, y, 2)]);
+    await event("touchMove", [point(x - direction * 15, y), point(x + direction * 69, y, 2)]);
+    await event("touchMove", [point(x - direction * 27, y), point(x + direction * 81, y, 2)]);
     await event("touchEnd", []);
     assert.ok(Number(await scene.getAttribute("data-distance")) < distance);
+    assert.equal(await scene.locator(".ce-node.is-selected").getAttribute("data-entity"), "sherritt");
+    await page.getByRole("button", { name: "Reset view" }).tap();
+    await node.locator(".ce-node-dot").tap();
+    assert.equal(await scene.locator(".ce-node.is-selected").getAttribute("data-entity"), "gillon-capital");
   } finally {
     await context.close();
   }
