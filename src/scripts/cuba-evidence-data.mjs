@@ -560,6 +560,157 @@ function renderVenueActivity(result, through, container) {
   update();
 }
 
+function renderMatchedContractPanels(audit, activity, through, container) {
+  if (through < audit.as_of) return;
+  const section = el("section", null, "ce-venue-activity ce-matched-markets");
+  const heading = el("h3", "How unusual was the strike night?");
+  heading.id = "ce-matched-contract-panels";
+  section.setAttribute("aria-labelledby", heading.id);
+  const sampleField = el("label", "Minimum prior nights per contract");
+  const sample = el("select");
+  sample.setAttribute("aria-label", sampleField.textContent);
+  const panels = [...audit.panels].sort((a, b) => b.minimum_baselines - a.minimum_baselines);
+  for (const panel of panels) {
+    sample.append(new Option(`${panel.minimum_baselines} nights · ${panel.contracts.length} contracts`, panel.minimum_baselines));
+  }
+  sampleField.append(sample);
+  const summary = el("p", null, "ce-venue-readout");
+  summary.setAttribute("aria-live", "polite");
+  const chart = el("div", null, "ce-matched-night-chart");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Overnight comparison. Select a night for its contract ranks.");
+  const detail = el("p");
+  detail.setAttribute("aria-live", "polite");
+  const ranks = el("ol", null, "ce-venue-comparisons");
+  const details = el("details", null, "ce-chart-table");
+  details.append(el("summary", "See each contract’s rank for the selected night"), ranks);
+  const titles = new Map(activity.markets.map(({ id, title }) => [id, title]));
+  const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  const night = (window) => date.format(new Date(window.start * 1000));
+  function draw() {
+    const panel = panels.find(({ minimum_baselines }) => minimum_baselines === Number(sample.value));
+    const windows = [...panel.earlier, panel.event];
+    const maximum = Math.max(1, ...windows.map(({ strict_maxima }) => strict_maxima));
+    const buttons = windows.map((window) => {
+      const event = window === panel.event;
+      const button = el("button");
+      button.type = "button";
+      button.dataset.event = String(event);
+      button.setAttribute("aria-label", `${night(window)}${event ? ", strike night" : ""}, ${window.strict_maxima} strict highs`);
+      const mark = el("span", null, "ce-matched-night-mark");
+      mark.style.blockSize = `${window.strict_maxima ? window.strict_maxima / maximum * 100 : 4}%`;
+      mark.setAttribute("aria-hidden", "true");
+      const track = el("span", null, "ce-matched-night-track");
+      track.append(mark);
+      button.append(track, el("strong", String(window.strict_maxima)), el("small", night(window).split(" ")[1]));
+      button.addEventListener("click", () => select(window));
+      return button;
+    });
+    function select(window) {
+      buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(windows[index] === window)));
+      detail.textContent = `${night(window)}${window === panel.event ? " · strike night" : ""} · ${window.strict_maxima} strict highs across ${panel.contracts.length} contracts`;
+      ranks.replaceChildren(...Object.entries(window.ranks).sort((a, b) => a[1] - b[1]).map(([id, rank]) =>
+        el("li", `${titles.get(id) || id} · rank ${rank} of ${windows.length}`)));
+    }
+    summary.textContent = `${panel.event.strict_maxima} of ${panel.contracts.length} contracts hit a strict high on strike night. ${panel.earlier_windows_with_at_least_as_many_maxima} of ${panel.matched_earlier_windows} matched earlier nights had at least that many.`;
+    chart.replaceChildren(...buttons);
+    select(panel.event);
+  }
+  section.append(heading,
+    el("p", "Each night covers midnight to 1:57 a.m. Eastern. A strict high means a contract had more direct Yes buying than on every other night in the panel."),
+    sampleField, summary, chart, detail, details,
+    el("p", `Across all ${audit.market_count} contracts, zero earlier nights had complete coverage. The smaller panels compare the same set of contracts each night. These counts are descriptive.`, "ce-note"));
+  sourceLinks(section, [["Panel data and ranking method", resource + "matched-contract-panels.json"]]);
+  sample.addEventListener("change", draw);
+  draw();
+  container.append(section);
+}
+
+function renderPredictionYearend(audit, through, container) {
+  if (through < audit.as_of) return;
+  const section = el("section", null, "ce-venue-activity ce-yearend-trades");
+  const heading = el("h3", "Year-end prediction-market trades");
+  heading.id = "ce-yearend-trades";
+  section.setAttribute("aria-labelledby", heading.id);
+  const venues = el("div", null, "ce-register-actions");
+  venues.setAttribute("role", "group");
+  venues.setAttribute("aria-label", "Prediction market venue");
+  const panel = el("div");
+  const shownTime = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
+  });
+  const quantity = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 });
+  const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const time = (value) => shownTime.format(new Date(value.replace(/(\.\d{3})\d+/, "$1")));
+  function drawUS() {
+    const us = audit.us;
+    const field = el("label", "U.S. exchange trading session");
+    const session = el("select");
+    session.setAttribute("aria-label", field.textContent);
+    for (const row of [...us.history, us].reverse()) session.append(new Option(formatDay(row.date), row.date));
+    field.append(session);
+    const status = el("p", null, "ce-venue-readout");
+    status.setAttribute("aria-live", "polite");
+    function showSession() {
+      const row = session.value === us.date ? us : us.history.find(({ date }) => date === session.value);
+      status.textContent = row === us
+        ? `${quantity.format(us.contracts)} contracts in ${number.format(us.fills)} fills. The final fill priced Yes at ${Math.round(us.last_price * 100)}¢ on ${time(us.last)} Eastern.`
+        : `${quantity.format(row.contracts)} contracts. The execution tape and daily market report agree.`;
+    }
+    session.addEventListener("change", showSession);
+    panel.append(el("p", "Miguel Díaz-Canel to leave office by December 31"), field, status,
+      el("p", "The December 31 execution file was available at capture. The exchange’s daily report was still pending, so year-end open interest remains unverified.", "ce-note"));
+    sourceLinks(panel, [
+      ["Díaz-Canel execution rows", resource + "pmus-diaz-canel-yearend-executions.csv"],
+      ["December 31 exchange tape", us.source],
+      ["December 31 daily market report", us.daily_report],
+    ]);
+    showSession();
+  }
+  function drawMarket(tape, international) {
+    const [start, end] = tape.interval;
+    const field = el("label", "Contract");
+    const contract = el("select");
+    contract.setAttribute("aria-label", field.textContent);
+    for (const market of tape.markets) contract.append(new Option(market.title, market.id));
+    field.append(contract);
+    const status = el("div", null, "ce-venue-readout");
+    status.setAttribute("aria-live", "polite");
+    function showContract() {
+      const market = tape.markets.find(({ id }) => id === contract.value);
+      status.replaceChildren(el("p", market.fills
+        ? `${number.format(market.fills)} fills · ${quantity.format(market.contracts)} contracts`
+        : "Zero fills in this window."));
+      if (market.fills) {
+        const unit = international ? " USDC" : "";
+        const yesValue = international ? quantity.format(market.direct_yes_dollars) : amount.format(market.direct_yes_dollars);
+        status.append(el("p", `${yesValue}${unit} in direct Yes purchases across ${market.direct_yes_fills} fills.`));
+      }
+      sourceLinks(status, [["Trade feed for this contract", market.source]]);
+    }
+    contract.addEventListener("change", showContract);
+    panel.append(el("p", `${time(start)} to ${time(end)} Eastern · ${tape.markets.length} reviewed contracts`), field, status);
+    showContract();
+  }
+  const views = [["Polymarket US", drawUS], ["Kalshi", () => drawMarket(audit.kalshi, false)],
+    ["International Polymarket", () => drawMarket(audit.international, true)]];
+  const tabs = views.map(([label]) => el("button", label));
+  function select(index) {
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+    panel.replaceChildren();
+    views[index][1]();
+  }
+  tabs.forEach((tab, index) => {
+    tab.type = "button";
+    tab.addEventListener("click", () => select(index));
+  });
+  venues.append(...tabs);
+  section.append(heading, venues, panel);
+  sourceLinks(section, [["Download the year-end audit", resource + "prediction-yearend-audit.json"]]);
+  select(0);
+  container.append(section);
+}
+
 function renderSecuritiesScreen(result, through, ledger, container) {
   const section = el("section", null, "ce-venue-activity");
   const heading = el("h3", "U.S. shares around the strike");
@@ -4988,12 +5139,20 @@ function renderPlatformCapital(audit, through, container) {
     const list = el("ul", null, "ce-platform-stages");
     for (const record of records) {
       const sales = record.rows.filter(({ entry }) => entry.treatment === "sale");
+      const exercises = record.rows.filter(({ entry }) => entry.table_number === 1 && entry.code === "M" && entry.side === "A");
+      const gifts = record.rows.filter(({ entry }) => entry.table_number === 1 && entry.treatment === "gift");
       const shares = sales.reduce((count, { entry }) => count + entry.quantity, 0);
       const gross = sales.reduce((amount, row) => amount + row.cash_ten_thousandths, 0) / 10_000;
       const item = el("li");
-      item.append(el("strong", record.person),
-        el("p", `${sales[0].entry.date} · ${number.format(shares)} shares sold for about ${dollars(gross)} gross`),
-        el("p", record.note, "ce-note"));
+      item.append(el("strong", record.person));
+      if (sales.length) item.append(el("p", `${sales[0].entry.date} · ${number.format(shares)} shares sold for about ${dollars(gross)} gross`));
+      for (const { entry } of exercises) {
+        item.append(el("p", `${entry.date} · ${number.format(entry.quantity)} shares acquired through an option exercise`));
+      }
+      for (const { entry } of gifts) {
+        item.append(el("p", `${entry.date} · ${number.format(entry.quantity)} shares gifted`));
+      }
+      item.append(el("p", record.note, "ce-note"));
       appendLink(item, `Form 4 filed ${record.filed}`, record.source);
       list.append(item);
     }
@@ -5003,7 +5162,7 @@ function renderPlatformCapital(audit, through, container) {
     }
   }
 
-  const views = [["Capital", drawCapital], ["Shareholdings", drawHoldings], ["Form 4 sales", drawFilings]];
+  const views = [["Capital", drawCapital], ["Shareholdings", drawHoldings], ["Form 4 transactions", drawFilings]];
   const tabs = views.map(([label]) => el("button", label));
   function selectView(index) {
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
@@ -6249,7 +6408,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6261,7 +6420,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
       load("order-sides-audit.json"), load("fuel-routes-audit.json"),
       Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
-      load("moa-nickel-financing.json"),
+      load("moa-nickel-financing.json"), load("matched-contract-panels.json"), load("prediction-yearend-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
@@ -6310,8 +6469,13 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (cubaOfficeMarkets.status === "fulfilled") renderCubaOfficeMarkets(cubaOfficeMarkets.value, through, container);
-    if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
-    else container.append(el("p", "The trading audit could not load. The audit download is available below."));
+    if (activity.status === "fulfilled") {
+      renderVenueActivity(activity.value, through, container);
+      if (matchedPanels.status === "fulfilled") renderMatchedContractPanels(matchedPanels.value, activity.value, through, container);
+    } else {
+      container.append(el("p", "The trading audit could not load. The audit download is available below."));
+    }
+    if (yearendPredictions.status === "fulfilled") renderPredictionYearend(yearendPredictions.value, through, container);
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);

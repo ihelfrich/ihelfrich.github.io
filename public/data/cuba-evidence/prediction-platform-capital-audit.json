@@ -946,13 +946,41 @@
         ]
       },
       {
+        "accession": "0001193125-26-485289",
+        "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526485289/xslF345X06/ownership.xml",
+        "filed": "2026-12-02",
+        "issuer": "Intercontinental Exchange",
+        "symbol": "ICE",
+        "person": "Lynn C. Martin",
+        "note": "Footnote 1 identifies a gift to a philanthropic organization.",
+        "rows": [
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 1,
+              "date": "2026-11-30",
+              "code": "G",
+              "side": "D",
+              "treatment": "gift",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 149,
+              "price_ten_thousandths": 0,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": null
+          }
+        ]
+      },
+      {
         "accession": "0001193125-26-493275",
         "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526493275/xslF345X06/ownership.xml",
         "filed": "2026-12-10",
         "issuer": "Intercontinental Exchange",
         "symbol": "ICE",
-        "person": "Lynn Martin",
-        "note": "Form 4 identifies a plan effective September 4, 2026. Same-day option exercise and sale.",
+        "person": "Lynn C. Martin",
+        "note": "Form 4 identifies a plan effective September 4, 2026. The option disposition and share acquisition are two entries for the same exercise.",
         "rows": [
           {
             "entry": {
@@ -961,7 +989,7 @@
               "date": "2026-12-08",
               "code": "M",
               "side": "A",
-              "treatment": "exchange",
+              "treatment": "exercise",
               "instrument": "common",
               "account": "Direct",
               "quantity": 9983,
@@ -987,6 +1015,23 @@
             },
             "phase": "before",
             "cash_ten_thousandths": 17969400000
+          },
+          {
+            "entry": {
+              "table_number": 2,
+              "row": 1,
+              "date": "2026-12-08",
+              "code": "M",
+              "side": "D",
+              "treatment": "exercise",
+              "instrument": "option",
+              "account": "Direct",
+              "quantity": 9983,
+              "price_ten_thousandths": 0,
+              "strike_ten_thousandths": 670000
+            },
+            "phase": "before",
+            "cash_ten_thousandths": null
           }
         ]
       },

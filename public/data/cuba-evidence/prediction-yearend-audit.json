@@ -1,0 +1,461 @@
+{
+  "as_of": "2026-12-31",
+  "us": {
+    "id": "opdc-wrldld-2026-12-31-migdia",
+    "date": "2026-12-31",
+    "fills": 152,
+    "contracts": 42839.08,
+    "first": "2026-12-30T17:00:13.431913402-05:00",
+    "last": "2026-12-31T13:44:51.078084081-05:00",
+    "first_price": 0.04,
+    "last_price": 0.03,
+    "low": 0.01,
+    "high": 0.05,
+    "history": [
+      {
+        "date": "2026-12-14",
+        "contracts": 31.02
+      },
+      {
+        "date": "2026-12-15",
+        "contracts": 21.02
+      },
+      {
+        "date": "2026-12-16",
+        "contracts": 777.1
+      },
+      {
+        "date": "2026-12-17",
+        "contracts": 766.35
+      },
+      {
+        "date": "2026-12-18",
+        "contracts": 5748.86
+      },
+      {
+        "date": "2026-12-19",
+        "contracts": 6627.41
+      },
+      {
+        "date": "2026-12-20",
+        "contracts": 6641.36
+      },
+      {
+        "date": "2026-12-21",
+        "contracts": 5294.96
+      },
+      {
+        "date": "2026-12-22",
+        "contracts": 8027.63
+      },
+      {
+        "date": "2026-12-23",
+        "contracts": 9822.75
+      },
+      {
+        "date": "2026-12-24",
+        "contracts": 8624.91
+      },
+      {
+        "date": "2026-12-25",
+        "contracts": 13779.11
+      },
+      {
+        "date": "2026-12-26",
+        "contracts": 83708.57
+      },
+      {
+        "date": "2026-12-27",
+        "contracts": 69309.18
+      },
+      {
+        "date": "2026-12-28",
+        "contracts": 104538.11
+      },
+      {
+        "date": "2026-12-29",
+        "contracts": 29671.1
+      },
+      {
+        "date": "2026-12-30",
+        "contracts": 22299.73
+      }
+    ],
+    "source": "https://www.polymarketexchange.com/files/time-and-sales/20261231-time-and-sales.csv?v=cb8cfd3a5a25a8204585268827f264ae",
+    "source_bytes": 658762666,
+    "source_etag": "cb8cfd3a5a25a8204585268827f264ae",
+    "source_sha256": "1d257cc6aaca9ecc1beabcf71cba472bc0abf250d51bc218b5adaf3638726b7f",
+    "selection_sha256": "117f45af3ae3b2a56f9cff58c1d89b1bc5bca5e63eb43e5c631f5863d6579d2e",
+    "daily_report": "https://www.polymarketexchange.com/files/daily-market-report/20261231-daily-market-report.csv",
+    "daily_report_http_status_at_capture": 404,
+    "captured": "2026-12-31T23:36:12Z"
+  },
+  "kalshi": {
+    "interval": [
+      "2026-12-30T21:45:00Z",
+      "2026-12-31T23:30:00Z"
+    ],
+    "captured": "2026-12-31T23:38:59.633206+00:00",
+    "markets": [
+      {
+        "id": "KXTRADEDEALCUBA-27-B270101",
+        "title": "U.S.–Cuba trade deal · Before Jan 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRADEDEALCUBA-27-B270101&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "96b8860da5d4fbbde44308d7103f4248d9e29292f7ebb9b9313a2ee0f53c8f64"
+        ],
+        "fills": 261,
+        "contracts": 39421.37,
+        "direct_yes_fills": 163,
+        "direct_yes_dollars": 276.66429,
+        "first": 1798667199.841465,
+        "last": 1798759636.545601
+      },
+      {
+        "id": "KXMEXCUBOIL-27-27JUL01",
+        "title": "Mexican fuel shipments to Cuba · Before Jul 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXMEXCUBOIL-27-27JUL01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "e2134637305634558ece2df0826e6eb4d86a801a5aae192ee54702efc013daf4"
+        ],
+        "fills": 4,
+        "contracts": 65.62,
+        "direct_yes_fills": 4,
+        "direct_yes_dollars": 22.1068,
+        "first": 1798733822.024357,
+        "last": 1798748185.734305
+      },
+      {
+        "id": "KXMEXCUBOIL-27-27FEB01",
+        "title": "Mexican fuel shipments to Cuba · Before Feb 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXMEXCUBOIL-27-27FEB01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "41f05fe7f5358cfa37737ff96f684ff002de4e235e5ef46fd31b3b557adeb6e8"
+        ],
+        "fills": 21,
+        "contracts": 738.83,
+        "direct_yes_fills": 4,
+        "direct_yes_dollars": 11.7049,
+        "first": 1798676075.078996,
+        "last": 1798747750.979198
+      },
+      {
+        "id": "KXMEXCUBOIL-27-27APR01",
+        "title": "Mexican fuel shipments to Cuba · Before Apr 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXMEXCUBOIL-27-27APR01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7"
+        ],
+        "fills": 0,
+        "contracts": 0.0,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": null,
+        "last": null
+      },
+      {
+        "id": "KXTRUMPREMOVE-28JAN01",
+        "title": "Trump impeached and removed · Before Jan 1, 2028",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPREMOVE-28JAN01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "1ba97eb925e1ca6e41a8a4dea6f96697e15143136a5d202176b8524f8904da4d"
+        ],
+        "fills": 72,
+        "contracts": 13038.69,
+        "direct_yes_fills": 45,
+        "direct_yes_dollars": 1463.3167,
+        "first": 1798671947.828592,
+        "last": 1798755951.722665
+      },
+      {
+        "id": "KXTRUMPREMOVE-27JUL01",
+        "title": "Trump impeached and removed · Before Jul 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPREMOVE-27JUL01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "4f841039ad31bb38a6baf2988e5da1e84bedd824d697da3f14fbbf45b9baab0a"
+        ],
+        "fills": 56,
+        "contracts": 16628.05,
+        "direct_yes_fills": 39,
+        "direct_yes_dollars": 937.1313,
+        "first": 1798667392.911571,
+        "last": 1798758885.227447
+      },
+      {
+        "id": "KXTRUMPREMOVE",
+        "title": "Trump impeached and removed · Before Jan 20, 2029",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPREMOVE&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "e317f7884ddda5621cd19e11ba0bc9cfefaaed36fef5081ce0e3d55ca74924ae"
+        ],
+        "fills": 129,
+        "contracts": 2411.44,
+        "direct_yes_fills": 58,
+        "direct_yes_dollars": 301.6691,
+        "first": 1798671151.232766,
+        "last": 1798754283.659631
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T1",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 1",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T1&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7"
+        ],
+        "fills": 0,
+        "contracts": 0.0,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": null,
+        "last": null
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T5",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 5",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T5&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "1d1e14e604b41759a46d29ac1f140dc1c3c287855110ffbd4a508bf851d357a6"
+        ],
+        "fills": 70,
+        "contracts": 6273.39,
+        "direct_yes_fills": 47,
+        "direct_yes_dollars": 3850.5425,
+        "first": 1798684812.378345,
+        "last": 1798752035.310992
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T6",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 6",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T6&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "f878051bb13348e63e9d8afe40a0258930a9ecce4d2d533cdb2dabb4bca02bea"
+        ],
+        "fills": 74,
+        "contracts": 7027.18,
+        "direct_yes_fills": 58,
+        "direct_yes_dollars": 4798.226,
+        "first": 1798684849.187673,
+        "last": 1798753037.656701
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T2",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 2",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T2&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "0e7cf1e10c13a3ed136b6118649e0e0dc5335946e0acc7174f1f30302fd1d50b"
+        ],
+        "fills": 17,
+        "contracts": 3520.66,
+        "direct_yes_fills": 14,
+        "direct_yes_dollars": 3197.6776,
+        "first": 1798671733.660616,
+        "last": 1798684597.324184
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T4",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 4",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T4&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "8a5c92592d663670d3d99ecb835ce7cada111d2f771509a5c3a9d49f14d1d6e6"
+        ],
+        "fills": 44,
+        "contracts": 7116.12,
+        "direct_yes_fills": 42,
+        "direct_yes_dollars": 5678.0607,
+        "first": 1798677306.535104,
+        "last": 1798687712.165447
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T8",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 8",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T8&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "f857d59240b375f210ab8fb015ec6674b37e7b69191a24ea17ea180095d6d02e"
+        ],
+        "fills": 74,
+        "contracts": 6446.36,
+        "direct_yes_fills": 51,
+        "direct_yes_dollars": 1003.9959,
+        "first": 1798667528.884623,
+        "last": 1798756757.177624
+      },
+      {
+        "id": "KXTRUMPACT-26DEC27-T3",
+        "title": "Presidential actions, Dec 27–Jan 2 · At least 3",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T3&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "f1feced2662c7a7ade276458dc52142a955f110a5587bd28c8d5d8f7bccb45fd"
+        ],
+        "fills": 50,
+        "contracts": 6368.09,
+        "direct_yes_fills": 45,
+        "direct_yes_dollars": 4855.785,
+        "first": 1798671640.118155,
+        "last": 1798684840.039832
+      },
+      {
+        "id": "KXRUBIOANNOUNCEOUT-26OCT-28JAN01",
+        "title": "Rubio leaves State · Before Jan 1, 2028",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXRUBIOANNOUNCEOUT-26OCT-28JAN01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7"
+        ],
+        "fills": 0,
+        "contracts": 0.0,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": null,
+        "last": null
+      },
+      {
+        "id": "KXRUBIOANNOUNCEOUT-26OCT-27APR01",
+        "title": "Rubio leaves State · Before Apr 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXRUBIOANNOUNCEOUT-26OCT-27APR01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "e63d4966700b84da558e22dd24df6fdb36521b68cb45538dee0ff63494329159"
+        ],
+        "fills": 1,
+        "contracts": 21.5,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": 1798751384.657765,
+        "last": 1798751384.657765
+      },
+      {
+        "id": "KXRUBIOANNOUNCEOUT-26OCT-27JAN01",
+        "title": "Rubio leaves State · Before Jan 1, 2027",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXRUBIOANNOUNCEOUT-26OCT-27JAN01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "71e15080b6153f4b08bd3704063dc44f7efc37c8121011a94f712753c30487b1"
+        ],
+        "fills": 1,
+        "contracts": 4.0,
+        "direct_yes_fills": 1,
+        "direct_yes_dollars": 0.04,
+        "first": 1798729683.366042,
+        "last": 1798729683.366042
+      },
+      {
+        "id": "KXRUBIOANNOUNCEOUT-26OCT-29JAN01",
+        "title": "Rubio leaves State · Before Jan 1, 2029",
+        "source": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXRUBIOANNOUNCEOUT-26OCT-29JAN01&min_ts=1798667100&max_ts=1798759800&limit=1000",
+        "pages": [
+          "b8a33e4322c3e3434c4ed6150c7908977997a118a6b79754c7b6ea90893e1eed"
+        ],
+        "fills": 1,
+        "contracts": 0.09,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": 1798739177.265204,
+        "last": 1798739177.265204
+      }
+    ]
+  },
+  "international": {
+    "interval": [
+      "2026-12-31T05:00:00Z",
+      "2026-12-31T23:30:00Z"
+    ],
+    "captured": "2026-12-31T23:39:01.465493+00:00",
+    "markets": [
+      {
+        "id": "strike",
+        "title": "U.S. strike by Dec 31",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x3de0f3d7d7efb40cde68e814d40a0b232832083653c8e78260eb999baa967de0&limit=1000&taker_only=true",
+        "pages": [
+          "de598cca9c612b8cb80e186a30a7597200f45cd9a415f038816c9d1760585bf2"
+        ],
+        "fills": 0,
+        "contracts": 0.0,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": null,
+        "last": null
+      },
+      {
+        "id": "invasion",
+        "title": "U.S. invasion by Dec 31",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x80ebf0a88a44bf737d4047b3accd7108285c69b84257e5c684bdc4c715c81139&limit=1000&taker_only=true",
+        "pages": [
+          "b044a23bd683daf162cfa33a5bceef6b5c28d18f82caef23206b3a84216e6d64"
+        ],
+        "fills": 359,
+        "contracts": 385070.157278,
+        "direct_yes_fills": 91,
+        "direct_yes_dollars": 1319.0934037861514,
+        "first": 1798693339,
+        "last": 1798759554
+      },
+      {
+        "id": "custody",
+        "title": "Díaz-Canel in U.S. custody by Dec 31",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x589999f82d52ad2488966376163597d04b8dc230bbdddc9bcfc83fbc39ad34d1&limit=1000&taker_only=true",
+        "pages": [
+          "df990f31abc722e73971332159f7de7150c129cd2c0c3d47e26cad14d7f06dcb"
+        ],
+        "fills": 70,
+        "contracts": 45431.574748,
+        "direct_yes_fills": 9,
+        "direct_yes_dollars": 99.6431998947283,
+        "first": 1798693296,
+        "last": 1798758867
+      },
+      {
+        "id": "deal",
+        "title": "Economic deal by Dec 31",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0xca0162ce2961b6c92161382eaf7948a764e7afc6e2b58a476bdc89313c969fa9&limit=1000&taker_only=true",
+        "pages": [
+          "66329e23f70a6b156175ec33114adc138422f84fd1ac3dbb5dcb8b5ecf5fb24b"
+        ],
+        "fills": 2,
+        "contracts": 451.62,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": 1798723421,
+        "last": 1798736348
+      },
+      {
+        "id": "regime",
+        "title": "Cuban regime falls by Dec 31",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x656235664464bcadcc586acb871051dadb7c7343b7e805a5eccc02815e20d7df&limit=1000&taker_only=true",
+        "pages": [
+          "bc17b1cf1ebf87c8daf7bdf8ded56d1d60002a19a088ae7a95572537af34205e"
+        ],
+        "fills": 98,
+        "contracts": 110319.204995,
+        "direct_yes_fills": 14,
+        "direct_yes_dollars": 290.24366018087704,
+        "first": 1798693293,
+        "last": 1798757496
+      },
+      {
+        "id": "regime-next",
+        "title": "Cuban regime falls by Jan 31, 2027",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x1fa24fd286372c6889fe66b5f341c817c5bbca15ee59c01f6940bd9874e6c532&limit=1000&taker_only=true",
+        "pages": [
+          "019054a4df98ecf2caf4dad7955075d939bfb9083a01c5e44d2a9997e9a0874f"
+        ],
+        "fills": 105,
+        "contracts": 61654.405141,
+        "direct_yes_fills": 59,
+        "direct_yes_dollars": 2309.924227038467,
+        "first": 1798693284,
+        "last": 1798759180
+      },
+      {
+        "id": "moa",
+        "title": "Moa restart license by Mar 31, 2027",
+        "source": "https://data-api.polymarket.com/v2/trades?condition=0x0127a87d7aafd35b5c6e9c552bbfea7a56000000000000000000000000000000&limit=1000&taker_only=true",
+        "pages": [
+          "5f44eba99de3762c4762cf7873089828e7c09d55f89ec84be55e75722366bbfd"
+        ],
+        "fills": 0,
+        "contracts": 0.0,
+        "direct_yes_fills": 0,
+        "direct_yes_dollars": 0.0,
+        "first": null,
+        "last": null
+      }
+    ]
+  }
+}

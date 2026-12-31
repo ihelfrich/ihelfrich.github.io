@@ -1699,12 +1699,47 @@ test("Prediction-market financing keeps the share purchases, accounting gain and
     assert.match(await region.innerText(), /−US\$75,860\.10/);
     assert.match(await region.innerText(), /1,257,791/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await region.getByRole("button", { name: "Form 4 transactions", exact: true }).tap();
+    assert.match(await region.innerText(), /149 shares gifted/);
+    assert.match(await region.innerText(), /9,983 shares acquired through an option exercise/);
+    assert.match(await region.innerText(), /1,600 shares sold/);
+    await region.getByRole("button", { name: "Shareholdings", exact: true }).tap();
     await region.getByRole("link", { name: "Trace the disclosed ICE shares to Polymarket" }).tap();
     await page.locator("[data-ce-focus-context]", { hasText: "2 links in the path" }).waitFor();
     await page.goto(base + path + "?case=cuba&view=data&through=2026-03-26#ce-platform-capital");
     await region.waitFor();
     assert.match(await region.innerText(), /US\$1,000,000,000/);
     assert.doesNotMatch(await region.innerText(), /US\$600,000,000|US\$389,000,000/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Market panels change their ranks and year-end tools preserve venue coverage on mobile", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-matched-contract-panels");
+  try {
+    const matched = page.getByRole("region", { name: "How unusual was the strike night?" });
+    await waitForPanelHeading(page, matched.getByRole("heading"));
+    assert.match(await matched.innerText(), /1 of 9 contracts hit a strict high/);
+    await matched.getByLabel("Minimum prior nights per contract").selectOption("7");
+    assert.match(await matched.innerText(), /2 of 12 contracts hit a strict high/);
+    await matched.getByRole("group", { name: /Overnight comparison/ }).getByRole("button").first().tap();
+    await matched.getByText("See each contract’s rank for the selected night").tap();
+    assert.match(await matched.innerText(), /rank 1 of 9/);
+    const yearend = page.getByRole("region", { name: "Year-end prediction-market trades" });
+    assert.match(await yearend.innerText(), /42,839\.08 contracts in 152 fills/);
+    await yearend.getByLabel("U.S. exchange trading session").selectOption("2026-12-28");
+    assert.match(await yearend.innerText(), /104,538\.11 contracts/);
+    await yearend.getByRole("button", { name: "Kalshi", exact: true }).tap();
+    assert.match(await yearend.innerText(), /261 fills · 39,421\.37 contracts/);
+    await yearend.getByRole("button", { name: "International Polymarket", exact: true }).tap();
+    assert.match(await yearend.innerText(), /Zero fills in this window/);
+    await yearend.getByRole("combobox", { name: "Contract", exact: true }).selectOption("invasion");
+    assert.match(await yearend.innerText(), /359 fills/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

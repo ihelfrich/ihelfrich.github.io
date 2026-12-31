@@ -1,0 +1,506 @@
+{
+  "as_of": "2026-12-30",
+  "market_count": 19,
+  "baseline_counts": {
+    "polymarket-cuba-strike": 218,
+    "KXTRADEDEALCUBA-27-B270101": 14,
+    "KXMEXCUBOIL-27-27JUL01": 8,
+    "KXMEXCUBOIL-27-27FEB01": 8,
+    "KXMEXCUBOIL-27-27APR01": 8,
+    "KXTRUMPREMOVE-28JAN01": 14,
+    "KXTRUMPREMOVE-27JUL01": 14,
+    "KXTRUMPREMOVE": 14,
+    "KXTRUMPACT-26DEC27-T1": 0,
+    "KXTRUMPACT-26DEC27-T5": 0,
+    "KXTRUMPACT-26DEC27-T6": 0,
+    "KXTRUMPACT-26DEC27-T2": 0,
+    "KXTRUMPACT-26DEC27-T4": 0,
+    "KXTRUMPACT-26DEC27-T8": 0,
+    "KXTRUMPACT-26DEC27-T3": 0,
+    "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 14,
+    "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 14,
+    "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 14,
+    "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 14
+  },
+  "all_market_common_earlier_windows": 0,
+  "event_date_utc": "2026-12-28",
+  "method": "Ranks compare Yes-buy notional within each contract on exact common overnight windows. Ties receive the less extreme rank. The panel ranks are descriptive.",
+  "panels": [
+    {
+      "minimum_baselines": 7,
+      "contracts": [
+        "polymarket-cuba-strike",
+        "KXTRADEDEALCUBA-27-B270101",
+        "KXMEXCUBOIL-27-27JUL01",
+        "KXMEXCUBOIL-27-27FEB01",
+        "KXMEXCUBOIL-27-27APR01",
+        "KXTRUMPREMOVE-28JAN01",
+        "KXTRUMPREMOVE-27JUL01",
+        "KXTRUMPREMOVE",
+        "KXRUBIOANNOUNCEOUT-26OCT-28JAN01",
+        "KXRUBIOANNOUNCEOUT-26OCT-27APR01",
+        "KXRUBIOANNOUNCEOUT-26OCT-27JAN01",
+        "KXRUBIOANNOUNCEOUT-26OCT-29JAN01"
+      ],
+      "matched_earlier_windows": 8,
+      "earlier_windows_with_equally_extreme_rank": 7,
+      "earlier_windows_with_at_least_as_many_maxima": 1,
+      "event": {
+        "start": 1798434000,
+        "end": 1798441020,
+        "ranks": {
+          "polymarket-cuba-strike": 1,
+          "KXTRADEDEALCUBA-27-B270101": 2,
+          "KXMEXCUBOIL-27-27JUL01": 9,
+          "KXMEXCUBOIL-27-27FEB01": 9,
+          "KXMEXCUBOIL-27-27APR01": 9,
+          "KXTRUMPREMOVE-28JAN01": 9,
+          "KXTRUMPREMOVE-27JUL01": 9,
+          "KXTRUMPREMOVE": 1,
+          "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+          "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 9,
+          "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+          "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+        },
+        "best_rank": 1,
+        "strict_maxima": 2
+      },
+      "earlier": [
+        {
+          "start": 1797742800,
+          "end": 1797749820,
+          "ranks": {
+            "polymarket-cuba-strike": 6,
+            "KXTRADEDEALCUBA-27-B270101": 9,
+            "KXMEXCUBOIL-27-27JUL01": 9,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 2,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1797829200,
+          "end": 1797836220,
+          "ranks": {
+            "polymarket-cuba-strike": 9,
+            "KXTRADEDEALCUBA-27-B270101": 9,
+            "KXMEXCUBOIL-27-27JUL01": 9,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 2,
+            "KXTRUMPREMOVE-28JAN01": 9,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1797915600,
+          "end": 1797922620,
+          "ranks": {
+            "polymarket-cuba-strike": 3,
+            "KXTRADEDEALCUBA-27-B270101": 5,
+            "KXMEXCUBOIL-27-27JUL01": 9,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 9,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 3,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 1
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1798002000,
+          "end": 1798009020,
+          "ranks": {
+            "polymarket-cuba-strike": 5,
+            "KXTRADEDEALCUBA-27-B270101": 6,
+            "KXMEXCUBOIL-27-27JUL01": 9,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 3,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 3,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1798088400,
+          "end": 1798095420,
+          "ranks": {
+            "polymarket-cuba-strike": 8,
+            "KXTRADEDEALCUBA-27-B270101": 4,
+            "KXMEXCUBOIL-27-27JUL01": 2,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 1,
+            "KXTRUMPREMOVE-28JAN01": 5,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 4,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1798174800,
+          "end": 1798181820,
+          "ranks": {
+            "polymarket-cuba-strike": 7,
+            "KXTRADEDEALCUBA-27-B270101": 9,
+            "KXMEXCUBOIL-27-27JUL01": 3,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 1,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1798261200,
+          "end": 1798268220,
+          "ranks": {
+            "polymarket-cuba-strike": 2,
+            "KXTRADEDEALCUBA-27-B270101": 1,
+            "KXMEXCUBOIL-27-27JUL01": 1,
+            "KXMEXCUBOIL-27-27FEB01": 1,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 9,
+            "KXTRUMPREMOVE-27JUL01": 9,
+            "KXTRUMPREMOVE": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 2,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 4
+        },
+        {
+          "start": 1798347600,
+          "end": 1798354620,
+          "ranks": {
+            "polymarket-cuba-strike": 4,
+            "KXTRADEDEALCUBA-27-B270101": 3,
+            "KXMEXCUBOIL-27-27JUL01": 9,
+            "KXMEXCUBOIL-27-27FEB01": 9,
+            "KXMEXCUBOIL-27-27APR01": 9,
+            "KXTRUMPREMOVE-28JAN01": 4,
+            "KXTRUMPREMOVE-27JUL01": 1,
+            "KXTRUMPREMOVE": 2,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 9,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 9
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        }
+      ]
+    },
+    {
+      "minimum_baselines": 14,
+      "contracts": [
+        "polymarket-cuba-strike",
+        "KXTRADEDEALCUBA-27-B270101",
+        "KXTRUMPREMOVE-28JAN01",
+        "KXTRUMPREMOVE-27JUL01",
+        "KXTRUMPREMOVE",
+        "KXRUBIOANNOUNCEOUT-26OCT-28JAN01",
+        "KXRUBIOANNOUNCEOUT-26OCT-27APR01",
+        "KXRUBIOANNOUNCEOUT-26OCT-27JAN01",
+        "KXRUBIOANNOUNCEOUT-26OCT-29JAN01"
+      ],
+      "matched_earlier_windows": 14,
+      "earlier_windows_with_equally_extreme_rank": 6,
+      "earlier_windows_with_at_least_as_many_maxima": 6,
+      "event": {
+        "start": 1798434000,
+        "end": 1798441020,
+        "ranks": {
+          "polymarket-cuba-strike": 1,
+          "KXTRADEDEALCUBA-27-B270101": 2,
+          "KXTRUMPREMOVE-28JAN01": 15,
+          "KXTRUMPREMOVE-27JUL01": 15,
+          "KXTRUMPREMOVE": 2,
+          "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+          "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+          "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+          "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+        },
+        "best_rank": 1,
+        "strict_maxima": 1
+      },
+      "earlier": [
+        {
+          "start": 1797224400,
+          "end": 1797231420,
+          "ranks": {
+            "polymarket-cuba-strike": 15,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 8,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 4,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 4,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 4,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1797310800,
+          "end": 1797317820,
+          "ranks": {
+            "polymarket-cuba-strike": 15,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 15,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1797397200,
+          "end": 1797404220,
+          "ranks": {
+            "polymarket-cuba-strike": 11,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 15,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1797483600,
+          "end": 1797490620,
+          "ranks": {
+            "polymarket-cuba-strike": 8,
+            "KXTRADEDEALCUBA-27-B270101": 7,
+            "KXTRUMPREMOVE-28JAN01": 4,
+            "KXTRUMPREMOVE-27JUL01": 2,
+            "KXTRUMPREMOVE": 3,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 3,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 2,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1797570000,
+          "end": 1797577020,
+          "ranks": {
+            "polymarket-cuba-strike": 10,
+            "KXTRADEDEALCUBA-27-B270101": 8,
+            "KXTRUMPREMOVE-28JAN01": 1,
+            "KXTRUMPREMOVE-27JUL01": 1,
+            "KXTRUMPREMOVE": 5,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 1,
+          "strict_maxima": 2
+        },
+        {
+          "start": 1797656400,
+          "end": 1797663420,
+          "ranks": {
+            "polymarket-cuba-strike": 7,
+            "KXTRADEDEALCUBA-27-B270101": 5,
+            "KXTRUMPREMOVE-28JAN01": 3,
+            "KXTRUMPREMOVE-27JUL01": 3,
+            "KXTRUMPREMOVE": 7,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 3,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1797742800,
+          "end": 1797749820,
+          "ranks": {
+            "polymarket-cuba-strike": 6,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 5,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1797829200,
+          "end": 1797836220,
+          "ranks": {
+            "polymarket-cuba-strike": 15,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 15,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 2,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 2,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1797915600,
+          "end": 1797922620,
+          "ranks": {
+            "polymarket-cuba-strike": 3,
+            "KXTRADEDEALCUBA-27-B270101": 6,
+            "KXTRUMPREMOVE-28JAN01": 15,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 6,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 1
+          },
+          "best_rank": 1,
+          "strict_maxima": 1
+        },
+        {
+          "start": 1798002000,
+          "end": 1798009020,
+          "ranks": {
+            "polymarket-cuba-strike": 5,
+            "KXTRADEDEALCUBA-27-B270101": 9,
+            "KXTRUMPREMOVE-28JAN01": 6,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 5,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1798088400,
+          "end": 1798095420,
+          "ranks": {
+            "polymarket-cuba-strike": 12,
+            "KXTRADEDEALCUBA-27-B270101": 4,
+            "KXTRUMPREMOVE-28JAN01": 9,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 7,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 4,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1798174800,
+          "end": 1798181820,
+          "ranks": {
+            "polymarket-cuba-strike": 9,
+            "KXTRADEDEALCUBA-27-B270101": 15,
+            "KXTRUMPREMOVE-28JAN01": 2,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 2,
+          "strict_maxima": 0
+        },
+        {
+          "start": 1798261200,
+          "end": 1798268220,
+          "ranks": {
+            "polymarket-cuba-strike": 2,
+            "KXTRADEDEALCUBA-27-B270101": 1,
+            "KXTRUMPREMOVE-28JAN01": 15,
+            "KXTRUMPREMOVE-27JUL01": 15,
+            "KXTRUMPREMOVE": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 5,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 1,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 1,
+          "strict_maxima": 2
+        },
+        {
+          "start": 1798347600,
+          "end": 1798354620,
+          "ranks": {
+            "polymarket-cuba-strike": 4,
+            "KXTRADEDEALCUBA-27-B270101": 3,
+            "KXTRUMPREMOVE-28JAN01": 7,
+            "KXTRUMPREMOVE-27JUL01": 4,
+            "KXTRUMPREMOVE": 6,
+            "KXRUBIOANNOUNCEOUT-26OCT-28JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27APR01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-27JAN01": 15,
+            "KXRUBIOANNOUNCEOUT-26OCT-29JAN01": 15
+          },
+          "best_rank": 3,
+          "strict_maxima": 0
+        }
+      ]
+    }
+  ]
+}
