@@ -908,6 +908,150 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderDominariCapital(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-domh-capital");
+  const heading = el("h3", "Dominari shares, warrants and cash");
+  heading.id = "ce-dominari-capital";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.input.as_of) {
+    section.append(el("p", "The matched filing review was compiled Dec 31, 2026."));
+    return;
+  }
+
+  const { input, quote_marks: marks } = audit;
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const money = (value) => dollars.format(value / 1_000_000);
+  const percent = (basisPoints) => (basisPoints / 100).toFixed(2) + "%";
+  const date = (value) => `${formatDay(value)}, ${value.slice(0, 4)}`;
+  const series = [input.series_b, input.series_a];
+  const shares = (value) => number.format(value);
+  const controls = el("div", null, "ce-domh-nav");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Dominari audit views");
+  const panel = el("div", null, "ce-domh-panel");
+  panel.id = "ce-domh-selected";
+  const routes = [
+    ["Shares and quotes", showShares],
+    ["Dividends", showDividends],
+    ["Buybacks", showBuybacks],
+  ];
+  const switches = routes.map(([label, draw]) => {
+    const button = el("button", label);
+    button.type = "button";
+    button.setAttribute("aria-controls", panel.id);
+    button.addEventListener("click", () => select(button, draw));
+    controls.append(button);
+    return button;
+  });
+  function select(button, draw) {
+    switches.forEach((entry) => entry.setAttribute("aria-pressed", String(entry === button)));
+    panel.replaceChildren();
+    draw();
+  }
+
+  function showShares() {
+    const options = el("div", null, "ce-form4-controls");
+    const ownerLabel = el("label", "Reported holder");
+    const owner = el("select");
+    owner.append(...input.holders.map((holder, index) => new Option(holder.name, String(index))));
+    ownerLabel.append(owner);
+    const markLabel = el("label", "Nasdaq close");
+    const close = el("select");
+    close.append(...marks.marks.map(({ quote }, index) => new Option(date(quote.record.date), String(index))));
+    close.value = String(marks.marks.length - 1);
+    markLabel.append(close);
+    options.append(ownerLabel, markLabel);
+    const detail = el("div");
+    panel.append(options, detail);
+    function update() {
+      const holder = input.holders[Number(owner.value)];
+      const mark = marks.marks[Number(close.value)];
+      const steps = el("ol", null, "ce-securities-list ce-claim-results ce-domh-steps");
+      for (const [label, quantity, url, note] of [
+        ["Subscription shares", holder.subscribed_common, input.allocation.source,
+          `${dollars.format(holder.subscription_dollars)} bought the bundle of common shares and warrants.`],
+        ["Advisory shares", holder.advisory_initial + holder.advisory_milestone, input.advisory.source,
+          `${shares(holder.advisory_initial)} initial shares and ${shares(holder.advisory_milestone)} from milestones.`],
+        ["Series B exercise", holder.may_shares_added, holder.may_filing.source,
+          `${date(series[0].exercise_date)}. The one-for-one exercise implies ${money(holder.may_shares_added * series[0].cash_microunits)} paid under the issuer’s cash offer.`],
+        ["Series A exercise", holder.august_shares_added, holder.september_filing.source,
+          `${date(series[1].exercise_date)}. The one-for-one exercise implies ${money(holder.august_shares_added * series[1].cash_microunits)} paid under the issuer’s cash offer.`],
+      ]) {
+        const item = el("li");
+        const title = el("h4", `${shares(quantity)} ${label.toLowerCase()}`);
+        const filing = el("p");
+        appendLink(filing, label + " filing", url);
+        item.append(title, el("p", note), filing);
+        steps.append(item);
+      }
+      const quote = el("p", `At the ${date(mark.quote.record.date)} Nasdaq close of ${(mark.quote.close_microunits / 1_000_000).toFixed(4)} USD, the two September share counts would be worth ${money(mark.aggregate_mark_microunits)} together. The change from Dec 24 is ${money(mark.change_from_first_mark_microunits)}. `);
+      appendLink(quote, "Closing prices", mark.quote.record.source);
+      const terms = el("p", null, "ce-document-actions");
+      appendLink(terms, "Series B offer", series[0].terms.source);
+      appendLink(terms, "Series A offer", series[1].terms.source);
+      detail.replaceChildren(el("h4", `${shares(holder.september_common)} common shares reported in September`), steps,
+        el("p", `Across both holders, the disclosed subscriptions and implied exercises total ${money(audit.combined_cash_outlay_implied_microunits)} of outlays. At the old exercise prices the same exercises would have cost ${money(audit.old_exercise_price_difference_microunits)} more.`),
+        quote, terms, el("p", "The filings identify the warrant exercises. The quotes carry the reported positions forward and leave December trading and sale proceeds unverified."));
+    }
+    owner.addEventListener("change", update);
+    close.addEventListener("change", update);
+    update();
+  }
+
+  function showDividends() {
+    const form = el("div", null, "ce-form4-controls");
+    const label = el("label", "Dividend scenario for both holders");
+    const choice = el("select");
+    choice.append(new Option("Common shares only", "shares"),
+      new Option("Common and all underlying warrant shares", "warrants"));
+    label.append(choice);
+    form.append(label);
+    const detail = el("div");
+    panel.append(el("p", `Dominari reported ${dollars.format(input.issuer_dividends_paid_2026_dollars)} of company-wide cash dividends paid through ${date(input.issuer_dividends_through)} for the nine-month period. The four dates below span 2025 and 2026.`), form, detail);
+    function update() {
+      const addWarrants = choice.value === "warrants";
+      const amount = audit.common_only_microunits + (addWarrants ? audit.unblocked_warrants_microunits : 0);
+      const schedules = el("ul", null, "ce-securities-list ce-claim-results");
+      for (const { schedule, common_only_microunits, unblocked_warrants_microunits } of audit.distributions) {
+        const item = el("li");
+        const cash = common_only_microunits + (addWarrants ? unblocked_warrants_microunits : 0);
+        item.append(el("h4", `${date(schedule.payment_date)} · ${money(cash)}`),
+          el("p", `${schedule.per_share_microunits / 1_000_000} USD per share. Record date ${date(schedule.record_date)}.`));
+        schedules.append(item);
+      }
+      const sources = el("p", null, "ce-document-actions");
+      appendLink(sources, "Quarterly cash flows and dividend schedule", input.cap_table_filing.source);
+      input.distribution_forms.forEach((form, index) => appendLink(sources, `Series ${index ? "B" : "A"} distribution terms`, form.source));
+      detail.replaceChildren(el("h4", `${money(amount)} across four distributions under this assumption`), schedules,
+        el("p", "The scenario carries the February common-share counts through each record date. Adding warrants assumes full participation on the underlying shares. The forms permit amounts above ownership limits to be held back. Holder-level eligibility and payments remain unverified."), sources);
+    }
+    choice.addEventListener("change", update);
+    update();
+  }
+
+  function showBuybacks() {
+    const list = el("ul", null, "ce-securities-list ce-claim-results");
+    for (const { row, combined_bps_at_fixed_holdings } of audit.capital_ratios) {
+      const item = el("li");
+      const filing = el("p");
+      appendLink(filing, "Share-count filing", row.filing.source);
+      item.append(el("h4", date(row.date)),
+        el("p", `${shares(row.shares_outstanding)} common shares outstanding. The two September positions account for ${percent(combined_bps_at_fixed_holdings)} at this denominator.`), filing);
+      list.append(item);
+    }
+    const buybacks = el("p", `Dominari reported repurchasing ${shares(input.buybacks.program_total)} shares through ${date(input.buybacks.through)} for about ${dollars.format(input.buybacks.program_paid_rounded_dollars)}. It reported retiring ${shares(input.buybacks.retired)} of them. The ${shares(audit.buyback_remainder)} remaining shares match the gap between the November cover count and a calculation that subtracts all post-September program purchases.`);
+    const sale = el("p", `Dominari separately reported receiving about ${dollars.format(input.abtc_sale.gross_rounded_dollars)} for a block of ${shares(input.abtc_sale.shares)} American Bitcoin shares on ${date(input.abtc_sale.closed)}. `);
+    appendLink(sale, "Company’s sale disclosure", input.abtc_sale.filing.source);
+    panel.append(buybacks, list, sale,
+      el("p", "These are issuer transactions. The filings give the buyback totals and share counts. They leave the identity of the buyback sellers and individual distributions open."));
+  }
+
+  section.append(el("p", "The filings trace both Trump brothers’ reported positions to a bundle purchase, advisory compensation and two warrant exercises."), controls, panel);
+  select(switches[0], showShares);
+}
+
 function renderPolymarketWave(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Polymarket buying in the days before impact");
@@ -1661,10 +1805,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1695,6 +1839,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
     if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
     else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
+    if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);
+    else container.append(el("p", "The Dominari filing comparison could not load. Its data are available in the downloads."));
     if (form4.status === "fulfilled") renderSecTransactions(form4.value, through, container);
     else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
     if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);

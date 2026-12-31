@@ -345,6 +345,37 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("The Dominari filing audit keeps reported shares, quoted marks and dividend scenarios distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-dominari-capital");
+  try {
+    const region = page.getByRole("region", { name: "Dominari shares, warrants and cash" });
+    await region.getByRole("heading", { name: "1,398,414 common shares reported in September" }).waitFor();
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    await region.getByText(/the two September share counts would be worth \$2,116,359\.75/).waitFor();
+    await region.getByRole("combobox", { name: "Reported holder" }).selectOption({ label: "Eric Trump" });
+    assert.match(await region.getByRole("link", { name: "Series B exercise filing" }).getAttribute("href"), /063163/);
+    await region.getByRole("combobox", { name: "Nasdaq close" }).selectOption({ label: "Dec 29, 2026" });
+    await region.getByText(/the two September share counts would be worth \$2,150,760\.73/).waitFor();
+    await region.getByRole("button", { name: "Dividends" }).tap();
+    await region.getByRole("heading", { name: "$2,478,337.20 across four distributions under this assumption" }).waitFor();
+    await region.getByRole("combobox", { name: "Dividend scenario for both holders" }).selectOption("warrants");
+    await region.getByRole("heading", { name: "$3,587,211.59 across four distributions under this assumption" }).waitFor();
+    await region.getByRole("button", { name: "Buybacks" }).tap();
+    await region.getByText(/23,155 remaining shares/).waitFor();
+    await region.getByText(/23,882,677 common shares outstanding.*11\.71%/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-dominari-capital");
+    await region.getByText(/matched filing review was compiled Dec 31/).waitFor();
+    assert.equal(await region.getByRole("combobox").count(), 0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The earlier Polymarket screen compares full days and a partial impact window", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
