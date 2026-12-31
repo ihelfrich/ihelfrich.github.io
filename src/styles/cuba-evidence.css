@@ -907,6 +907,15 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-venue-clock time { color: var(--cuba-link); font-variant-numeric: tabular-nums; }
 .ce-venue-clock small { grid-column: 2; font-size: 0.78rem; }
 #ce-licensing-clock { scroll-margin-block-start: 1.4rem; }
+#ce-cuban-electric-assets { scroll-margin-block-start: 1.4rem; }
+.ce-cec-amounts { margin-block: 0.8rem; }
+.ce-cec-amounts > div { padding-block: 0.7rem; border-block-start: 1px solid var(--ce-line); }
+.ce-cec-amounts dt { color: var(--ce-quiet); font: 620 0.89rem/1.35 var(--font-sans); }
+.ce-cec-amounts dd { margin: 0.18rem 0 0; }
+.ce-cec-amounts dd > strong { font: 620 clamp(1.05rem, 2.5vw, 1.42rem)/1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ce-cec-amounts dd > p { max-inline-size: 65ch; margin-block: 0.45rem 0; }
+.ce-cec-positions { padding-inline-start: 0; list-style: none; }
+.ce-register .ce-cec-positions > li { padding-block: 0.35rem; font-variant-numeric: tabular-nums; }
 .ce-licensing-records {
   margin: 0.85rem 0 1.2rem;
   padding: 0;

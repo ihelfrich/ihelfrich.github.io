@@ -1713,6 +1713,38 @@ test("The mobile map separates selection from status and keeps its source readab
   }
 });
 
+test("Cuban Electric keeps certified claims, blocked cash and a missing market match distinct", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-cuban-electric-assets");
+  const panel = page.getByRole("region", { name: "Cuban Electric’s claim, cash and shares" });
+  const records = panel.getByRole("combobox", { name: "Cuban Electric records" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.innerText(), /Certified Cuban Electric property loss\s*\$267,568,413\.62/);
+    assert.match(await panel.innerText(), /Citibank account reported by ODP\s*\$14,715,778\.38/);
+    assert.match(await panel.innerText(), /Moa Bay’s interim consent fees\s*Amount undisclosed/);
+    await records.selectOption("chronology");
+    assert.match(await panel.innerText(), /1,722 days before/);
+    await panel.getByText("The market utility records its initial global lock date").tap();
+    assert.match(await panel.innerText(), /lists the CUSIP with that initial lock date/);
+    assert.match(await panel.getByRole("link", { name: "PDF p. 2, row 229615109" }).getAttribute("href"), /clearstream/);
+    await records.selectOption("market");
+    assert.equal(await panel.getByText(/700 shares at \$0\.00 reported fair value/).count(), 4);
+    assert.match(await panel.innerText(), /0 exact-symbol matches in 21 files with 61,471 rows/);
+    assert.match(await panel.innerText(), /18 sessions before the strike, 1 on December 28 and 2 afterward/);
+    assert.match(await panel.innerText(), /18,011 distinct symbol and description rows/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-08-30#ce-cuban-electric-assets");
+    await records.selectOption("market");
+    assert.equal(await panel.getByText(/700 shares at \$0\.00 reported fair value/).count(), 2);
+    assert.doesNotMatch(await panel.innerText(), /FINRA files for the historical symbol CGAR/);
+    assert.doesNotMatch(await panel.innerText(), /18,011 distinct symbol and description rows/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The licensing chronology keeps assurance, application and approval dates distinct", async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     "?case=cuba&view=data#ce-licensing-clock");

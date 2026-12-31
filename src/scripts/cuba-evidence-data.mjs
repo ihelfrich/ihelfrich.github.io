@@ -2497,6 +2497,102 @@ function renderMelbanaAudit(audit, through, container) {
   }
 }
 
+function renderCubanElectricAssets(audit, through, container) {
+  const { input } = audit;
+  const section = el("section", null, "ce-market-benchmark");
+  const title = el("h3", "Cuban Electric’s claim, cash and shares");
+  title.id = "ce-cuban-electric-assets";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title, el("p", "A certification values confiscated property. A bank balance records a different asset, and a share position records an interest in the company. Each has its own record of any transfer or payment."));
+  container.append(section);
+
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const fields = el("div", null, "ce-form4-controls");
+  const label = el("label", "Cuban Electric records");
+  const select = el("select");
+  select.append(new Option("Claims and reported cash", "assets"), new Option("Court and licensing records", "chronology"), new Option("Holdings and market coverage", "market"));
+  label.append(select);
+  fields.append(label);
+  const readout = el("div", null, "ce-cec-readout");
+  readout.setAttribute("aria-live", "polite");
+  section.append(fields, readout);
+
+  function show() {
+    readout.replaceChildren();
+    if (select.value === "assets") {
+      const assets = input.assets.filter(({ disclosure }) => disclosure.date <= through);
+      if (!assets.length) {
+        readout.append(el("p", "The reviewed records supply no amount by this date."));
+        return;
+      }
+      const ledger = el("dl", null, "ce-cec-amounts");
+      for (const { label: name, amount_cents: cents, qualification, disclosure } of assets) {
+        const row = el("div");
+        const detail = el("dd");
+        detail.append(el("strong", cents == null ? "Amount undisclosed" : usd.format(cents / 100)), el("p", qualification));
+        sourceLinks(detail, [[disclosure.locator, disclosure.source]]);
+        row.append(el("dt", name), detail);
+        ledger.append(row);
+      }
+      readout.append(ledger);
+    } else if (select.value === "chronology") {
+      const list = el("ol", null, "ce-licensing-records");
+      for (const { date, title: caption, scope, disclosure } of input.chronology) {
+        if (disclosure.date > through) continue;
+        const item = el("li");
+        const detail = el("details");
+        const summary = el("summary");
+        const event = el("time", date);
+        event.dateTime = date;
+        summary.append(event, el("strong", caption));
+        detail.append(summary, el("p", scope));
+        if (date !== disclosure.date) detail.append(el("p", `Source dated ${disclosure.date}.`, "ce-note"));
+        sourceLinks(detail, [[disclosure.locator, disclosure.source]]);
+        item.append(detail);
+        list.append(item);
+      }
+      if (through >= input.complaint_date) readout.append(el("p", `ODP’s pleading dates the reconsideration request ${number.format(audit.days_application_to_complaint)} days before it filed this complaint. The reviewed record leaves the timing and result of a final agency decision open.`));
+      readout.append(list.childElementCount ? list : el("p", "No chronology records were public in the reviewed sources by this date."));
+    } else {
+      const positions = input.positions.filter(({ disclosure }) => disclosure.date <= through);
+      const tape = input.tape.filter(({ known_by: knownBy }) => knownBy <= through);
+      if (positions.length) {
+        readout.append(el("h4", "Herzfeld’s quarter-end holding"));
+        const list = el("ul", null, "ce-cec-positions");
+        for (const { date, shares, fair_value_cents: value, disclosure } of positions) {
+          const row = el("li", `${date} · ${number.format(shares)} shares at ${usd.format(value / 100)} reported fair value `);
+          appendLink(row, `Filing dated ${disclosure.date}`, disclosure.source);
+          list.append(row);
+        }
+        readout.append(list, el("p", `CUSIP ${input.cusip} · ISIN ${input.isin}. Each filing is a position on the reporting date.`));
+      }
+      if (tape.length) {
+        const before = tape.filter(({ date }) => date < input.event_date).length;
+        const event = tape.filter(({ date }) => date === input.event_date).length;
+        const after = tape.length - before - event;
+        const matches = tape.filter(({ volume }) => volume !== null).length;
+        const rows = tape.reduce((sum, file) => sum + file.rows, 0);
+        readout.append(el("h4", `FINRA files for the historical symbol ${input.historical_symbol}`),
+          el("p", `${matches} exact-symbol matches in ${tape.length} files with ${number.format(rows)} rows across all symbols. The files cover ${before} sessions before the strike, ${event} on December 28 and ${after} afterward. The search uses the historical symbol. It leaves trading under any later code and transfers outside the public reporting channel unresolved.`));
+        const details = el("details", null, "ce-method");
+        details.append(el("summary", "Open the daily FINRA files"));
+        sourceLinks(details, tape.map(({ date, source }) => [date, source]));
+        readout.append(details);
+      }
+      const directory = input.directory;
+      if (directory.date <= through) {
+        const directoryReadout = el("p", `The ${directory.date} FINRA symbol directory returned ${number.format(directory.total)} distinct symbol and description rows. ${directory.matches.length} matched CGAR or the Cuban Electric names searched. The same search included Sherritt’s SHERF as a positive control. `);
+        appendLink(directoryReadout, "FINRA Symbol Directory", directory.source);
+        readout.append(directoryReadout);
+      }
+      if (!positions.length && !tape.length && directory.date > through) readout.append(el("p", "No holdings or trade-file results were available in the reviewed sources by this date."));
+    }
+  }
+  select.addEventListener("change", show);
+  show();
+  sourceLinks(section, [["Download the Cuban Electric audit", resource + "cuban-electric-assets.json"]]);
+}
+
 function renderAtlasExposure(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const title = el("h3", "Atlas funds and Cuban Electric");
@@ -4557,12 +4653,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4591,6 +4687,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Melbana comparison could not load. The audit download is available below."));
     if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);
     else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
+    if (cubanElectricAssets.status === "fulfilled") renderCubanElectricAssets(cubanElectricAssets.value, through, container);
     if (atlas.status === "fulfilled") renderAtlasExposure(atlas.value, through, container);
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
