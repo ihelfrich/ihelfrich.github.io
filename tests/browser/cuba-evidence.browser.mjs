@@ -161,6 +161,43 @@ test("The fuel explorer matches July corrections and exposes October values and 
   }
 });
 
+test("The fuel route explorer reconciles two export scopes and filters individual tank returns", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 },
+    isMobile: true, hasTouch: true }, "?case=cuba&view=data#ce-fuel-routes");
+  const panel = page.getByRole("region", { name: "Where the Cuba fuel records lead" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.locator("dl").innerText(), /280,981,789.*284,411,423.*281,000,000/s);
+    await panel.getByLabel("Export period").selectOption("2025-12");
+    assert.match(await panel.locator("dl").innerText(), /293,828.*294,000/s);
+    await panel.getByLabel("Export period").selectOption("2026-10");
+    assert.match(await panel.locator("dl").innerText(), /328,289,404.*337,160,163.*47,307,615/s);
+    await panel.getByRole("button", { name: "Tank returns" }).tap();
+    assert.match(await panel.locator("dl").innerText(), /Bills of lading\s+35.*Distinct tanks\s+10.*Matched public display rows\s+5/s);
+    const filter = panel.getByRole("searchbox", { name: "Search bill, tank or shipper" });
+    await filter.fill("CRXU8634695");
+    const bills = panel.getByRole("list", { name: "Matching return bills" });
+    assert.equal(await bills.getByRole("listitem").count(), 4);
+    await panel.getByLabel("Arrival").selectOption("2026-10-19");
+    assert.equal(await bills.getByRole("listitem").count(), 1);
+    assert.match(await bills.innerText(), /CLAMCWPN26194849.*Quetzal L6126.*Empty, uncleaned.*Public display matches the bill and tank details/s);
+    assert.match(await bills.getByRole("link").getAttribute("href"), /#page=3$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "See Magenta’s connections in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='magenta-logistica']").waitFor();
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Magenta Logistica.*Tbtm Global/i);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-30#ce-fuel-routes");
+    await panel.waitFor();
+    assert.equal(await panel.getByText("Matched public display rows", { exact: true }).count(), 0);
+    assert.equal(await panel.getByRole("link", { name: "December 2 county announcement" }).count(), 0);
+    assert.equal(await panel.getByRole("combobox", { name: "Export period" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The paired Polymarket feeds show the overnight reversal and the statement window", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
     "?case=cuba&view=data#ce-order-sides");

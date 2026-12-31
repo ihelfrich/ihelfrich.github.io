@@ -4879,6 +4879,192 @@ function renderCitgoEconomics(audit, through, container) {
   select(0);
 }
 
+function renderFuelRoutes(audit, through, container) {
+  const { input, periods, returns } = audit;
+  const available = (date) => !through || through >= date;
+  const showManifest = available(input.manifest.published);
+  const showCrs = available(input.crs.published);
+  const showCalculation = available("2026-12-31");
+  const showMatches = available(input.crosscheck.observed);
+  if (!showManifest && !showCrs) return;
+
+  const panel = el("section", null, "ce-quantitative ce-fuel");
+  panel.id = "ce-fuel-routes";
+  const title = el("h3", "Where the Cuba fuel records lead");
+  title.id = "ce-fuel-routes-title";
+  panel.setAttribute("aria-labelledby", title.id);
+  panel.append(title);
+
+  const tabs = el("div", null, "ce-fuel-measures");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Fuel evidence views");
+  const body = el("div");
+  panel.append(tabs, body);
+  container.append(panel);
+
+  const dollars = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0,
+  });
+  const stamp = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  const month = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+  const fullDate = (day) => stamp.format(new Date(day + "T00:00:00Z"));
+  const periodName = ({ year, month: end }) => end === 12 ? String(year)
+    : `January–${month.format(new Date(Date.UTC(year, end - 1, 1)))} ${year}`;
+  function figures(entries) {
+    const list = el("dl", null, "ce-audit-figures");
+    for (const [label, value] of entries) {
+      const group = el("div");
+      group.append(el("dt", label), el("dd", value));
+      list.append(group);
+    }
+    return list;
+  }
+
+  function drawExports() {
+    body.append(el("p", "The December 30 CRS report compares a full year in 2025 with the first nine months of 2026. It uses heading 2710, which covers noncrude petroleum oils, specified preparations and waste oils."));
+    if (!showCalculation) {
+      body.append(figures(input.crs.rows.map((row) => [periodName(row), dollars.format(row.rounded_usd)])));
+      sourceLinks(body, [["CRS report, page 5 and note 28", input.crs.source]]);
+      return;
+    }
+
+    const label = el("label", "Export period ");
+    const selector = el("select");
+    for (const period of periods) {
+      const option = el("option", periodName(period));
+      option.value = `${period.year}-${period.month}`;
+      selector.append(option);
+    }
+    selector.value = "2026-9";
+    const controls = el("div", null, "ce-fuel-controls");
+    label.append(selector);
+    controls.append(label);
+    const printout = el("div");
+    printout.setAttribute("aria-live", "polite");
+    body.append(controls, printout);
+    const update = () => {
+      const period = periods.find((row) => `${row.year}-${row.month}` === selector.value);
+      const { archive } = input.exports.find(({ year, archive }) =>
+        year === period.year && archive.month === period.month);
+      printout.replaceChildren(figures([
+        ["Heading 2710", dollars.format(period.heading_ytd)],
+        ["Chapter 27", dollars.format(period.chapter_ytd)],
+        ["Other Chapter 27 headings", dollars.format(period.outside_heading_ytd)],
+        ["Domestic-origin heading 2710", dollars.format(period.heading_domestic_ytd)],
+        ...(period.crs_rounded_usd === null ? [["October only, heading 2710", dollars.format(period.heading_value)]]
+          : [["CRS, rounded", dollars.format(period.crs_rounded_usd)]]),
+      ]));
+      const comparison = period.matches_crs_rounding === null
+        ? "The October release extends the CRS comparison by one month."
+        : (period.matches_crs_rounding ? "The Census sum reproduces the CRS figure after rounding."
+          : "The Census sum differs from the CRS figure after rounding.");
+      printout.append(el("p", `${comparison} Declared export values describe trade in goods. The Census rows give no firm, payment or profit figures.`, "ce-note"));
+      sourceLinks(printout, [
+        ["Census merchandise ZIP", archive.source],
+        ["Schedule B heading 2710", "https://www.census.gov/foreign-trade/schedules/b/2026/c27.pdf#page=5"],
+        ["CRS report, page 5 and note 28", input.crs.source],
+        ["Download the calculation and source rows", resource + "fuel-routes-audit.json"],
+      ]);
+    };
+    selector.addEventListener("change", update);
+    update();
+  }
+
+  function drawManifest() {
+    body.append(el("p", "The published manifest table follows tank containers arriving in Florida from Cuba. All 35 bills describe gasoline residue. Thirty explicitly say the tanks were empty and uncleaned. The kilograms shown are gross shipment weights."));
+    const matched = showMatches ? new Set(returns.matched_bills) : new Set();
+    const details = showMatches ? new Set(returns.tank_verified_bills) : new Set();
+    body.append(figures([
+      ["Bills of lading", number.format(returns.bills)],
+      ["Distinct tanks", number.format(returns.unique_tanks)],
+      ["Arrivals", number.format(returns.arrivals)],
+      ...(showMatches ? [["Matched public display rows", number.format(matched.size)]] : []),
+    ]));
+    body.append(el("p", "Four of the nine tanks that appear more than once arrived under Grupo Yes in June and under Magenta in July. TBTM Global appears as consignee on each bill."));
+    if (showMatches) {
+      body.append(el("p", "Five public ImportGenius rows match the same customs records compiled by the reporters. The detailed display for CLAMCWPN26194849 also confirms tank CRXU8634695 and the Quetzal voyage."));
+    }
+
+    const list = el("ul", null, "ce-fuel-records");
+    list.setAttribute("aria-label", "Matching return bills");
+    const controls = el("div", null, "ce-fuel-controls");
+    const dateLabel = el("label", "Arrival ");
+    const dates = el("select");
+    const arrivals = [...new Set(input.manifest.rows.map(({ date }) => date))].sort();
+    const all = el("option", "All arrivals");
+    all.value = "";
+    dates.append(all);
+    for (const date of arrivals) {
+      const option = el("option", fullDate(date));
+      option.value = date;
+      dates.append(option);
+    }
+    const searchLabel = el("label", "Search bill, tank or shipper ");
+    const search = el("input");
+    search.type = "search";
+    dateLabel.append(dates);
+    searchLabel.append(search);
+    controls.append(dateLabel, searchLabel);
+    const count = el("p", null, "ce-note");
+    count.setAttribute("role", "status");
+    body.append(controls, count, list);
+    const update = () => {
+      const query = search.value.trim().toLowerCase();
+      const rows = input.manifest.rows.filter((row) => (!dates.value || row.date === dates.value) &&
+        `${row.bill} ${row.tank} ${row.shipper} ${row.vessel} ${row.consignee}`.toLowerCase().includes(query));
+      count.textContent = `${number.format(rows.length)} ${rows.length === 1 ? "bill" : "bills"} shown`;
+      list.replaceChildren(...rows.map((row) => {
+        const entry = el("li");
+        entry.append(el("strong", `${row.tank} · ${row.bill}`),
+          el("p", `${fullDate(row.date)} · ${row.vessel} ${row.voyage} · ${row.shipper} → ${row.consignee}`),
+          el("p", `${row.explicit_empty ? "Empty, uncleaned. Gasoline residue." : "Gasoline residue recorded."} ${number.format(row.gross_kg)} kg gross.`));
+        if (matched.has(row.bill)) {
+          entry.append(el("p", details.has(row.bill)
+            ? "Public display matches the bill and tank details."
+            : "Public display matches the bill.", "ce-note"));
+        }
+        appendLink(entry, `Manifest table, page ${row.page}`, input.manifest.source + "#page=" + row.page);
+        return entry;
+      }));
+    };
+    dates.addEventListener("change", update);
+    search.addEventListener("input", update);
+    update();
+
+    body.append(el("p", "ADN Cuba and Martí Noticias report a separate Magenta sale to CIMEX involving at least two tankloads. The released records leave the outbound bills, price, authorization and payment unresolved."));
+    if (available("2026-12-02")) {
+      body.append(el("p", "Miami-Dade announced a local business-tax review on December 2. The announcement establishes the scope of the review."));
+    }
+    sourceLinks(body, [
+      ["Fuel sale investigation", "https://investigaciones.adncuba.com/combustible-cuba/magenta-enjoy-gran-azul-hijos-ministro/"],
+      ...(available("2026-12-02") ? [["December 2 county announcement", "https://www.mdctaxcollector.gov/blog/miami-dade-tax-collector-dariel-fernandez-announces-in-depth-investigation-following-reports-of-fuel-transactions-involving-cubas-cimex"]] : []),
+      ...(showMatches ? [["ImportGenius public sample", input.crosscheck.source]] : []),
+    ]);
+    const graph = el("a", "See Magenta’s connections in 3D");
+    const params = new URLSearchParams({ case: "cuba", entity: "magenta-logistica", item: "magenta-tbtm-tank-returns" });
+    if (through) params.set("through", through);
+    graph.href = "?" + params;
+    body.append(graph);
+  }
+
+  const views = [];
+  if (showCrs) views.push(["Declared exports", drawExports]);
+  if (showManifest) views.push(["Tank returns", drawManifest]);
+  const buttons = views.map(([label]) => el("button", label));
+  function selectView(index) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    body.replaceChildren();
+    views[index][1]();
+  }
+  buttons.forEach((button, index) => {
+    button.type = "button";
+    button.addEventListener("click", () => selectView(index));
+  });
+  if (buttons.length === 1) tabs.remove();
+  else tabs.append(...buttons);
+  selectView(0);
+}
+
 function renderFuelTrade(audit, eia, through, container) {
   if (through && through < "2026-12-31") return;
   const amounts = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -5525,16 +5711,17 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
       load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
-      load("order-sides-audit.json"),
+      load("order-sides-audit.json"), load("fuel-routes-audit.json"),
     ]);
     if (!container.isConnected) return;
+    if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
     if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
