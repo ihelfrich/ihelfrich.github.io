@@ -1945,3 +1945,29 @@ test("The mobile copper explorer links import origins, disclosed filings and the
     await context.close();
   }
 });
+
+test("Copper futures positions distinguish July reactions from the December pre-announcement snapshot", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=copper-tariff&view=data#ce-copper-positioning");
+  try {
+    const panel = page.getByRole("region", { name: "Copper futures around the tariff announcements" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.innerText(), /\+17,951.*\+5,848.*1 of the preceding 26.*\+13\.12%/s);
+    await panel.getByLabel("Position report").selectOption("Combined");
+    assert.match(await panel.innerText(), /\+26,078.*\+26,077/s);
+    await panel.getByLabel("Policy announcement").selectOption("july-scope");
+    assert.match(await panel.innerText(), /[-−]21,189.*[-−]22\.05%/s);
+    await panel.getByLabel("Policy announcement").selectOption("december-scope");
+    assert.match(await panel.innerText(), /[-−]1,239.*Dec 21 to Dec 28.*precede the December 30/s);
+    await panel.getByText("The closed Susquehanna inquiry", { exact: true }).tap();
+    assert.match(await panel.innerText(), /found no evidence of wrongdoing/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=copper-tariff&view=data&through=2025-07-12#ce-copper-positioning");
+    await panel.getByLabel("Policy announcement").waitFor();
+    assert.equal(await panel.getByLabel("Policy announcement").locator("option").count(), 1);
+    assert.equal(await panel.getByText("The closed Susquehanna inquiry", { exact: true }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

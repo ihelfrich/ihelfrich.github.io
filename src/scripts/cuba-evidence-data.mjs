@@ -5212,12 +5212,144 @@ function renderCopperTariff(audit, through, container) {
   activate(buttons[0], imports);
 }
 
+function renderCopperPositions(audit, through, container) {
+  const panel = el("section", null, "ce-quantitative ce-copper-positioning");
+  panel.id = "ce-copper-positioning";
+  panel.setAttribute("aria-labelledby", "ce-copper-position-heading");
+  const heading = el("h3", "Copper futures around the tariff announcements");
+  heading.id = "ce-copper-position-heading";
+  panel.append(heading);
+  container.append(panel);
+
+  const titles = {
+    "july-signal": "July 8, 2025 · Trump floats 50%",
+    "july-scope": "July 30, 2025 · Signed tariff narrows scope",
+    "december-scope": "December 30, 2026 · Before the refined tariff",
+  };
+  const visible = audit.windows.filter((row) => !through || row.published <= through);
+  if (!visible.length) {
+    panel.append(el("p", "The first position report in this comparison was released on July 11, 2025."));
+    return;
+  }
+  const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
+  const signedPercent = new Intl.NumberFormat("en-US", {
+    style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
+  });
+  const price = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
+  });
+  const showDate = (value) => date.format(new Date(value + "T00:00:00Z"));
+  const receipts = {
+    "july-signal": ["Original CFTC position report", "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalViewable/cot070825"],
+    "july-scope": ["Original CFTC position report", "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalViewable/cot080525"],
+    "december-scope": ["CFTC release calendar", audit.inputs.schedule],
+  };
+  const quoteDates = {
+    "july-signal": ["2025-07-08"],
+    "july-scope": ["2025-07-29", "2025-07-30", "2025-07-31"],
+    "december-scope": [],
+  };
+  const control = (name) => {
+    const label = el("label", name, "ce-copper-filter");
+    const select = el("select");
+    label.append(select);
+    return { label, select };
+  };
+  const window = control("Policy announcement");
+  for (const row of visible.filter(({ basis }) => basis === "FutOnly")) {
+    window.select.add(new Option(titles[row.id], row.id));
+  }
+  const positions = control("Position report");
+  positions.select.add(new Option("Futures only", "FutOnly"));
+  positions.select.add(new Option("Futures and options combined", "Combined"));
+
+  const controls = el("div", null, "ce-copper-position-controls");
+  controls.append(window.label, positions.label);
+  const summary = el("div", null, "ce-copper-summary");
+  summary.setAttribute("aria-live", "polite");
+  const groupRows = el("ul", null, "ce-copper-position-bars");
+  groupRows.setAttribute("aria-label", "Net position changes by trader category");
+  const context = el("p");
+  const quotes = el("div", null, "ce-copper-price-area");
+  panel.append(el("p", "Open interest measures outstanding positions at each CFTC snapshot. Trading volume counts contracts exchanged during a session."),
+    controls, summary, el("h4", "Changes in net positions"), groupRows, context, quotes);
+  const links = el("div");
+  panel.append(links);
+
+  function render() {
+    const row = visible.find((item) => item.id === window.select.value && item.basis === positions.select.value);
+    const start = showDate(row.before);
+    const end = showDate(row.snapshot);
+    const units = row.basis === "FutOnly" ? "contracts" : "futures equivalents";
+    summary.replaceChildren(el("strong", signed.format(row.open_interest_change)),
+      el("p", `Change in open interest, ${start} to ${end} (${units})`),
+      el("p", `${number.format(row.prior_open_interest)} → ${number.format(row.snapshot_open_interest)}`));
+    const max = Math.max(1, ...row.groups.map(({ change }) => Math.abs(change)));
+    const items = row.groups.map((group) => {
+      const item = el("li");
+      const line = el("div", null, "ce-copper-signed-line");
+      line.dataset.direction = group.change < 0 ? "down" : "up";
+      line.style.setProperty("--ce-change-share", `${50 * Math.abs(group.change) / max}%`);
+      line.setAttribute("aria-hidden", "true");
+      item.append(el("span", group.group), el("strong", signed.format(group.change)), line);
+      return item;
+    });
+    groupRows.replaceChildren(...items);
+    const range = row.reference
+      ? `${row.equally_large} of the preceding ${row.reference} weekly changes in open interest were at least as large in absolute terms.`
+      : "The latest available positions precede the December 30 evening announcement. The CFTC schedules the next release for January 4.";
+    context.textContent = `${range} The aggregate rows give neither order times nor account identities.`;
+    if (row.open_interest_change !== row.reported_oi_change) {
+      context.append(document.createTextNode(` The CFTC lists a change of ${signed.format(row.reported_oi_change)}. The value above subtracts its published snapshot totals.`));
+    }
+    const reports = audit.quotes.filter(({ date }) => quoteDates[row.id].includes(date) && (!through || date <= through));
+    quotes.replaceChildren();
+    if (reports.length) {
+      quotes.append(el("h4", "September 2025 copper futures"));
+      const list = el("ul", null, "ce-copper-filing-quotes");
+      for (const quote of reports) {
+        const item = el("li");
+        const volume = quote.following_report_volume ?? quote.estimated_volume;
+        const volumeLabel = quote.following_report_volume === null ? "same-day volume estimate" : "volume in the following report";
+        item.append(el("strong", showDate(quote.date)),
+          el("span", `${price.format(quote.last_ticks / 2000)} per lb · ${signedPercent.format(quote.return_pct / 100)}`),
+          el("span", `${number.format(volume)} ${volumeLabel}, all contract months`));
+        appendLink(item, "AP futures table", quote.source);
+        list.append(item);
+      }
+      quotes.append(list);
+    }
+    links.replaceChildren();
+    sourceLinks(links, [receipts[row.id], ["CFTC data and definitions", audit.inputs.dataset],
+      ["Download the positions and calculations", resource + "copper-positions-audit.json"]]);
+  }
+  window.select.addEventListener("change", render);
+  positions.select.addEventListener("change", render);
+  render();
+  if (!through || through >= "2026-12-23") {
+    const inquiry = el("details", null, "ce-licensing-records");
+    inquiry.append(el("summary", "The closed Susquehanna inquiry"));
+    inquiry.append(el("p", "Reuters reported that a CFTC closing memo identified Susquehanna Securities as the largest buyer of copper futures and options in the trading examined. The CFTC said staff closed the inquiry on February 2, 2026 and found no evidence of wrongdoing. The published account supplies no firm-level order times, net exposure or realized gain."));
+    const inquirySources = [["Reuters on the closing report", "https://www.investing.com/news/economy-news/us-probed-susquehannas-copper-trades-closed-case-document-shows-5102713"]];
+    if (!through || through >= audit.inputs.as_of) {
+      inquirySources.push(["FINRA BrokerCheck filing", "https://files.brokercheck.finra.org/firm/firm_35874.pdf#page=8"]);
+    }
+    sourceLinks(inquiry, inquirySources);
+    panel.append(inquiry);
+  }
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "copper-tariff") {
-    const copper = await load("copper-tariff-audit.json");
+    const [copper, positions] = await Promise.all([
+      load("copper-tariff-audit.json"),
+      load("copper-positions-audit.json").catch(() => null),
+    ]);
     if (container.isConnected) {
       container.replaceChildren();
       renderCopperTariff(copper, through, container);
+      if (positions) renderCopperPositions(positions, through, container);
     }
     return;
   }
