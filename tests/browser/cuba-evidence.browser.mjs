@@ -1469,6 +1469,7 @@ test("Executed fees remain visible alongside the fee-free market setting", async
     const region = page.getByRole("region", { name: "What traders paid on the Cuba strike market" });
     await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
     assert.match(await region.innerText(), /310\.46723 pUSD.*68 of the 747/);
+    assert.match(await region.innerText(), /would allocate about 64\.69 pUSD to Polymarket/);
     assert.match(await region.innerText(), /10 of 105 settlements charged fees/);
     const picker = region.getByLabel("Settlement window");
     await picker.selectOption({ label: "Impact to public announcement" });

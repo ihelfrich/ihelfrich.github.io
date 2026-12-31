@@ -3672,6 +3672,8 @@ function renderFeeReceipts(audit, through, container) {
     el("p", `Exchange receipts record ${amount(total)} in gross fees across ${charged} of the ${receipts} settlements reviewed. Every charged fill carried an app-routing code. Polymarket’s December 31 market settings showed no market fee schedule.`),
     el("p", "Two charged fills carried the code Polymarket identifies as MetaMask. They cost 8.00 pUSD before the reported impact and 250.741518 pUSD after the public announcement. MetaMask says it shares its 4% transaction fee with Polymarket. The split and any investor distribution remain unknown.")
   );
+  const scenario = audit.metamask_scenario;
+  section.append(el("p", `MetaMask’s December 31 mobile settings specify ${scenario.config.metamask_rate_bps / 100}% for MetaMask and ${scenario.config.provider_rate_bps / 100}% for Polymarket. Applying those settings to the two fills would allocate about ${(scenario.provider_micropusd / 1_000_000).toFixed(2)} pUSD to Polymarket. The receipts give the gross fees, and the eventual payout remains unverified.`));
   const switches = el("div", null, "ce-form4-controls");
   const label = el("label", "Settlement window");
   const choice = el("select");
@@ -3719,6 +3721,7 @@ function renderFeeReceipts(audit, through, container) {
   sourceLinks(section, [
     ["Polymarket’s app-routing fees", "https://docs.polymarket.com/programs/builders/fees"],
     ["MetaMask’s fee terms", "https://support.metamask.com/trade/predict/how-to-trade-predictions/"],
+    ["Mobile fee configuration", scenario.config.source],
     ["12:02 a.m. Eastern settlement", "https://polygonscan.com/tx/0x81ea70c1c2c6e3b7f20166a6345f98625d19c545bc081517d81e5029cd830497"],
     ["2:10 a.m. Eastern settlement", "https://polygonscan.com/tx/0x44bfbb73bc5efa2bf6fc5c05bc0696cd6d9f68e8f7507f174753ba54bd053d8b"],
     ["Download the receipt audit", "/data/cuba-evidence/polymarket-fee-audit.json"],
