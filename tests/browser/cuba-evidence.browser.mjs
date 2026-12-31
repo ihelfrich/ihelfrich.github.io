@@ -745,6 +745,7 @@ test("The venue audit distinguishes time zones, sparse closes and absent FINRA r
   try {
     const region = page.getByRole("region", { name: "Trading before the home exchanges reopened" });
     await waitForPanelHeading(page, region.getByRole("heading", { level: 3 }));
+    assert.equal(await region.locator(".ce-venue-clock li", { hasText: "Tradegate scheduled open" }).locator("time").getAttribute("datetime"), "2026-12-28T06:30:00.000Z");
     assert.match(await region.locator(".ce-venue-clock").innerText(), /28 Dec · 23:08/);
     await region.getByRole("combobox", { name: "Show times in" }).selectOption("Australia/Sydney");
     assert.match(await region.locator(".ce-venue-clock").innerText(), /29 Dec · 10:08/);
@@ -1428,6 +1429,32 @@ test("The short exposure screen separates positions, short-marked trades and fil
     assert.match(await region.innerText(), /1,104,477 shares marked short/);
     await region.getByRole("button", { name: "U.S. OTC trades", exact: true }).tap();
     assert.doesNotMatch(await region.innerText(), /596,265|78\.59%/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Moa comparison aligns both contracts, shows distinct outcomes and respects the cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-moa-market-milestones");
+  try {
+    const region = page.getByRole("region", { name: "Moa license and production contracts" });
+    await region.waitFor();
+    assert.equal(await region.getByLabel("Trading cutoff").inputValue(), "2026-12-30");
+    assert.match(await region.innerText(), /65 fills · 15 Yes buys · 434\.50 USDC/);
+    assert.match(await region.innerText(), /38 fills · 15 Yes buys · 139\.89 USDC/);
+    assert.match(await region.innerText(), /3 public proxies bought Yes in both markets/);
+    assert.match(await region.innerText(), /Of 32 early strike Yes buyers, 0 appeared in the license tape and 0 in the production tape/);
+    await region.getByLabel("Trading cutoff").selectOption("2026-12-31");
+    assert.match(await region.innerText(), /45 fills · 16 Yes buys · 163\.80 USDC/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-28#ce-moa-market-milestones");
+    await region.waitFor();
+    assert.equal(await region.getByLabel("Trading cutoff").locator("option").count(), 1);
+    assert.match(await region.innerText(), /22 fills · 12 Yes buys · 74\.11 USDC/);
+    assert.doesNotMatch(await region.innerText(), /45 fills/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -158,7 +158,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -360,6 +360,8 @@ function initialize(root, raw) {
         ["1789-brochure-management-and-carry", "ce-adviser-register", "Compare 1789’s ownership, fund assets and fee disclosures"],
         ["ice-polymarket-series-d", "ce-platform-capital", "Compare the platform financing, holdings and disclosures"],
         ["ice-polymarket-remeasurement", "ce-platform-capital", "Follow the financing and carrying-value adjustment"],
+        ["moa-market-milestones-overlap", "ce-moa-market-milestones", "Compare the Moa license and production markets"],
+        ["tradegate-sherritt-dec28-late-preview", "ce-venue-timing", "See the exchange and announcement times together"],
         ["cuba-poly-followup-moa", "ce-polymarket-followup", "Compare the Moa license and other Cuba contracts"],
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],

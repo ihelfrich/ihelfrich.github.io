@@ -832,6 +832,19 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-market-track > .ce-market-negative { background: var(--ink-muted); }
 .ce-market-subject .ce-market-track > span { background: var(--ce-selected); border: 1px solid var(--ink-muted); }
 .ce-market-fits li { padding-block: 0.25rem; }
+.ce-moa-market-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 0.7rem;
+}
+.ce-moa-market-readout { border-block-start: 1px solid var(--ce-line); padding-block-start: 0.5rem; }
+.ce-moa-market-readout > h4 { margin: 0; }
+.ce-moa-market-readout > h4::before { content: ""; display: inline-block; inline-size: 0.64rem; block-size: 0.64rem; margin-inline-end: 0.5rem; background: var(--cuba-action); }
+.ce-moa-market-readout[data-moa-gate="production"] > h4::before { border-radius: 50%; background: var(--cuba-ink-conditional); }
+.ce-moa-market-chart { inline-size: min(100%, 38rem); }
+.ce-moa-price-license { fill: var(--cuba-action); }
+.ce-moa-price-production { fill: var(--cuba-ink-conditional); }
 .ce-short-plot { inline-size: min(100%, 34rem); }
 .ce-short-plot svg { display: block; inline-size: 100%; }
 .ce-short-position-line { fill: none; stroke: var(--cuba-action); stroke-width: 1.6; }

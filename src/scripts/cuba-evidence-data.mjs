@@ -1854,6 +1854,8 @@ function renderVenueTiming(audit, through, container) {
   section.append(controls, chronology);
 
   const milestones = [
+    ["Tradegate scheduled open", Date.parse("2026-12-28T06:30:00Z") / 1000, null, "Tradegate calendar",
+      "https://www.tradegatebsx.com/handelskalender.php?lang=en"],
     ["Public strike announcement", times.announcement, null, "Reuters on the public announcement",
       "https://d2233.cms.socastsrm.com/2026/12/28/trump-says-us-struck-military-targets-in-cuba-destroyed-weapons/"],
     ["U.S. regular-hours reporting session", times.orf_open, times.orf_close, "FINRA session hours",
@@ -1894,6 +1896,12 @@ function renderVenueTiming(audit, through, container) {
   }
   zone.addEventListener("change", drawClock);
   drawClock();
+  if (through >= "2026-12-31") {
+    const coverage = el("p", "The public Tradegate preview shows ten late-session rows. December 28’s earliest execution remains unverified. ", "ce-note");
+    appendLink(coverage, "onvista Times & Sales", "https://www.onvista.de/aktien/handelsplaetze/SHERRITT-INTERNATIONAL-CORP-Aktie-CA8239011031");
+    section.append(coverage);
+  }
+
 
   const quoteControls = el("div", null, "ce-form4-controls");
   const quoteLabel = el("label", "U.S. OTC listing");
@@ -3207,6 +3215,90 @@ function renderGillonRecords([entities, audit], through, container) {
   section.append(path);
 }
 
+function renderMoaMarketMilestones(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-moa-markets");
+  const heading = el("h3", "Moa license and production contracts");
+  heading.id = "ce-moa-market-milestones";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const windows = audit.snapshots.filter(({ day }) => day <= through);
+  if (!windows.length) {
+    section.append(el("p", "Both markets opened on December 28 after the public strike announcement.", "ce-note"));
+    return;
+  }
+
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Trading cutoff");
+  const select = el("select");
+  select.setAttribute("aria-label", "Trading cutoff");
+  for (const window of windows) {
+    select.add(new Option(formatDay(window.day) + (window.complete_day ? "" : " · partial day"), window.day));
+  }
+  select.value = windows.findLast(({ complete_day }) => complete_day)?.day ?? windows.at(-1).day;
+  label.append(select);
+  controls.append(label);
+
+  const definitions = [
+    { key: "license", name: "License by March 31", condition: "Treasury authorizes mining and processing at Moa. The fuel license alone falls outside the rule." },
+    { key: "production", name: "Production by June 30", condition: "The Cuban plant produces mixed sulphides. Stockpiled ore qualifies. Refining existing concentrate in Canada falls outside the rule." },
+  ];
+  const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
+  const displayTime = (timestamp) => clock.format(new Date(timestamp * 1000));
+  const cents = (price) => `${number.format(price * 100)}¢`;
+  const summary = el("p", null, "ce-note");
+  summary.setAttribute("aria-live", "polite");
+  const chart = el("div", null, "ce-chart ce-moa-market-chart");
+  const cards = el("div", null, "ce-moa-market-readouts");
+  section.append(
+    el("p", "The two outcomes have different deadlines. Both markets opened after the strike announcement."),
+    controls, cards, chart, summary,
+  );
+
+  function draw() {
+    const window = windows.find(({ day }) => day === select.value);
+    const graph = svg("svg", { viewBox: "0 0 365 174", role: "img",
+      "aria-label": "Public Moa trade prices in USDC cents, shown at the time of execution. Square marks are the license market and circular marks are the production market." });
+    const x = (value) => 34 + 313 * (value - audit.common_start) / (window.end - audit.common_start);
+    const y = (price) => 142 - 124 * price;
+    for (const level of [0, 0.25, 0.5, 0.75, 1]) {
+      graph.append(svg("line", { x1: 34, x2: 347, y1: y(level), y2: y(level), class: "ce-axis-rule" }));
+      graph.append(svg("text", { x: 28, y: y(level) + 4, "text-anchor": "end" }, cents(level)));
+    }
+    for (const [time, position, anchor] of [[audit.common_start, 34, "start"], [window.end - 1, 347, "end"]]) {
+      graph.append(svg("text", { x: position, y: 164, "text-anchor": anchor }, displayTime(time)));
+    }
+    cards.replaceChildren(...definitions.map((definition) => {
+      const details = audit[definition.key];
+      const series = window[definition.key];
+      const panel = el("div", null, "ce-moa-market-readout");
+      panel.dataset.moaGate = definition.key;
+      const label = el("h4", definition.name);
+      panel.append(label, el("p", definition.condition, "ce-note"));
+      for (const quote of series.quotes) {
+        const cx = x(quote.timestamp);
+        const cy = y(quote.yes_price);
+        const mark = definition.key === "license"
+          ? svg("rect", { x: cx - 2.6, y: cy - 2.6, width: 5.2, height: 5.2, class: "ce-moa-price-license" })
+          : svg("circle", { cx, cy, r: 2.6, class: "ce-moa-price-production" });
+        mark.append(svg("title", {}, `${definition.name} · ${displayTime(quote.timestamp)} · ${cents(quote.yes_price)}`));
+        graph.append(mark);
+      }
+      const mark = series.quotes.at(-1);
+      if (mark) panel.append(el("p", `Last trade ${cents(mark.yes_price)} · ${displayTime(mark.timestamp)}`));
+      panel.append(el("p", `${number.format(series.fills)} fills · ${number.format(series.yes_buy_fills)} Yes buys · ${series.yes_buy_usdc.toFixed(2)} USDC in Yes buys`, "ce-note"));
+      sourceLinks(panel, [["Market rules", details.url], ["Public trade feed", details.source]]);
+      return panel;
+    }));
+    chart.replaceChildren(graph);
+    summary.textContent = `${window.shared_yes_buy_proxies} public proxies bought Yes in both markets. Of ${audit.early_buyers} early strike Yes buyers, ${window.license.early_cohort_any} appeared in the license tape and ${window.production.early_cohort_any} in the production tape.`;
+  }
+  select.addEventListener("change", draw);
+  draw();
+}
+
 function renderPolymarketFollowup(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-polymarket-followup");
   const heading = el("h3", "Trading on the strike and related Cuba outcomes");
@@ -3714,12 +3806,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3748,6 +3840,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
     if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
     if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);
+    if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));
