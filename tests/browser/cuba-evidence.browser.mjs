@@ -1537,11 +1537,15 @@ test("The mobile stage stays in place while the evidence ledger loads", async ()
     const scene = page.locator("[data-ce-scene]");
     const initial = await scene.boundingBox();
     assert.ok(initial.height >= 256 && initial.y < 300);
-    assert.equal(await page.getByRole("button", { name: "Expand view" }).isVisible(), false);
+    const graph = page.locator(".ce-map");
+    const zoomControls = scene.locator(".ce-scene-zoom");
+    assert.equal(await graph.evaluate((map) => map.inert), true);
+    assert.equal(await zoomControls.evaluate((controls) => getComputedStyle(controls).opacity), "0");
     releaseLedger();
-    await page.locator(".ce-node.is-selected").waitFor();
+    await page.locator("[data-ce-map-slot]:not([data-ce-map-pending]) .ce-node.is-selected").waitFor();
     assert.deepEqual(await scene.boundingBox(), initial);
-    assert.equal(await page.getByRole("button", { name: "Expand view" }).isVisible(), true);
+    assert.equal(await graph.evaluate((map) => map.inert), false);
+    assert.equal(await zoomControls.evaluate((controls) => getComputedStyle(controls).opacity), "1");
   } finally {
     releaseLedger();
     await context.close();
