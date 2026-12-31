@@ -415,7 +415,7 @@ test("Carrier disclosures preserve signed adjustments, recipient committees and 
     await salazar.tap();
     const entries = salazar.locator("..");
     assert.match(await entries.innerText(), /Voided 10\/27\/2026 Distribution/);
-    assert.match(await entries.getByRole("link", { name: "FEC filing 2039558" }).getAttribute("href"), /202610229944924999/);
+    assert.match(await entries.getByRole("link", { name: "FEC filing 2039558" }).getAttribute("href"), /2039558\.fec$/);
     await panel.getByRole("combobox", { name: "Filing type" }).selectOption("lobbying");
     assert.match(await panel.innerText(), /\$140,000/);
     assert.doesNotMatch(await panel.innerText(), /In-house reported expenses/);
