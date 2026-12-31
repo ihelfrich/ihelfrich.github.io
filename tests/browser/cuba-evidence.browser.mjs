@@ -1581,3 +1581,29 @@ test("The Cuban strike chart separates the earlier images from the written state
     await context.close();
   }
 });
+
+test("Sherritt’s German chart keeps zero-volume prices separate from positive-volume bars", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 } },
+    "?case=cuba&view=data#ce-sherritt-german");
+  const section = page.getByRole("region", { name: "Sherritt’s German trading around the strike" });
+  try {
+    await section.waitFor();
+    assert.match(await section.innerText(), /2,356,795 shares/);
+    assert.match(await section.innerText(), /\+63\.09%.*21:55:39.*\+67\.63%.*zero-share row at 22:04:13/s);
+    assert.match(await section.innerText(), /first bar with positive reported volume was 08:40/);
+    await section.getByLabel("German listing").selectOption("HRT.MU");
+    assert.equal(await section.getByRole("img", { name: /Munich minute-chart prices/ }).count(), 1);
+    assert.match(await section.innerText(), /€0\.1495 at 08:00.*positive reported volume was 09:08/s);
+    assert.ok(await section.locator(".ce-german-zero").count());
+    await section.getByLabel("German listing").selectOption("HRT.HA");
+    assert.match(await section.innerText(), /at 08:04.*no positive-volume bar/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-sherritt-german");
+    await section.waitFor();
+    assert.match(await section.innerText(), /compiled on December 31/);
+    assert.doesNotMatch(await section.innerText(), /2,356,795/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

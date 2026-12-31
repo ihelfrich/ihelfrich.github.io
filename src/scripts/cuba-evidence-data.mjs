@@ -1823,6 +1823,120 @@ function renderClaimRegister(audit, through, container) {
   more.addEventListener("click", showRows);
 }
 
+function renderSherrittGerman(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-german-market");
+  const heading = el("h3", "Sherritt’s German trading around the strike");
+  heading.id = "ce-sherritt-german";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.as_of) {
+    section.append(el("p", "This comparison of the German market records was compiled on December 31.", "ce-note"));
+    return;
+  }
+
+  const { aggregate, second_display: display } = audit;
+  const currency = new Intl.NumberFormat("en-GB", {
+    style: "currency", currency: "EUR", minimumFractionDigits: 3, maximumFractionDigits: 4,
+  });
+  const exact = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+  const berlin = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const berlinSeconds = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  });
+  const quote = (value) => currency.format(value / 10000);
+  const clock = (stamp) => berlin.format(new Date(stamp * 1000));
+  const signed = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const executions = audit.reported_venues.find(({ venue }) => venue === "Tradegate").executions;
+  section.append(el("p", `Tradegate recorded ${number.format(executions)} executions and ${number.format(aggregate.event.shares)} shares on December 28. The December 23 row had ${number.format(aggregate.prior.shares)} shares. The median among ${audit.positive_volume_prior_days} earlier sessions with reported volume was ${number.format(audit.prior_median_shares)} shares.`));
+
+  const comparisons = el("dl", null, "ce-german-closes");
+  for (const [label, basis] of [["Marktumsätze.de", aggregate], ["MarketScreener", display]]) {
+    const group = el("div");
+    const title = el("dt");
+    appendLink(title, label, basis.source);
+    const late = basis.matching_late_row;
+    const word = late.size === 0 ? "zero-share row" : `${number.format(late.size)}-share execution`;
+    group.append(title, el("dd", `${quote(basis.prior.last_eur_10000)} → ${quote(basis.event.last_eur_10000)}`),
+      el("dd", signed(basis.change_pct), "ce-german-return"),
+      el("dd", `The December 28 value matches the ${word} at ${berlinSeconds.format(new Date(late.timestamp * 1000))} Berlin time.`));
+    comparisons.append(group);
+  }
+  section.append(comparisons,
+    el("p", "Both displays give the same December 28 volume. The late records leave the first Tradegate execution that morning unresolved.", "ce-note"));
+  sourceLinks(section, [["onvista late-session preview", audit.sources.preview], ["Tradegate public execution page", audit.sources.exchange_latest]]);
+
+  const timelineTitle = el("h4", "Morning prices at other German listings");
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "German listing");
+  const picker = el("select");
+  for (const series of audit.charts) picker.append(new Option(`${series.venue} (${series.symbol})`, series.symbol));
+  label.append(picker);
+  controls.append(label);
+  const chart = el("figure", null, "ce-german-chart");
+  const start = audit.clock[0].timestamp;
+  const end = start + 3 * 3600;
+  const morning = (bar) => bar.timestamp >= start && bar.timestamp <= end;
+  const prices = audit.charts.flatMap(({ observations }) => observations.filter(morning).map((bar) => bar.close_eur_10000));
+  const step = 500;
+  const low = step * Math.floor(Math.min(...prices) / step);
+  const high = Math.max(low + step, step * Math.ceil(Math.max(...prices) / step));
+  const readout = el("p", null, "ce-note");
+  readout.setAttribute("aria-live", "polite");
+  const source = el("div");
+  section.append(timelineTitle, controls, chart, readout, source);
+
+  function draw() {
+    const series = audit.charts.find(({ symbol }) => symbol === picker.value);
+    const plot = svg("svg", { viewBox: "0 0 400 180", role: "img", "aria-labelledby": "ce-german-chart-name" });
+    plot.append(svg("title", { id: "ce-german-chart-name" },
+      `${series.venue} minute-chart prices on December 28 from 07:30 to 10:30 Berlin time`));
+    const left = 40;
+    const right = 379;
+    const top = 12;
+    const bottom = 146;
+    const x = (stamp) => left + (right - left) * (stamp - start) / (end - start);
+    const level = (price) => bottom - (bottom - top) * (price - low) / (high - low);
+    for (let value = low; value <= high; value += step) {
+      plot.append(svg("line", { x1: left, y1: level(value), x2: right, y2: level(value), class: "ce-office-grid" }),
+        svg("text", { x: left - 5, y: level(value) + 4, "text-anchor": "end" }, `€${(value / 10000).toFixed(2)}`));
+    }
+    const firstPost = audit.clock[1].timestamp;
+    const written = audit.clock.at(-1).timestamp;
+    plot.append(svg("rect", { x: x(firstPost), y: top, width: x(written) - x(firstPost), height: bottom - top, class: "ce-office-quiet" }));
+    for (const mark of [firstPost, written]) {
+      plot.append(svg("line", { x1: x(mark), x2: x(mark), y1: top, y2: bottom, class: "ce-announcement-marker" }));
+    }
+    for (const bar of series.observations.filter(morning)) {
+      plot.append(svg("circle", {
+        cx: x(bar.timestamp), cy: level(bar.close_eur_10000), r: 3.1,
+        class: (bar.reported_volume ?? 0) > 0 ? "ce-office-print" : "ce-german-zero",
+      }));
+    }
+    for (const hour of [0, 1, 2, 3]) {
+      const when = start + hour * 3600;
+      plot.append(svg("text", { x: x(when), y: bottom + 18, "text-anchor": "middle" }, clock(when)));
+    }
+    chart.replaceChildren(plot, el("figcaption", "Filled dots mark bars with positive reported volume. Hollow dots have zero or unreported volume. The shaded interval spans the first archived image at 08:05:10 and the written statement at 08:08:03, Berlin time."));
+
+    const first = series.first_displayed;
+    const positive = series.first_positive_volume;
+    readout.textContent = `The first displayed price was ${quote(first.close_eur_10000)} at ${clock(first.timestamp)}. ` +
+      (positive ? `The first bar with positive reported volume was ${clock(positive.timestamp)}, with ${exact.format(positive.reported_volume)} shares reported.`
+        : "The recovered chart has no positive-volume bar for December 28.");
+    source.replaceChildren();
+    sourceLinks(source, [["Minute chart data", series.source]]);
+  }
+  picker.addEventListener("change", draw);
+  draw();
+  const link = el("a", "See Tradegate and Sherritt in the 3D graph");
+  link.href = "?case=cuba&entity=tradegate&item=tradegate-sherritt-listed-executions";
+  section.append(el("p", "A populated chart bar can display a price without recording an execution. These charts cover separate listings from Tradegate.", "ce-note"), link);
+  sourceLinks(section, [["Download the audit", resource + "sherritt-german-audit.json"]]);
+}
+
 function renderVenueTiming(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Trading before the home exchanges reopened");
@@ -4113,12 +4227,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4135,6 +4249,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
     if (shortExposure.status === "fulfilled") renderShortExposure(shortExposure.value, through, container);
+    if (sherrittGerman.status === "fulfilled") renderSherrittGerman(sherrittGerman.value, through, container);
     if (venueTiming.status === "fulfilled") renderVenueTiming(venueTiming.value, through, container);
     else container.append(el("p", "The venue timing comparison could not load. The audit download is available below."));
     if (melbana.status === "fulfilled") renderMelbanaAudit(melbana.value, through, container);
