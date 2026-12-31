@@ -635,6 +635,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-quantitative svg { display: block; inline-size: 100%; block-size: auto; }
 .ce-quantitative svg text { fill: var(--ink-muted); font: 0.78rem var(--font-sans); }
 #ce-fuel-trade, #ce-fuel-routes, #ce-mesa-transactions { scroll-margin-block-start: 6rem; }
+#ce-toronto-benchmark { scroll-margin-block-start: 6rem; }
 .ce-fuel-controls, .ce-fuel-measures { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .ce-fuel-controls { justify-content: space-between; font: 0.85rem/1.4 var(--font-sans); }
 .ce-fuel-controls select { font-size: 1rem; }

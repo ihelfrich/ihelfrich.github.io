@@ -334,6 +334,7 @@ function renderMoaCapital(audit, through, container) {
 
 function renderMarketBenchmark(result, through, container) {
   const region = el("section", null, "ce-market-benchmark");
+  region.id = "ce-toronto-benchmark";
   const heading = el("h3", "Sherritt and the Toronto benchmarks");
   heading.id = "tsx-benchmark-title";
   region.setAttribute("aria-labelledby", heading.id);
@@ -345,7 +346,7 @@ function renderMarketBenchmark(result, through, container) {
   }
 
   region.append(el("p", "Matched closing returns from December 24. Toronto was closed on December 28. The chart uses completed sessions in the audit."));
-  const latest = result.last_event_session > result.first_event_session && result.last_event_session <= through;
+  const dates = result.cumulative.filter((row) => row.date <= through);
   const controls = el("div", null, "ce-market-controls");
   const rows = el("ul", null, "ce-market-bars");
   const readout = el("p", null, "ce-market-readout");
@@ -356,9 +357,7 @@ function renderMarketBenchmark(result, through, container) {
   const historical = el("div", null, "ce-market-history");
   region.append(controls, rows, readout, historical, details);
 
-  function update(useLatest) {
-    const data = useLatest ? result.last_cumulative_pct : result.first_cumulative_pct;
-    const date = useLatest ? result.last_event_session : result.first_event_session;
+  function update({ date, returns_pct: data }) {
     const maximum = Math.max(...data, 1);
     const minimum = Math.min(...data, -1);
     const span = maximum - minimum;
@@ -380,40 +379,51 @@ function renderMarketBenchmark(result, through, container) {
       rows.append(row);
     }
     const primary = result.fits[0];
-    const difference = useLatest ? primary.through_last_difference_pp : primary.first_difference_pp;
+    const window = primary.windows.find((forecast) => forecast.date === date);
+    const difference = window.difference_pp;
     readout.textContent = `Through ${formatDay(date)}, Sherritt was ${number.format(Math.abs(Math.round(difference * 100) / 100))} percentage points ${difference >= 0 ? "above" : "below"} the 60-session benchmark forecast.`;
-    const comparison = useLatest ? result.rolling?.at(-1) : result.rolling?.[0];
+    const comparison = result.rolling.find(({ event }) => event.end_session === date);
     historical.replaceChildren(...(comparison ? [rollingGap(comparison)] : []));
     for (const control of controls.querySelectorAll("button")) {
-      control.setAttribute("aria-pressed", String(control.dataset.latest === String(useLatest)));
+      control.setAttribute("aria-pressed", String(control.dataset.session === date));
     }
     fits.replaceChildren();
     for (const fit of result.fits) {
-      const expected = useLatest ? fit.through_last_expected_pct : fit.first_expected_pct;
-      const gap = useLatest ? fit.through_last_difference_pp : fit.first_difference_pp;
+      const { expected_pct: expected, difference_pp: gap } = fit.windows.find((window) => window.date === date);
       fits.append(el("li", `${fit.training_returns} sessions · ${fit.factors === 1 ? "XBM" : "XBM and XIC"} · forecast ${signedReturn.format(expected)}% · gap ${signedReturn.format(gap)} pp`));
     }
-    const note = el("li", `Fits end ${formatDay(primary.last_training_session)}, before the financing updates in the last week before the strike. Peer closes and benchmark inputs come from the S&P Global Market Intelligence series.`);
+    const closingSources = result.last_event_session === "2026-12-31"
+      ? " The December 31 XBM and Lundin closes come from TMX."
+      : "";
+    const note = el("li", `Fits end ${formatDay(primary.last_training_session)}, before the financing updates in the last week before the strike. Historical closes come from S&P Global Market Intelligence.${closingSources}`);
     if (comparison) fits.append(el("li", "Each forecast uses a 60-session fit ending six trading sessions before the window and the fund returns observed during it. The window includes the strike, licensing news and Sherritt’s shareholder meeting."));
+    if (date !== result.first_event_session) {
+      fits.append(el("li", `The ${formatDay(date)} session alone was ${signedReturn.format(window.daily_difference_pp)} pp from its ${signedReturn.format(window.daily_expected_pct)}% forecast.`));
+    }
     const citations = el("p");
     for (const [index, source] of result.sources.entries()) {
       if (index) citations.append(document.createTextNode(" · "));
       appendLink(citations, source.symbol, source.url);
     }
+    if (closingSources) {
+      citations.append(document.createTextNode(" · "));
+      appendLink(citations, "Year-end capture and exchange receipts", resource + "tsx-yearend-receipts.json");
+    }
     note.append(citations);
     fits.append(note);
   }
 
-  if (latest) {
-    for (const [label, useLatest] of [[formatDay(result.first_event_session), false], [`Through ${formatDay(result.last_event_session)}`, true]]) {
+  if (dates.length > 1) {
+    for (const row of dates) {
+      const label = row.date === result.first_event_session ? formatDay(row.date) : `Through ${formatDay(row.date)}`;
       const button = el("button", label);
       button.type = "button";
-      button.dataset.latest = String(useLatest);
-      button.addEventListener("click", () => update(useLatest));
+      button.dataset.session = row.date;
+      button.addEventListener("click", () => update(row));
       controls.append(button);
     }
   }
-  update(false);
+  if (dates.length) update(dates[0]);
 }
 
 function mountWalletComparison() {
@@ -571,17 +581,18 @@ function renderSecuritiesScreen(result, through, ledger, container) {
     const row = el("li");
     const first = stock.first_cumulative_pct[0];
     const last = stock.last_cumulative_pct[0];
+    const latest = formatDay(stock.last_event_session);
     const details = el("details");
-    details.append(el("summary", `${symbols[stock.symbol] ?? stock.symbol} · ${signedReturn.format(last)}% through Dec 30`));
+    details.append(el("summary", `${symbols[stock.symbol] ?? stock.symbol} · ${signedReturn.format(last)}% through ${latest}`));
     const volume = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
     const second = stock.volumes[2];
     details.append(el("p", `Dec 28 close ${signedReturn.format(first)}%. Dec 29 volume was ${volume.format(second.relative_to_median)} times its median over the 20 sessions before Dec 24.`));
     const gap = stock.fits[0].through_last_difference_pp;
-    details.append(el("p", `Through Dec 30 the close was ${volume.format(Math.abs(gap))} percentage points ${gap < 0 ? "below" : "above"} the 60-session benchmark. The fit ends Dec 15.`));
+    details.append(el("p", `Through ${latest} the close was ${volume.format(Math.abs(gap))} percentage points ${gap < 0 ? "below" : "above"} the 60-session benchmark. The fit ends Dec 15.`));
     if (stock.rolling?.length) details.append(rollingGap(stock.rolling.at(-1)));
     if (stock.bitcoin_comparison) {
       const comparison = stock.bitcoin_comparison.rolling.at(-1);
-      const alt = el("p", `Replacing the Russell 2000 fund with the iShares Bitcoin Trust changes the three-session gap to ${signedReturn.format(comparison.event.gap_pp)} points. ${comparison.earlier_abs_at_least} of ${comparison.earlier.length} earlier windows were at least as far from their forecasts.`);
+      const alt = el("p", `Replacing the Russell 2000 fund with the iShares Bitcoin Trust changes the ${comparison.horizon_sessions}-session gap to ${signedReturn.format(comparison.event.gap_pp)} points. ${comparison.earlier_abs_at_least} of ${comparison.earlier.length} earlier windows were at least as far from their forecasts.`);
       alt.append(" ");
       appendLink(alt, "Bitcoin fund closing prices", result.sources.IBIT.url);
       details.append(alt);
@@ -702,10 +713,16 @@ function renderAsxReopening(audit, through, container) {
     const summary = el("p", `${atLeast} of ${earlier.length} earlier windows gained at least as much as the ${signedReturn.format(listing.close_change_pct)}% reopening move.`);
     summary.setAttribute("role", "status");
     body.replaceChildren(
-      el("p", `${listing.company} returned ${signedReturn.format(listing.close_change_pct)}% on reopening and ${signedReturn.format(listing.next_change_pct)}% through December 30, both measured from the December 24 close.`),
+      el("p", `${listing.company} returned ${signedReturn.format(listing.close_change_pct)}% on reopening and ${signedReturn.format(listing.next_change_pct)}% through ${formatDay(listing.following.date)}, both measured from the December 24 close.`),
       el("p", `Reopening volume was ${number.format(listing.reopening.volume_shares)} shares, ${Math.round(listing.reopening.volume_shares / listing.prior_20_volume_median)} times its median over 20 quoted sessions before December 24. ${listing.prior_volume_at_least} of ${listing.prior_quoted_sessions} earlier observed sessions matched or exceeded that volume.`),
       summary,
     );
+    const followup = el("ul", null, "ce-market-fits");
+    followup.setAttribute("aria-label", "Closing returns since December 24");
+    for (const { session, cumulative_pct } of listing.followup ?? []) {
+      followup.append(el("li", `${formatDay(session.date)} · ${signedReturn.format(cumulative_pct)}% · ${number.format(session.volume_shares)} shares`));
+    }
+    body.append(followup);
     const range = [listing.close_change_pct, ...earlier.map((row) => row.close_change_pct)];
     const minimum = Math.min(0, ...range);
     const maximum = Math.max(1, ...range);
@@ -3070,6 +3087,20 @@ function renderSpacexMarket(result, through, container) {
     appendLink(quotes, "Yahoo Finance reports a $151.00 December 30 close", result.alternate);
   }
   section.append(quotes);
+  const followup = result.followup_closes;
+  if (followup && followup.observed <= through) {
+    const vendorRows = el("ul", null, "ce-market-fits");
+    vendorRows.setAttribute("aria-label", "Later SpaceX closing-price captures");
+    const usd = (price) => `$${(price / 1e6).toFixed(2)}`;
+    for (const row of followup.records) {
+      vendorRows.append(el("li", `${formatDay(row.date)} · ChartExchange ${usd(row.chart_exchange_microunits)} · Stock Analysis ${usd(row.stock_analysis_microunits)}`));
+    }
+    section.append(vendorRows);
+    sourceLinks(section, [
+      ["ChartExchange history", followup.captures.chart_exchange.url],
+      ["Stock Analysis history", followup.captures.stock_analysis.url],
+    ]);
+  }
 }
 
 function renderExecutiveTrades(audit, market, through, caseId, container) {
@@ -5578,6 +5609,9 @@ function renderCopperTariff(audit, through, container) {
       ["Common shares acquired", number.format(audit.trilogy_common_shares)],
       ["Paid for both legs", dollars.format(audit.trilogy_paid_cents / 100)],
       ["Common-share value at the December 31 capture", dollars.format(audit.trilogy_stock_only_microunits / 1e6)],
+      ...(audit.trilogy_stock_only_completed_microunits ? [
+        ["Common-share value at the December 31 close", dollars.format(audit.trilogy_stock_only_completed_microunits / 1e6)],
+      ] : []),
     ]), el("p", "The federal purchase also conveyed warrants and an option on existing South32 shares. Their value is outside the common-share estimate."));
     sourceLinks(content, [["September 11 closing announcement", audit.trilogy.source], ["SEC exhibit with exercise terms", audit.trilogy.terms]]);
   }
@@ -5603,6 +5637,29 @@ function renderCopperTariff(audit, through, container) {
       ]), el("p", `${quote.reference_abs_gap_at_least} of the preceding ${quote.reference_sessions} full sessions had an opening gap at least as large in absolute terms. ${quote.reference_volume_at_least_live} reached the volume already traded by the December 31 capture.`),
       el("p", `Capture time ${quote.captured_label}. The December 31 session was in progress. Volume counts compare with completed sessions and cannot identify who traded.`));
       sourceLinks(result, [[`${quote.symbol} price history`, quote.source]]);
+      if (quote.completed) {
+        const { quote: closing, change_pct, opening_gap_pct, ohlc_revised, source_check,
+          reference_abs_change_at_least, reference_volume_at_least } = quote.completed;
+        const section = el("section");
+        const title = el("h4", "Completed December 31 session");
+        title.id = "ce-copper-final-session";
+        section.setAttribute("aria-labelledby", title.id);
+        section.append(title, metrics([
+          ["Close", unitPrice.format(closing.session.close_microunits / 1e6)],
+          ["Closing change", pct(change_pct)],
+          ["Session volume", number.format(closing.session.volume_shares)],
+        ]), el("p", `${reference_abs_change_at_least} of the preceding ${quote.reference_sessions} full sessions matched or exceeded the absolute closing change. ${reference_volume_at_least} matched or exceeded the completed volume.`));
+        if (ohlc_revised) {
+          section.append(el("p", `The provider revised the trading range or opening quote after the intraday capture. The completed opening gap was ${pct(opening_gap_pct)}.`, "ce-note"));
+        }
+        const links = [[`${quote.symbol} completed trading record`, closing.source]];
+        if (source_check) {
+          section.append(el("p", `A second provider reports a close of ${unitPrice.format(source_check.session.close_microunits / 1e6)} and ${number.format(source_check.session.volume_shares)} shares.`));
+          links.push(["Second provider’s completed record", source_check.source]);
+        }
+        sourceLinks(section, links);
+        result.append(section);
+      }
     }
     choices.addEventListener("change", showMarket);
     showMarket();
@@ -5938,7 +5995,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   if (cuba) {
     renderGrid(result, through, container);
     const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty] = await Promise.allSettled([
-      load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
+      load("moa-capital-structure.json"),
+      load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
+      load("venue-activity.json"), load("polymarket-cohort.json"),
+      load(through && through < "2026-12-31" ? "us-equities.json" : "us-equities-yearend.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),

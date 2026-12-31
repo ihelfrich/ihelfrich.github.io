@@ -157,7 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -363,6 +363,8 @@ function initialize(root, raw) {
         ["copper-cot-december28-open", "ce-copper-positioning", "Read the last positions before the refined copper tariff"],
         ["copper-232-origins", "ce-copper-tariff", "Compare countries of origin and tariff rates"],
         ["copper-fcx-march23", "ce-copper-tariff", "Review the Freeport filings and market comparison"],
+        ["asx-cuba-yearend-closes", "ce-asx-reopening", "Compare the Australian closing prices and volume"],
+        ["sherritt-toronto-dec31-forecast", "ce-toronto-benchmark", "Check the Toronto close and earlier matched windows"],
         ["copper-fcx-dec31-window", "ce-copper-tariff", "Compare the copper stocks with their prior sessions"],
         ["cuba-mesa-property-before-order", "ce-mesa-transactions", "Compare the acquisition dates with the fuel timeline"],
         ["cuba-mesa-property-before-magenta", "ce-mesa-transactions", "Compare the purchases and reported fuel sales"],

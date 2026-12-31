@@ -971,7 +971,7 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     await trading.getByText("44.28 USD in Yes buys", { exact: true }).waitFor();
     assert.match(await trading.locator(".ce-venue-readout").innerText(), /^1 of 14 prior nights/);
     const equities = page.getByRole("region", { name: "U.S. shares around the strike" });
-    await equities.getByText("Trump Media · -21.50% through Dec 30", { exact: true }).tap();
+    await equities.getByText("Trump Media · -17.15% through Dec 31", { exact: true }).tap();
     assert.match(await equities.innerText(), /3\.85 times its median/);
     await page.getByLabel("Known by date").fill("2026-12-29");
     await benchmark.getByText("The audited price panel had yet to be captured by this date.").waitFor();
@@ -1030,9 +1030,13 @@ test("The equity charts compare the same horizon and expose the earlier forecast
     const initial = await readout.innerText();
     await dates.selectOption("3");
     assert.notEqual(await readout.innerText(), initial);
+    await toronto.getByRole("button", { name: "Through Dec 31" }).tap();
+    await rank.getByText(/0 of 48 earlier 3-session windows/).waitFor();
+    await toronto.getByText("+60.00%", { exact: true }).waitFor();
+    assert.match(await toronto.locator(".ce-market-readout").innerText(), /59\.53 percentage points/);
     await page.locator(".ce-securities-list summary").filter({ hasText: "American Bitcoin" }).tap();
     const abtc = page.locator(".ce-securities-list li").filter({ has: page.getByText("Bitcoin fund closing prices") });
-    await abtc.getByText(/10 of 52 earlier windows were at least as far/).waitFor();
+    await abtc.getByText(/8 of 51 earlier windows were at least as far/).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
@@ -1057,6 +1061,7 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
     await panel.getByRole("combobox", { name: "Listing" }).selectOption("MAY");
     assert.match(await panel.getByRole("status").innerText(), /0 of 111/);
     assert.match(await panel.innerText(), /115,140,285 shares/);
+    assert.match(await panel.innerText(), /Dec 31 · \+166\.67% · 1,721,103 shares/);
     await filter.selectOption("range");
     assert.match(await panel.getByRole("status").innerText(), /0 of 93/);
     await panel.locator("summary").click();
@@ -2043,6 +2048,10 @@ test("The mobile copper explorer links import origins, disclosed filings and the
     assert.match(await panel.getByRole("link", { name: /PDF p\. 28, row 871/ }).getAttribute("href"), /405E4EC4.*#page=28$/);
     await panel.getByRole("button", { name: "Market" }).tap();
     assert.match(await panel.innerText(), /\+11\.31%.*\+12\.69%.*1 of the preceding 40/s);
+    const closed = panel.getByRole("region", { name: "Completed December 31 session" });
+    assert.match(await closed.innerText(), /56\.27.*\+12\.47%.*42,397,556.*0 of the preceding 40.*56\.29.*42,394,553/s);
+    await panel.getByLabel("Security").selectOption("TMQ");
+    assert.match(await closed.innerText(), /1\.44.*\+13\.39%.*3,471,080.*completed opening gap.*\+7\.87%/s);
     await panel.getByLabel("Security").selectOption("SPY");
     assert.match(await panel.innerText(), /[-−]0\.18%.*[-−]1\.31%/s);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
