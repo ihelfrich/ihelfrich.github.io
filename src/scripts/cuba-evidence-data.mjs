@@ -5042,7 +5042,185 @@ function renderFuelTrade(audit, eia, through, container) {
   renderMonth();
 }
 
+function renderCopperTariff(audit, through, container) {
+  const panel = el("section", null, "ce-quantitative ce-copper");
+  panel.id = "ce-copper-tariff";
+  panel.setAttribute("aria-labelledby", "ce-copper-heading");
+  const heading = el("h3", "The refined copper tariff");
+  heading.id = "ce-copper-heading";
+  panel.append(heading);
+  container.append(panel);
+
+  if (through && through < audit.observed_on) {
+    panel.append(el("p", "The matched import and market comparison was compiled on December 31. Earlier sources are available under Records."));
+    return;
+  }
+
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const unitPrice = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
+  const band = (low, high) => dollars.format(low) + "–" + dollars.format(high);
+  const metrics = (rows) => {
+    const list = el("dl", null, "ce-audit-figures");
+    for (const [key, value] of rows) {
+      const group = el("div");
+      group.append(el("dt", key), el("dd", value));
+      list.append(group);
+    }
+    return list;
+  };
+  const sources = [
+    ["December 30 proclamation", audit.proclamation],
+    ["Tariff annex", audit.annex_source],
+  ];
+  panel.append(el("p", "Seven refined copper classifications face an additional duty of 15% from January 1, 2027 and 30% from January 1, 2028. The proclamation sets conditions for manufacturing drawback."));
+  const controls = el("div", null, "ce-audit-tabs");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Copper evidence");
+  const content = el("div");
+  content.id = "ce-copper-content";
+  panel.append(controls, content);
+  sourceLinks(panel, [...sources, ["Download the Blood audit", resource + "copper-tariff-audit.json"]]);
+
+  function imports() {
+    const product = el("select");
+    const productLabel = el("label", "Tariff classification", "ce-copper-filter");
+    productLabel.append(product);
+    for (const scope of audit.scopes) product.add(new Option(scope.label + (scope.hts === "all" ? "" : " · " + scope.hts), scope.hts));
+    const summary = el("div", null, "ce-copper-summary");
+    summary.setAttribute("aria-live", "polite");
+    const countries = el("div", null, "ce-copper-countries");
+    const detail = el("div", null, "ce-copper-country-detail");
+    detail.setAttribute("aria-live", "polite");
+    content.replaceChildren(productLabel, summary, detail, countries);
+    sourceLinks(content, [["October Census archive", audit.imports.source], ["Census file layouts", audit.imports.layout]]);
+    function showScope() {
+      const scope = audit.scopes.find((entry) => entry.hts === product.value);
+      const total = scope.total;
+      summary.replaceChildren(el("strong", dollars.format(total.value_ytd)),
+        el("p", "U.S. import value for consumption, January–October 2026"));
+      countries.replaceChildren(el("h4", "Countries of origin"));
+      detail.replaceChildren();
+      const entries = el("ul");
+      countries.append(entries);
+      const chooseCountry = (origin, item) => {
+        if (item) item.append(detail);
+        else countries.before(detail);
+        detail.replaceChildren(el("h4", origin.origin), metrics([
+          ["October import value", dollars.format(origin.value_oct)],
+          ["January–October import value", dollars.format(origin.value_ytd)],
+          ["Quantity, kg", number.format(origin.kilograms_ytd)],
+          ["Calculated duties in Census", dollars.format(origin.calculated_duty_ytd)],
+          ["15% on the same base", dollars.format(origin.rate_2027_on_base_cents / 100)],
+          ["30% on the same base", dollars.format(origin.rate_2028_on_base_cents / 100)],
+        ]), el("p", "The rate scenarios hold January–October import values fixed. They exclude changes in trade and duty drawback."));
+        for (const row of entries.querySelectorAll("button")) {
+          row.setAttribute("aria-pressed", String(row.dataset.country === origin.origin));
+        }
+      };
+      for (const origin of scope.origins.filter((item) => item.value_ytd > 0)) {
+        const share = 100 * origin.value_ytd / Math.max(1, total.value_ytd);
+        const button = el("button");
+        button.type = "button";
+        button.dataset.country = origin.origin;
+        button.setAttribute("aria-controls", "ce-copper-country-detail");
+        const bar = el("span", null, "ce-copper-bar");
+        bar.style.setProperty("--ce-copper-share", share + "%");
+        bar.setAttribute("aria-hidden", "true");
+        button.append(el("span", origin.origin), el("strong", new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(share) + "%"), bar);
+        const item = el("li");
+        button.addEventListener("click", () => chooseCountry(origin, item));
+        item.append(button);
+        entries.append(item);
+      }
+      chooseCountry(total);
+    }
+    detail.id = "ce-copper-country-detail";
+    product.addEventListener("change", showScope);
+    showScope();
+  }
+
+  function holdings() {
+    const annual = el("details", null, "ce-licensing-records");
+    annual.append(el("summary", "Seven rows in Trump’s 2025 annual disclosure"));
+    const positions = el("ul", null, "ce-copper-filings");
+    for (const position of audit.annual) {
+      const row = el("li", band(position.low, position.high));
+      appendLink(row, `PDF p. ${position.page}, row ${position.row}`, position.source);
+      positions.append(row);
+    }
+    annual.append(positions);
+    const trades = el("ul", null, "ce-copper-filings");
+    for (const trade of audit.trades) {
+      const item = el("li");
+      item.append(el("strong", `${trade.filer} · ${trade.action} · ${trade.traded}`),
+        el("span", band(trade.low, trade.high)));
+      appendLink(item, `Filed ${trade.published} · PDF p. ${trade.page}, row ${trade.row}`, trade.source);
+      trades.append(item);
+    }
+    content.replaceChildren(el("h4", "Freeport-McMoRan"), metrics([
+      ["Trump’s 2025 holdings, reported bands", band(audit.annual_value_low, audit.annual_value_high)],
+      ["Trump’s four 2026 purchases, reported bands", band(audit.trump_purchase_low, audit.trump_purchase_high)],
+    ]), el("p", "Reviewed Trump transaction reports run through " + audit.latest_trump_ptr + ". Current positions, trading authority and realized gains require separate account records."),
+    annual, trades, el("h4", "U.S. government equity in Trilogy Metals"), metrics([
+      ["Common shares acquired", number.format(audit.trilogy_common_shares)],
+      ["Paid for both legs", dollars.format(audit.trilogy_paid_cents / 100)],
+      ["Common-share value at the December 31 capture", dollars.format(audit.trilogy_stock_only_microunits / 1e6)],
+    ]), el("p", "The federal purchase also conveyed warrants and an option on existing South32 shares. Their value is outside the common-share estimate."));
+    sourceLinks(content, [["September 11 closing announcement", audit.trilogy.source], ["SEC exhibit with exercise terms", audit.trilogy.terms]]);
+  }
+
+  function market() {
+    const symbols = { FCX: "Freeport-McMoRan", SCCO: "Southern Copper", TMQ: "Trilogy Metals", COPX: "Copper miners ETF", SPY: "S&P 500 ETF" };
+    const label = el("label", "Security", "ce-copper-filter");
+    const choices = el("select");
+    for (const quote of audit.market) choices.add(new Option(`${quote.symbol} · ${symbols[quote.symbol]}`, quote.symbol));
+    label.append(choices);
+    const result = el("div", null, "ce-copper-market-result");
+    result.setAttribute("aria-live", "polite");
+    content.replaceChildren(label, result);
+    function showMarket() {
+      const quote = audit.market.find((item) => item.symbol === choices.value);
+      const pct = (value) => percent.format(value / 100);
+      result.replaceChildren(metrics([
+        ["December 30 close", unitPrice.format(quote.prior.close_microunits / 1e6)],
+        ["December 31 opening gap", pct(quote.opening_gap_pct)],
+        ["December 31 change at capture", pct(quote.live_change_pct)],
+        ["Volume before the announcement", number.format(quote.prior.volume_shares)],
+        ["December 31 volume at capture", number.format(quote.live.volume_shares)],
+      ]), el("p", `${quote.reference_abs_gap_at_least} of the preceding ${quote.reference_sessions} full sessions had an opening gap at least as large in absolute terms. ${quote.reference_volume_at_least_live} reached the volume already traded by the December 31 capture.`),
+      el("p", `Capture time ${quote.captured_label}. The December 31 session was in progress. Volume counts compare with completed sessions and cannot identify who traded.`));
+      sourceLinks(result, [[`${quote.symbol} price history`, quote.source]]);
+    }
+    choices.addEventListener("change", showMarket);
+    showMarket();
+  }
+
+  const modes = [["Imports", imports], ["Holdings", holdings], ["Market", market]];
+  const buttons = modes.map(([text, render]) => {
+    const button = el("button", text);
+    button.type = "button";
+    button.setAttribute("aria-controls", content.id);
+    button.addEventListener("click", () => activate(button, render));
+    controls.append(button);
+    return button;
+  });
+  function activate(active, render) {
+    for (const button of buttons) button.setAttribute("aria-pressed", String(active === button));
+    render();
+  }
+  activate(buttons[0], imports);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
+  if (caseId === "copper-tariff") {
+    const copper = await load("copper-tariff-audit.json");
+    if (container.isConnected) {
+      container.replaceChildren();
+      renderCopperTariff(copper, through, container);
+    }
+    return;
+  }
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock, citgo] = await Promise.all([
       load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"), load("citgo-economics.json").catch(() => null),

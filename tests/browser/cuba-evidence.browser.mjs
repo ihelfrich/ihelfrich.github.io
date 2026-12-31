@@ -1915,3 +1915,33 @@ test("The rival bid panel separates the Aethon funding, closing and FEC receipts
     await context.close();
   }
 });
+
+test("The mobile copper explorer links import origins, disclosed filings and the market window", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=copper-tariff&view=data#ce-copper-tariff");
+  try {
+    const panel = page.getByRole("region", { name: "The refined copper tariff" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.locator(".ce-copper-summary").innerText(), /\$24,243,173,466/);
+    const origin = panel.getByRole("button", { name: /Democratic Republic of the Congo/ });
+    await origin.tap();
+    assert.equal(await origin.getAttribute("aria-pressed"), "true");
+    assert.match(await panel.locator(".ce-copper-country-detail").innerText(), /4,923,959,365/);
+    await panel.getByLabel("Tariff classification").selectOption("74031100");
+    assert.match(await panel.locator(".ce-copper-summary").innerText(), /23,982,510,092/);
+    await panel.getByRole("button", { name: "Holdings" }).tap();
+    assert.match(await panel.innerText(), /382,007–\$830,000.*32,004–\$130,000/s);
+    assert.match(await panel.getByRole("link", { name: /PDF p\. 28, row 871/ }).getAttribute("href"), /405E4EC4.*#page=28$/);
+    await panel.getByRole("button", { name: "Market" }).tap();
+    assert.match(await panel.innerText(), /\+11\.31%.*\+12\.69%.*1 of the preceding 40/s);
+    await panel.getByLabel("Security").selectOption("SPY");
+    assert.match(await panel.innerText(), /[-−]0\.18%.*[-−]1\.31%/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=copper-tariff&view=data&through=2026-12-30#ce-copper-tariff");
+    await panel.getByText(/comparison was compiled on December 31/).waitFor();
+    assert.equal(await panel.getByLabel("Tariff classification").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

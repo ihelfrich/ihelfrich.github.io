@@ -1454,3 +1454,84 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-german-chart text { fill: var(--cuba-muted); font: 10px var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-german-chart figcaption { color: var(--cuba-muted); font: 0.82rem/1.4 var(--font-sans); }
 .ce-german-zero { fill: var(--ce-paper); stroke: var(--cuba-action); stroke-width: 1.1; }
+
+#ce-copper-tariff { scroll-margin-block-start: 6rem; }
+.ce-copper h4 { margin-block: 0.8rem 0.45rem; }
+.ce-copper-summary {
+  margin-block: 0.8rem;
+  padding: clamp(0.9rem, 3vw, 1.6rem);
+  border-radius: 0.7rem;
+  background: var(--ce-plot);
+  color: var(--ce-plot-text);
+}
+.ce-copper-summary strong {
+  color: var(--ce-selected);
+  font: 660 clamp(1.65rem, 5vw, 2.75rem)/1.15 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.ce-copper-summary p { margin: 0.35rem 0 0; }
+.ce-copper-filter {
+  display: grid;
+  gap: 0.3rem;
+  inline-size: min(100%, 26rem);
+  margin-block-start: 1rem;
+  font: 650 0.86rem/1.4 var(--font-sans);
+}
+.ce-copper-filter select { inline-size: 100%; font-size: 1rem; }
+.ce-copper-countries ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  list-style: none;
+  gap: 0.42rem;
+  margin-block: 0.4rem 0.85rem;
+  padding: 0;
+}
+.ce-copper-countries button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.6rem;
+  inline-size: 100%;
+  min-block-size: 3.35rem;
+  padding-block: 0.55rem;
+  font: 0.88rem/1.25 var(--font-sans);
+  text-align: start;
+}
+.ce-copper-countries button strong { font-variant-numeric: tabular-nums; }
+.ce-copper-bar {
+  grid-column: 1 / -1;
+  block-size: 0.25rem;
+  border-radius: 0.16rem;
+  background: var(--ce-line);
+}
+.ce-copper-bar::before {
+  display: block;
+  inline-size: var(--ce-copper-share);
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--cuba-link);
+  content: "";
+}
+.ce-copper-countries [aria-pressed="true"] .ce-copper-bar::before { background: var(--ce-selected); }
+.ce-copper-country-detail {
+  padding-block: 0.08rem 0.4rem;
+  padding-inline: 0.8rem;
+  border-inline-start: 2px solid var(--cuba-link);
+}
+.ce-copper-country-detail p { margin: 0.4rem 0; }
+.ce-copper-countries li:has(.ce-copper-country-detail) { grid-column: 1 / -1; }
+.ce-copper-countries .ce-copper-country-detail { margin-block-start: 0.4rem; }
+.ce-copper-filings { padding-inline-start: 0; list-style: none; }
+.ce-copper-filings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.62rem;
+  min-block-size: 2.75rem;
+  border-block-start: 1px solid var(--ce-line);
+  font: 0.86rem/1.35 var(--font-sans);
+}
+.ce-copper-filings a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
