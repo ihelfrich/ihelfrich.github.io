@@ -219,6 +219,8 @@ test("Florida purchase timing separates deed values, later mortgages and reporte
     await panel.getByRole("button", { name: "Mortgage sizes" }).tap();
     const rank = panel.locator(".ce-mortgage-result");
     assert.match(await rank.innerText(), /72 records.*1,440,000 to under \$1,450,000.*In this band\s+0.*Above this band\s+7/s);
+    assert.ok(await panel.locator(".ce-mortgage-selectors select").evaluateAll(
+      (menus) => menus.length === 2 && menus.every((menu) => menu.getBoundingClientRect().height >= 44)));
     await panel.getByLabel("Compare with").selectOption("nqm-2024-miami-all-reported");
     assert.match(await rank.innerText(), /138 records.*In this band\s+0.*Above this band\s+13/s);
     await panel.getByLabel("Compare with").selectOption("nqm-2024-florida-originations");
