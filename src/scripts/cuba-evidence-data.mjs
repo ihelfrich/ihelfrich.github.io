@@ -4879,7 +4879,7 @@ function renderCitgoEconomics(audit, through, container) {
   select(0);
 }
 
-function renderMesaProperty(audit, through, container) {
+function renderMesaProperty(audit, benchmark, through, container) {
   const date = through || audit.through;
   const purchases = audit.purchases.filter(({ purchase }) => purchase.known <= date);
   if (!purchases.length) return;
@@ -4990,6 +4990,9 @@ function renderMesaProperty(audit, through, container) {
       debt.append(entry);
     }
     body.append(debt);
+    if (benchmark && benchmark.observed <= date) {
+      body.append(el("p", "The Collier clerk’s index shows no linked affected record on the original mortgage. The reviewed filings leave assignments, payoff dates and balances open.", "ce-note"));
+    }
     const title = el("h4", "Transfers to trustees");
     const deeds = el("ul", null, "ce-fuel-records");
     deeds.setAttribute("aria-label", "Trustee deed records");
@@ -5004,7 +5007,74 @@ function renderMesaProperty(audit, through, container) {
     sourceLinks(body, [["Read the investigation and annex index", audit.sources.published_investigation],
       ["Download the Blood calculation", resource + "mesa-property-audit.json"]]);
   }
+  function drawMortgageSizes() {
+    const groups = new Map();
+    for (const { cohort, ranks } of benchmark.results) {
+      for (const loan of cohort.loans) {
+        if (!loans.some(({ instrument }) => instrument === loan.instrument)) continue;
+        const rank = ranks.find(({ instrument }) => instrument === loan.instrument);
+        if (!rank) continue;
+        if (!groups.has(loan.instrument)) groups.set(loan.instrument, { loan, peers: [] });
+        groups.get(loan.instrument).peers.push({ cohort, rank });
+      }
+    }
+    const scopeName = { originations: "Originations", "first-lien": "First-lien originations", reported: "All reported actions" };
+    const loanMenu = el("select");
+    loanMenu.id = "ce-mortgage-instrument";
+    for (const [instrument, { loan }] of groups) {
+      const option = el("option", `${dollars.format(loan.principal_usd)} · ${loan.asset}`);
+      option.value = instrument;
+      loanMenu.append(option);
+    }
+    if (groups.has("20240064977")) loanMenu.value = "20240064977";
+    const scopeMenu = el("select");
+    scopeMenu.id = "ce-mortgage-cohort";
+    const loanLabel = el("label", "Recorded principal");
+    const scopeLabel = el("label", "Compare with");
+    loanLabel.append(loanMenu);
+    scopeLabel.append(scopeMenu);
+    const selectors = el("div", null, "ce-mortgage-selectors");
+    selectors.append(loanLabel, scopeLabel);
+    const display = el("div", null, "ce-mortgage-result");
+    display.setAttribute("aria-live", "polite");
+    body.append(selectors, display,
+      el("p", "The federal public data give the midpoint of each $10,000 amount band. The counts describe loan size for the lender and place shown. They leave borrower identity, reporting coverage, loan terms and the source of the money unverified.", "ce-note"));
+    function draw() {
+      const { loan, peers } = groups.get(loanMenu.value);
+      const { cohort, rank } = peers.find(({ cohort }) => cohort.id === scopeMenu.value);
+      const band = el("p", `${dollars.format(rank.bucket_lower_usd)} to under ${dollars.format(rank.bucket_upper_exclusive_usd)}`, "ce-mortgage-band");
+      const labels = [["Below this band", rank.lower_count, "lower"], ["In this band", rank.same_count, "same"],
+        ["Above this band", rank.higher_count, "higher"]];
+      const bar = el("div", null, "ce-mortgage-strip");
+      bar.setAttribute("aria-hidden", "true");
+      for (const [, count, bandClass] of labels) {
+        if (!count) continue;
+        const segment = el("span", null, `ce-mortgage-${bandClass}`);
+        segment.style.flexGrow = String(count);
+        bar.append(segment);
+      }
+      display.replaceChildren(el("p", `${loan.lender} · ${cohort.year} · ${number.format(cohort.rows)} records`),
+        band, bar, figure(labels.map(([label, count]) => [label, number.format(count)])));
+      sourceLinks(display, [["FFIEC source extract", cohort.source], ["CFPB disclosure method", benchmark.disclosure],
+        ["Download benchmark and aggregate data", resource + "mesa-mortgage-benchmark.json"]]);
+    }
+    function updateScopes() {
+      const { peers } = groups.get(loanMenu.value);
+      scopeMenu.replaceChildren(...peers.map(({ cohort }) => {
+        const option = el("option", `${cohort.place} · ${scopeName[cohort.scope]}`);
+        option.value = cohort.id;
+        return option;
+      }));
+      draw();
+    }
+    loanMenu.addEventListener("change", updateScopes);
+    scopeMenu.addEventListener("change", draw);
+    updateScopes();
+  }
   const modes = [["Purchase timing", drawTiming], ["Loans and trust transfers", drawFinancing]];
+  if (benchmark && benchmark.observed <= date && loans.some(({ kind }) => kind === "mortgage")) {
+    modes.push(["Mortgage sizes", drawMortgageSizes]);
+  }
   const buttons = modes.map(([name]) => el("button", name));
   const select = (index) => {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
@@ -5016,7 +5086,8 @@ function renderMesaProperty(audit, through, container) {
     button.addEventListener("click", () => select(index));
   });
   controls.append(...buttons);
-  select(0);
+  const requested = new URLSearchParams(location.search).get("mortgage");
+  select(requested === "sizes" && modes.length === 3 ? 2 : requested === "records" ? 1 : 0);
 }
 
 function renderFuelRoutes(audit, through, container) {
@@ -5858,11 +5929,15 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
       load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
-      load("order-sides-audit.json"), load("fuel-routes-audit.json"), load("mesa-property-audit.json"),
+      load("order-sides-audit.json"), load("fuel-routes-audit.json"),
+      Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
     ]);
     if (!container.isConnected) return;
     if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
-    if (mesaProperty.status === "fulfilled") renderMesaProperty(mesaProperty.value, through, container);
+    if (mesaProperty.status === "fulfilled") {
+      const [audit, benchmark] = mesaProperty.value;
+      if (audit.status === "fulfilled") renderMesaProperty(audit.value, benchmark.value, through, container);
+    }
     if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));

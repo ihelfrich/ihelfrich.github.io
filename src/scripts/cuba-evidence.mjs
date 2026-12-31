@@ -367,6 +367,7 @@ function initialize(root, raw) {
         ["cuba-mesa-property-before-order", "ce-mesa-transactions", "Compare the acquisition dates with the fuel timeline"],
         ["cuba-mesa-property-before-magenta", "ce-mesa-transactions", "Compare the purchases and reported fuel sales"],
         ["cuba-mesa-later-mortgages", "ce-mesa-transactions", "Compare recorded mortgages and trustee deeds"],
+        ["cuba-mesa-hmda-amount-bands", "ce-mesa-transactions", "Compare mortgage sizes in public lending data"],
         ["cuba-2710-sept-total", "ce-fuel-routes", "Compare the Census and CRS fuel values"],
         ["cuba-tbtm-manifest-public-match", "ce-fuel-routes", "Search tank numbers and customs bills"],
         ["cuba-magenta-tbtm-residue-returns", "ce-fuel-routes", "Search the Florida tank returns"],
@@ -424,6 +425,8 @@ function initialize(root, raw) {
         const params = new URLSearchParams({
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
+        if (recordId === "cuba-mesa-hmda-amount-bands") params.set("mortgage", "sizes");
+        if (recordId === "cuba-mesa-later-mortgages") params.set("mortgage", "records");
         figures.href = `?${params}#${panel}`;
         const navigation = element("p");
         navigation.append(figures);
