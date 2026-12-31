@@ -935,6 +935,13 @@ function renderPolymarketWave(audit, through, container) {
   appendLink(source, "Associated Press account review",
     "https://montreal.citynews.ca/2026/12/30/suspicious-polymarket-bets-hit-big-just-before-the-us-strike-on-cuba/");
   appendLink(source, "Polymarket contract rules", audit.balances.market);
+  const priorReporting = el("p", "Public reports on possible U.S. military action came before both named trades. ");
+  appendLink(priorReporting, "The Atlantic, Dec 11",
+    "https://web.archive.org/web/20261222234610/https://www.theatlantic.com/national-security/2026/12/cuba-regime-venezuela-trump/689758/");
+  priorReporting.append(" · ");
+  appendLink(priorReporting, "CNN, Dec 17",
+    "https://kvia.com/politics/cnn-us-politics/2026/12/17/high-level-military-planning-is-underway-for-a-potential-us-operation-in-cuba-sources-say/");
+
 
   const buttons = audit.days.map(({ day, earlier_full_day_rank }, index) => {
     const name = formatDay(day.date) + (earlier_full_day_rank === null ? " before impact" : "");
@@ -990,7 +997,7 @@ function renderPolymarketWave(audit, through, container) {
   const context = el("p", `Taking the three largest Yes buyers per window gives ${audit.balances.wallet_count} distinct proxies. The public records show that ${audit.with_other_contract} traded another contract and ${audit.balances.negative_cash_wallets} had net cash outflows on the strike contract.`);
   const timing = el("p", "AP identified nuttyosprey0105 and wobblypuma6966. The second bought about 59 minutes before the reported impact and 70 minutes before the public announcement.");
   const note = el("p", "The tape counts purchases by takers at printed trade prices. Each account balance includes both outcomes and trading outside the selected day. Wallet control and advance knowledge remain open.");
-  section.append(context, timing, chart, figures, note, source);
+  section.append(context, timing, priorReporting, chart, figures, note, source);
   select(0);
 }
 

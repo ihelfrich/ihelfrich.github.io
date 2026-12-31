@@ -352,6 +352,8 @@ test("The earlier Polymarket screen compares full days and a partial impact wind
   try {
     const region = page.getByRole("region", { name: "Polymarket buying in the days before impact" });
     await region.getByRole("heading", { name: "nuttyosprey0105" }).waitFor();
+    assert.match(await region.getByRole("link", { name: "The Atlantic, Dec 11" }).getAttribute("href"), /20261222234610/);
+    assert.match(await region.getByRole("link", { name: "CNN, Dec 17" }).getAttribute("href"), /2026\/12\/17/);
     const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
     assert.ok(heading.y >= 0 && heading.y < 300);
     await region.getByText("46,670.50 USDC net cash across this contract through Dec 30 UTC").waitFor();
