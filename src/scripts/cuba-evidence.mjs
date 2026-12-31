@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -323,6 +323,7 @@ function initialize(root, raw) {
       detailTitle.textContent = "What would answer this?";
       for (const [recordId, panel, label] of [
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
+        ["kyma-sale-reconciled", "ce-kyma-exposure", "Inspect Kyma’s share dispositions"],
         ["washburne-fec-reconciled", "ce-washburne-fec", "Inspect Washburne’s FEC receipts"],
       ]) {
         if (!scoped.available.has(recordId) || !claim.links.some(({ evidence }) => evidence === recordId)) continue;

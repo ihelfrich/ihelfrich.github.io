@@ -1,0 +1,89 @@
+{
+  "input": {
+    "captured": "2026-12-31",
+    "announcement_date": "2026-12-28",
+    "opening_date": "2026-12-21",
+    "opening_shares": 94562842,
+    "advised_shares": 8571429,
+    "fund_warrant_instruments": 52898,
+    "fund_warrant_underlying": 41754150,
+    "advised_warrant_underlying": 15716414,
+    "baseline": {
+      "date": "2026-12-24",
+      "close_microunits": 200000,
+      "volume": 69314
+    },
+    "public_sale_vendor_quote": {
+      "date": "2026-12-23",
+      "close_microunits": 205000,
+      "volume": 245005
+    },
+    "closes": [
+      {
+        "date": "2026-12-29",
+        "close_microunits": 350000,
+        "volume": 8164502
+      },
+      {
+        "date": "2026-12-30",
+        "close_microunits": 315000,
+        "volume": 6776145
+      }
+    ],
+    "sales": [
+      {
+        "date": "2026-12-22",
+        "filed": "2026-12-24",
+        "channel": "private",
+        "shares": 1910972,
+        "price_microunits": 215000,
+        "balance": 92651870
+      },
+      {
+        "date": "2026-12-23",
+        "filed": "2026-12-24",
+        "channel": "public",
+        "shares": 9554859,
+        "price_microunits": 215000,
+        "balance": 83097011
+      }
+    ],
+    "notes": {
+      "new_opening_dollars": 88723753,
+      "new_disposed_dollars": 1391000,
+      "new_closing_dollars": 87332753,
+      "old_reacquired_dollars": 1847000,
+      "new_sale_date": "2026-12-22",
+      "old_purchase_date": "2026-12-21",
+      "filed": "2026-12-24"
+    },
+    "filing_mirror": "https://pro.ceo.ca/api/sedi?symbol=s",
+    "issuer_release": "https://smb.castlegarnews.com/article/KYMA-CAPITAL-PROVIDES-EARLY-WARNING-DISCLOSURE-REGARDING-SHERRITT-INTERNATIONAL-CORPORATION/6b2992fd95886b8aded645dd",
+    "market_source": "https://stockanalysis.com/quote/tsx/S/history/"
+  },
+  "sold_shares": 11465831,
+  "gross_sale_microunits": 2465153665000,
+  "ending_shares": 83097011,
+  "sold_pct": 12.125091375743551,
+  "public_sale_volume_ratio": 38.998628599416335,
+  "marks": [
+    {
+      "quote": {
+        "date": "2026-12-29",
+        "close_microunits": 350000,
+        "volume": 8164502
+      },
+      "position_microunits": 29083953850000,
+      "change_from_baseline_microunits": 12464551650000
+    },
+    {
+      "quote": {
+        "date": "2026-12-30",
+        "close_microunits": 315000,
+        "volume": 6776145
+      },
+      "position_microunits": 26175558465000,
+      "change_from_baseline_microunits": 9556156265000
+    }
+  ]
+}

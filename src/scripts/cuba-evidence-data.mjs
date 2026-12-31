@@ -755,6 +755,79 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderKymaExposure(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Kyma’s Sherritt sales before the strike");
+  heading.id = "ce-kyma-exposure";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  const { input } = audit;
+  if (through < input.captured) {
+    section.append(el("p", `The two share entries were filed December 24. The cited reconciliation was compiled ${formatDay(input.captured)}.`));
+    return;
+  }
+
+  const currency = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const cash = (microunits) => `C$${currency.format(microunits / 1_000_000)}`;
+  const price = (microunits) => `C$${microunits / 1_000_000}`;
+  section.append(el("p", "The filings name Kyma Capital Opportunities Master Fund as the registered holder. Its manager reported a private disposition on December 22 and a public-market disposition on December 23, both at C$0.215. The entries were filed December 24."));
+
+  const figures = el("dl", null, "ce-audit-figures");
+  for (const [label, amount] of [
+    ["Starting shares", number.format(input.opening_shares)],
+    ["Shares sold", number.format(audit.sold_shares)],
+    ["Shares remaining", number.format(audit.ending_shares)],
+    ["Implied gross proceeds", cash(audit.gross_sale_microunits)],
+  ]) {
+    const entry = el("div");
+    entry.append(el("dt", label), el("dd", amount));
+    figures.append(entry);
+  }
+  const filings = el("p");
+  appendLink(filings, "Insider filing mirror", input.filing_mirror);
+  filings.append(" · ");
+  appendLink(filings, "Kyma’s December 21 ownership release", input.issuer_release);
+  const transactions = el("ul", null, "ce-securities-list");
+  for (const sale of input.sales) {
+    const row = el("li");
+    const detail = el("details");
+    const kind = sale.channel === "private" ? "Private disposition" : "Public-market disposition";
+    detail.append(el("summary", `${formatDay(sale.date)} · ${kind} · ${number.format(sale.shares)} shares`),
+      el("p", `Filed ${formatDay(sale.filed)}. At ${price(sale.price_microunits)} per share, the reported quantity implies ${cash(sale.shares * sale.price_microunits)} gross. The remaining reported balance was ${number.format(sale.balance)} shares.`));
+    row.append(detail);
+    transactions.append(row);
+  }
+  const mismatch = el("p", `The December 23 sale was about ${audit.public_sale_volume_ratio.toFixed(0)} times the ${number.format(input.public_sale_vendor_quote.volume)} shares shown in the vendor’s volume field for the Toronto listing that day. The insider entry gives no specific venue. Reconciling the two records requires the consolidated tape and the original filing. `);
+  appendLink(mismatch, "Displayed Toronto volume", input.market_source);
+  section.append(figures, transactions, filings, mismatch);
+
+  section.append(el("h4", "The value of the remaining shares"));
+  const controls = el("div", null, "ce-form4-controls");
+  const label = el("label", "Toronto closing date");
+  const select = el("select");
+  select.append(...audit.marks.map(({ quote }) => new Option(formatDay(quote.date), quote.date)));
+  label.append(select);
+  controls.append(label);
+  const output = el("p");
+  output.setAttribute("aria-live", "polite");
+  function mark() {
+    const row = audit.marks.find(({ quote }) => quote.date === select.value);
+    output.textContent = `If the ${number.format(audit.ending_shares)} shares remained in the fund, the ${price(row.quote.close_microunits)} close implies a position value of ${cash(row.position_microunits)}, up ${cash(row.change_from_baseline_microunits)} from December 24. This is a change in quoted value conditional on the share count.`;
+  }
+  select.addEventListener("change", mark);
+  mark();
+  section.append(controls, output,
+    el("p", `The estimate covers the fund’s common shares. Its warrants initially covered about ${number.format(input.fund_warrant_underlying)} additional shares. Separately advised accounts held their own shares and warrants.`));
+  const debt = el("details", null, "ce-method");
+  debt.append(el("summary", "Separate note transactions"),
+    el("p", `The reported private disposition of C$${number.format(input.notes.new_disposed_dollars)} in new 1.5-lien principal left C$${number.format(input.notes.new_closing_dollars)} of those notes. A separate public-market entry shows C$${number.format(input.notes.old_reacquired_dollars)} of old second-lien principal acquired. These are changes in face amount. The cash settlements remain unverified.`));
+  const boundary = el("p", "The public excerpts give transaction dates and balances. Later sales could appear with a filing lag, and access to the original SEDI report was blocked during this review. ");
+  appendLink(boundary, "Canadian insider reporting requirements",
+    "https://www.bcsc.bc.ca/industry/issuer-regulation/requirements-for-reporting-insiders");
+  section.append(debt, boundary);
+}
+
 function renderDonorReceipts(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Ray Washburne’s campaign-finance receipts");
@@ -1357,10 +1430,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -1369,6 +1442,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (kymaExposure.status === "fulfilled") renderKymaExposure(kymaExposure.value, through, container);
+    else container.append(el("p", "The Kyma share comparison could not load. The audit download is available below."));
     if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
     else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
     if (venueTiming.status === "fulfilled") renderVenueTiming(venueTiming.value, through, container);

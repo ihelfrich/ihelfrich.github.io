@@ -344,6 +344,34 @@ test("Historical cutoffs omit later publications and exports contain the filtere
   }
 });
 
+test("Kyma share dispositions keep equity proceeds, principal and retained-share marks distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-kyma-exposure");
+  try {
+    const region = page.getByRole("region", { name: "Kyma’s Sherritt sales before the strike" });
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
+      ["94,562,842", "11,465,831", "83,097,011", "C$2,465,153.67"]);
+    await region.getByText(/Dec 22 · Private disposition · 1,910,972 shares/).tap();
+    await region.getByText(/remaining reported balance was 92,651,870/).waitFor();
+    await region.getByText(/about 39 times the 245,005 shares/).waitFor();
+    await region.getByText(/C\$12,464,551\.65/).waitFor();
+    await region.getByRole("combobox", { name: "Toronto closing date" }).selectOption("2026-12-30");
+    await region.getByText(/C\$9,556,156\.27/).waitFor();
+    await region.getByText("Separate note transactions", { exact: true }).tap();
+    await region.getByText(/C\$87,332,753 of those notes/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-kyma-exposure");
+    await region.getByText(/reconciliation was compiled Dec 31/).waitFor();
+    assert.equal(await region.getByRole("combobox").count(), 0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Washburne receipts distinguish original giving, in-kind offsets and party accounts", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
