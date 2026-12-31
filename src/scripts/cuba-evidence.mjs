@@ -114,6 +114,7 @@ function initialize(root, raw) {
   const currentSummary = root.querySelector("[data-ce-focus-summary]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
   const nearby = map.querySelector("[data-ce-nearby]");
+  nearby.open = matchMedia("(min-width: 58rem)").matches;
   const nearbyTitle = nearby.querySelector("[data-ce-nearby-title]");
   const nearbyList = nearby.querySelector("[data-ce-nearby-list]");
   let nearbyKey = "";
@@ -157,7 +158,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -282,6 +283,9 @@ function initialize(root, raw) {
     currentStatus.dataset.status = status;
     currentStatus.hidden = !status;
     currentStatus.textContent = stateNames[status] ?? "";
+    for (const button of statusButtons) {
+      button.toggleAttribute("data-ce-current", button.dataset.ceStatus === status);
+    }
     currentSummary.hidden = !status || !edge.terms;
     currentSummary.textContent = currentSummary.hidden ? "" : edge.terms;
     const selectedRecord = status ? ledger.evidenceById.get(edge.evidence) : record;
@@ -352,6 +356,8 @@ function initialize(root, raw) {
       for (const [recordId, panel, label] of [
         ["texas-gillon-capital", "ce-gillon-ownership", "Browse Gillon’s Texas records and Glencore’s cobalt orders"],
         ["glencore-cobalt-vehicle", "ce-gillon-ownership", "Compare the cobalt vehicle and delivery orders"],
+        ["ice-polymarket-series-d", "ce-platform-capital", "Compare the platform financing, holdings and disclosures"],
+        ["ice-polymarket-remeasurement", "ce-platform-capital", "Follow the financing and carrying-value adjustment"],
         ["cuba-poly-followup-moa", "ce-polymarket-followup", "Compare the Moa license and other Cuba contracts"],
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],

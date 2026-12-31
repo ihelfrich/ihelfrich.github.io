@@ -163,7 +163,12 @@ test("The nearby links list updates the same graph, selection and source on a ph
     assert.equal(await next.getAttribute("aria-pressed"), "true");
     assert.equal(await nearby.getByRole("button", { pressed: true }).count(), 1);
     assert.match(await page.locator("[data-ce-focus]").textContent(), /Moa Bay Mining Co/);
-    assert.match(label, new RegExp(await page.locator("[data-ce-focus-status]").textContent()));
+    const status = await page.locator("[data-ce-focus-status]").textContent();
+    assert.match(label, new RegExp(status));
+    const legend = page.locator(".ce-legend");
+    assert.equal(await legend.locator("[data-ce-current]").count(), 1);
+    assert.equal(await legend.locator("[data-ce-current]").textContent(), status);
+    assert.equal(await legend.getByRole("button", { name: status, exact: true }).getAttribute("aria-pressed"), "false");
     assert.notEqual(await source.getAttribute("href"), before);
     assert.equal(await page.locator(".ce-edge-group.is-selected").count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
@@ -211,6 +216,9 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     const documented = page.getByRole("button", { name: "Documented", exact: true });
     await documented.tap();
     assert.equal(await documented.getAttribute("aria-pressed"), "true");
+    assert.equal(await graph.getAttribute("data-ce-status-lens"), "documented");
+    assert.ok(await graph.locator(".ce-node.is-category-match").count() > 0);
+    assert.equal(await page.locator(".ce-legend [data-ce-current]").textContent(), "Conditional");
     const matches = graph.locator(".ce-edge-group.is-category-match .ce-edge-visible");
     assert.ok(await matches.count() > 0);
     assert.equal(await matches.first().getAttribute("data-state"), "documented");
@@ -220,6 +228,7 @@ test("The phone opens on the graph and can bring surrounding links forward", asy
     assert.equal(await selected.evaluate((line) => getComputedStyle(line).opacity), "1");
     await documented.tap();
     assert.equal(await documented.getAttribute("aria-pressed"), "false");
+    assert.equal(await graph.getAttribute("data-ce-status-lens"), null);
     assert.equal(await matches.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
@@ -1335,6 +1344,32 @@ test("The Cuba follow-up compares older contracts without showing pre-strike win
     await panel.waitFor();
     assert.match(await panel.innerText(), /captured on December 31/);
     assert.equal(await picker.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Prediction-market financing keeps the share purchases, accounting gain and stock marks distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-platform-capital");
+  try {
+    const region = page.getByRole("region", { name: "Who financed Polymarket and who held ICE stock?" });
+    await region.waitFor();
+    assert.match(await region.innerText(), /US\$1,600,000,000/);
+    assert.match(await region.innerText(), /US\$40,000,000/);
+    assert.match(await region.innerText(), /US\$389,000,000/);
+    await region.getByRole("button", { name: "Shareholdings", exact: true }).tap();
+    assert.match(await region.innerText(), /−US\$75,860\.10/);
+    assert.match(await region.innerText(), /1,257,791/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await region.getByRole("link", { name: "Trace the disclosed ICE shares to Polymarket" }).tap();
+    await page.locator("[data-ce-focus-context]", { hasText: "2 links in the path" }).waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-03-26#ce-platform-capital");
+    await region.waitFor();
+    assert.match(await region.innerText(), /US\$1,000,000,000/);
+    assert.doesNotMatch(await region.innerText(), /US\$600,000,000|US\$389,000,000/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

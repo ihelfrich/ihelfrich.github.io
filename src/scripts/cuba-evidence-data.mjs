@@ -3291,6 +3291,147 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function renderPlatformCapital(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-platform-capital");
+  const heading = el("h3", "Who financed Polymarket and who held ICE stock?");
+  heading.id = "ce-platform-capital";
+  section.setAttribute("aria-labelledby", heading.id);
+  const controls = el("div", null, "ce-register-actions");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Investor records");
+  const body = el("div");
+  body.setAttribute("aria-live", "polite");
+  section.append(heading, controls, body);
+  container.append(section);
+  const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  const dollars = (amount) => (amount < 0 ? "−US" : "US") + currency.format(Math.abs(amount));
+  const change = (amount) => (amount >= 0 ? "+" : "") + amount.toFixed(2) + "%";
+
+  function figures(target, entries) {
+    const list = el("dl", null, "ce-audit-figures");
+    for (const [label, value] of entries) {
+      const field = el("div");
+      field.append(el("dt", label), el("dd", value));
+      list.append(field);
+    }
+    target.append(list);
+  }
+
+  function drawCapital() {
+    const snapshot = [...audit.capital_snapshots].reverse().find((entry) => entry.through <= through);
+    if (!snapshot) {
+      body.append(el("p", "The reviewed capital records begin on October 7, 2025.", "ce-note"));
+      return;
+    }
+    const descriptions = {
+      "announced-limit": "Investment limit announced in October 2025",
+      "primary-preferred": "Preferred-share investment paid to Blockratize",
+      "secondary-common": "Common shares bought from existing holders",
+      "preferred-remeasurement": "Noncash gain from remeasuring Series D",
+    };
+    const list = el("ol", null, "ce-platform-stages");
+    for (const entry of snapshot.entries) {
+      const item = el("li");
+      item.append(el("strong", `${dollars(entry.dollars)} · ${descriptions[entry.stage]}`));
+      const detail = el("p", `Disclosed ${entry.published}`, "ce-note");
+      appendLink(detail, " · Source", entry.source);
+      item.append(detail);
+      list.append(item);
+    }
+    body.append(list);
+    if (snapshot.cash_invested > 0) {
+      figures(body, [["Cash to the issuer", dollars(snapshot.cash_to_issuer)],
+        ["Cash to existing holders", dollars(snapshot.cash_to_existing_holders)]]);
+    }
+    if (through >= "2026-08-31") {
+      body.append(el("h4", "1789 Capital"),
+        el("p", "In August a 1789 spokesperson described about US$200 million already invested and about US$300 million planned in the next round."));
+      if (through >= "2026-12-09") body.append(el("p", "In December Polymarket said the round had been delayed. Trump Jr.’s personal allocation and proceeds remain unresolved.", "ce-note"));
+    }
+    if (through >= audit.as_of) {
+      const map = el("a", "See ICE’s preferred investment in the 3D map");
+      map.href = "?case=cuba&entity=intercontinental-exchange&item=ice-polymarket-series-d";
+      body.append(map);
+    }
+  }
+
+  function drawHoldings() {
+    if (through < audit.as_of) {
+      body.append(el("p", "The market comparison uses quotes verified on December 31.", "ce-note"));
+      return;
+    }
+    const panel = audit.marked_positions;
+    const filters = el("div", null, "ce-form4-controls");
+    const label = el("label", "Session close");
+    const date = el("select");
+    panel.marks.forEach(({ quote }, index) => date.add(new Option(quote.record.date, String(index))));
+    date.value = String(panel.marks.length - 1);
+    label.append(date);
+    filters.append(label);
+    const comparison = el("div");
+    const baseline = panel.marks[0].quote.close_microunits;
+    function updateMarks() {
+      const quote = panel.marks[Number(date.value)].quote.close_microunits;
+      comparison.replaceChildren();
+      figures(comparison, [
+        ["ICE close", dollars(quote / 1_000_000)],
+        ...panel.positions.map(({ position }) => [
+          `${position.holder} · ${number.format(position.shares)} shares`,
+          dollars(position.shares * (quote - baseline) / 1_000_000),
+        ]),
+      ]);
+    }
+    date.addEventListener("change", updateMarks);
+    updateMarks();
+    body.append(filters, comparison,
+      el("p", "Dollar changes hold the November 17 ordinary-share positions fixed and compare the selected close with December 24. The Form 4 distinguishes restricted units from ordinary shares.", "ce-note"));
+    const ice = audit.sessions.find(({ symbol }) => symbol === "ICE");
+    body.append(el("p", `ICE traded ${number.format(ice.reopening.volume_shares)} shares on December 28, below every one of the 40 earlier full sessions reviewed.`));
+    figures(body, audit.stock_returns.returns.map((row) => [
+      `${row.series.symbol} · Dec 24 to Dec 30`, change(row.next_close_change_pct),
+    ]));
+    sourceLinks(body, [["Sprecher’s Form 4", panel.positions[0].position.disclosure.source], ["ICE quotes and volume", ice.source]]);
+    const map = el("a", "Trace the disclosed ICE shares to Polymarket");
+    map.href = "?case=cuba&entity=kelly-loeffler&item=path&to=polymarket&direction=forward";
+    body.append(map);
+  }
+
+  function drawFilings() {
+    const records = audit.filings.filings.filter(({ filed }) => filed <= through);
+    if (!records.length) body.append(el("p", "The reviewed Form 4s were published after this date.", "ce-note"));
+    const list = el("ul", null, "ce-platform-stages");
+    for (const record of records) {
+      const sales = record.rows.filter(({ entry }) => entry.treatment === "sale");
+      const shares = sales.reduce((count, { entry }) => count + entry.quantity, 0);
+      const gross = sales.reduce((amount, row) => amount + row.cash_ten_thousandths, 0) / 10_000;
+      const item = el("li");
+      item.append(el("strong", record.person),
+        el("p", `${sales[0].entry.date} · ${number.format(shares)} shares sold for about ${dollars(gross)} gross`),
+        el("p", record.note, "ce-note"));
+      appendLink(item, `Form 4 filed ${record.filed}`, record.source);
+      list.append(item);
+    }
+    body.append(list);
+    if (through >= audit.as_of) {
+      body.append(el("p", "The SEC index at capture showed no Form 4 reporting an ICE transaction on or after December 28. Filings can arrive later.", "ce-note"));
+    }
+  }
+
+  const views = [["Capital", drawCapital], ["Shareholdings", drawHoldings], ["Form 4 sales", drawFilings]];
+  const tabs = views.map(([label]) => el("button", label));
+  function selectView(index) {
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+    body.replaceChildren();
+    views[index][1]();
+  }
+  tabs.forEach((tab, index) => {
+    tab.type = "button";
+    tab.addEventListener("click", () => selectView(index));
+  });
+  controls.append(...tabs);
+  selectView(0);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "venezuela") {
     const [chevron, house, executive, pacificCoast, bareBlock] = await Promise.all([
@@ -3311,12 +3452,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -3342,6 +3483,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
     if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
     else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
+    if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);
     else container.append(el("p", "The trading audit could not load. The audit download is available below."));

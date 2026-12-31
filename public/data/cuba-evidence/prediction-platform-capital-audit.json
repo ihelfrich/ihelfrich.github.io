@@ -1,0 +1,1023 @@
+{
+  "as_of": "2026-12-31",
+  "capital_snapshots": [
+    {
+      "through": "2025-10-07",
+      "currency": "USD",
+      "entries": [
+        {
+          "id": "october-announced-limit",
+          "date": "2025-10-07",
+          "published": "2025-10-07",
+          "stage": "announced-limit",
+          "dollars": 2000000000,
+          "source": "https://ir.theice.com/press/news-details/2025/ICE-Announces-Strategic-Investment-in-Polymarket/",
+          "locator": "Transaction announcement"
+        }
+      ],
+      "cash_to_issuer": 0,
+      "cash_to_existing_holders": 0,
+      "cash_invested": 0,
+      "preferred_remeasurement": 0,
+      "preferred_carrying_reference": 0
+    },
+    {
+      "through": "2026-02-05",
+      "currency": "USD",
+      "entries": [
+        {
+          "id": "october-announced-limit",
+          "date": "2025-10-07",
+          "published": "2025-10-07",
+          "stage": "announced-limit",
+          "dollars": 2000000000,
+          "source": "https://ir.theice.com/press/news-details/2025/ICE-Announces-Strategic-Investment-in-Polymarket/",
+          "locator": "Transaction announcement"
+        },
+        {
+          "id": "series-d",
+          "date": "2025-10-07",
+          "published": "2026-02-05",
+          "stage": "primary-preferred",
+          "dollars": 1000000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000004/ice-20251231.htm",
+          "locator": "Note 9, Polymarket, printed pp. 106–107"
+        }
+      ],
+      "cash_to_issuer": 1000000000,
+      "cash_to_existing_holders": 0,
+      "cash_invested": 1000000000,
+      "preferred_remeasurement": 0,
+      "preferred_carrying_reference": 1000000000
+    },
+    {
+      "through": "2026-03-27",
+      "currency": "USD",
+      "entries": [
+        {
+          "id": "october-announced-limit",
+          "date": "2025-10-07",
+          "published": "2025-10-07",
+          "stage": "announced-limit",
+          "dollars": 2000000000,
+          "source": "https://ir.theice.com/press/news-details/2025/ICE-Announces-Strategic-Investment-in-Polymarket/",
+          "locator": "Transaction announcement"
+        },
+        {
+          "id": "series-d",
+          "date": "2025-10-07",
+          "published": "2026-02-05",
+          "stage": "primary-preferred",
+          "dollars": 1000000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000004/ice-20251231.htm",
+          "locator": "Note 9, Polymarket, printed pp. 106–107"
+        },
+        {
+          "id": "series-e",
+          "date": "2026-03-26",
+          "published": "2026-03-27",
+          "stage": "primary-preferred",
+          "dollars": 600000000,
+          "source": "https://ir.theice.com/press/news-details/2026/Intercontinental-Exchange-Announces-New-600-Million-Investment-in-Polymarket/default.aspx",
+          "locator": "Announcement, confirmed in the September Form 10-Q"
+        }
+      ],
+      "cash_to_issuer": 1600000000,
+      "cash_to_existing_holders": 0,
+      "cash_invested": 1600000000,
+      "preferred_remeasurement": 0,
+      "preferred_carrying_reference": 1600000000
+    },
+    {
+      "through": "2026-07-30",
+      "currency": "USD",
+      "entries": [
+        {
+          "id": "october-announced-limit",
+          "date": "2025-10-07",
+          "published": "2025-10-07",
+          "stage": "announced-limit",
+          "dollars": 2000000000,
+          "source": "https://ir.theice.com/press/news-details/2025/ICE-Announces-Strategic-Investment-in-Polymarket/",
+          "locator": "Transaction announcement"
+        },
+        {
+          "id": "series-d",
+          "date": "2025-10-07",
+          "published": "2026-02-05",
+          "stage": "primary-preferred",
+          "dollars": 1000000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000004/ice-20251231.htm",
+          "locator": "Note 9, Polymarket, printed pp. 106–107"
+        },
+        {
+          "id": "series-e",
+          "date": "2026-03-26",
+          "published": "2026-03-27",
+          "stage": "primary-preferred",
+          "dollars": 600000000,
+          "source": "https://ir.theice.com/press/news-details/2026/Intercontinental-Exchange-Announces-New-600-Million-Investment-in-Polymarket/default.aspx",
+          "locator": "Announcement, confirmed in the September Form 10-Q"
+        },
+        {
+          "id": "series-d-remeasurement",
+          "date": "2026-03-31",
+          "published": "2026-07-30",
+          "stage": "preferred-remeasurement",
+          "dollars": 389000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000011/ice-20260630.htm",
+          "locator": "Note 5, Polymarket preferred stock. March quarter adjustment."
+        },
+        {
+          "id": "common-tender",
+          "date": "2026-04-30",
+          "published": "2026-07-30",
+          "stage": "secondary-common",
+          "dollars": 40000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000011/ice-20260630.htm",
+          "locator": "Note 5, Polymarket common stock. Date is April month-end because the note gives the month only."
+        }
+      ],
+      "cash_to_issuer": 1600000000,
+      "cash_to_existing_holders": 40000000,
+      "cash_invested": 1640000000,
+      "preferred_remeasurement": 389000000,
+      "preferred_carrying_reference": 1989000000
+    },
+    {
+      "through": "2026-12-31",
+      "currency": "USD",
+      "entries": [
+        {
+          "id": "october-announced-limit",
+          "date": "2025-10-07",
+          "published": "2025-10-07",
+          "stage": "announced-limit",
+          "dollars": 2000000000,
+          "source": "https://ir.theice.com/press/news-details/2025/ICE-Announces-Strategic-Investment-in-Polymarket/",
+          "locator": "Transaction announcement"
+        },
+        {
+          "id": "series-d",
+          "date": "2025-10-07",
+          "published": "2026-02-05",
+          "stage": "primary-preferred",
+          "dollars": 1000000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000004/ice-20251231.htm",
+          "locator": "Note 9, Polymarket, printed pp. 106–107"
+        },
+        {
+          "id": "series-e",
+          "date": "2026-03-26",
+          "published": "2026-03-27",
+          "stage": "primary-preferred",
+          "dollars": 600000000,
+          "source": "https://ir.theice.com/press/news-details/2026/Intercontinental-Exchange-Announces-New-600-Million-Investment-in-Polymarket/default.aspx",
+          "locator": "Announcement, confirmed in the September Form 10-Q"
+        },
+        {
+          "id": "series-d-remeasurement",
+          "date": "2026-03-31",
+          "published": "2026-07-30",
+          "stage": "preferred-remeasurement",
+          "dollars": 389000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000011/ice-20260630.htm",
+          "locator": "Note 5, Polymarket preferred stock. March quarter adjustment."
+        },
+        {
+          "id": "common-tender",
+          "date": "2026-04-30",
+          "published": "2026-07-30",
+          "stage": "secondary-common",
+          "dollars": 40000000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000011/ice-20260630.htm",
+          "locator": "Note 5, Polymarket common stock. Date is April month-end because the note gives the month only."
+        }
+      ],
+      "cash_to_issuer": 1600000000,
+      "cash_to_existing_holders": 40000000,
+      "cash_invested": 1640000000,
+      "preferred_remeasurement": 389000000,
+      "preferred_carrying_reference": 1989000000
+    }
+  ],
+  "marked_positions": {
+    "input": {
+      "issuer": "Intercontinental Exchange",
+      "listing": "ICE",
+      "currency": "USD",
+      "as_of": "2026-12-31",
+      "snapshot": {
+        "shares_outstanding": 558858412,
+        "denominator_record": {
+          "date": "2026-10-26",
+          "source": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000015/ice-20260930.htm",
+          "locator": "Cover page; filing published October 29"
+        },
+        "positions": [
+          {
+            "holder": "Jeffrey Sprecher, direct ordinary shares",
+            "shares": 1007733,
+            "disclosure": {
+              "date": "2026-11-17",
+              "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+              "locator": "Table I footnote 10; filed November 19"
+            }
+          },
+          {
+            "holder": "CPEX, wholly owned by Sprecher",
+            "shares": 1501705,
+            "disclosure": {
+              "date": "2026-11-17",
+              "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+              "locator": "Table I footnote 13; filed November 19"
+            }
+          },
+          {
+            "holder": "Kelly Loeffler, direct spouse holding",
+            "shares": 81570,
+            "disclosure": {
+              "date": "2026-11-17",
+              "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+              "locator": "Table I footnote 14; filed November 19"
+            }
+          }
+        ]
+      },
+      "quotes": [
+        {
+          "record": {
+            "date": "2026-12-24",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 181880000
+        },
+        {
+          "record": {
+            "date": "2026-12-28",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 182040000
+        },
+        {
+          "record": {
+            "date": "2026-12-29",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 182300000
+        },
+        {
+          "record": {
+            "date": "2026-12-30",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 180950000
+        }
+      ]
+    },
+    "positions": [
+      {
+        "position": {
+          "holder": "Jeffrey Sprecher, direct ordinary shares",
+          "shares": 1007733,
+          "disclosure": {
+            "date": "2026-11-17",
+            "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+            "locator": "Table I footnote 10; filed November 19"
+          }
+        },
+        "stake_bps": 18
+      },
+      {
+        "position": {
+          "holder": "CPEX, wholly owned by Sprecher",
+          "shares": 1501705,
+          "disclosure": {
+            "date": "2026-11-17",
+            "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+            "locator": "Table I footnote 13; filed November 19"
+          }
+        },
+        "stake_bps": 27
+      },
+      {
+        "position": {
+          "holder": "Kelly Loeffler, direct spouse holding",
+          "shares": 81570,
+          "disclosure": {
+            "date": "2026-11-17",
+            "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+            "locator": "Table I footnote 14; filed November 19"
+          }
+        },
+        "stake_bps": 1
+      }
+    ],
+    "aggregate_shares": 2591008,
+    "aggregate_bps": 46,
+    "marks": [
+      {
+        "quote": {
+          "record": {
+            "date": "2026-12-24",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 181880000
+        },
+        "aggregate_mark_microunits": 471252535040000,
+        "change_from_first_mark_microunits": 0
+      },
+      {
+        "quote": {
+          "record": {
+            "date": "2026-12-28",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 182040000
+        },
+        "aggregate_mark_microunits": 471667096320000,
+        "change_from_first_mark_microunits": 414561280000
+      },
+      {
+        "quote": {
+          "record": {
+            "date": "2026-12-29",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 182300000
+        },
+        "aggregate_mark_microunits": 472340758400000,
+        "change_from_first_mark_microunits": 1088223360000
+      },
+      {
+        "quote": {
+          "record": {
+            "date": "2026-12-30",
+            "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+            "locator": "Regular-session quotes. December 24 was a shortened session."
+          },
+          "close_microunits": 180950000
+        },
+        "aggregate_mark_microunits": 468842897600000,
+        "change_from_first_mark_microunits": -2409637440000
+      }
+    ],
+    "assumption": "Positions must be disjoint. Each mark holds the disclosed share count fixed and uses the completed same-listing close in millionths of currency. The marked values are conditional on those positions. Current holdings and sale proceeds each require separate records."
+  },
+  "stock_returns": {
+    "event": "December 28 Cuba strike",
+    "as_of": "2026-12-31",
+    "returns": [
+      {
+        "series": {
+          "symbol": "ICE",
+          "exchange": "NYSE",
+          "currency": "USD",
+          "event_local_date": "2026-12-28",
+          "quotes_source": "https://chartexchange.com/symbol/nyse-ice/historical",
+          "calendar_source": "https://www.nyse.com/markets/hours-calendars",
+          "baseline": {
+            "date": "2026-12-24",
+            "open_microunits": 180490000,
+            "high_microunits": 181880000,
+            "low_microunits": 180010000,
+            "close_microunits": 181880000,
+            "volume_shares": 1368113
+          },
+          "first": {
+            "date": "2026-12-28",
+            "open_microunits": 181690000,
+            "high_microunits": 182820000,
+            "low_microunits": 180190000,
+            "close_microunits": 182040000,
+            "volume_shares": 1257791
+          },
+          "next": {
+            "date": "2026-12-30",
+            "open_microunits": 181940000,
+            "high_microunits": 183140000,
+            "low_microunits": 180420000,
+            "close_microunits": 180950000,
+            "volume_shares": 1415864
+          }
+        },
+        "first_close_change_pct": 0.08797009016934243,
+        "first_session_high_change_pct": 0.5168242797448868,
+        "first_volume_ratio": 0.9193619240515951,
+        "next_close_change_pct": -0.5113261491093029
+      },
+      {
+        "series": {
+          "symbol": "CME",
+          "exchange": "Nasdaq",
+          "currency": "USD",
+          "event_local_date": "2026-12-28",
+          "quotes_source": "https://chartexchange.com/symbol/nasdaq-cme/historical",
+          "calendar_source": "https://www.nyse.com/markets/hours-calendars",
+          "baseline": {
+            "date": "2026-12-24",
+            "open_microunits": 319650000,
+            "high_microunits": 322230000,
+            "low_microunits": 319000000,
+            "close_microunits": 321960000,
+            "volume_shares": 420506
+          },
+          "first": {
+            "date": "2026-12-28",
+            "open_microunits": 322450000,
+            "high_microunits": 323580000,
+            "low_microunits": 321750000,
+            "close_microunits": 321860000,
+            "volume_shares": 775476
+          },
+          "next": {
+            "date": "2026-12-30",
+            "open_microunits": 323500000,
+            "high_microunits": 325320000,
+            "low_microunits": 322120000,
+            "close_microunits": 324220000,
+            "volume_shares": 867391
+          }
+        },
+        "first_close_change_pct": -0.031059758976270346,
+        "first_session_high_change_pct": 0.5031680954155796,
+        "first_volume_ratio": 1.8441496673055795,
+        "next_close_change_pct": 0.7019505528637098
+      },
+      {
+        "series": {
+          "symbol": "NDAQ",
+          "exchange": "Nasdaq",
+          "currency": "USD",
+          "event_local_date": "2026-12-28",
+          "quotes_source": "https://chartexchange.com/symbol/nasdaq-ndaq/historical",
+          "calendar_source": "https://www.nyse.com/markets/hours-calendars",
+          "baseline": {
+            "date": "2026-12-24",
+            "open_microunits": 114440000,
+            "high_microunits": 115180000,
+            "low_microunits": 114280000,
+            "close_microunits": 115110000,
+            "volume_shares": 852669
+          },
+          "first": {
+            "date": "2026-12-28",
+            "open_microunits": 114770000,
+            "high_microunits": 115290000,
+            "low_microunits": 114440000,
+            "close_microunits": 114510000,
+            "volume_shares": 2108164
+          },
+          "next": {
+            "date": "2026-12-30",
+            "open_microunits": 115510000,
+            "high_microunits": 116260000,
+            "low_microunits": 114830000,
+            "close_microunits": 115620000,
+            "volume_shares": 2636813
+          }
+        },
+        "first_close_change_pct": -0.5212405525149857,
+        "first_session_high_change_pct": 0.1563721657544957,
+        "first_volume_ratio": 2.472429512507198,
+        "next_close_change_pct": 0.4430544696377378
+      },
+      {
+        "series": {
+          "symbol": "SPY",
+          "exchange": "NYSE Arca",
+          "currency": "USD",
+          "event_local_date": "2026-12-28",
+          "quotes_source": "https://chartexchange.com/symbol/nyse-spy/historical",
+          "calendar_source": "https://www.nyse.com/markets/hours-calendars",
+          "baseline": {
+            "date": "2026-12-24",
+            "open_microunits": 736620000,
+            "high_microunits": 740470000,
+            "low_microunits": 736270000,
+            "close_microunits": 740230000,
+            "volume_shares": 27997541
+          },
+          "first": {
+            "date": "2026-12-28",
+            "open_microunits": 736550000,
+            "high_microunits": 739120000,
+            "low_microunits": 734780000,
+            "close_microunits": 738580000,
+            "volume_shares": 38207522
+          },
+          "next": {
+            "date": "2026-12-30",
+            "open_microunits": 736420000,
+            "high_microunits": 736980000,
+            "low_microunits": 726930000,
+            "close_microunits": 729610000,
+            "volume_shares": 50433278
+          }
+        },
+        "first_close_change_pct": -0.2229036920957,
+        "first_session_high_change_pct": -0.14995339286438,
+        "first_volume_ratio": 1.3646742047810556,
+        "next_close_change_pct": -1.4346892182159598
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "symbol": "ICE",
+      "company": "Intercontinental Exchange",
+      "source": "https://chartexchange.com/symbol/nyse-ice/historical",
+      "comparison_since": null,
+      "baseline": {
+        "date": "2026-12-24",
+        "open_microunits": 180490000,
+        "high_microunits": 181880000,
+        "low_microunits": 180010000,
+        "close_microunits": 181880000,
+        "volume_shares": 1368113
+      },
+      "reopening": {
+        "date": "2026-12-28",
+        "open_microunits": 181690000,
+        "high_microunits": 182820000,
+        "low_microunits": 180190000,
+        "close_microunits": 182040000,
+        "volume_shares": 1257791
+      },
+      "following": {
+        "date": "2026-12-29",
+        "open_microunits": 182140000,
+        "high_microunits": 182890000,
+        "low_microunits": 181760000,
+        "close_microunits": 182300000,
+        "volume_shares": 1508674
+      },
+      "close_change_pct": 0.08797009016934243,
+      "high_change_pct": 0.5168242797448868,
+      "next_change_pct": 0.23092148669452386,
+      "reopening_calendar_days": 4,
+      "missing_quotes": [],
+      "closes_outside_range": [],
+      "prior_quoted_sessions": 41,
+      "prior_volume_at_least": 41,
+      "prior_max_volume": 7595738,
+      "prior_20_volume_median": 3538355.5
+    },
+    {
+      "symbol": "CME",
+      "company": "CME Group",
+      "source": "https://chartexchange.com/symbol/nasdaq-cme/historical",
+      "comparison_since": null,
+      "baseline": {
+        "date": "2026-12-24",
+        "open_microunits": 319650000,
+        "high_microunits": 322230000,
+        "low_microunits": 319000000,
+        "close_microunits": 321960000,
+        "volume_shares": 420506
+      },
+      "reopening": {
+        "date": "2026-12-28",
+        "open_microunits": 322450000,
+        "high_microunits": 323580000,
+        "low_microunits": 321750000,
+        "close_microunits": 321860000,
+        "volume_shares": 775476
+      },
+      "following": {
+        "date": "2026-12-29",
+        "open_microunits": 321990000,
+        "high_microunits": 324540000,
+        "low_microunits": 320000000,
+        "close_microunits": 323660000,
+        "volume_shares": 1210145
+      },
+      "close_change_pct": -0.031059758976270346,
+      "high_change_pct": 0.5031680954155796,
+      "next_change_pct": 0.5280159025965958,
+      "reopening_calendar_days": 4,
+      "missing_quotes": [],
+      "closes_outside_range": [],
+      "prior_quoted_sessions": 41,
+      "prior_volume_at_least": 40,
+      "prior_max_volume": 3773771,
+      "prior_20_volume_median": 1772941.5
+    },
+    {
+      "symbol": "NDAQ",
+      "company": "Nasdaq",
+      "source": "https://chartexchange.com/symbol/nasdaq-ndaq/historical",
+      "comparison_since": null,
+      "baseline": {
+        "date": "2026-12-24",
+        "open_microunits": 114440000,
+        "high_microunits": 115180000,
+        "low_microunits": 114280000,
+        "close_microunits": 115110000,
+        "volume_shares": 852669
+      },
+      "reopening": {
+        "date": "2026-12-28",
+        "open_microunits": 114770000,
+        "high_microunits": 115290000,
+        "low_microunits": 114440000,
+        "close_microunits": 114510000,
+        "volume_shares": 2108164
+      },
+      "following": {
+        "date": "2026-12-29",
+        "open_microunits": 114920000,
+        "high_microunits": 115620000,
+        "low_microunits": 114560000,
+        "close_microunits": 115510000,
+        "volume_shares": 1844250
+      },
+      "close_change_pct": -0.5212405525149857,
+      "high_change_pct": 0.1563721657544957,
+      "next_change_pct": 0.3474937016766571,
+      "reopening_calendar_days": 4,
+      "missing_quotes": [],
+      "closes_outside_range": [],
+      "prior_quoted_sessions": 41,
+      "prior_volume_at_least": 40,
+      "prior_max_volume": 7013924,
+      "prior_20_volume_median": 3500738.0
+    },
+    {
+      "symbol": "SPY",
+      "company": "SPDR S&P 500 ETF",
+      "source": "https://chartexchange.com/symbol/nyse-spy/historical",
+      "comparison_since": null,
+      "baseline": {
+        "date": "2026-12-24",
+        "open_microunits": 736620000,
+        "high_microunits": 740470000,
+        "low_microunits": 736270000,
+        "close_microunits": 740230000,
+        "volume_shares": 27997541
+      },
+      "reopening": {
+        "date": "2026-12-28",
+        "open_microunits": 736550000,
+        "high_microunits": 739120000,
+        "low_microunits": 734780000,
+        "close_microunits": 738580000,
+        "volume_shares": 38207522
+      },
+      "following": {
+        "date": "2026-12-29",
+        "open_microunits": 737670000,
+        "high_microunits": 738670000,
+        "low_microunits": 734550000,
+        "close_microunits": 736270000,
+        "volume_shares": 32744876
+      },
+      "close_change_pct": -0.2229036920957,
+      "high_change_pct": -0.14995339286438,
+      "next_change_pct": -0.53496886102968,
+      "reopening_calendar_days": 4,
+      "missing_quotes": [],
+      "closes_outside_range": [],
+      "prior_quoted_sessions": 41,
+      "prior_volume_at_least": 32,
+      "prior_max_volume": 151413319,
+      "prior_20_volume_median": 52934413.5
+    }
+  ],
+  "filings": {
+    "start": "2026-11-17",
+    "through": "2026-12-31",
+    "event_date": "2026-12-28",
+    "filings": [
+      {
+        "accession": "0001193125-26-468655",
+        "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526468655/xslF345X06/ownership.xml",
+        "filed": "2026-11-19",
+        "issuer": "Intercontinental Exchange",
+        "symbol": "ICE",
+        "person": "Jeffrey Sprecher",
+        "note": "Plan effective August 18, 2026. The 28,090-share gift is outside the sale and exercise totals. Sales use displayed weighted averages.",
+        "rows": [
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 1,
+              "date": "2026-11-17",
+              "code": "M",
+              "side": "A",
+              "treatment": "exchange",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 33844,
+              "price_ten_thousandths": 670000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": null
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 2,
+              "date": "2026-11-17",
+              "code": "M",
+              "side": "A",
+              "treatment": "exchange",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 1079,
+              "price_ten_thousandths": 926300,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": null
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 4,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 12940,
+              "price_ten_thousandths": 1723000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 22295620000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 5,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 3944,
+              "price_ten_thousandths": 1732800,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 6834163200
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 6,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 3479,
+              "price_ten_thousandths": 1744000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 6067376000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 7,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 8040,
+              "price_ten_thousandths": 1755100,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 14111004000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 8,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 4745,
+              "price_ten_thousandths": 1764500,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 8372552500
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 9,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 696,
+              "price_ten_thousandths": 1771400,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 1232894400
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 10,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 57377,
+              "price_ten_thousandths": 1723000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 98860571000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 11,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 17500,
+              "price_ten_thousandths": 1732800,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 30324000000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 12,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 15390,
+              "price_ten_thousandths": 1744000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 26840160000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 13,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 35611,
+              "price_ten_thousandths": 1755100,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 62500866100
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 14,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 21034,
+              "price_ten_thousandths": 1764500,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 37114493000
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 15,
+              "date": "2026-11-17",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "CPEX",
+              "quantity": 3088,
+              "price_ten_thousandths": 1771400,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 5470083200
+          }
+        ]
+      },
+      {
+        "accession": "0001193125-26-493275",
+        "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526493275/xslF345X06/ownership.xml",
+        "filed": "2026-12-10",
+        "issuer": "Intercontinental Exchange",
+        "symbol": "ICE",
+        "person": "Lynn Martin",
+        "note": "Form 4 identifies a plan effective September 4, 2026. Same-day option exercise and sale.",
+        "rows": [
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 1,
+              "date": "2026-12-08",
+              "code": "M",
+              "side": "A",
+              "treatment": "exchange",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 9983,
+              "price_ten_thousandths": 670000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": null
+          },
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 2,
+              "date": "2026-12-08",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 9983,
+              "price_ten_thousandths": 1800000,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 17969400000
+          }
+        ]
+      },
+      {
+        "accession": "0001193125-26-494503",
+        "source": "https://www.sec.gov/Archives/edgar/data/1571949/000119312526494503/xslF345X06/ownership.xml",
+        "filed": "2026-12-11",
+        "issuer": "Intercontinental Exchange",
+        "symbol": "ICE",
+        "person": "Douglas Foley",
+        "note": "Form 4 identifies a plan effective November 7, 2025.",
+        "rows": [
+          {
+            "entry": {
+              "table_number": 1,
+              "row": 1,
+              "date": "2026-12-09",
+              "code": "S",
+              "side": "D",
+              "treatment": "sale",
+              "instrument": "common",
+              "account": "Direct",
+              "quantity": 1600,
+              "price_ten_thousandths": 1830367,
+              "strike_ten_thousandths": null
+            },
+            "phase": "before",
+            "cash_ten_thousandths": 2928587200
+          }
+        ]
+      }
+    ]
+  }
+}

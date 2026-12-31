@@ -49,6 +49,14 @@ const title = "Who could profit from U.S. pressure on Cuba?";
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
+          <div class="ce-map-key">
+            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
+              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
+              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
+              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
+              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
+            </div>
+          </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
               <p class="ce-focus-status" data-ce-focus-status hidden></p>
@@ -64,14 +72,6 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <summary data-ce-nearby-title></summary>
               <ul data-ce-nearby-list></ul>
             </details>
-          </div>
-          <div class="ce-map-key">
-            <div class="ce-legend" role="group" aria-label="Highlight by relationship status">
-              <button type="button" data-ce-status="documented" aria-pressed="false" aria-controls="ce-graph">Documented</button>
-              <button type="button" data-ce-status="reported" aria-pressed="false" aria-controls="ce-graph">Reported</button>
-              <button type="button" data-ce-status="conditional" aria-pressed="false" aria-controls="ce-graph">Conditional</button>
-              <button type="button" data-ce-status="historical" aria-pressed="false" aria-controls="ce-graph">Historical</button>
-            </div>
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
@@ -163,12 +163,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <details class="ce-method">
           <summary>How to read the map</summary>
           <p>Drag to orbit, pinch to zoom, or use the arrow keys and zoom buttons. The rings mark degrees of separation in the graph. Dotted guides project the selected nodes onto the ring plane. Apparent size and brightness change with camera distance. Arrows follow the direction recorded in the source.</p>
-          <p>Amber marks the entities in the current selection. Each line’s pattern shows its evidence status. Tap a status to bring matching links forward. Use the nearby links list to select a connection without rotating the map.</p>
+          <p>Amber marks the entities in the current selection. Each line’s pattern shows its evidence status. Tap a status to bring matching links and their endpoints forward. Use the nearby links list to select a connection without rotating the map.</p>
         </details>
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
-          <p>The selected entities stand out in amber against the indigo field. Line patterns carry evidence status because hue is harder to distinguish on thin marks. <a href="https://doi.org/10.1109/TVCG.2011.127">Healey and Enns</a>, <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
-          <p>The warm reading area keeps the relationship, its qualification and its source together while the network rotates. Readers can follow nearby connections from the same panel. This layout draws on perceptual grouping and processing fluency. Research in neuroaesthetics also considers how meaning contributes to an aesthetic experience. We haven’t measured engagement or comprehension on this dashboard. <a href="https://doi.org/10.1016/0010-0285(92)90014-S">Palmer</a>, <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman</a>, <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian</a>.</p>
+          <p>Amber stays with your selection as you turn the map. Cooler tones and lower contrast let other links recede. The selected link’s line pattern reappears in its evidence label, alongside a spelled-out status. Thin marks can make differences in hue harder to see. <a href="https://doi.org/10.1109/TVCG.2011.127">Healey and Enns</a>, <a href="https://danielleszafir.com/colordiff_vis2017.pdf">Szafir</a>.</p>
+          <p>The reading panel groups the claim, its qualification and its source on one surface. As you try a nearby connection, the map and the source change together. This draws on work on perceptual grouping and processing fluency, and on neuroaesthetic research that considers how interaction and meaning contribute to aesthetic experience. Engagement and comprehension on this dashboard remain unmeasured. <a href="https://doi.org/10.1016/0010-0285(92)90014-S">Palmer</a>, <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman</a>, <a href="https://www.sciencedirect.com/science/article/pii/S1364661314000758">Chatterjee and Vartanian</a>.</p>
         </details>
       </div>
       <dl>
@@ -178,6 +178,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         <div><dt><a href={files + "cuba-humanitarian-awards.json"} download>U.S. humanitarian awards for Cuba</a></dt><dd>Federal award amounts, reported outlays and dated transactions.</dd></div>
         <div><dt><a href={files + "moa-capital-structure.json"} download>Sherritt capital structure and warrant scenarios</a></dt><dd>Disclosed shares and warrants, plus the cap calculation under a hypothetical control investment.</dd></div>
         <div><dt><a href={files + "cuba-claims-register.json"} download>Cuba claims workbook rows</a></dt><dd>Claimants, case identifiers, dollar amounts and denial notes. <a href={files + "fcsc-decision-audit.json"} download>Download the reviewed decision amounts</a>.</dd></div>
+        <div><dt><a href={files + "prediction-platform-capital-audit.json"} download>Prediction-market equity and ICE disclosures</a></dt><dd>Paid-in capital, purchases from existing shareholders, carrying value, and dated ICE positions and sales.</dd></div>
         <div><dt><a href={files + "polymarket-followup-audit.json"} download>Polymarket’s strike and related Cuba contracts</a></dt><dd>Seven contract tapes compared around the strike, with listing dates, window counts and early buyer overlap.</dd></div>
         <div><dt><a href={files + "gillon-texas-register.json"} download>Texas records for Gillon and related names</a></dt><dd>Legal identifiers, agents and public report roles. <a href={files + "glencore-cobalt-orders-audit.json"} download>Download the Blood audit of Glencore’s cobalt orders</a>.</dd></div>
         <div><dt><a href={files + "washburne-fec-audit.json"} download>Washburne campaign-finance receipts</a></dt><dd>Receipts, transfer attributions, and original filing identifiers.</dd></div>

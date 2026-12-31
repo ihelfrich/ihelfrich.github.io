@@ -215,14 +215,23 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     }
     ticks.attr("d", guideRadius ? tickPath(guideRadius) : null);
     grid.attr("d", guideRadius ? gridPath(guideRadius) : null);
-    const groundPoint = {};
-    groundMarks.selectAll("line").data(nodes.filter((node) => priority(node))).join("line")
-      .attr("x1", (node) => node.screenX)
-      .attr("y1", (node) => node.screenY)
-      .each(function(node) {
+    const projections = nodes.filter((node) => priority(node) && Math.abs(node.position.y) > 2)
+      .map((node) => {
+        const groundPoint = {};
         project(bounds.set(node.position.x, 0, node.position.z), groundPoint);
-        select(this).attr("x2", groundPoint.screenX).attr("y2", groundPoint.screenY);
+        return { node, groundPoint };
       });
+    groundMarks.selectAll("g").data(projections, ({ node }) => node.id).join((enter) => {
+      const marker = enter.append("g");
+      marker.append("line");
+      marker.append("circle").attr("r", 2.7);
+      return marker;
+    }).each(function ({ node, groundPoint }) {
+      const mark = select(this);
+      mark.select("line").attr("x1", node.screenX).attr("y1", node.screenY)
+        .attr("x2", groundPoint.screenX).attr("y2", groundPoint.screenY);
+      mark.select("circle").attr("cx", groundPoint.screenX).attr("cy", groundPoint.screenY);
+    });
     edgeMarks.selectAll("path").attr("d", arc);
     edgeMarks.attr("opacity", (edge) => Math.min(edge.source.screenOpacity, edge.target.screenOpacity));
     nodeMarks.attr("transform", (node) => `translate(${node.screenX},${node.screenY})`)
@@ -566,6 +575,16 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   function highlightStatus(status) {
     highlightedStatus = status;
+    const matchingEntities = new Set();
+    for (const link of links) {
+      if (link.state === status) {
+        matchingEntities.add(link.from);
+        matchingEntities.add(link.to);
+      }
+    }
+    root.attr("data-ce-status-lens", status || null);
+    nodeMarks.classed("is-category-match", ({ id }) => matchingEntities.has(id))
+      .classed("is-category-context", ({ id }) => Boolean(status) && !matchingEntities.has(id));
     edgeMarks.classed("is-category-match", (link) => status === link.state)
       .classed("is-category-context", (link) => Boolean(status) && status !== link.state);
   }
