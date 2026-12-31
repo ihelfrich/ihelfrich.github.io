@@ -5340,16 +5340,168 @@ function renderCopperPositions(audit, through, container) {
   }
 }
 
+function renderCopperVenues(audit, through, container) {
+  if (through && through < audit.as_of) return;
+  const panel = el("section", null, "ce-quantitative ce-copper-venues");
+  panel.id = "ce-copper-venues";
+  panel.setAttribute("aria-labelledby", "ce-copper-venues-title");
+  const heading = el("h3", "Trading around the copper tariff release");
+  heading.id = "ce-copper-venues-title";
+
+  const qty = (value) => number.format(value / 1e6);
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const fmtTime = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit",
+  });
+  const time = (value) => fmtTime.format(new Date(value * 1000));
+  const market = el("select");
+  market.id = "ce-copper-venue-contract";
+  const marketLabel = el("label", "Prediction-market contract", "ce-copper-filter");
+  marketLabel.htmlFor = market.id;
+  market.setAttribute("aria-label", "Prediction-market contract");
+  marketLabel.append(market);
+  for (const row of audit.series) market.add(new Option(row.title, row.id));
+  const strike = el("select");
+  strike.id = "ce-copper-venue-threshold";
+  const strikeLabel = el("label", "Copper price threshold", "ce-copper-filter");
+  strikeLabel.htmlFor = strike.id;
+  strikeLabel.append(strike);
+  const selectors = el("div", null, "ce-copper-position-controls");
+  selectors.append(marketLabel, strikeLabel);
+  const result = el("div", null, "ce-copper-tape");
+  result.setAttribute("aria-live", "polite");
+  const detail = el("div", null, "ce-copper-venue-results");
+  panel.append(heading, el("p", "The White House proclamation page records publication at 9:39:01 p.m. Eastern on December 30, 2026."),
+    selectors, result, detail);
+  sourceLinks(panel, [["White House proclamation", audit.publication_source],
+    ["Kalshi minute data", audit.venue_source], ["Download the trade and volume comparison", resource + "copper-venues-audit.json"]]);
+  container.append(panel);
+
+  function addVolumes(series, tape, selected) {
+    const figures = el("dl", null, "ce-audit-figures");
+    const values = [];
+    for (const group of tape.windows) {
+      const row = el("div", null, "ce-copper-volume-cell");
+      const label = el("dt", group.label);
+      const metric = el("dd", qty(group.shares_micro));
+      const measure = series.quote === "USD" ? "contracts" : "shares";
+      metric.append(el("small", " " + measure));
+      row.append(label, metric, el("dd", `${number.format(group.fills)} fills`, "ce-copper-tape-fills"));
+      figures.append(row);
+      const info = el("li");
+      const stake = group.yes_turnover_micro + group.no_turnover_micro;
+      const priceLabel = selected && group.last_yes_ticks !== null
+        ? ` · Last Yes-equivalent price ${(group.last_yes_ticks / 10000).toFixed(2)}¢` : "";
+      const turnover = series.quote === "USDC" ? `${(stake / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC` : usd.format(stake / 1e6);
+      info.textContent = `${group.label} · Turnover ${turnover}${priceLabel}`;
+      values.push(info);
+    }
+    result.replaceChildren(figures);
+    const more = el("details", null, "ce-licensing-records");
+    const stats = el("ul");
+    stats.append(...values);
+    more.append(el("summary", "Turnover" + (selected ? " and last prices" : "")), stats);
+    result.append(more);
+  }
+
+  function addKalshi(series) {
+    const anchor = audit.anchors.find(({ ticker }) => ticker === series.id);
+    const intervals = anchor.volumes.reduce((bins, volume, index) => {
+      if (index !== 179) {
+        const offset = index < 179 ? index : index - 180;
+        const bucket = (index < 179 ? 0 : 6) + Math.floor(offset / 30);
+        bins[bucket] += volume;
+      }
+      return bins;
+    }, Array(12).fill(0));
+    const max = Math.max(1, ...intervals);
+    const bars = el("div", null, "ce-copper-minute-chart");
+    bars.setAttribute("role", "group");
+    bars.setAttribute("aria-label", "Contract volume by time before and after publication");
+    const caption = el("p", null, "ce-copper-minute-caption");
+    caption.setAttribute("aria-live", "polite");
+    const highlighted = intervals.map((volume, index) => {
+      const bar = el("button");
+      bar.type = "button";
+      bar.style.setProperty("--ce-copper-bar-height", `${(volume / max) * 100}%`);
+      const start = (index < 6 ? anchor.start : anchor.split_end) + index % 6 * 1800;
+      const text = `${time(start)} to ${time(start + (index % 6 === 5 ? 1740 : 1800))} Eastern · ${qty(volume)} contracts`;
+      bar.setAttribute("aria-label", text);
+      bar.addEventListener("click", () => caption.textContent = text);
+      bar.addEventListener("focus", () => caption.textContent = text);
+      return bar;
+    });
+    for (const [index, label] of ["Before publication", "After publication"].entries()) {
+      const group = el("div");
+      const columns = el("div", null, "ce-copper-minute-columns");
+      columns.append(...highlighted.slice(index * 6, index * 6 + 6));
+      group.append(el("strong", label), columns);
+      bars.append(group);
+    }
+    detail.append(el("h4", `${series.label} event across all strikes`), bars, caption);
+    caption.textContent = "Select a bar to inspect its time interval and volume.";
+    detail.append(el("p", "Kalshi settles both events on the Pyth copper price at 5 p.m. Eastern on December 31. The public tape includes executions and their initiating side. Account identities and unexecuted orders require other records."));
+    if (series.label === "Daily") {
+      const multiple = (anchor.after_micro / audit.max_after_micro).toFixed(1);
+      const comparison = el("p", `${audit.before_at_least} of ${audit.baseline_count} earlier daily windows matched or exceeded the before volume. The after window traded ${multiple} times the largest prior comparison of ${qty(audit.max_after_micro)} contracts.`);
+      const matches = el("details", null, "ce-licensing-records");
+      matches.append(el("summary", "Matched overnight sessions"));
+      const list = el("ul", null, "ce-copper-venue-baselines");
+      for (const row of [...audit.matched].sort((a, b) => b.date.localeCompare(a.date))) {
+        const item = el("li");
+        item.append(el("span", row.date), el("span", `${qty(row.before_micro)} before`), el("span", `${qty(row.after_micro)} after`));
+        list.append(item);
+      }
+      matches.append(el("p", "The dates give the contracts’ settlement days. Each comparison uses 179 whole minutes on each side of the same clock, with the minute containing the publication time removed. Two early-close events fell outside the comparison."), list);
+      detail.append(comparison, matches);
+    }
+  }
+
+  function render() {
+    const series = audit.series.find(({ id }) => id === market.value);
+    const isKalshi = series.quote === "USD";
+    const selected = isKalshi ? series.markets.find(({ id }) => id === strike.value) : series.markets[0];
+    detail.replaceChildren();
+    addVolumes(series, selected || series, Boolean(selected));
+    if (isKalshi) {
+      addKalshi(series);
+    } else if (series.winner) {
+      detail.append(el("p", "This contract opened July 11, after the July 8 cabinet remark. The July 30 middle window covers the reporting and White House publication. The last fill from 3 to 6 p.m. paid 92.49¢ for No. The contract later resolved Yes."));
+    } else {
+      detail.append(el("p", "The rules cover tariff line 8544.49.3040 for insulated copper conductors. The December 30 proclamation lists seven refined copper classifications in Chapter 74."));
+    }
+    sourceLinks(detail, [["Open the original contract", series.url]]);
+  }
+
+  function selectSeries() {
+    const series = audit.series.find(({ id }) => id === market.value);
+    strikeLabel.hidden = series.quote !== "USD";
+    strike.replaceChildren(new Option("All listed strikes", ""));
+    if (!strikeLabel.hidden) {
+      for (const item of [...series.markets].sort((a, b) => a.slot - b.slot)) {
+        strike.add(new Option(`Above ${usd.format(item.slot / 100)} per pound`, item.id));
+      }
+    }
+    render();
+  }
+
+  market.addEventListener("change", selectSeries);
+  strike.addEventListener("change", render);
+  selectSeries();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "copper-tariff") {
-    const [copper, positions] = await Promise.all([
+    const [copper, positions, venues] = await Promise.all([
       load("copper-tariff-audit.json"),
       load("copper-positions-audit.json").catch(() => null),
+      load("copper-venues-audit.json").catch(() => null),
     ]);
     if (container.isConnected) {
       container.replaceChildren();
       renderCopperTariff(copper, through, container);
       if (positions) renderCopperPositions(positions, through, container);
+      if (venues) renderCopperVenues(venues, through, container);
     }
     return;
   }

@@ -1971,3 +1971,33 @@ test("Copper futures positions distinguish July reactions from the December pre-
     await context.close();
   }
 });
+
+test("The copper tape locates the volume surge after the White House publication time", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=copper-tariff&view=data#ce-copper-venues");
+  try {
+    const panel = page.getByRole("region", { name: "Trading around the copper tariff release" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.innerText(), /9:39:01 p\.m.*352\.49.*122,775\.59.*9 of 24.*26\.5 times/s);
+    const comparison = panel.getByText("Matched overnight sessions", { exact: true });
+    await comparison.tap();
+    assert.equal(await panel.locator(".ce-copper-venue-baselines li").count(), 24);
+    const minuteBars = panel.getByRole("group", { name: /Contract volume by time/ });
+    assert.equal(await minuteBars.getByRole("button").count(), 12);
+    await minuteBars.getByRole("button").nth(6).tap();
+    assert.match(await panel.locator(".ce-copper-minute-caption").innerText(), /9:40:00 PM to 10:10:00 PM Eastern/);
+    await panel.getByLabel("Copper price threshold").selectOption("KXCOPPERD-26DEC3117-T5.90");
+    assert.match(await panel.locator(".ce-copper-tape").innerText(), /fills/);
+    await panel.getByLabel("Prediction-market contract", { exact: true }).selectOption("KXCOPPERW-26DEC3117");
+    assert.match(await panel.innerText(), /353\.34.*146,077\.09/s);
+    await panel.getByLabel("Prediction-market contract", { exact: true }).selectOption("3029903");
+    assert.match(await panel.innerText(), /0 fills.*150 shares.*8544\.49\.3040/s);
+    assert.equal(await panel.getByLabel("Copper price threshold").isVisible(), false);
+    await panel.getByLabel("Prediction-market contract", { exact: true }).selectOption("562312");
+    assert.match(await panel.innerText(), /11 a\.m.–2 p\.m\..*9 fills.*92\.49¢ for No/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

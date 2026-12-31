@@ -157,7 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -355,6 +355,9 @@ function initialize(root, raw) {
       for (const [recordId, panel, label] of [
         ["cuba-poly-both-sides-pre-impact", "ce-order-sides", "Compare the taker and resting orders"],
         ["cuba-poly-both-sides-comparison", "ce-order-sides", "See Yes buying before and after the statement"],
+        ["copper-kalshi-daily-order-window", "ce-copper-venues", "Compare daily Kalshi trading before and after release"],
+        ["copper-kalshi-daily-volume-rank", "ce-copper-venues", "Inspect matched overnight trading windows"],
+        ["copper-poly-cable-dec2026", "ce-copper-venues", "Compare the insulated-conductor contract"],
         ["copper-susquehanna-order-report", "ce-copper-positioning", "Compare the July copper market and CFTC positions"],
         ["copper-cot-july8-open", "ce-copper-positioning", "Compare positions before and after the July tariff announcements"],
         ["copper-cot-december28-open", "ce-copper-positioning", "Read the last positions before the refined copper tariff"],
