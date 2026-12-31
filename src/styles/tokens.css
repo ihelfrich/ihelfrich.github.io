@@ -750,41 +750,49 @@
 
 /* Cuba evidence map and register. */
 :root {
-  --cuba-background: #f1f5f6;
-  --cuba-ink: #172b38;
-  --cuba-muted: #465e6b;
-  --cuba-action: #076b68;
-  --cuba-link: #185d64;
-  --cuba-paper: #fbfdfd;
-  --cuba-stage: #102332;
-  --cuba-graph: #0c1d2a;
-  --cuba-graph-text: #f4fbf9;
-  --cuba-graph-muted: #b7cdd0;
-  --cuba-rule: #b3c7cf;
-  --cuba-selection: #ffd274;
-  --cuba-documented: #83e9cc;
-  --cuba-reported: #d0b7ff;
-  --cuba-conditional: #ff9c87;
-  --cuba-historical: #a6c4e5;
-  --cuba-search-rule: #437f88;
-  --cuba-active-text: #134c4d;
-  --cuba-active-fill: #ddecf0;
-  --cuba-active-line: #27837c;
-  --cuba-graph-control: #162e40;
-  --cuba-graph-rule: #577584;
-  --cuba-frame: #355866;
-  --cuba-graph-light: #215361;
-  --cuba-graph-mid: #18364b;
-  --cuba-guide: #83b7c4;
-  --cuba-node-outline: #b9dee4;
-  --cuba-backdrop: #081721e8;
-  --cuba-source-pane: #e4eff1;
-  --cuba-selection-pane: #193342;
-  --cuba-selection-ink: #2c230e;
-  --cuba-selection-hover: #ffe6a0;
-  --cuba-node-highlight: #eafbff;
-  --cuba-node-mid: #86b8c4;
-  --cuba-node-shadow: #3e6376;
-  --cuba-selected-highlight: #fff1ad;
-  --cuba-selected-shadow: #b5712f;
+  --cuba-background: #f3ede1;
+  --cuba-ink: #152925;
+  --cuba-muted: #435b52;
+  --cuba-action: #1b6554;
+  --cuba-link: #1e5c4f;
+  --cuba-paper: #fffaf0;
+  --cuba-stage: #eae2d2;
+  --cuba-graph: #0a191a;
+  --cuba-graph-text: #f9f4e7;
+  --cuba-graph-muted: #b9cfc3;
+  --cuba-rule: #b8c1b5;
+  --cuba-selection: #ffd08a;
+  --cuba-documented: #91e4c8;
+  --cuba-reported: #d4c3ff;
+  --cuba-conditional: #ffb19e;
+  --cuba-historical: #afd0ed;
+  --cuba-search-rule: #4f8072;
+  --cuba-active-text: #174e41;
+  --cuba-active-fill: #e3ede0;
+  --cuba-active-line: #26846a;
+  --cuba-graph-control: #162b2a;
+  --cuba-graph-rule: #526e65;
+  --cuba-frame: #284c47;
+  --cuba-graph-light: #205951;
+  --cuba-graph-mid: #173b42;
+  --cuba-guide: #9dcfbf;
+  --cuba-node-outline: #b8decb;
+  --cuba-backdrop: #071312e8;
+  --cuba-source-pane: #e6ece0;
+  --cuba-selection-pane: #192e2b;
+  --cuba-selection-ink: #2d210f;
+  --cuba-selection-hover: #ffe2ac;
+  --cuba-node-highlight: #f1fff3;
+  --cuba-node-mid: #9bc8b1;
+  --cuba-node-shadow: #38675c;
+  --cuba-selected-highlight: #fff2bd;
+  --cuba-selected-shadow: #b56d35;
+}
+
+.cuba-evidence-page {
+  --ef-paper: var(--cuba-paper);
+  --ef-figure: var(--cuba-paper);
+  --ef-ink: var(--cuba-ink);
+  --ef-signal: var(--cuba-action);
+  --focus-ring: var(--cuba-action);
 }

@@ -1,0 +1,165 @@
+{
+  "known_by": "2026-12-21",
+  "closing_date": "2026-12-18",
+  "currency": "CAD",
+  "disclosed": {
+    "outstanding": 703967424,
+    "options": 6432495,
+    "backstop_warrants": 78933324,
+    "backstop_holder": "Kyma",
+    "holder_outstanding": 94562842,
+    "holder_backstop_warrants": 41754150,
+    "advised_outstanding": 8571429,
+    "advised_backstop_warrants": 15716414,
+    "protected_backstop_basis_points": 1000,
+    "new_investor_target_basis_points": 5500,
+    "backstop_cap_shares": 205000000,
+    "backstop_exercise_cents": 1
+  },
+  "model": {
+    "backstop_holder": "Kyma",
+    "new_investor_target_basis_points": 5500,
+    "cases": [
+      {
+        "scenario": "basic",
+        "outstanding_before_new_investor": 703967424,
+        "backstop_holder_shares": 94562842,
+        "backstop_holder_share_pct": 13.432843449301426,
+        "separately_advised_shares": 8571429,
+        "separately_advised_pct": 1.2175888695667827,
+        "holder_and_advised_total_pct": 14.650432318868209,
+        "new_shares_to_reach_target": 860404630,
+        "new_investor_pct_if_basic_issue_stays_fixed": 55.00000001917702
+      },
+      {
+        "scenario": "holder warrants only",
+        "outstanding_before_new_investor": 745721574,
+        "backstop_holder_shares": 136316992,
+        "backstop_holder_share_pct": 18.27987773892673,
+        "separately_advised_shares": 8571429,
+        "separately_advised_pct": 1.1494141109561087,
+        "holder_and_advised_total_pct": 19.429291849882837,
+        "new_shares_to_reach_target": 911437480,
+        "new_investor_pct_if_basic_issue_stays_fixed": 53.57017573445928
+      },
+      {
+        "scenario": "advised warrants only",
+        "outstanding_before_new_investor": 719683838,
+        "backstop_holder_shares": 94562842,
+        "backstop_holder_share_pct": 13.139497791528841,
+        "separately_advised_shares": 24287843,
+        "separately_advised_pct": 3.374793446452246,
+        "holder_and_advised_total_pct": 16.514291237981087,
+        "new_shares_to_reach_target": 879613580,
+        "new_investor_pct_if_basic_issue_stays_fixed": 54.45294028941676
+      },
+      {
+        "scenario": "holder and advised warrants only",
+        "outstanding_before_new_investor": 761437988,
+        "backstop_holder_shares": 136316992,
+        "backstop_holder_share_pct": 17.902573045777697,
+        "separately_advised_shares": 24287843,
+        "separately_advised_pct": 3.1897335545071335,
+        "holder_and_advised_total_pct": 21.09230660028483,
+        "new_shares_to_reach_target": 930646430,
+        "new_investor_pct_if_basic_issue_stays_fixed": 53.0510556604451
+      },
+      {
+        "scenario": "all backstop warrants",
+        "outstanding_before_new_investor": 782900748,
+        "backstop_holder_shares": 136316992,
+        "backstop_holder_share_pct": 17.411784616151625,
+        "separately_advised_shares": 24287843,
+        "separately_advised_pct": 3.1022888995885847,
+        "holder_and_advised_total_pct": 20.51407351574021,
+        "new_shares_to_reach_target": 956878692,
+        "new_investor_pct_if_basic_issue_stays_fixed": 52.358170399658974
+      },
+      {
+        "scenario": "all backstop warrants and options",
+        "outstanding_before_new_investor": 789333243,
+        "backstop_holder_shares": 136316992,
+        "backstop_holder_share_pct": 17.269891165599876,
+        "separately_advised_shares": 24287843,
+        "separately_advised_pct": 3.077007488964962,
+        "holder_and_advised_total_pct": 20.34689865456484,
+        "new_shares_to_reach_target": 964740631,
+        "new_investor_pct_if_basic_issue_stays_fixed": 52.15402059209439
+      }
+    ],
+    "concurrent_target_sensitivity": {
+      "other_new_shares": 0,
+      "new_investor_shares": 1116342729.857143,
+      "adjusted_backstop_warrant_shares_total": 202971405.42857143,
+      "fully_diluted_shares": 2029714054.2857144,
+      "backstop_pct": 10.0,
+      "cap_shares": 205000000,
+      "cap_reached": false
+    },
+    "cap_threshold_sensitivity": {
+      "other_new_shares": 7100081,
+      "new_investor_shares": 1127500000.0,
+      "adjusted_backstop_warrant_shares_total": 205000000.0,
+      "fully_diluted_shares": 2050000000.0,
+      "backstop_pct": 10.0,
+      "cap_shares": 205000000,
+      "cap_reached": true
+    },
+    "qualifying_issuance_scenarios": [
+      {
+        "other_new_shares": 25000000,
+        "new_investor_shares": 1149377678.7777777,
+        "adjusted_backstop_warrant_shares_total": 205000000.0,
+        "fully_diluted_shares": 2089777597.7777777,
+        "backstop_pct": 9.809656310699873,
+        "cap_shares": 205000000,
+        "cap_reached": true
+      },
+      {
+        "other_new_shares": 100000000,
+        "new_investor_shares": 1241044345.4444444,
+        "adjusted_backstop_warrant_shares_total": 205000000.0,
+        "fully_diluted_shares": 2256444264.4444447,
+        "backstop_pct": 9.085090344585698,
+        "cap_shares": 205000000,
+        "cap_reached": true
+      },
+      {
+        "other_new_shares": 250000000,
+        "new_investor_shares": 1424377678.7777777,
+        "adjusted_backstop_warrant_shares_total": 205000000.0,
+        "fully_diluted_shares": 2589777597.7777777,
+        "backstop_pct": 7.915737636154753,
+        "cap_shares": 205000000,
+        "cap_reached": true
+      },
+      {
+        "other_new_shares": 500000000,
+        "new_investor_shares": 1729933234.3333335,
+        "adjusted_backstop_warrant_shares_total": 205000000.0,
+        "fully_diluted_shares": 3145333153.3333335,
+        "backstop_pct": 6.517592573071215,
+        "cap_shares": 205000000,
+        "cap_reached": true
+      }
+    ]
+  },
+  "sources": [
+    {
+      "label": "December 18 closing announcement",
+      "url": "https://sherritt.com/wp-content/uploads/2026/12/2026.12.18-Sherritt-AHG-Financing-Close-VF.pdf"
+    },
+    {
+      "label": "December 10 warrant terms and cap",
+      "url": "https://sherritt.com/sherritt-announces-pro-rata-offer-to-sherritt-noteholders/"
+    },
+    {
+      "label": "Kyma’s December 21 early warning disclosure",
+      "url": "https://smb.castlegarnews.com/article/KYMA-CAPITAL-PROVIDES-EARLY-WARNING-DISCLOSURE-REGARDING-SHERRITT-INTERNATIONAL-CORPORATION/6b2992fd95886b8aded645dd"
+    },
+    {
+      "label": "Sherritt’s disclosure of Gillon’s proposed warrant",
+      "url": "https://sherritt.com/sherritt-reports-second-quarter-2026-results/"
+    }
+  ]
+}

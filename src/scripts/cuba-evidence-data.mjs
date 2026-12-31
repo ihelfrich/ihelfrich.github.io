@@ -241,6 +241,89 @@ function rollingGap(comparison) {
   return panel;
 }
 
+function renderMoaCapital(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-moa-capital");
+  const heading = el("h3", "Sherritt ownership under a control investment");
+  heading.id = "ce-moa-capital-title";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.known_by) {
+    section.append(el("p", "The closing terms and ownership figures had yet to be published by this date."));
+    return;
+  }
+  const { disclosed, model } = audit;
+  const whole = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 });
+  const percent = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
+  const shares = (value) => whole.format(value);
+  const cap = disclosed.backstop_cap_shares;
+  const threshold = model.cap_threshold_sensitivity;
+  const buyerPct = disclosed.new_investor_target_basis_points / 100;
+  const protectedPct = disclosed.protected_backstop_basis_points / 100;
+  const actual = el("details", null, "ce-chart-table");
+  actual.append(el("summary", "Shares and warrants disclosed at closing"));
+  actual.append(
+    el("p", `Sherritt reported ${shares(disclosed.outstanding)} common shares, options for ${shares(disclosed.options)} shares, and initial creditor warrants for ${shares(disclosed.backstop_warrants)} shares. Creditor warrants carry a C$${(disclosed.backstop_exercise_cents / 100).toFixed(2)} exercise price per share.`),
+    el("p", `Kyma’s fund reported ${shares(disclosed.holder_outstanding)} shares and warrants for ${shares(disclosed.holder_backstop_warrants)} shares. Kyma separately disclosed that advised accounts controlled ${shares(disclosed.advised_outstanding)} shares and warrants for ${shares(disclosed.advised_backstop_warrants)} shares.`),
+  );
+  section.append(el("p",
+    `Sherritt closed the interim creditor financing on December 18. Gillon’s separate proposal contemplated a control warrant. This scenario gives the buyer ${buyerPct}% after all assumed exercises and adjusts the creditor warrants toward ${protectedPct}% up to the ${shares(cap)}-share cap.`), actual);
+  const scenarios = [
+    model.concurrent_target_sensitivity,
+    ...(threshold && threshold.other_new_shares > 0 ? [threshold] : []),
+    ...model.qualifying_issuance_scenarios,
+  ].sort((a, b) => a.other_new_shares - b.other_new_shares);
+  const label = el("label", "Other new shares that qualify for a warrant top-up");
+  const choice = el("select");
+  for (const [index, scenario] of scenarios.entries()) {
+    const name = !scenario.other_new_shares ? "No other issuance" :
+      scenario === threshold ? `${shares(scenario.other_new_shares)} shares (cap first binds)` :
+      `${shares(scenario.other_new_shares)} shares`;
+    choice.append(new Option(name, index));
+  }
+  label.append(choice);
+  const readout = el("div");
+  readout.setAttribute("aria-live", "polite");
+  section.append(label, readout);
+  function render() {
+    const scenario = scenarios[Number(choice.value)];
+    const segments = [
+      ["Existing common shares and options", disclosed.outstanding + disclosed.options, "existing"],
+      ["Other new shares", scenario.other_new_shares, "other"],
+      ["Creditor warrant shares", scenario.adjusted_backstop_warrant_shares_total, "creditor"],
+      ["Hypothetical control buyer", scenario.new_investor_shares, "buyer"],
+    ].filter(([, value]) => value > 0);
+    const bar = el("div", null, "ce-moa-slices");
+    bar.setAttribute("aria-hidden", "true");
+    const rows = el("dl", null, "ce-moa-allocation");
+    for (const [name, value, key] of segments) {
+      const amount = value / scenario.fully_diluted_shares * 100;
+      const block = el("span");
+      block.dataset.slice = key;
+      block.style.setProperty("--ce-share", `${amount}%`);
+      bar.append(block);
+      const row = el("div");
+      row.dataset.slice = key;
+      const label = el("dt", name);
+      const values = el("dd", `${shares(value)} shares · ${percent.format(amount)}%`);
+      row.append(label, values);
+      rows.append(row);
+    }
+    const capText = !scenario.cap_reached ? "The modeled creditor warrants are below the cap." :
+      `The cap binds. Creditor warrants cover ${percent.format(scenario.backstop_pct)}% of fully diluted shares.`;
+    readout.replaceChildren(bar, rows, el("p", capText));
+  }
+  choice.addEventListener("change", render);
+  render();
+  section.append(el("p", "Figures assume exercise of the options and warrants in the scenario and round share counts for display. The buyer’s actual stake, price and terms remain subject to agreement."));
+  const sources = el("p");
+  for (const [index, source] of audit.sources.entries()) {
+    if (index) sources.append(" · ");
+    appendLink(sources, source.label, source.url);
+  }
+  section.append(sources);
+}
+
 function renderMarketBenchmark(result, through, container) {
   const region = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Sherritt and the Toronto benchmarks");
@@ -619,11 +702,13 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [market, activity, cohort, securities, ownership] = await Promise.allSettled([
-      load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
+    const [capital, market, activity, cohort, securities, ownership] = await Promise.allSettled([
+      load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"),
     ]);
     if (!container.isConnected) return;
+    if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
+    else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
     if (activity.status === "fulfilled") renderVenueActivity(activity.value, through, container);

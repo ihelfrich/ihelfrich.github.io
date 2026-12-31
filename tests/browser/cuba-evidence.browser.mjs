@@ -54,9 +54,15 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.ok(Number(await viewport.getAttribute("data-distance")) < before);
     const focus = page.locator(".ce-node[data-entity='gillon-capital']");
     const priorDepth = await focus.getAttribute("data-depth");
+    const nearGuide = viewport.locator('.ce-rings [data-side="front"]').first();
+    const farGuide = viewport.locator('.ce-rings [data-side="back"]').first();
+    assert.equal(await farGuide.evaluate((arc) => getComputedStyle(arc).strokeDasharray), "2px, 5px");
+    assert.equal(await nearGuide.evaluate((arc) => getComputedStyle(arc).strokeDasharray), "none");
+    const guideBefore = await nearGuide.getAttribute("d");
     await viewport.focus();
     await page.keyboard.press("ArrowRight");
     assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
+    assert.notEqual(await nearGuide.getAttribute("d"), guideBefore);
     await page.locator(".ce-node[data-entity='sherritt']").focus();
     await page.keyboard.press("Enter");
     assert.match(await inspector.innerText(), /Sherritt International/);
@@ -317,6 +323,33 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     await equities.getByText("The U.S. share comparison had yet to be captured by this date.").waitFor();
     assert.equal(await benchmark.locator(".ce-market-bars").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Moa ownership scenarios expose the warrant cap and preserve the disclosure cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    await page.getByRole("button", { name: "Data", exact: true }).tap();
+    const capital = page.getByRole("region", { name: "Sherritt ownership under a control investment" });
+    await capital.getByText("The modeled creditor warrants are below the cap.").waitFor();
+    await capital.getByText("Shares and warrants disclosed at closing").tap();
+    await capital.getByText(/703,967,424 common shares/).waitFor();
+    await capital.getByText(/8,571,429 shares.*15,716,414 shares/).waitFor();
+    const choices = capital.getByRole("combobox", { name: "Other new shares that qualify for a warrant top-up" });
+    assert.ok((await choices.boundingBox()).height >= 44);
+    await choices.selectOption({ label: "7,100,081 shares (cap first binds)" });
+    await capital.getByText("205,000,000 shares · 10%", { exact: true }).waitFor();
+    await choices.selectOption({ label: "100,000,000 shares" });
+    await capital.getByText("205,000,000 shares · 9.09%", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.getByLabel("Known by date").fill("2026-12-20");
+    await capital.getByText("The closing terms and ownership figures had yet to be published by this date.").waitFor();
+    assert.equal(await choices.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

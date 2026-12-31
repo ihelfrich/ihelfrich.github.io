@@ -97,18 +97,21 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     result.screenY = (1 - screen.y) * height / 2;
   }
 
-  function ringPath({ radius, axis }) {
+  function ringPath({ radius, axis, side }) {
     const segments = [];
     const projection = {};
-    for (let i = 0; i < 54; i += 1) {
-      const angle = i * Math.PI * 2 / 54;
+    const facing = Math.atan2(axis === "upright" ? -cameraDirection.y : -cameraDirection.z,
+      -cameraDirection.x);
+    const start = facing + (side === "front" ? -0.5 : 0.5) * Math.PI;
+    for (let i = 0; i <= 28; i += 1) {
+      const angle = start + i * Math.PI / 28;
       const a = radius * Math.cos(angle);
       const b = radius * Math.sin(angle);
       bounds.set(a, axis === "upright" ? b : 0, axis === "upright" ? 0 : b);
       project(bounds, projection);
       segments.push(`${projection.screenX.toFixed(1)},${projection.screenY.toFixed(1)}`);
     }
-    return "M" + segments.join("L") + "Z";
+    return "M" + segments.join("L");
   }
 
   function draw() {
@@ -136,7 +139,8 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
     const labels = [];
     const priority = (node) => node.id === selection ? 2 : Number(node.id === otherEndpoint);
-    const labelBudget = width < 500 ? 7 : 13;
+    const focused = root.classed("ce-spotlight") && Boolean(otherEndpoint);
+    const labelBudget = width < 500 ? (focused ? 5 : 7) : (focused ? 9 : 13);
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
       const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
@@ -321,7 +325,9 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       const levels = Math.min(3, Math.max(0, ...nodes.map(({ hops }) => hops)));
       ringPaths = Array.from({ length: levels }, (_, i) => ({ radius: spacing * (i + 1), axis: "ground" }));
       if (levels) ringPaths.push({ radius: spacing, axis: "upright" });
-      rings.selectAll("path").data(ringPaths).join("path").attr("data-axis", ({ axis }) => axis);
+      rings.selectAll("path").data(ringPaths.flatMap((ring) =>
+        ["back", "front"].map((side) => ({ ...ring, side })))).join("path")
+        .attr("data-axis", ({ axis }) => axis).attr("data-side", ({ side }) => side);
 
       edgeMarks = edgeLayer.selectAll(".ce-edge-group").data(links, ({ id }) => id).join((enter) => {
         const group = enter.append("g").attr("class", "ce-edge-group");
@@ -407,7 +413,10 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   reduced.addEventListener("change", ({ matches }) => setMotion(matches));
   return {
     update, zoom, resize, setMotion,
-    setSpotlight: (active) => root.classed("ce-spotlight", active),
+    setSpotlight(active) {
+      root.classed("ce-spotlight", active);
+      draw();
+    },
     fit: () => frameView(true),
     onMotion: (callback) => {
       motionListener = callback;
