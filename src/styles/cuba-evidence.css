@@ -115,7 +115,21 @@
   color: var(--ce-muted-dark);
   font: clamp(0.94rem, 1.23vw, 1.12rem)/1.55 var(--font-sans);
 }
-.ce-field-loading { grid-column: 1 / -1; color: var(--ce-muted-dark); }
+.ce-field-loading {
+  position: absolute;
+  inset: 50% 1rem auto;
+  margin: 0;
+  translate: 0 -50%;
+  color: var(--ce-muted-dark);
+  font: 0.9rem/1.4 var(--font-sans);
+  text-align: center;
+}
+.ce-no-map { color: var(--ce-muted-dark); }
+[data-ce-map-pending] .ce-map > :not(.ce-scene),
+[data-ce-map-pending] .ce-scene > :not([data-ce-loading]) {
+  visibility: hidden;
+}
+[data-ce-map-pending] .ce-focus-strip { min-block-size: 13rem; }
 .ce-start {
   grid-area: trails;
   display: grid;

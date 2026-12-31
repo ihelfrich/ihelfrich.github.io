@@ -16,7 +16,7 @@ async function open(options = {}, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base + path + query, { waitUntil: "domcontentloaded" });
-  await page.locator(".ce-map").waitFor({ state: "visible" });
+  await page.locator("[data-ce-map-slot]:not([data-ce-map-pending]) .ce-map").waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
   return { context, page, errors };
 }
@@ -1517,6 +1517,33 @@ test("Díaz-Canel’s U.S. tape keeps the event clock and same-clock comparison 
     assert.doesNotMatch(await section.innerText(), /104,538/);
     assert.deepEqual(errors, []);
   } finally {
+    await context.close();
+  }
+});
+
+test("The mobile stage stays in place while the evidence ledger loads", async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  let releaseLedger;
+  const waiting = new Promise((resolve) => { releaseLedger = resolve; });
+  await page.route("**/data/cuba-evidence/ledger.json", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  try {
+    await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    await page.getByRole("status").filter({ hasText: "Loading the public evidence ledger" }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const scene = page.locator("[data-ce-scene]");
+    const initial = await scene.boundingBox();
+    assert.ok(initial.height >= 256 && initial.y < 300);
+    assert.equal(await page.getByRole("button", { name: "Expand view" }).isVisible(), false);
+    releaseLedger();
+    await page.locator(".ce-node.is-selected").waitFor();
+    assert.deepEqual(await scene.boundingBox(), initial);
+    assert.equal(await page.getByRole("button", { name: "Expand view" }).isVisible(), true);
+  } finally {
+    releaseLedger();
     await context.close();
   }
 });

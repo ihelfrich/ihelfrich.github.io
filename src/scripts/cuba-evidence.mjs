@@ -907,6 +907,7 @@ function initialize(root, raw) {
   root.querySelector("[data-ce-scope]").textContent =
     `${totals.format(ledger.evidence.length)} observations from ${totals.format(ledger.sources.length)} public sources`;
   root.querySelector("[data-ce-loading]").hidden = true;
+  mapSlot.removeAttribute("data-ce-map-pending");
   render();
 }
 
@@ -918,6 +919,7 @@ if (app) {
   }).then((ledger) => initialize(app, ledger)).catch((error) => {
     console.error(error);
     for (const panel of app.querySelectorAll("[data-ce-interactive]")) panel.hidden = true;
+    app.querySelector("[data-ce-map-slot]").setAttribute("data-ce-map-pending", "");
     const loading = app.querySelector("[data-ce-loading]");
     loading.hidden = false;
     loading.textContent = "The evidence explorer could not load. Use the report or the ledger download.";

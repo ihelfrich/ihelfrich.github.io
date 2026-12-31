@@ -16,12 +16,12 @@ const title = "Who could profit from U.S. pressure on Cuba?";
       <div class="ce-intro-summary">
         <p class="ce-lede">Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
         <nav aria-label="Research files">
-          <a href={"?case=cuba&view=documents"} data-ce-documents-link data-ce-interactive hidden>Search documents</a>
+          <a href={"?case=cuba&view=documents"} data-ce-documents-link>Search documents</a>
           <a href={files + "research.pdf"}>Read the report</a>
         </nav>
       </div>
 
-      <div class="ce-map-slot" data-ce-map-slot data-ce-interactive hidden>
+      <div class="ce-map-slot" data-ce-map-slot data-ce-map-pending>
         <section class="ce-map" aria-labelledby="ce-map-title">
           <div class="ce-map-head">
             <div>
@@ -47,6 +47,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
               <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
             </div>
+            <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
           </div>
           <div class="ce-focus-strip">
@@ -94,8 +95,7 @@ const title = "Who could profit from U.S. pressure on Cuba?";
         </section>
       </div>
 
-      <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
-      <noscript><p class="ce-field-loading">The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-loading]{display:none}</style></noscript>
+      <noscript><p class="ce-no-map">The report and data below are available without JavaScript. The searchable ledger and relationship map use JavaScript.</p><style>[data-ce-map-slot], [data-ce-documents-link]{display:none!important}</style></noscript>
     </section>
     <dialog class="ce-expanded" aria-labelledby="ce-map-title" data-ce-expanded></dialog>
 
