@@ -111,6 +111,7 @@ function initialize(root, raw) {
   const currentFocus = root.querySelector("[data-ce-focus]");
   const currentContext = root.querySelector("[data-ce-focus-context]");
   const currentStatus = root.querySelector("[data-ce-focus-status]");
+  const currentStatusPanel = currentStatus.closest(".ce-focus-strip");
   const currentSummary = root.querySelector("[data-ce-focus-summary]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
   const nearby = map.querySelector("[data-ce-nearby]");
@@ -280,6 +281,7 @@ function initialize(root, raw) {
     currentFocus.textContent = text;
     currentContext.textContent = context;
     currentStatus.dataset.status = status;
+    currentStatusPanel.dataset.status = status;
     currentStatus.hidden = !status;
     currentStatus.textContent = stateNames[status] ?? "";
     for (const button of statusButtons) {
