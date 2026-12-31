@@ -1727,6 +1727,20 @@ test("Market panels change their ranks and year-end tools preserve venue coverag
     await matched.getByLabel("Minimum prior nights per contract").selectOption("7");
     assert.match(await matched.innerText(), /2 of 12 contracts hit a strict high/);
     await matched.getByRole("group", { name: /Overnight comparison/ }).getByRole("button").first().tap();
+    const selectedNight = matched.locator(".ce-matched-night-chart button[aria-pressed='true']");
+    const dateContrast = await selectedNight.evaluate((button) => {
+      const luminance = (color) => {
+        const [r, g, b] = color.match(/\d+(?:\.\d+)?/g).map((channel) => {
+          const value = Number(channel) / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const date = luminance(getComputedStyle(button.querySelector("small")).color);
+      const background = luminance(getComputedStyle(button).backgroundColor);
+      return (Math.max(date, background) + 0.05) / (Math.min(date, background) + 0.05);
+    });
+    assert.ok(dateContrast >= 4.5);
     await matched.getByText("See each contract’s rank for the selected night").tap();
     assert.match(await matched.innerText(), /rank 1 of 9/);
     const yearend = page.getByRole("region", { name: "Year-end prediction-market trades" });

@@ -1062,7 +1062,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   max-inline-size: 51rem;
   margin-block: 0.7rem;
 }
-.ce-matched-night-chart button {
+.cuba-evidence .ce-matched-night-chart button {
   display: grid;
   grid-template-rows: 2rem auto auto;
   gap: 0.18rem;
@@ -1071,17 +1071,25 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: var(--ce-paper);
   border: 1px solid var(--ce-line);
   border-radius: 0.28rem;
-  font: 0.75rem/1.2 var(--font-sans);
+  font: 0.82rem/1.2 var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.ce-matched-night-chart button[aria-pressed="true"] { border-color: var(--cuba-action); background: var(--ce-selected); }
+.cuba-evidence .ce-matched-night-chart button[aria-pressed="true"] {
+  border-color: var(--cuba-action);
+  background: var(--ce-selected);
+  color: var(--cuba-selection-ink);
+}
+.ce-matched-night-chart button small { font: inherit; }
 .ce-matched-night-chart button[data-event="true"] small { font-weight: 700; text-decoration: underline; }
 .ce-matched-night-track { display: flex; align-items: end; justify-content: center; }
 .ce-matched-night-mark { inline-size: 45%; border-radius: 0.12rem; background: var(--cuba-action); }
 .ce-yearend-trades .ce-register-actions { margin-block: 0.65rem 0.85rem; }
 .ce-yearend-trades label { display: grid; gap: 0.35rem; max-inline-size: 33rem; font: 0.87rem/1.4 var(--font-sans); }
 .ce-yearend-trades select, .ce-matched-markets select { min-block-size: 2.75rem; font-size: 1rem; }
+@media (max-width: 34rem) {
+  .ce-matched-night-chart { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
