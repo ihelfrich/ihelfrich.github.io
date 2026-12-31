@@ -1663,3 +1663,78 @@ test("Sherritt’s board dispute and the amended puts respect their separate pub
     await context.close();
   }
 });
+
+test("The mobile map separates selection from status and keeps its source readable", async () => {
+  const { context, page } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    const graph = page.locator("[data-ce-svg]");
+    const current = graph.locator(".is-selected .ce-edge-visible");
+    const surrounding = graph.locator(".is-context .ce-edge-visible").first();
+    assert.equal(await current.getAttribute("data-state"), "conditional");
+    const cue = await page.evaluate(() => {
+      const panel = document.querySelector(".ce-focus-strip");
+      const colorOf = (selector) => getComputedStyle(document.querySelector(selector)).color;
+      const luminance = (color) => {
+        const channels = color.match(/\d+(?:\.\d+)?/g).map((component) => {
+          const srgb = Number(component) / 255;
+          return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      const contrast = (front, background) => {
+        const [lighter, darker] = [luminance(front), luminance(background)].sort((a, b) => b - a);
+        return (lighter + 0.05) / (darker + 0.05);
+      };
+      const panelColor = getComputedStyle(panel).backgroundColor;
+      const selectedStatus = document.querySelector("[data-ce-focus-status]");
+      return {
+        sourceContrast: contrast(colorOf("[data-ce-focus-source]"), panelColor),
+        contextContrast: contrast(colorOf("[data-ce-focus-context]"), panelColor),
+        statusContrast: contrast(colorOf("[data-ce-focus-status]"), panelColor),
+        statusColor: getComputedStyle(selectedStatus).color,
+        statusPattern: getComputedStyle(selectedStatus, "::before").borderTopStyle,
+        selectionColor: getComputedStyle(document.querySelector(".is-selected .ce-node-key")).stroke,
+      };
+    });
+    assert.ok(Math.min(cue.sourceContrast, cue.contextContrast, cue.statusContrast) >= 4.5);
+    assert.equal(cue.statusColor, await current.evaluate((edge) => getComputedStyle(edge).stroke));
+    assert.notEqual(cue.statusColor, cue.selectionColor);
+    assert.equal(cue.statusPattern, "dashed");
+    assert.match(await surrounding.evaluate((edge) => getComputedStyle(edge).markerEnd), /#ce-arrow-context/);
+    await page.getByRole("button", { name: "Documented", exact: true }).click();
+    const documented = graph.locator(".is-category-match .ce-edge-visible").first();
+    assert.match(await documented.evaluate((edge) => getComputedStyle(edge).markerEnd), /#ce-arrow-documented/);
+    assert.equal(await current.evaluate((edge) => getComputedStyle(edge).stroke), cue.statusColor);
+    assert.equal(await page.locator("[data-ce-focus-status]").innerText(), "Conditional");
+  } finally {
+    await context.close();
+  }
+});
+
+test("The rival bid panel separates the Aethon funding, closing and FEC receipts", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=cuba&view=data#ce-rival-capital");
+  try {
+    const region = page.getByRole("region", { name: "Who backed the rival Sherritt bid?" });
+    await region.waitFor();
+    await waitForPanelHeading(page, region.getByRole("heading", { name: "Who backed the rival Sherritt bid?" }));
+    assert.match(await region.innerText(), /18 days after the June 26 submission.*27 days after/s);
+    await region.getByLabel("Funding record").selectOption({ label: "Mar 31 · JBIC signs acquisition loan agreements" });
+    assert.match(await region.innerText(), /Event dated Mar 31. Cited record dated Apr 13/);
+    await region.getByText("Mitsubishi’s purchase price and acquisition financing").click();
+    assert.match(await region.innerText(), /2,375,000,000.*833\.352 billion/s);
+    await region.getByText("Federal campaign receipt comparison").click();
+    assert.match(await region.innerText(), /14,000.*11,200.*2,800.*57,500/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-07-14#ce-rival-capital");
+    await region.waitFor();
+    await region.getByLabel("Funding record").waitFor();
+    assert.doesNotMatch(await region.innerText(), /completed the Aethon acquisition|18 days after|Chota Capital/);
+    assert.equal(await region.getByText("Federal campaign receipt comparison").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

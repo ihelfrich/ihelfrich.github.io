@@ -99,7 +99,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("offset", (_, index) => ["0%", "58%", "100%"][index])
       .style("stop-color", (color) => color);
   }
-  for (const status of Object.keys(stateNames)) {
+  for (const status of [...Object.keys(stateNames), "context"]) {
     defs.append("marker").attr("id", `ce-arrow-${status}`)
       .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
       .attr("markerUnits", "userSpaceOnUse").attr("markerWidth", 9).attr("markerHeight", 9)
@@ -320,7 +320,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    const margin = width < 500 ? 1.12 : 1.05;
+    const margin = width >= 750 ? 0.93 : 1.12;
     placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
   }
 

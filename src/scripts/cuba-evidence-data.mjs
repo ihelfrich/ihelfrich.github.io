@@ -763,6 +763,78 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
+function renderRivalCapital(audit, through, container) {
+  const { input } = audit;
+  const section = el("section", null, "ce-market-benchmark");
+  const heading = el("h3", "Who backed the rival Sherritt bid?");
+  heading.id = "ce-rival-capital";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const stages = [input.agreement, input.credit, input.offer, input.closing, input.proposal_public, input.identified]
+    .filter(({ event_date: date, disclosure }) => date <= through && disclosure.date <= through);
+  if (!stages.length) {
+    section.append(el("p", "The first dated record in this comparison is Mitsubishi’s January 16, 2026 acquisition announcement."));
+    return;
+  }
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 0 });
+  const yenBillions = (millions) => `¥${number.format(millions / 1000)} billion`;
+  const money = dollars.format;
+  section.append(el("p", "The Aethon sale had several sellers. The chronology lets you see when their transaction closed and when the proposed investment in Sherritt became public."));
+  if (through >= input.offer.disclosure.date && through >= input.closing.disclosure.date) {
+    section.append(el("p", `Mitsubishi closed the Aethon acquisition ${audit.days_offer_to_close} days after the June 26 submission of the rival Sherritt proposal. The consortium confirmed its terms publicly ${audit.days_close_to_rival_announcement} days after the Aethon closing. The equity commitment letters and any transfers to the consortium remain unverified.`));
+  }
+  const field = el("div", null, "ce-form4-controls");
+  const label = el("label", "Funding record");
+  const select = el("select");
+  select.append(...stages.map(({ label: name, event_date: date }, index) => new Option(`${formatDay(date)} · ${name}`, String(index))));
+  select.value = String(Math.max(0, stages.findIndex(({ label: name }) => name === input.closing.label)));
+  label.append(select);
+  field.append(label);
+  const detail = el("div");
+  detail.setAttribute("aria-live", "polite");
+  function showStage() {
+    const stage = stages[Number(select.value)];
+    detail.replaceChildren(el("p", `Event dated ${formatDay(stage.event_date)}. Cited record dated ${formatDay(stage.disclosure.date)}.`, "ce-note"));
+    sourceLinks(detail, [[stage.disclosure.locator, stage.disclosure.source]]);
+  }
+  select.addEventListener("change", showStage);
+  section.append(field, detail);
+  showStage();
+
+  const accounting = el("details", null, "ce-method");
+  accounting.append(el("summary", "Mitsubishi’s purchase price and acquisition financing"),
+    el("p", `Mitsubishi’s January estimate was ${money(input.estimated_equity_usd)} for the equity, plus ${money(input.estimated_net_debt_usd)} of target net debt. The sellers it named included Ontario Teachers’ Pension Plan, RedBird and Aethon Energy Management.`));
+  if (through >= input.credit.disclosure.date) {
+    accounting.append(el("p", `JBIC’s portions of the loans signed with the two Mitsubishi borrowers add up to approximately ${money(audit.aggregate_jbic_commitments_usd)}. The bank described the loans as acquisition financing for Mitsubishi.`));
+  }
+  if (through >= input.accounts.date) {
+    accounting.append(el("p", `Mitsubishi’s November filing reports ${yenBillions(audit.identifiable_assets_jpy_millions)} in identifiable assets and ${yenBillions(audit.liabilities_jpy_millions)} in liabilities. The resulting net assets, less ${yenBillions(input.noncontrolling_jpy_millions)} of noncontrolling interest, reconcile to ${yenBillions(input.reported_consideration_jpy_millions)} in aggregate purchase consideration. The buyer’s filing does not allocate proceeds by seller.`));
+    sourceLinks(accounting, [["Purchase accounting filed in Japan", input.accounts.source]]);
+  }
+  section.append(accounting);
+  if (through >= input.identified.disclosure.date) {
+    section.append(el("p", "Bloomberg reported Albert Huddleston as the U.S. anchor behind the rival offer. Its syndicated story names Chota Capital. The consortium’s own release left the anchor unnamed."));
+    sourceLinks(section, [["Bloomberg’s original report", input.identified.disclosure.source]]);
+  }
+  if (through >= input.texas.date) {
+    section.append(el("p", "Texas lists A. D. Huddleston as Chota Capital’s manager. A separate SEC filing for Aethon Energy Management lists Gordon Huddleston as a control person in the 75% or more direct ownership band. The filings cover different legal entities."));
+    sourceLinks(section, [["Chota’s Texas filing", input.texas.source], ["Aethon’s SEC ownership schedule", input.adviser.source]]);
+  }
+
+  if (through >= input.as_of) {
+    const finance = el("details", null, "ce-method");
+    finance.append(el("summary", "Federal campaign receipt comparison"),
+      el("p", `For the 2020 Trump campaign, the selected FEC receipts contain ${money(audit.trump_positive_cents / 100)} in positive entries and ${money(Math.abs(audit.trump_negative_cents) / 100)} in negative entries, leaving a signed subtotal of ${money(audit.trump_signed_cents / 100)}. ${audit.matched_winred_rows} WinRed records match the positive candidate entries by date and amount. Counting the conduit rows again would duplicate those reported amounts.`),
+      el("p", `Two separate 2016 Hillary Victory Fund reports list ${money(audit.hillary_victory_receipts_cents / 100)} in receipts. The records share a normalized address key with the 2020 disclosures. The candidate subtotal describes the selected Schedule A entries. The negative amounts alone do not identify refunds or establish total lifetime giving.`));
+    sourceLinks(finance, [["Trump committee receipts", "https://www.fec.gov/data/receipts/individual-contributions/?committee_id=C00580100&contributor_name=Huddleston%2C%20Albert&two_year_transaction_period=2020"],
+      ["Hillary Victory Fund receipts", "https://www.fec.gov/data/receipts/individual-contributions/?committee_id=C00586537&contributor_name=Huddleston%2C%20Albert&two_year_transaction_period=2016"]]);
+    section.append(finance);
+  }
+  sourceLinks(section, [["Download the funding and receipt audit", resource + "rival-capital-audit.json"]]);
+}
+
 function renderSherrittGovernance(audit, through, container) {
   const { input, put_scenarios: scenarios } = audit;
   const section = el("section", null, "ce-market-benchmark");
@@ -4418,12 +4490,12 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
       load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
       Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"),
+      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
@@ -4435,6 +4507,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
     else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
+    if (rivalCapital.status === "fulfilled") renderRivalCapital(rivalCapital.value, through, container);
     if (sherrittGovernance.status === "fulfilled") renderSherrittGovernance(sherrittGovernance.value, through, container);
     if (sherrittOwners.status === "fulfilled") renderSherrittOwners(sherrittOwners.value, through, container);
     else container.append(el("p", "The shareholding comparison could not load. The audit download is available below."));
