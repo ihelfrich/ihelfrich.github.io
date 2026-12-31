@@ -84,10 +84,14 @@ test("A dated source and its qualifications are visible, and graph controls move
     assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
     assert.notEqual(await nearGuide.getAttribute("d"), guideBefore);
     assert.notEqual(await ticks.getAttribute("d"), ticksBefore);
+    const orientation = page.locator(".ce-orientation-front");
+    const angledOrientation = await orientation.getAttribute("d");
+    assert.ok(angledOrientation.startsWith("M"));
     const orbitFloor = viewport.locator(".ce-orbit-floor");
     const angledFloor = await orbitFloor.getAttribute("d");
     await page.getByRole("button", { name: "View from above" }).click();
     assert.notEqual(await orbitFloor.getAttribute("d"), angledFloor);
+    assert.notEqual(await orientation.getAttribute("d"), angledOrientation);
     assert.match(await inspector.innerText(), /Board nominee right/);
     await page.getByRole("button", { name: "Reset view" }).click();
     const resetGuide = await nearGuide.getAttribute("d");
@@ -1085,6 +1089,12 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const focusLabels = await scene.locator(".ce-node.is-selected text, .ce-node.is-endpoint text")
       .evaluateAll((labels) => labels.map((label) => Number(getComputedStyle(label).opacity)));
     assert.deepEqual(focusLabels, [1, 1]);
+    const plates = await scene.locator(".ce-node-label-plate.is-visible").all();
+    assert.equal(plates.length, 2);
+    for (const plate of plates) {
+      const box = await plate.boundingBox();
+      assert.ok(box.x >= bounds.x && box.x + box.width <= bounds.x + bounds.width);
+    }
     const node = page.locator(".ce-node[data-entity='gillon-capital']");
     const depth = await node.getAttribute("data-depth");
     const mouse = await context.newCDPSession(page);

@@ -1,5 +1,5 @@
 import { select } from "d3";
-import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
+import { PerspectiveCamera, Plane, Quaternion, Raycaster, Vector2, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { stateNames } from "../lib/cuba-evidence.mjs";
 import { seedEvidencePosition, settleEvidenceSpace } from "../lib/cuba-evidence-space.mjs";
@@ -34,6 +34,16 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const pointer = new Vector2();
   const hit = new Vector3();
   const positions = new Map();
+  const orientation = svg.parentElement.querySelector("[data-ce-orientation]");
+  const compassBack = orientation.querySelector(".ce-orientation-back");
+  const compassFront = orientation.querySelector(".ce-orientation-front");
+  const cameraInverse = new Quaternion();
+  const cube = Array.from({ length: 8 }, (_, index) => new Vector3(
+    index & 1 ? 1 : -1, index & 2 ? 1 : -1, index & 4 ? 1 : -1));
+  const cubeProjection = cube.map(() => new Vector3());
+  const cubeEdges = cube.flatMap((_, index) => [1, 2, 4]
+    .filter((bit) => !(index & bit)).map((bit) => [index, index | bit]));
+  let compassAngle = "";
   let activeDrag = null;
   const touchPointers = new Set();
   let touchTap = null;
@@ -164,9 +174,27 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
     return node.id === selection ? 2 : Number(node.id === otherEndpoint);
   }
 
+  function drawOrientation() {
+    const angle = camera.quaternion.toArray().map((value) => value.toFixed(4)).join(",");
+    if (angle === compassAngle) return;
+    compassAngle = angle;
+    cameraInverse.copy(camera.quaternion).invert();
+    cube.forEach((corner, index) => cubeProjection[index].copy(corner).applyQuaternion(cameraInverse));
+    const paths = { back: [], front: [] };
+    for (const [from, to] of cubeEdges) {
+      const a = cubeProjection[from];
+      const b = cubeProjection[to];
+      const side = a.z + b.z < -0.01 ? "back" : "front";
+      paths[side].push(`M${(16 + 8 * a.x).toFixed(1)},${(16 - 8 * a.y).toFixed(1)}L${(16 + 8 * b.x).toFixed(1)},${(16 - 8 * b.y).toFixed(1)}`);
+    }
+    compassBack.setAttribute("d", paths.back.join(""));
+    compassFront.setAttribute("d", paths.front.join(""));
+  }
+
   function draw() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(cameraDirection);
+    drawOrientation();
     const targetDistance = camera.position.distanceTo(orbit.target);
     svg.dataset.distance = targetDistance.toFixed(3);
     for (const node of nodes) {
@@ -221,15 +249,20 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
     const labels = [];
     const focused = root.classed("ce-spotlight") && Boolean(otherEndpoint);
-    const labelBudget = width < 500 ? (focused ? 5 : 7) : (focused ? 9 : 13);
+    const labelBudget = width < 500 ? (focused ? 4 : 7) : (focused ? 7 : 13);
     const candidates = [...nodes].sort((a, b) => priority(b) - priority(a) || a.hops - b.hops || b.degree - a.degree);
     for (const node of candidates) {
       const preferredSide = node.screenX > width * 0.56 ? -1 : 1;
-      const heights = priority(node) ? [0, -18, 18, -36, 36] : [0];
-      const placements = heights.flatMap((dy) => [preferredSide, -preferredSide].map((side) => {
-        const offset = side * (node.screenRadius + 7);
-        const left = node.screenX + offset - (side < 0 ? node.labelWidth : 0);
-        return { side, offset, dy, left, right: left + node.labelWidth, y: node.screenY + dy };
+      const isFocus = priority(node) > 0;
+      const sides = [preferredSide, -preferredSide];
+      const alternatives = isFocus
+        ? [[0, sides], [-24, [0, ...sides]], [24, [0, ...sides]], [-44, [0]], [44, [0]]]
+        : [[0, sides]];
+      const placements = alternatives.flatMap(([dy, anchors]) => anchors.map((side) => {
+        const offset = side * (node.screenRadius + (isFocus ? 15 : 7));
+        const left = node.screenX + offset - (1 - side) * node.labelWidth / 2;
+        const pad = isFocus ? 6 : 0;
+        return { side, offset, dy, left: left - pad, right: left + node.labelWidth + pad, y: node.screenY + dy };
       }));
       const inBounds = ({ left, right, y }) => left >= 5 && right <= width - 5 && y >= 10 && y <= height - 9;
       const clearOfLabels = ({ left, right, y }) => inBounds({ left, right, y }) &&
@@ -243,14 +276,22 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       node.labelPlacement = placement ?? placements[0];
       if (node.labelVisible) labels.push(placement);
     }
-    nodeMarks.select("text").attr("text-anchor", (node) => node.labelPlacement.side < 0 ? "end" : "start")
+    nodeMarks.select("text").attr("text-anchor", (node) => ["end", "middle", "start"][node.labelPlacement.side + 1])
       .attr("x", (node) => node.labelPlacement.offset)
       .attr("y", (node) => node.labelPlacement.dy + 4)
       .classed("ce-secondary-label", (node) => !node.labelVisible);
+    nodeMarks.select(".ce-node-label-plate")
+      .attr("x", (node) => node.labelPlacement.left - node.screenX)
+      .attr("y", (node) => node.labelPlacement.dy - 10)
+      .attr("width", (node) => node.labelPlacement.right - node.labelPlacement.left)
+      .classed("is-visible", (node) => node.labelVisible && priority(node) > 0);
     nodeMarks.select(".ce-label-leader")
-      .attr("x2", (node) => node.labelPlacement.offset - node.labelPlacement.side * 3)
-      .attr("y2", (node) => node.labelPlacement.dy)
-      .classed("is-visible", (node) => node.labelVisible && node.labelPlacement.dy !== 0);
+      .attr("x2", (node) => node.labelPlacement.offset - node.labelPlacement.side * 6)
+      .attr("y2", (node) => {
+        const { side, dy } = node.labelPlacement;
+        return side === 0 ? dy - Math.sign(dy) * 10 : dy;
+      })
+      .classed("is-visible", (node) => node.labelVisible && (priority(node) > 0 || node.labelPlacement.dy !== 0));
   }
 
   function placeCamera(distance, direction) {
@@ -471,6 +512,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
         group.append("circle").attr("class", "ce-node-halo");
         group.append("circle").attr("class", "ce-node-dot");
         group.append("path").attr("class", "ce-node-key").attr("pointer-events", "none");
+        group.append("rect").attr("class", "ce-node-label-plate").attr("rx", 3).attr("height", 20);
         group.append("text");
         group.append("title");
         return group;
