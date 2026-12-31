@@ -461,6 +461,47 @@ test("Full-text document search links a passage to the original and to the same 
   }
 });
 
+test("Moa’s historical contract model links the allocation, original text and 3D graph", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-moa-financing");
+  const panel = page.getByRole("region", { name: "Who could buy Moa’s nickel?" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    const slider = panel.getByRole("slider", { name: "Federal call as a share of projected nickel output" });
+    assert.equal(await slider.getAttribute("aria-valuetext"), "30 percent, 15,000,000 lb");
+    assert.match(await panel.locator("output").innerText(), /4,750,000 lb a year/);
+    await slider.focus();
+    await page.keyboard.press("Home");
+    assert.equal(await slider.getAttribute("aria-valuetext"), "0 percent, 0 lb");
+    assert.match(await panel.locator("output").innerText(), /7,125,000 lb a year/);
+    assert.match(await panel.locator(".ce-nickel-allocation").innerText(), /25,000,000 lb/);
+    assert.match(await panel.innerText(), /248,000,000.*88,000,000.*617,000.*88,349,000/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await panel.getByRole("link", { name: "Follow the federal call in 3D" }).click();
+    await page.locator("[data-ce-map-slot]:not([data-ce-map-pending]) .ce-map").waitFor();
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /General Services Administration.*Cuban American Nickel/s);
+    await page.locator(".ce-inspector").getByRole("link", { name: "Model the federal and lender purchase rights" }).click();
+    await panel.getByRole("link", { name: "Search Freeport’s letter" }).click();
+    await page.getByRole("link", { name: "Original PDF page 23" }).first().waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=1959-01-03#ce-moa-financing");
+    await panel.getByRole("slider").waitFor();
+    assert.equal(await panel.getByRole("heading", { name: "The government’s purchase obligation" }).count(), 0);
+    assert.equal(await panel.getByRole("heading", { name: "What the U.S. received" }).count(), 0);
+    assert.equal(await panel.getByRole("heading", { name: "What the 2026 agreement discloses" }).count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=1971-02-03#ce-moa-financing");
+    await panel.getByText(/proposed certifying US\$88,349,000/).waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=1959-01-02#ce-moa-financing");
+    await panel.getByText("The House published Freeport’s letter on January 3, 1959.").waitFor();
+    assert.equal(await panel.getByRole("slider").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The certified claims register opens directly to a match without loading every passage", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,

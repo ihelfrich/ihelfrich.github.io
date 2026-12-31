@@ -157,7 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-moa-financing", "ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -332,6 +332,16 @@ function initialize(root, raw) {
       detail.append(element("p", `${stateNames[edge.state]} · ${dateLabel(edge.record.date)}`, "ce-note"));
       detail.append(element("p", edge.terms));
       recordDetails(edge.record, detail);
+      if (edge.id === "moa-dmp-134-public-call") {
+        const comparison = element("a", "Model the federal and lender purchase rights");
+        const params = new URLSearchParams({
+          case: edge.record.case_id, entity: state.focus, item: edge.id, view: "data", through: state.through,
+        });
+        comparison.href = `?${params}#ce-moa-financing`;
+        const navigation = element("p");
+        navigation.append(comparison);
+        detail.append(navigation);
+      }
       const relevant = scoped.claims.filter((question) => question.links.some((link) => link.evidence === edge.evidence));
       for (const question of relevant) detail.append(button(question.question, "claim", question.id));
       return;
@@ -399,6 +409,7 @@ function initialize(root, raw) {
         ["domh-warrant-cash-reconcile", "ce-dominari-capital", "Trace Dominari shares and cash"],
         ["cuba-poly-earlier-taker-days", "ce-polymarket-wave", "Compare Polymarket buying by day"],
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
+        ["moa-historical-termination", "ce-moa-financing", "Explore the historical nickel contracts and consent disclosures"],
         ["moa-2003-citibank-record", "ce-fcsc-register", "Compare Moa Bay and bank claims"],
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
         ["cec-december-market-coverage", "ce-cuban-electric-assets", "Inspect the Cuban Electric holdings and market coverage"],

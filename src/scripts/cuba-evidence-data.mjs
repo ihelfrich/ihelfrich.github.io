@@ -2032,6 +2032,129 @@ function renderPolymarketWave(audit, through, container) {
   select(0);
 }
 
+function renderMoaFinancing(audit, through, ledger, container) {
+  const { input, projected_allocations: allocations } = audit;
+  const section = el("section", null, "ce-market-benchmark ce-moa-financing");
+  const heading = el("h3", "Who could buy Moa’s nickel?");
+  heading.id = "ce-moa-financing";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const available = (id) => {
+    const record = ledger.evidenceById.get(id);
+    return record && (!through ||
+      (record.date <= through && ledger.sourceById.get(record.source)?.published <= through));
+  };
+  const internalLink = (text, query) => {
+    const link = el("a", text);
+    link.href = `?${new URLSearchParams({ case: "cuba", ...(through ? { through } : {}), ...query })}`;
+    return link;
+  };
+  if (!available("moa-historical-nickel-call")) {
+    section.append(el("p", "The House published Freeport’s letter on January 3, 1959."));
+    return;
+  }
+
+  const pounds = (value) => `${number.format(value)} lb`;
+  const usd = (value) => `US$${number.format(value)}`;
+  section.append(el("p", `Freeport’s 1958 letter describes how the U.S. government and lenders could divide a projected ${pounds(input.annual_nickel_lbs)} of nickel a year. Each pound the government bought at market price reduced the lenders’ additional option by one pound.`));
+
+  const slider = el("input");
+  slider.type = "range";
+  slider.id = "ce-moa-federal-call";
+  slider.min = "0";
+  slider.max = String(input.maximum_federal_call_pct);
+  slider.step = "1";
+  slider.value = slider.max;
+  const label = el("label", "Federal call as a share of projected nickel output");
+  label.htmlFor = slider.id;
+  const percent = el("span", null, "ce-moa-call-value");
+  percent.setAttribute("aria-hidden", "true");
+  const controls = el("div", null, "ce-moa-call-controls");
+  controls.append(label, percent, slider);
+
+  const bar = el("div", null, "ce-moa-nickel-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const amounts = el("dl", null, "ce-nickel-allocation");
+  const fields = [
+    ["federal_call_lbs", "Federal call"],
+    ["conditional_lender_purchase_lbs", "Lender commitment"],
+    ["additional_lender_option_lbs", "Additional lender option"],
+    ["issuer_reserved_lbs", "Reserved by Cuban American Nickel"],
+  ].map(([field, name]) => {
+    const segment = el("span");
+    const item = el("div");
+    const value = el("dd");
+    bar.append(segment);
+    item.append(el("dt", name), value);
+    amounts.append(item);
+    return { field, segment, value };
+  });
+  const block = el("output", null, "ce-moa-note-block");
+  block.htmlFor = slider.id;
+  function showAllocation() {
+    const allocation = allocations[Number(slider.value)];
+    percent.textContent = `${allocation.call_pct}%`;
+    slider.setAttribute("aria-valuetext", `${allocation.call_pct} percent, ${pounds(allocation.federal_call_lbs)}`);
+    for (const { field, segment, value } of fields) {
+      segment.style.flexGrow = String(allocation[field]);
+      value.textContent = pounds(allocation[field]);
+    }
+    block.textContent = `A buyer of Freeport’s entire ${usd(input.freeport_note_block_usd)} note block would have rights to ${pounds(allocation.potential_freeport_note_purchaser_lbs)} a year, within the lenders’ allocation.`;
+  }
+  slider.addEventListener("input", showAllocation);
+  showAllocation();
+  section.append(controls, bar, amounts, block,
+    el("p", "The letter sets out possible allocations and the terms of a possible resale. Whether the notes changed hands on those terms remains open.", "ce-note"));
+
+  const links = el("p", null, "ce-document-actions");
+  links.append(internalLink("Search Freeport’s letter", { view: "documents", document: "moa-dmp-134-letter" }),
+    internalLink("Follow the federal call in 3D", { entity: "cuban-american-nickel", item: "moa-dmp-134-public-call" }));
+  section.append(links);
+
+  if (available("moa-historical-nickel-put")) {
+    section.append(el("h4", "The government’s purchase obligation"),
+      el("p", `The House committee put the government’s maximum obligation to buy unsold nickel and cobalt at ${usd(audit.combined_put_ceiling_usd)}, with payment contingent on delivery.`));
+    if (available("moa-historical-termination")) {
+      section.append(el("h4", "What the U.S. received"),
+        el("p", `In fiscal 1964 GSA reported that ending the contracts by mutual agreement avoided a possible ${usd(input.expenditure_avoided_usd)} in expenditure. It recorded about ${pounds(input.delivered_cobalt_lbs)} of cobalt worth ${usd(input.reported_deliveries_usd)}, with zero nickel deliveries.`));
+    }
+    const records = [["House procurement review", input.committee_assessment]];
+    if (available("moa-historical-termination")) records.push(["GSA termination report", input.termination_report]);
+    sourceLinks(section, records);
+  }
+
+  if (available("moa-fcsc-proposed-certificate")) {
+    const claim = available("moa-fcsc-denied-parent")
+      ? `In 1971 the Foreign Claims Settlement Commission certified ${usd(input.moa_claim_principal_usd)} in principal plus interest to Moa Bay Mining Co. for the Cuban property it lost. Its parent, Cuban American Nickel, filed a separate claim that the Commission denied.`
+      : `On February 3, 1971, the Foreign Claims Settlement Commission proposed certifying ${usd(input.moa_claim_principal_usd)} in principal plus interest to Moa Bay Mining Co. for the Cuban property it lost.`;
+    section.append(el("h4", "The expropriation claim"), el("p", claim));
+    section.append(internalLink("Read the signed proposed decision", { view: "documents", document: "moa-fcsc-proposed-cu6049" }));
+  }
+  if (available("moa-bay")) {
+    section.append(el("h4", "What the 2026 agreement discloses"),
+      el("p", "Sherritt named Moa Bay Mining Co. as the payee under the interim fuel-shipment agreement. The published terms leave the fee schedule, payments and ultimate recipients open. The consent agreement is separate from the federal procurement contracts and the expropriation claim."),
+      internalLink("Inspect the evidence on who receives the consent fees", { entity: "moa-bay-mining", item: "moa-consent" }));
+    sourceLinks(section, [["Sherritt’s disclosure", input.consent_disclosure]]);
+  }
+
+  if (!through || through >= input.observed) {
+    const details = el("details", null, "ce-method");
+    const banks = el("ul");
+    for (const bank of input.bank_records) {
+      const entry = el("li");
+      entry.append(el("strong", bank.bank), el("p", bank.record));
+      appendLink(entry, "Bank record", bank.source);
+      banks.append(entry);
+    }
+    details.append(el("summary", "Follow the five banks named in the historical claim"),
+      el("p", "The Commission separately reported an expropriation claim for Moa Bay Mining and a 1963 shareholding group at its parent. Bank name changes help trace the institutions. Exhibits G and H and any later ownership and payment records are needed to establish present rights."),
+      banks);
+    section.append(details);
+  }
+}
+
 function renderClaimRegister(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-claim-register");
   const heading = el("h3", "Cuba claims and final decisions");
@@ -5994,7 +6117,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6006,6 +6129,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
       load("order-sides-audit.json"), load("fuel-routes-audit.json"),
       Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
+      load("moa-nickel-financing.json"),
     ]);
     if (!container.isConnected) return;
     if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
@@ -6017,6 +6141,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
+    if (moaFinancing.status === "fulfilled") renderMoaFinancing(moaFinancing.value, through, ledger, container);
     if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);
     else container.append(el("p", "The claims comparison could not load. The workbook and audit are available in the downloads."));
     if (donorReceipts.status === "fulfilled") renderDonorReceipts(donorReceipts.value, through, container);
