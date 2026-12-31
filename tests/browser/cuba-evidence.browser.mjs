@@ -753,6 +753,9 @@ test("The ICE disclosures link the reported sale to the historical graph and res
     await panel.getByRole("link", { name: "Ethics compliance certification" }).waitFor();
     assert.equal(await panel.getByRole("link", { name: "Mullin’s reported June sale" }).count(), 0);
     assert.equal(await panel.getByRole("link", { name: "Trump’s reported September purchase" }).count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-06-30#ce-ice-disclosures");
+    await panel.getByText("Follow the ownership and divestiture records", { exact: true }).click();
+    await panel.getByRole("link", { name: "2025 annual disclosure" }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
