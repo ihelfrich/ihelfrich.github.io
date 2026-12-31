@@ -240,6 +240,7 @@ test("The certified claims register opens directly to a match without loading ev
     assert.ok(highlight.y > 90 && highlight.y + highlight.height < 844);
     const original = hit.getByRole("link", { name: "Original PDF page 41" });
     assert.match(await original.getAttribute("href"), /ccp-listofclaims\.pdf#page=41$/);
+    assert.match(await page.getByRole("link", { name: "Compare the searchable workbook with final decisions" }).getAttribute("href"), /#ce-fcsc-register$/);
     const initial = Number(new URL(page.url()).searchParams.get("passage"));
     assert.ok(initial > 16);
     assert.equal(await page.locator("[data-ce-passage]").count(), 16);
@@ -339,6 +340,48 @@ test("Historical cutoffs omit later publications and exports contain the filtere
     await page.getByRole("heading", { name: "Korea Aluminium’s published antidumping rates" }).waitFor();
     assert.match(await list.innerText(), /27\.19/);
     assert.doesNotMatch(await list.innerText(), /28\.01|105\.80/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Cuba claims workbook keeps listed amounts and final decisions visible together", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-fcsc-register");
+  try {
+    const region = page.getByRole("region", { name: "Cuba claims and final decisions" });
+    await region.waitFor();
+    const heading = await region.getByRole("heading", { level: 3 }).boundingBox();
+    assert.ok(heading.y >= 0 && heading.y < 300);
+    assert.deepEqual(await region.locator(".ce-audit-figures dd").allTextContents(),
+      ["10,177", "$1,904,842,129.12", "$1,902,202,284.95"]);
+    const search = region.getByRole("searchbox", { name: "Search the claims workbook" });
+    const submit = region.getByRole("button", { name: "Find claims" });
+    await search.fill("CU-2628");
+    await submit.tap();
+    await region.getByText("Workbook amount $4,973,028.81").waitFor();
+    await region.getByText("Final decision amount $4,863,731.04").waitFor();
+    assert.match(await region.getByRole("link", { name: "Signed final decision" }).getAttribute("href"), /2628\.pdf#page=2$/);
+    await search.fill("Starwood");
+    await submit.tap();
+    await region.getByText("Workbook amount $50,703,926.95").waitFor();
+    await region.getByText("Final decision amount $51,128,926.95").waitFor();
+    await search.fill("CU-2627");
+    await region.getByRole("combobox", { name: "Workbook row type" }).selectOption("unlisted");
+    await submit.tap();
+    await region.getByText("Amount unlisted in workbook").waitFor();
+    await search.clear();
+    await region.getByRole("combobox", { name: "Workbook row type" }).selectOption("amount");
+    await submit.tap();
+    await region.getByText("Showing 12 of 7,047 matching workbook rows.").waitFor();
+    await region.getByRole("button", { name: "Show more rows" }).tap();
+    await region.getByText("Showing 24 of 7,047 matching workbook rows.").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-fcsc-register");
+    await region.getByText(/workbook comparison was compiled Dec 31/).waitFor();
+    assert.equal(await region.getByRole("searchbox").count(), 0);
   } finally {
     await context.close();
   }

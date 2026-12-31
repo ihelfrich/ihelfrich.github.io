@@ -693,7 +693,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-securities-list { padding: 0; list-style: none; }
 .ce-securities-list summary { cursor: pointer; font: 650 0.9rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ce-securities-list p { margin-block: 0.45rem; }
-:is(#ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
+:is(#ce-fcsc-register, #ce-sec-filings, #ce-asx-reopening, #ce-venue-timing, #ce-washburne-fec, #ce-kyma-exposure, #ce-antilles-ownership, #ce-atlas-exposure, #ce-melbana-block9) { scroll-margin-block-start: 8rem; }
 .ce-venue-clock {
   margin-block: 0.55rem 1.15rem;
   padding: 0;
@@ -760,6 +760,39 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 @media (max-width: 30rem) {
   .ce-venue-windows li { grid-template-columns: minmax(0, 1fr); }
   .ce-venue-windows li > span { text-align: start; }
+}
+
+.ce-claim-comparisons {
+  border-block: 1px solid var(--ce-line);
+  margin-block: 1rem;
+}
+.ce-claim-comparisons > div { padding-block: 0.55rem; }
+.ce-claim-comparisons > div + div { border-block-start: 1px solid var(--ce-line); }
+.ce-claim-comparisons dt { font: 650 0.9rem/1.4 var(--font-sans); }
+.ce-claim-comparisons dd { margin: 0.1rem 0 0; }
+.ce-claim-form { align-items: end; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto; max-inline-size: 50rem; }
+.cuba-evidence .ce-claim-form button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ce-paper);
+  font: 650 0.88rem/1.4 var(--font-sans);
+}
+.cuba-evidence .ce-claim-form button:hover { background: var(--cuba-link); }
+.ce-claim-results > li { padding-block: 0.7rem; border-block-start: 1px solid var(--ce-line); }
+.ce-claim-results h4 { margin-block: 0 0.35rem; font: 650 0.92rem/1.45 var(--font-sans); }
+.ce-claim-results li > p:first-of-type { font-variant-numeric: tabular-nums; }
+.ce-claim-final {
+  display: inline-block;
+  padding: 0.12em 0.45em;
+  margin-inline-start: 0.5em;
+  background: color-mix(in srgb, var(--ce-documented) 31%, var(--ce-paper));
+  color: var(--cuba-ink);
+  font-weight: 650;
+}
+@media (max-width: 40rem) {
+  .ce-claim-form { grid-template-columns: minmax(0, 1fr); }
+  .ce-claim-form button { justify-self: start; }
+  .ce-claim-final { display: table; margin: 0.3em 0 0; }
 }
 
 .ce-document-actions {

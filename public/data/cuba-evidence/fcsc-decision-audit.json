@@ -1,0 +1,58 @@
+{
+  "input": {
+    "reviewed": "2026-12-31",
+    "bank_debt": {
+      "claim": "CU-2626",
+      "name": "First National City Bank",
+      "role": "Bank’s own debt claims",
+      "cents": 130587432,
+      "source": "https://www.justice.gov/fcsc/cuba/documents/1501-3000/2626.pdf#page=4"
+    },
+    "bank_branches": {
+      "claim": "CU-2628",
+      "name": "First National City Bank",
+      "role": "Bank’s own branch and related losses",
+      "cents": 486373104,
+      "source": "https://www.justice.gov/fcsc/cuba/documents/1501-3000/2628.pdf#page=2"
+    },
+    "moa": {
+      "claim": "CU-2619",
+      "name": "Moa Bay Mining Company",
+      "role": "Mining property claimant",
+      "cents": 8834900000,
+      "source": "https://www.justice.gov/sites/default/files/fcsc/docs/final-report-cuba-1972.pdf#page=204"
+    },
+    "starwood": {
+      "claim": "CU-2-001",
+      "name": "Starwood Hotels and Resorts Worldwide",
+      "role": "Two certified loss components",
+      "cents": 5112892695,
+      "source": "https://www.justice.gov/sites/default/files/pages/attachments/2014/10/23/cu-2-001.pdf#page=10"
+    },
+    "branch_loss": {
+      "gross_cents": 951000000,
+      "previous_recovery_cents": 538610349,
+      "added_recovery_cents": 10929777,
+      "final_net_branch_cents": 401459874,
+      "commercial_cents": 80964121,
+      "assignments_cents": 3949109,
+      "workbook_cents": 497302881,
+      "total_recovery_cents": 549540126
+    },
+    "starwood_pieces": {
+      "workbook_cents": 5070392695,
+      "earlier_land_cents": 42500000
+    },
+    "workbook_row_count": 10177,
+    "workbook_claim_ids": 8818,
+    "workbook_cents": 190484212912,
+    "first_program_cents": 185105735800,
+    "second_program_cents": 5114492695,
+    "official_program_cents": 190220228495
+  },
+  "combined_bank_awards_cents": 616960536,
+  "combined_bank_workbook_cents": 627890313,
+  "bank_workbook_excess_cents": 10929777,
+  "starwood_workbook_shortfall_cents": 42500000,
+  "workbook_program_gap_cents": 263984417
+}

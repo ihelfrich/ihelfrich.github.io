@@ -153,7 +153,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = ["ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -322,6 +322,8 @@ function initialize(root, raw) {
     if (claim && (state.caseId === "all" || claim.case_id === state.caseId)) {
       detailTitle.textContent = "What would answer this?";
       for (const [recordId, panel, label] of [
+        ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
+        ["moa-2003-citibank-record", "ce-fcsc-register", "Compare Moa Bay and bank claims"],
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
         ["kyma-sale-reconciled", "ce-kyma-exposure", "Inspect Kyma’s share dispositions"],
         ["washburne-fec-reconciled", "ce-washburne-fec", "Inspect Washburne’s FEC receipts"],
@@ -395,6 +397,11 @@ function initialize(root, raw) {
       `${entry.publisher} · Text available by ${dateLabel(entry.edition_date)} · ${entry.coverage}`, "ce-record-meta"));
     if (entry.ocr) header.append(element("p", "Text extracted from a scan. Check the original for exact wording.", "ce-note"));
     header.append(originalDocumentLink(entry));
+    if (entry.source === "fcscindex" && state.through >= "2026-12-31") {
+      const link = element("a", "Compare the searchable workbook with final decisions");
+      link.href = `?case=cuba&view=data&through=${state.through}#ce-fcsc-register`;
+      actions.append(link);
+    }
     reader.append(actions, header);
     for (const passage of entry.passages.slice(first, end)) {
       const section = element("section", null, "ce-document-passage");

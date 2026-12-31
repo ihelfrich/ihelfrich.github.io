@@ -908,6 +908,141 @@ function renderDonorReceipts(audit, through, container) {
   section.append(boundary);
 }
 
+function renderClaimRegister(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-claim-register");
+  const heading = el("h3", "Cuba claims and final decisions");
+  heading.id = "ce-fcsc-register";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < audit.input.reviewed) {
+    section.append(el("p", "The workbook comparison was compiled Dec 31, 2026."));
+    return;
+  }
+
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const money = (cents) => usd.format(cents / 100);
+  const { input } = audit;
+  const figures = el("dl", null, "ce-audit-figures");
+  for (const [label, value] of [
+    ["Workbook rows", number.format(input.workbook_row_count)],
+    ["Workbook amount total", money(input.workbook_cents)],
+    ["Commission program total", money(input.official_program_cents)],
+  ]) {
+    const entry = el("div");
+    entry.append(el("dt", label), el("dd", value));
+    figures.append(entry);
+  }
+  const context = el("p", "The Foreign Claims Settlement Commission workbook includes multiple rows for some cases. Its amounts add up to " +
+    `${money(audit.workbook_program_gap_cents)} more than the Commission’s two-program total. Two signed decisions account for specific differences.`);
+  const summaries = el("dl", null, "ce-claim-comparisons");
+  for (const [decision, explanation] of [
+    [input.bank_branches, `The Commission reduced the bank’s award by ${money(audit.bank_workbook_excess_cents)} after an additional recovery.`],
+    [input.starwood, `The final award includes a ${money(audit.starwood_workbook_shortfall_cents)} land component absent from the workbook.`],
+  ]) {
+    const row = el("div");
+    const title = el("dt");
+    appendLink(title, decision.claim, decision.source);
+    title.append(` · ${decision.name}`);
+    row.append(title, el("dd", explanation));
+    summaries.append(row);
+  }
+  const moa = el("p", `Moa Bay Mining’s ${money(input.moa.cents)} certified principal is a separate claim. The 2026 consent fee amounts and any cash received under that arrangement remain unverified. `);
+  appendLink(moa, "Moa Bay certification", input.moa.source);
+  const sources = el("p", null, "ce-document-actions");
+  appendLink(sources, "Original Commission workbook", "https://www.justice.gov/fcsc/page/file/1015696/dl?inline");
+  appendLink(sources, "Commission program totals", "https://www.justice.gov/fcsc/claims-against-cuba");
+  section.append(figures, context, summaries, moa, sources);
+
+  const form = el("form", null, "ce-form4-controls ce-claim-form");
+  const queryLabel = el("label", "Search the claims workbook");
+  const query = el("input");
+  query.type = "search";
+  query.placeholder = "Claimant, claim ID, or type of loss";
+  queryLabel.append(query);
+  const filterLabel = el("label", "Workbook row type");
+  const filter = el("select");
+  filter.append(
+    new Option("All rows", "all"), new Option("Dollar amount listed", "amount"),
+    new Option("Denial note", "denial"), new Option("Amount unlisted", "unlisted"),
+  );
+  filterLabel.append(filter);
+  const submit = el("button", "Find claims");
+  submit.type = "submit";
+  form.append(queryLabel, filterLabel, submit);
+  const status = el("p");
+  status.setAttribute("role", "status");
+  const results = el("ul", null, "ce-securities-list ce-claim-results");
+  const more = el("button", "Show more rows");
+  more.type = "button";
+  more.hidden = true;
+  section.append(form, status, results, more);
+
+  const normalize = (value) => value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const decisions = new Map([input.bank_debt, input.bank_branches, input.moa, input.starwood].map((item) => [item.claim, item]));
+  const pageSize = 12;
+  let matches = [];
+  let shown = 0;
+  let searchableRows;
+  function showRows() {
+    for (const { row } of matches.slice(shown, shown + pageSize)) {
+      const entry = el("li");
+      const title = el("h4", row.claimant ? `${row.claimant} · ${row.claim}` : row.claim);
+      const amount = el("p", row.amount_cents === null ? "Amount unlisted in workbook" : `Workbook amount ${money(row.amount_cents)}`);
+      const final = decisions.get(row.claim);
+      if (final) {
+        const comparison = el("span", `Final decision amount ${money(final.cents)}`, "ce-claim-final");
+        amount.append(comparison);
+      }
+      const explanation = [row.loss, row.detail, row.denial, row.location].filter(Boolean).join(" · ");
+      const citation = el("p", `Workbook row ${number.format(row.row)}. `, "ce-note");
+      if (final) appendLink(citation, "Signed final decision", final.source);
+      else if (row.decision_url) appendLink(citation, "Workbook decision link", row.decision_url);
+      if (row.claim_as_listed !== row.claim) citation.append(` Claim listed as ${row.claim_as_listed}.`);
+      entry.append(title, amount);
+      if (explanation) entry.append(el("p", explanation));
+      entry.append(citation);
+      results.append(entry);
+    }
+    shown = Math.min(shown + pageSize, matches.length);
+    status.textContent = matches.length
+      ? `Showing ${number.format(shown)} of ${number.format(matches.length)} matching workbook rows.`
+      : "No workbook rows match this search.";
+    more.hidden = shown === matches.length;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const terms = normalize(query.value).split(" ").filter(Boolean);
+    const type = filter.value;
+    submit.disabled = true;
+    more.hidden = true;
+    results.replaceChildren();
+    status.textContent = "Searching the claims workbook…";
+    try {
+      if (!searchableRows) {
+        const register = await load("cuba-claims-register.json");
+        searchableRows = register.rows.map((row) => ({
+          row,
+          text: normalize([row.claim, row.claim_as_listed, row.claim.replaceAll("-", ""), row.claimant,
+            row.loss, row.detail, row.denial, row.location, row.decision].join(" ")),
+        }));
+      }
+      matches = searchableRows.filter(({ row, text }) =>
+        terms.every((term) => text.includes(term)) &&
+        (type === "all" || (type === "amount" && row.amount_cents !== null) ||
+          (type === "denial" && row.denial) || (type === "unlisted" && row.amount_cents === null)));
+      shown = 0;
+      showRows();
+    } catch {
+      status.textContent = "The workbook search could not load. Try again or open the Commission workbook above.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  more.addEventListener("click", showRows);
+}
+
 function renderVenueTiming(audit, through, container) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Trading before the home exchanges reopened");
@@ -1430,14 +1565,16 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister] = await Promise.allSettled([
       load("moa-capital-structure.json"), load("tsx-return-benchmark.json"), load("venue-activity.json"), load("polymarket-cohort.json"), load("us-equities.json"),
       load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"),
+      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"),
     ]);
     if (!container.isConnected) return;
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
+    if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);
+    else container.append(el("p", "The claims comparison could not load. The workbook and audit are available in the downloads."));
     if (donorReceipts.status === "fulfilled") renderDonorReceipts(donorReceipts.value, through, container);
     else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
     if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
