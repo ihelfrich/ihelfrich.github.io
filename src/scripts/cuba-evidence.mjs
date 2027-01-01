@@ -753,11 +753,11 @@ function initialize(root, raw) {
       scoped = filteredLedger(ledger, state);
     }
     const limit = root.querySelector("[data-ce-svg]").clientWidth < 520 ? 18 : 25;
-    const initial = relationshipGraph(scoped.relationships, state.focus, limit);
+    const initial = relationshipGraph(scoped.relationships, state.focus, limit, [], state.item);
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
-    const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route) : initial;
-    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc"].includes(state.caseId);
+    const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route, state.item) : initial;
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;

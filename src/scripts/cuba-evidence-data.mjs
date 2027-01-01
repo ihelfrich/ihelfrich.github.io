@@ -7529,6 +7529,19 @@ function autoSelect(label, options) {
   return [field, select];
 }
 
+function shareBar(portion, total) {
+  const bar = el("div", null, "ce-vca-access-chart");
+  bar.setAttribute("aria-hidden", "true");
+  const observed = el("span");
+  observed.dataset.status = "approved";
+  observed.style.flexGrow = String(portion / total);
+  const rest = el("span");
+  rest.dataset.status = "without_dated_action";
+  rest.style.flexGrow = String((total - portion) / total);
+  bar.append(observed, rest);
+  return bar;
+}
+
 function autoMeasure(parent, label, value) {
   const row = el("div");
   row.append(el("dt", label), el("dd", value));
@@ -9778,18 +9791,6 @@ function renderDfcPipeline(data, through, container) {
   const output = el("div");
   const measures = el("dl", null, "ce-auto-trade-windows");
   measures.setAttribute("aria-live", "polite");
-  const shareBar = (portion, total) => {
-    const bar = el("div", null, "ce-vca-access-chart");
-    bar.setAttribute("aria-hidden", "true");
-    const observed = el("span");
-    observed.dataset.status = "approved";
-    observed.style.flexGrow = String(portion / total);
-    const rest = el("span");
-    rest.dataset.status = "without_dated_action";
-    rest.style.flexGrow = String((total - portion) / total);
-    bar.append(observed, rest);
-    return bar;
-  };
   const recordList = (entries) => {
     const list = el("ol", null, "ce-venue-windows");
     for (const { label, description, cents, source } of entries) {
@@ -10137,6 +10138,180 @@ async function renderAnalysisPicker(analyses, labelText, initial, container, req
   await show(select.value);
 }
 
+function renderTechMetFinance(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-techmet-finance");
+  const heading = el("h3", "Trace TechMet’s financing and ownership");
+  heading.id = "ce-techmet-finance";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  if (!data) {
+    section.append(el("p", "The earliest filing used by this audit was published in October 2025."));
+    container.append(section);
+    return;
+  }
+
+  const { input, market_points: points } = data;
+  const eligible = [
+    ...(through >= input.as_of ? [["awards", "Federal awards"]] : []),
+    ["ownership", "Brazilian Nickel shares"],
+    ...(through >= input.events[0].date ? [["market", "Rainbow trading"]] : []),
+  ];
+  const [viewField, view] = autoSelect("TechMet research view", eligible);
+  const controls = el("div", null, "ce-auto-controls");
+  const output = el("div");
+  controls.append(viewField);
+  section.append(controls, output);
+
+  const money = (cents) => new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: cents % 100 ? 2 : 0,
+  }).format(cents / 100);
+  const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+  const signed = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2, signDisplay: "exceptZero" });
+
+  function drawAwards() {
+    const [awardField, awardPicker] = autoSelect("Federal award", input.awards.map((award) => [award.id, award.label]));
+    awardPicker.value = "9000115916";
+    const comparison = el("dl", null, "ce-auto-trade-windows");
+    const selected = el("div");
+    autoMeasure(comparison, "Phalaborwa original obligation", money(data.original_obligation));
+    autoMeasure(comparison, "Original award reduction", money(data.split_reversal));
+    autoMeasure(comparison, "Original and successor equity obligations", money(data.net_phalaborwa_obligation));
+    output.append(comparison, el("p", `The DFC register says it split the original Phalaborwa commitment. Its two UK register rows show ${money(input.active_split_equity)} in equity and a ${money(input.active_split_face)} convertible note. Those figures sum to ${money(input.active_split_equity + input.active_split_face)}, or ${money(data.active_register_difference)} below the original award’s reduction. The register describes the note as TechMet working capital and lists the original project in Brazil. DFC’s project summary identifies Phalaborwa in South Africa.`), awardField, selected);
+    function selectAward() {
+      const award = input.awards.find((row) => row.id === awardPicker.value);
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(measures, "Net award obligation", money(award.obligation));
+      autoMeasure(measures, "Loan face value", award.face ? money(award.face) : "No loan face recorded");
+      autoMeasure(measures, "Loan subsidy cost", award.face ? money(award.subsidy) : "No loan subsidy recorded");
+      autoMeasure(measures, "Federal outlay field", award.outlay == null ? "Unreported in award record" : money(award.outlay));
+      const actions = el("ul");
+      for (const action of award.actions) {
+        actions.append(el("li", `${filingDate(action.date)} · ${money(action.obligation)} change in obligation${action.face ? ` and ${money(action.face)} in loan face value` : ""}`));
+      }
+      selected.replaceChildren(measures, el("p", `USAspending lists the recipient as ${award.recipient}. Its award description reads “${award.purpose}”`), actions);
+      if (award.id === "9000115916") selected.append(el("p", "The recipient label names Phalaborwa. The award description and DFC’s project summary both identify the use of funds as Brazil nickel. The outlay is a federal reporting field. The reviewed records leave transfers to the operating company and its customer unresolved."));
+      if (award.id === "9100000516") selected.append(el("p", "The reported federal outlay equals the loan’s reported subsidy cost. The reviewed record leaves any principal paid to the borrower unresolved."));
+      if (award.id === "9000104280") selected.append(el("p", "The award and active-project register classify this as finance. DFC’s original project summary proposed an ordinary-share investment. The executed instrument would resolve that difference."));
+      const summaries = {
+        "9000104280": "https://www.dfc.gov/sites/default/files/media/documents/9000104280.pdf",
+        "9000115916": "https://www.dfc.gov/sites/default/files/media/documents/9000115916.pdf",
+        "9000116135": "https://www.dfc.gov/sites/default/files/media/documents/9000116135.pdf",
+      };
+      sourceLinks(selected, [["USAspending award and transactions", award.source],
+        ["DFC active-project register", "https://www.dfc.gov/what-we-do/active-projects"],
+        ...(summaries[award.id] ? [["DFC project summary", summaries[award.id]]] : [])]);
+    }
+    awardPicker.addEventListener("change", selectAward);
+    selectAward();
+  }
+
+  function drawOwnership() {
+    const { ownership, filings } = input;
+    const release = "https://sherritt.com/sherritt-announces-interim-financing-with-ad-hoc-group-of-sherritt-noteholders/";
+    if (through >= "2026-12-04") {
+      output.append(el("p", "Sherritt named Robert Morris as the noteholders’ nominee on December 4 and described him as a former co-managing director of TechMet–Mercuria. His prior role gives us a documented connection to follow. His current ownership and financial exposure remain unresolved."));
+      sourceLinks(output, [["Sherritt’s financing announcement", release]]);
+    }
+    const snapshots = [
+      ["2025-05-02", "May 2025, corrected register", ownership.may25_techmet, ownership.may25_total, data.may25_share_pct, "replacement-confirmation-2025", 9],
+      ["2025-12-31", "December 2025, audited reconciliation", data.dec25_techmet, ownership.dec25_total, data.dec25_share_pct, "accounts-2025", 62],
+      ["2026-05-02", "May 2026, original register", ownership.may26_techmet, ownership.original_may26_total, 100 * ownership.may26_techmet / ownership.original_may26_total, "original-confirmation-2026", 9],
+      ["2026-05-02", "May 2026, corrected register", ownership.may26_techmet, ownership.may26_total, data.may26_share_pct, "replacement-confirmation-2026", 9],
+    ].filter((row) => filings[row[5]].published <= through);
+    if (snapshots.length) {
+      const [dateField, date] = autoSelect("Share register or account date", snapshots.map((row) => [row[5], row[1]]));
+      date.value = snapshots.at(-1)[5];
+      const selected = el("div");
+      const selectSnapshot = () => {
+        const [day, , shares, total, percent, filing, page] = snapshots.find((row) => row[5] === date.value);
+        const measures = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(measures, "TechMet ordinary shares", number.format(shares));
+        autoMeasure(measures, "Ordinary shares outstanding", number.format(total));
+        autoMeasure(measures, "TechMet share of ordinary stock", `${decimal.format(percent)}%`);
+        selected.replaceChildren(el("p", `Position at ${filingDate(day)}. The selected filing was published ${filingDate(filings[filing].published)}.`),
+          measures, shareBar(shares, total));
+        sourceLinks(selected, [["Read the selected Companies House filing", `${filings[filing].url}#page=${page}`]]);
+      };
+      date.addEventListener("change", selectSnapshot);
+      selectSnapshot();
+      output.append(dateField, selected);
+    }
+    if (filings["accounts-2024"].published <= through) {
+      output.append(el("p", `The 2024 accounts report about ${money(ownership.sales_rounded)} in nickel sales from Brazilian Nickel’s Piauí subsidiary to TechMet–Mercuria and a ${money(ownership.receivable)} receivable. The reported price used 65% of final nickel content and a London Metal Exchange benchmark. The filing leaves cash collection and the customer’s resale margin open.`));
+      sourceLinks(output, [["2024 accounts, note 27", `${filings["accounts-2024"].url}#page=70`]]);
+    }
+    if (filings["accounts-2025"].published <= through) {
+      output.append(el("p", `The 2025 accounts report a ${money(ownership.closing_loan)} TechMet convertible loan balance and no finished-product sales. The loan reconciles from ${money(ownership.opening_loan)} at opening, plus ${money(ownership.new_financing)} in new financing and ${money(ownership.accrued_interest)} in accrued accounting interest, less ${money(ownership.converted)} converted to shares. The January warrants produced ${number.format(ownership.warrant_shares)} shares for approximately ${money(Math.round(data.warrant_cash_cents / 100) * 100)}.`),
+        el("p", `The November 2025 allotment form records ${number.format(ownership.nov25_sh01_total)} total shares. The audited December schedule records ${number.format(ownership.dec25_total)}. The December percentage uses the audited year-end base.`));
+      sourceLinks(output, [["2025 accounts, related-party notes", `${filings["accounts-2025"].url}#page=62`],
+        ["January allotment", filings["allotment-2026-01-30"].url]]);
+    }
+  }
+
+  function drawMarket() {
+    const events = input.events.filter((event) => event.date <= through);
+    const [eventField, eventPicker] = autoSelect("London trading event", events.map((event) => [event.date, event.label]));
+    const [baseField, baseline] = autoSelect("Compare earlier full sessions", [
+      ["0", "20 sessions"], ["1", "40 sessions"], ["2", "All available sessions since August 17"],
+    ]);
+    const selected = el("div");
+    output.append(eventField, baseField, selected);
+    function selectEvent() {
+      const index = points.findIndex((row) => row.date === eventPicker.value);
+      const point = points[index];
+      const range = points.slice(Math.max(0, index - 3), index + 4).filter((row) => row.date <= through);
+      const largest = Math.max(...range.map((row) => row.volume));
+      const rank = point.ranks[Number(baseline.value)];
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(measures, "Rainbow close and daily return", `${decimal.format(point.close / 10000)}p · ${signed.format(point.raw_pct)}%`);
+      autoMeasure(measures, "Return less FTSE 100", `${signed.format(point.relative_pp)} percentage points`);
+      autoMeasure(measures, "Shares and volume rank", `${number.format(point.volume)} · rank ${rank.higher + 1} of ${rank.observations + 1}${rank.tied ? ` (${rank.tied} ties)` : ""}`);
+      const bars = el("div", null, "ce-glencore-spark");
+      bars.style.gridTemplateColumns = `repeat(${range.length}, minmax(0, 1fr))`;
+      bars.setAttribute("aria-hidden", "true");
+      for (const row of range) {
+        const bar = el("span");
+        bar.style.blockSize = `${100 * row.volume / largest}%`;
+        if (row.date === point.date) bar.dataset.selected = "true";
+        bars.append(bar);
+      }
+      const labels = el("div", null, "ce-glencore-spark-labels");
+      labels.append(el("span", formatDay(range[0].date)), el("strong", formatDay(point.date)), el("span", formatDay(range.at(-1).date)));
+      const details = el("details", null, "ce-chart-table");
+      const sessions = el("ul");
+      for (const row of range) sessions.append(el("li", `${filingDate(row.date)} · ${decimal.format(row.close / 10000)}p · ${number.format(row.volume)} shares${row.shortened ? " · shortened session" : ""}`));
+      details.append(el("summary", "Read each plotted session"), sessions);
+      selected.replaceChildren(measures, bars, labels, details, el("p", "The volume rank compares earlier full sessions. The market comparison subtracts the same-day FTSE 100 return from Rainbow’s close-to-close return. Public daily bars leave order timing and trader identity unresolved."));
+      if (point.date === "2026-12-29") selected.append(el("p", "London was closed December 28. The prior close came from the shortened December 24 session. This calendar comparison leaves any connection between the strike and Rainbow’s trading open."));
+      sourceLinks(selected, [["Rainbow price history", "https://finance.yahoo.com/quote/RBW.L/history/"],
+        ["FTSE 100 history", "https://finance.yahoo.com/quote/%5EFTSE/history/"],
+        ["London trading calendar", "https://www.londonstockexchange.com/en/resources/markets-products/business-days?pId=MjQ3"],
+        ["Issuer study release, dated on the RNS feed", "https://www.investegate.co.uk/company/RBW?page=1"],
+        ["Issuer study, investment option on page 14", "https://www.rainbowrareearths.com/wp-content/uploads/2026/12/2026.12-Rainbow-PFS-Presentation-FINAL.pdf#page=14"]]);
+    }
+    eventPicker.addEventListener("change", selectEvent);
+    baseline.addEventListener("change", selectEvent);
+    selectEvent();
+  }
+  function draw() {
+    output.replaceChildren();
+    if (view.value === "awards") drawAwards();
+    else if (view.value === "ownership") drawOwnership();
+    else drawMarket();
+  }
+  view.addEventListener("change", draw);
+  draw();
+  if (through >= "2026-12-04") {
+    const links = el("div", null, "ce-audit-sources");
+    const path = el("a", "Trace Sherritt’s connection to the Piauí nickel sale");
+    path.href = "?" + new URLSearchParams({ case: "all", entity: "sherritt", to: "piaui-nickel-metais", through });
+    links.append(path);
+    section.append(links);
+  }
+  if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit and inputs", resource + "techmet-finance.json"]]);
+  container.append(section);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
   if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
     container, requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested, onSelect);
@@ -10168,6 +10343,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "techmet") {
+    const result = through >= "2025-10-06" ? await load("techmet-finance.json") : null;
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderTechMetFinance(result, through, container);
+    return;
+  }
   if (caseId === "drc") {
     const reviews = [
       ["ce-dfc-mine-review", "Kamoto and Mutanda financing review", "", through >= "2027-01-01" ? ["dfc-mine-review.json"] : [],

@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 14);
+    assert.equal(await directory.getByRole("link").count(), 15);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -260,6 +260,7 @@ test("A dated source and its qualifications are visible, and graph controls move
     await viewport.focus();
     await page.keyboard.press("ArrowRight");
     assert.notEqual(await focus.getAttribute("data-depth"), priorDepth);
+    await page.keyboard.press("ArrowUp");
     assert.notEqual(await nearGuide.getAttribute("d"), guideBefore);
     assert.notEqual(await ticks.getAttribute("d"), ticksBefore);
     const orientation = page.locator(".ce-orientation-front");
@@ -3631,6 +3632,42 @@ test("The Toyota credit transaction leads to the dated OGE row and the network",
     await panel.getByLabel("Issuer in OGE reports").selectOption("toyota-credit");
     assert.match(await panel.innerText(), /0 reviewed rows/);
     assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("TechMet separates the successor loan subsidy, corrected ownership, and London volume ranks", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=techmet&view=data#ce-techmet-finance");
+  try {
+    const panel = page.getByRole("region", { name: "Trace TechMet’s financing and ownership" });
+    await panel.waitFor({ state: "visible" });
+    const view = panel.getByLabel("TechMet research view");
+    assert.match(await panel.innerText(), /\$29,997,750/);
+    await panel.getByLabel("Federal award").selectOption("9100000516");
+    assert.match(await panel.innerText(), /\$13,333,333[\s\S]*\$611,999\.98/);
+    await view.selectOption("ownership");
+    assert.match(await panel.innerText(), /403,074,987[\s\S]*483,435,314[\s\S]*83\.38%/);
+    await panel.getByLabel("Share register or account date").selectOption("original-confirmation-2026");
+    assert.match(await panel.innerText(), /483,235,314/);
+    await view.selectOption("market");
+    assert.match(await panel.innerText(), /3,384,676 · rank 1 of 21/);
+    await panel.getByLabel("Compare earlier full sessions").selectOption("2");
+    assert.match(await panel.innerText(), /3,384,676 · rank 3 of 81/);
+    await panel.getByLabel("London trading event").selectOption("2026-12-29");
+    assert.match(await panel.innerText(), /1,927,878 · rank 8 of 93/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const { height } = await view.boundingBox();
+    assert.ok(height >= 44);
+    assert.deepEqual(errors, []);
+
+    await page.goto(base + path + "?case=techmet&view=data&through=2026-07-01#ce-techmet-finance");
+    await panel.waitFor({ state: "visible" });
+    assert.deepEqual(await view.locator("option").allTextContents(), ["Brazilian Nickel shares"]);
+    assert.match(await panel.innerText(), /483,235,314/);
+    assert.doesNotMatch(await panel.innerText(), /483,435,314|71,303,880/);
   } finally {
     await context.close();
   }

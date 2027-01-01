@@ -2274,3 +2274,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: var(--ce-selected);
   color: var(--cuba-selection-ink);
 }
+
+.cuba-evidence .ce-techmet-finance select { min-block-size: 2.75rem; }
+.ce-techmet-finance > div > div { margin-block: 0.75rem 1rem; }
+.ce-techmet-finance .ce-auto-trade-windows { margin-block: 0.85rem; }

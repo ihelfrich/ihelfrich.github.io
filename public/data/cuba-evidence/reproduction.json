@@ -102,6 +102,7 @@
     "expected/sherritt-october-benchmark.json": "f39151795fae2f5c0ae6e4af58ede6de354a28e2bd6fda56d8d01e677bb8a88d",
     "expected/sherritt-october-sessions.json": "4863c6e1b575a029374ea840454e3a60950a9aaf4e877ccca12189766c6ac7c4",
     "expected/sherritt-october-shorts.json": "5aaf9f968e91b8903a32da407f9bf045efb39500502138c723020f8d916f68fe",
+    "expected/techmet-finance.json": "477ebe09568673780bcc88fe1bb59887c3228cff3243c1fe9ff478d385e7b8c3",
     "expected/tsx-return-benchmark.json": "49bc7e3bb0f9e588d18ed5e4d692288b5480f37d0ef1279d0000c5e7fd03f861",
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
     "expected/venezuela-custody-audit.json": "2170d5fda176096ca77b4e5da29b3df6def87f259c153b4331a210b39e15e3c1",
@@ -183,6 +184,7 @@
     "inputs/sherritt-october-benchmark.json": "667dbc93aac18544685d3331ecb9a25fd2de735c5dd0f1e37d506abdea70b54d",
     "inputs/sherritt-october-sessions.json": "ce671bc3c9884345de3ba8d4e34156f319505ff75d1e4ef402db2de01cd4c802",
     "inputs/sherritt-october-shorts.json": "828fb590a865c673a3630cc2cc8ec7289b745c0018efce9d2d678f1416a5e0f3",
+    "inputs/techmet-finance.json": "de3aeb84a3647d4334faeb63ed55f814d2c0c7aa3a1753716f6d5be7f50234bb",
     "inputs/tsx-return-benchmark.json": "f52848e7b144668f487f38d17d92d47b91f4ec406706583e6d9be60335c028a1",
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
     "inputs/venezuela-custody-audit.json": "4eece300522316b455ba3abf72e5a2615ed758298b20a49b1076381b94a3e20f",
@@ -198,7 +200,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "76cbff3bb0f8494eee54f9155309e98412fce586091f2f09c61bb09d28bb80e6",
+    "main.blood": "b65354c65a56e59e450c3422cc2dc80028c4c7d54f306307b1a636e4e8e1d64d",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -408,6 +410,7 @@
     "source-records/vca-kpmg-award/2027-01-01/transactions.json": "7a88286808e06a42e11537c1057241c434b9b57aefb6f729f29d12e0191fbb7d",
     "source-records/vca-moneycorp/2027-01-01/verified-source-records.json": "1803d33417b9c37f61f02195f41b8e8c93b936ccad0be3715026b1e36310d445",
     "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
+    "techmet_finance.blood": "5fdf9231891299aa6d577e5793f2448924ccebb64df8b0f6909940cd54ba10b2",
     "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
     "trade_review.blood": "b2ce996260bdc8c83818a434d0f2a45b11c51ec56f6e41957506cd580a17326d",
     "us_execution_tape.blood": "7859d19c9f089fafe6d8de58eb8b4e55fd214b5488b7a4eb551aa454b0090338",
@@ -418,6 +421,18 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "techmet-finance",
+      "title": "TechMet federal awards, ownership and London trading",
+      "input": "inputs/techmet-finance.json",
+      "args": [
+        "techmet-finance"
+      ],
+      "view": "?case=techmet&view=data#ce-techmet-finance",
+      "expected": "expected/techmet-finance.json",
+      "published_asset": "techmet-finance.json",
+      "comparison": "bytes"
+    },
     {
       "id": "sherritt-bridge",
       "title": "Sherritt’s bridge financing and creditor claims",

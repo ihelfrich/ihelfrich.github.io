@@ -1,6 +1,6 @@
 export const cases = {
   cuba: "Cuba", "canada-auto": "Canadian auto tariffs", venezuela: "Venezuela", "south-korea": "South Korea",
-  honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola",
+  honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola", techmet: "Brazil and South Africa",
   uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
   "truth-api": "Truth Social data access", vulcan: "Vulcan Elements",
@@ -8,6 +8,12 @@ export const cases = {
 };
 
 const displayNames = {
+  techmet: "TechMet Ltd.",
+  "techmet-mercuria": "TechMet–Mercuria S.A.",
+  "brazilian-nickel": "Brazilian Nickel Ltd.",
+  "piaui-nickel-metais": "Piauí Níquel Metais",
+  phalaborwa: "Phalaborwa project",
+  "rainbow-rare-earths": "Rainbow Rare Earths",
   "us-department-of-commerce": "U.S. Department of Commerce",
   "ford-motor-company": "Ford Motor Company",
   "1789-capital": "1789 Capital",
@@ -199,7 +205,7 @@ export function claimRequirements(claim, available) {
   });
 }
 
-export function relationshipGraph(relationships, focusId, limit = 26, path = []) {
+export function relationshipGraph(relationships, focusId, limit = 26, path = [], selectedEdgeId = "") {
   const adjacent = new Map();
   for (const edge of relationships) {
     for (const id of [edge.from, edge.to]) {
@@ -215,8 +221,17 @@ export function relationshipGraph(relationships, focusId, limit = 26, path = [])
   }
   const walking = path.length ? [path[0].start, ...path.map(({ end }) => end)] : [];
   const discovered = new Map(walking.map((id, hops) => [id, hops]));
+  const selected = adjacent.get(focusId).find(({ id }) => id === selectedEdgeId);
+  if (selected && discovered.size + 2 <= limit) {
+    const endpoint = selected.from === focusId ? selected.to : selected.from;
+    discovered.set(focusId, 0);
+    if (!discovered.has(endpoint)) discovered.set(endpoint, 1);
+  }
   const visited = new Set();
-  const queue = [{ id: focusId, hops: 0 }, ...walking.slice(1).map((id, index) => ({ id, hops: index + 1 }))];
+  const queue = [{ id: focusId, hops: 0 }];
+  for (const [id, hops] of discovered) {
+    if (id !== focusId) queue.push({ id, hops });
+  }
   for (const { id, hops } of queue) {
     if (discovered.size >= limit) break;
     if (visited.has(id)) continue;

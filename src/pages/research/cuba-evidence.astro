@@ -11,6 +11,7 @@ const researchTools = [
   { caseId: "cuba", anchor: "ce-yearend-trades", title: "Where did prediction-market trades occur?", detail: "Compare U.S. and international Polymarket with Kalshi by contract and session." },
   { caseId: "cuba", anchor: "ce-cuba-memo-trading", title: "How did markets trade around the Cuba memo?", detail: "Compare the December 31 Kalshi trades with earlier White House publications." },
   { caseId: "cuba", anchor: "ce-moa-financing", title: "How much nickel could the U.S. claim?", detail: "Vary the federal call under the historical Moa contract." },
+  { caseId: "techmet", anchor: "ce-techmet-finance", title: "Where did TechMet’s public financing go?", detail: "Reconcile federal awards, trace Brazilian Nickel’s shareholders, and compare London trading sessions." },
   { caseId: "cuba", anchor: "ce-sherritt-bridge", title: "Who financed Sherritt’s bridge?", detail: "Inspect the signed financing terms, compare warrant allocations, and model what eligible funding could pay to creditors." },
   { caseId: "cuba", anchor: "ce-washburne-energy", title: "How did Washburne’s disclosed holdings move?", detail: "Choose an issuer and trading close to revalue its disclosed units." },
   { caseId: "cuba", anchor: "ce-sherritt-may-trading", title: "How did Sherritt trade as sanctions tightened?", detail: "Compare Toronto and U.S. OTC prices against the announcement and halt times." },
@@ -287,7 +288,7 @@ const researchTools = [
         <div><dt><a href={files + "mateen-abtc-ownership.json"} download>American Bitcoin ownership filings</a></dt><dd>Justin Mateen’s purchase and filing dates, split-adjusted shares and the reconciliation with his Schedule 13D.</dd></div>
         <div>
           <dt><a href={files + "document-search.sqlite"} download>Searchable sources and documents in SQLite</a></dt>
-          <dd>The citation catalog, indexed federal documents, Cuba claims workbook rows and reviewed decisions. <a href={files + "public-documents.json"} download>Download the document text as JSON</a>.</dd>
+          <dd>The citation catalog, indexed documents and filing excerpts, Cuba claims workbook rows and reviewed decisions. <a href={files + "public-documents.json"} download>Download the document text as JSON</a>.</dd>
         </div>
         <div><dt><a href={files + "korea-aluminium-review.json"} download>Korea Aluminium duty reviews</a></dt><dd>Separate notices for each period under review, including the final and preliminary figures.</dd></div>
       </dl>
