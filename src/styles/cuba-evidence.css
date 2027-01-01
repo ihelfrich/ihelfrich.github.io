@@ -1081,7 +1081,8 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-short-position-line { fill: none; stroke: var(--cuba-action); stroke-width: 1.6; }
 .ce-short-position-dot { fill: var(--cuba-action); }
 .ce-short-position-active { fill: var(--ce-selected); stroke: var(--cuba-ink); stroke-width: 1.25; }
-#ce-sherritt-october-trading, #ce-sherritt-october-shorts { scroll-margin-block-start: 1.4rem; }
+#ce-sherritt-may-trading, #ce-sherritt-october-trading, #ce-sherritt-october-shorts { scroll-margin-block-start: 1.4rem; }
+.ce-sherritt-chart-gap { fill: currentColor; opacity: .07; }
 .ce-october-plot { inline-size: min(100%, 39rem); margin-block: 0.4rem; }
 .ce-october-plot svg { display: block; inline-size: 100%; }
 .ce-october-range { stroke: var(--ce-quiet); stroke-width: 1.25; }

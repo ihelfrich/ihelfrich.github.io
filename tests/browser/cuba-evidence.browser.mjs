@@ -45,7 +45,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 6);
+    assert.equal(await directory.getByRole("link").count(), 7);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -1850,6 +1850,44 @@ test("The Gillon lobbying chronology preserves both initial and amended dates wi
     assert.match(await original.innerText(), /No authorization under 5 C\.F\.R\. § 2635\.502\(d\)/);
     assert.ok(await original.getByRole("link", { name: "Original PDF page 3" }).count());
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("May trading keeps the halt, missing OTC data and short publication dates distinct on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-sherritt-may-trading");
+  const region = page.getByRole("region", { name: "Sherritt trading around the May sanctions and Gillon proposal" });
+  try {
+    await waitForPanelHeading(page, region.getByRole("heading"));
+    const date = region.getByLabel("Inspect date");
+    assert.equal(await date.inputValue(), "2026-05-20");
+    assert.match(await region.innerText(), /8:30:55 a.m.*8:33 a.m/);
+    assert.match(await region.innerText(), /price feed has no quote/);
+    assert.match(await region.innerText(), /35 of 35 checked FINRA files/);
+    await date.selectOption("2026-05-07");
+    assert.match(await region.innerText(), /10,615,935 reported shares/);
+    assert.match(await region.innerText(), /0 of 88 earlier quoted sessions/);
+    assert.match(await region.innerText(), /21,300 short-marked shares out of 87,000/);
+    await region.getByLabel("Market", { exact: true }).selectOption("1");
+    await region.getByLabel("Measure", { exact: true }).selectOption("volume");
+    await region.getByRole("img", { name: "OTC:SHERF reported share volume" }).waitFor();
+    await date.selectOption("2026-07-10");
+    assert.match(await region.innerText(), /94,000 reported shares/);
+    assert.match(await region.innerText(), /FINRA OTC file contains no SHERF row/);
+    await region.getByText("May 7 return models", { exact: true }).tap();
+    await region.getByLabel("Pre-order training model").selectOption("1");
+    assert.match(await region.innerText(), /−42.52|-42.52/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.getByLabel("Known by date").fill("2026-05-20");
+    await date.locator('option[value="2026-07-10"]').waitFor({ state: "detached" });
+    await region.getByText("Canadian outstanding short positions", { exact: true }).tap();
+    await region.getByRole("link", { name: "1,949,172 reported shares short" }).waitFor();
+    assert.equal(await region.getByRole("link", { name: "5,333,581 reported shares short" }).count(), 0);
+    assert.equal(await date.locator('option[value="2026-07-10"]').count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

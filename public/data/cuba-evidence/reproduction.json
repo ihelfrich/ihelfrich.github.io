@@ -54,6 +54,9 @@
     "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
     "expected/sec-december-form4.json": "f66f0a2b0d6765a53f52898c4e0f7ab3c9333122dc5f042deb318b30b09afbde",
     "expected/senate-ptr-audit.json": "dfb1835e72ca75f841b6d094b8c85b30d74b1416d840ddcd820b500737a71d86",
+    "expected/sherritt-may-benchmark.json": "17adffcbc402846dadf7cb33da914a8e5602e88cdaa16e575ced7331408b77a8",
+    "expected/sherritt-may-sessions.json": "e930d64c5b9829efdd1c43fe830e602c90e5cb9c1b7a3100e4813a324ed958e9",
+    "expected/sherritt-may-shorts.json": "9e758c4432027de80d70b738d59ae0c590f56f6cb23f2565d4fb49bd98c4f758",
     "expected/sherritt-october-benchmark.json": "f39151795fae2f5c0ae6e4af58ede6de354a28e2bd6fda56d8d01e677bb8a88d",
     "expected/sherritt-october-sessions.json": "4863c6e1b575a029374ea840454e3a60950a9aaf4e877ccca12189766c6ac7c4",
     "expected/sherritt-october-shorts.json": "5aaf9f968e91b8903a32da407f9bf045efb39500502138c723020f8d916f68fe",
@@ -96,6 +99,9 @@
     "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
     "inputs/sec-december-form4.json": "014e20103ae01410126934e8ecbcb05181631f9ba4c37e360f59059433e6dda2",
     "inputs/senate-ptr-audit.json": "ad7ce397127d741d90da20dd8dcfc46d084f47fd6981f147235dbb8e9ca920ca",
+    "inputs/sherritt-may-benchmark.json": "1530fba9bc529ef601a4248affffb9d7ae24f6450d5b6436862cd6735a1d142e",
+    "inputs/sherritt-may-sessions.json": "ab5e5cab83eee1644162636c2b1c5709f6758251eaaa6726a9ada50af06535b7",
+    "inputs/sherritt-may-shorts.json": "160bc4f0dccfc024b71a0722531e1f435cd9955f6df80e003269030d66d9e7e9",
     "inputs/sherritt-october-benchmark.json": "667dbc93aac18544685d3331ecb9a25fd2de735c5dd0f1e37d506abdea70b54d",
     "inputs/sherritt-october-sessions.json": "ce671bc3c9884345de3ba8d4e34156f319505ff75d1e4ef402db2de01cd4c802",
     "inputs/sherritt-october-shorts.json": "828fb590a865c673a3630cc2cc8ec7289b745c0018efce9d2d678f1416a5e0f3",
@@ -522,6 +528,42 @@
       "view": "?case=cuba&view=data#ce-gillon-transition",
       "expected": "expected/doffermyre-transition.json",
       "published_asset": "doffermyre-transition.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-may-sessions",
+      "title": "Sherritt trading around the May participation suspension",
+      "input": "inputs/sherritt-may-sessions.json",
+      "args": [
+        "session-ranks"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-may-trading",
+      "expected": "expected/sherritt-may-sessions.json",
+      "published_asset": "sherritt-may-sessions.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-may-benchmark",
+      "title": "Toronto return models for the May 7 release",
+      "input": "inputs/sherritt-may-benchmark.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-may-trading",
+      "expected": "expected/sherritt-may-benchmark.json",
+      "published_asset": "sherritt-may-benchmark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-may-shorts",
+      "title": "Canadian short positions and U.S. OTC trades around the May disclosures",
+      "input": "inputs/sherritt-may-shorts.json",
+      "args": [
+        "short-exposure"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-may-trading",
+      "expected": "expected/sherritt-may-shorts.json",
+      "published_asset": "sherritt-may-shorts.json",
       "comparison": "bytes"
     },
     {

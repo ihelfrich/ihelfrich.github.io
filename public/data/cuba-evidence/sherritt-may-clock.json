@@ -1,0 +1,368 @@
+{
+  "as_of": "2026-12-31",
+  "start": "2026-04-30",
+  "end": "2026-07-10",
+  "event": "2026-05-07",
+  "calendar": "https://www.tsx.com/en/trading/calendars-and-trading-hours/calendar",
+  "venues": [
+    {
+      "symbol": "TSX:S",
+      "currency": "CAD",
+      "source": "https://stockanalysis.com/quote/tsx/S/history/",
+      "sessions": [
+        {
+          "date": "2026-04-30",
+          "open_microunits": 270000,
+          "high_microunits": 270000,
+          "low_microunits": 250000,
+          "close_microunits": 250000,
+          "volume_shares": 261381
+        },
+        {
+          "date": "2026-05-01",
+          "open_microunits": 250000,
+          "high_microunits": 272500,
+          "low_microunits": 250000,
+          "close_microunits": 260000,
+          "volume_shares": 189946
+        },
+        {
+          "date": "2026-05-04",
+          "open_microunits": 255000,
+          "high_microunits": 285000,
+          "low_microunits": 255000,
+          "close_microunits": 265000,
+          "volume_shares": 649783
+        },
+        {
+          "date": "2026-05-05",
+          "open_microunits": 265000,
+          "high_microunits": 270000,
+          "low_microunits": 245000,
+          "close_microunits": 245000,
+          "volume_shares": 726735
+        },
+        {
+          "date": "2026-05-06",
+          "open_microunits": 250000,
+          "high_microunits": 250000,
+          "low_microunits": 245000,
+          "close_microunits": 250000,
+          "volume_shares": 608804
+        },
+        {
+          "date": "2026-05-07",
+          "open_microunits": 220000,
+          "high_microunits": 220000,
+          "low_microunits": 145000,
+          "close_microunits": 145000,
+          "volume_shares": 10615935
+        },
+        {
+          "date": "2026-05-08",
+          "open_microunits": 140000,
+          "high_microunits": 160000,
+          "low_microunits": 130000,
+          "close_microunits": 135000,
+          "volume_shares": 5357069
+        },
+        {
+          "date": "2026-05-11",
+          "open_microunits": 135000,
+          "high_microunits": 140000,
+          "low_microunits": 120000,
+          "close_microunits": 130000,
+          "volume_shares": 3404633
+        },
+        {
+          "date": "2026-05-12",
+          "open_microunits": 130000,
+          "high_microunits": 145000,
+          "low_microunits": 130000,
+          "close_microunits": 140000,
+          "volume_shares": 694101
+        },
+        {
+          "date": "2026-05-13",
+          "open_microunits": 145000,
+          "high_microunits": 145000,
+          "low_microunits": 135000,
+          "close_microunits": 145000,
+          "volume_shares": 527723
+        },
+        {
+          "date": "2026-05-14",
+          "open_microunits": 130000,
+          "high_microunits": 130000,
+          "low_microunits": 110000,
+          "close_microunits": 110000,
+          "volume_shares": 7069904
+        },
+        {
+          "date": "2026-05-15",
+          "open_microunits": 120000,
+          "high_microunits": 130000,
+          "low_microunits": 110000,
+          "close_microunits": 110000,
+          "volume_shares": 4028211
+        },
+        {
+          "date": "2026-05-19",
+          "open_microunits": 120000,
+          "high_microunits": 130000,
+          "low_microunits": 110000,
+          "close_microunits": 120000,
+          "volume_shares": 2297138
+        },
+        {
+          "date": "2026-07-10",
+          "open_microunits": 165000,
+          "high_microunits": 170000,
+          "low_microunits": 130000,
+          "close_microunits": 155000,
+          "volume_shares": 5547186
+        }
+      ]
+    },
+    {
+      "symbol": "OTC:SHERF",
+      "currency": "USD",
+      "source": "https://stockanalysis.com/quote/otc/SHERF/history/",
+      "sessions": [
+        {
+          "date": "2026-04-30",
+          "open_microunits": 177500,
+          "high_microunits": 177500,
+          "low_microunits": 177500,
+          "close_microunits": 177500,
+          "volume_shares": 50576
+        },
+        {
+          "date": "2026-05-04",
+          "open_microunits": 199500,
+          "high_microunits": 199500,
+          "low_microunits": 199500,
+          "close_microunits": 199500,
+          "volume_shares": 30500
+        },
+        {
+          "date": "2026-05-05",
+          "open_microunits": 191800,
+          "high_microunits": 191800,
+          "low_microunits": 191800,
+          "close_microunits": 191800,
+          "volume_shares": 74001
+        },
+        {
+          "date": "2026-05-06",
+          "open_microunits": 180000,
+          "high_microunits": 182500,
+          "low_microunits": 179200,
+          "close_microunits": 180300,
+          "volume_shares": 47050
+        },
+        {
+          "date": "2026-05-07",
+          "open_microunits": 152000,
+          "high_microunits": 155000,
+          "low_microunits": 107300,
+          "close_microunits": 107300,
+          "volume_shares": 170500
+        },
+        {
+          "date": "2026-05-08",
+          "open_microunits": 105700,
+          "high_microunits": 105700,
+          "low_microunits": 99100,
+          "close_microunits": 99100,
+          "volume_shares": 61816
+        },
+        {
+          "date": "2026-05-11",
+          "open_microunits": 93700,
+          "high_microunits": 94800,
+          "low_microunits": 90200,
+          "close_microunits": 90200,
+          "volume_shares": 12447
+        },
+        {
+          "date": "2026-05-14",
+          "open_microunits": 92900,
+          "high_microunits": 96200,
+          "low_microunits": 81600,
+          "close_microunits": 81900,
+          "volume_shares": 36959
+        },
+        {
+          "date": "2026-05-15",
+          "open_microunits": 83300,
+          "high_microunits": 88500,
+          "low_microunits": 77300,
+          "close_microunits": 88500,
+          "volume_shares": 127890
+        },
+        {
+          "date": "2026-05-18",
+          "open_microunits": 60000,
+          "high_microunits": 83900,
+          "low_microunits": 60000,
+          "close_microunits": 83900,
+          "volume_shares": 16000
+        },
+        {
+          "date": "2026-05-19",
+          "open_microunits": 83200,
+          "high_microunits": 86500,
+          "low_microunits": 83200,
+          "close_microunits": 86500,
+          "volume_shares": 44000
+        },
+        {
+          "date": "2026-07-10",
+          "open_microunits": 110000,
+          "high_microunits": 110000,
+          "low_microunits": 86500,
+          "close_microunits": 110000,
+          "volume_shares": 94000
+        }
+      ]
+    }
+  ],
+  "disclosures": [
+    {
+      "date": "2026-05-01",
+      "title": "Executive Order 14404",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/",
+      "detail": "The order expanded the grounds for Cuba sanctions to include metals and mining.",
+      "kind": "government",
+      "time": null,
+      "published": "2026-05-01"
+    },
+    {
+      "date": "2026-05-07",
+      "title": "Sherritt suspends direct participation",
+      "source": "https://sherritt.com/sherritt-provides-update-on-joint-venture-activities-in-cuba/",
+      "detail": "The company announced the suspension and three board resignations. The time is from the issuer page metadata.",
+      "kind": "issuer",
+      "time": "2026-05-07T11:00:24+00:00",
+      "sha256": "b064ebe6b466d88ecc876c23afcb23816a28af989eccab148f663630bf5b9e8e"
+    },
+    {
+      "date": "2026-05-11",
+      "title": "Sherritt seeks interim governance relief",
+      "source": "https://sherritt.com/wp-content/uploads/2026/05/2026.05.11-Sherritt-Update-on-Governance-Matters-VF.pdf",
+      "detail": "Sherritt said it would apply for relief and planned to delay the first-quarter results to May 15.",
+      "kind": "issuer",
+      "time": null,
+      "published": "2026-05-11"
+    },
+    {
+      "date": "2026-05-14",
+      "title": "Ontario court grants temporary relief",
+      "source": "https://sherritt.com/wp-content/uploads/2026/05/2026.05.14-Sherritt-Update-on-Court-Order-VF.pdf",
+      "detail": "Sherritt reported that the court allowed two directors and no external auditor temporarily and extended the annual meeting deadline.",
+      "kind": "issuer",
+      "time": null,
+      "published": "2026-05-14"
+    },
+    {
+      "date": "2026-05-15",
+      "title": "CIRO halts Toronto trading",
+      "source": "https://iiroc.mediaroom.com/2026-05-15-Canadian-Investment-Regulatory-Organization-Trading-Halt-S",
+      "detail": "The halt notice gives 10:55 a.m. as the effective time.",
+      "kind": "halt",
+      "time": "2026-05-15T10:55:00-04:00",
+      "published": "2026-05-15"
+    },
+    {
+      "date": "2026-05-15",
+      "title": "Sherritt announces plans to dissolve its Cuba ventures",
+      "source": "https://sherritt.com/sherritt-provides-further-update-on-activities-in-cuba/",
+      "detail": "Sherritt announced steps to invoke dissolution rights and relinquish interests. The time is from the issuer page metadata.",
+      "kind": "issuer",
+      "time": "2026-05-15T16:40:20+00:00",
+      "sha256": "a95d0daf9782d62440ddb25b441e474fa7b041d4a0ddffb9d7c95f3ce6bcc5f2"
+    },
+    {
+      "date": "2026-05-15",
+      "title": "CIRO resumes Toronto trading",
+      "source": "https://iiroc.mediaroom.com/2026-05-15-Canadian-Investment-Regulatory-Organization-Trade-Resumption-S",
+      "detail": "The regulator gives 1:15 p.m. as the resumption time.",
+      "kind": "resume",
+      "time": "2026-05-15T13:15:00-04:00",
+      "published": "2026-05-15"
+    },
+    {
+      "date": "2026-05-18",
+      "title": "Toronto closes for Victoria Day",
+      "source": "https://www.tmx.com/en/newsroom/press-releases?id=1353",
+      "detail": "The U.S. price feed has a SHERF quote for this date.",
+      "kind": "holiday",
+      "time": null,
+      "published": "2026-05-12"
+    },
+    {
+      "date": "2026-05-19",
+      "title": "Sherritt withdraws its dissolution plans",
+      "source": "https://sherritt.com/sherritt-provides-further-update-on-activities-in-cuba-2/",
+      "detail": "Sherritt kept direct participation suspended and said it was evaluating an opportunity. The time is from the issuer page metadata.",
+      "kind": "issuer",
+      "time": "2026-05-19T12:32:08+00:00",
+      "sha256": "fdb7214b34be1b6fd41a7e1d91f8b9cd29f5b9e3d5727c6a232b76e332584fc5"
+    },
+    {
+      "date": "2026-05-19",
+      "title": "CIRO resumes Toronto trading",
+      "source": "https://www.stockwatch.com/News/Item/Z-C%21S-3822060/C/S",
+      "detail": "CIRO's release gives 9:45 a.m., after the regular market open.",
+      "kind": "resume",
+      "time": "2026-05-19T09:45:00-04:00",
+      "published": "2026-05-19"
+    },
+    {
+      "date": "2026-05-20",
+      "title": "Sherritt announces the Gillon term sheet",
+      "source": "https://sherritt.com/sherritt-provides-further-update-on-activities-in-cuba-announces-non-binding-term-sheet-and-positive-engagement-with-department-of-state/",
+      "detail": "The proposal could have given Gillon 55% on full warrant exercise. The issuer page timestamp precedes the CIRO halt by 2 minutes and 5 seconds. Both precede the regular open.",
+      "kind": "issuer",
+      "time": "2026-05-20T12:30:55+00:00",
+      "sha256": "66c381c6a8f49debb244cbe3f9ddf234395858329b6baa39b3bfc0a7202a1b1e"
+    },
+    {
+      "date": "2026-05-20",
+      "title": "CIRO halts Toronto trading",
+      "source": "https://ca.finance.yahoo.com/news/canadian-investment-regulatory-organization-trading-124100752.html",
+      "detail": "CIRO's notice gives 8:33 a.m. as the halt time. The wire published the notice at 8:41 a.m.",
+      "kind": "halt",
+      "time": "2026-05-20T08:33:00-04:00",
+      "published": "2026-05-20"
+    },
+    {
+      "date": "2026-05-21",
+      "title": "Ontario cease-trade order takes effect",
+      "source": "https://sherritt.com/sherritt-announces-failure-to-file-cease-trade-order/",
+      "detail": "Sherritt attributed the order to missing first-quarter filings. The issuer posted its statement on May 22 at 7:00 a.m.",
+      "kind": "halt",
+      "time": null,
+      "published": "2026-05-22"
+    },
+    {
+      "date": "2026-07-09",
+      "title": "Ontario revokes the cease-trade order",
+      "source": "https://sherritt.com/wp-content/uploads/2026/12/Sherritt-2026-MIC-Final.pdf#page=17",
+      "detail": "The December circular confirms July 9 as the date of revocation. The July announcement established the resumption date.",
+      "kind": "notice",
+      "time": null,
+      "published": "2026-12-07"
+    },
+    {
+      "date": "2026-07-10",
+      "title": "Toronto trading resumes",
+      "source": "https://www.stockwatch.com/News/Item/Z-C%21S-3840308/C/S",
+      "detail": "This is also the first later SHERF row in the recovered price feed. The July 10 FINRA file contains no SHERF row.",
+      "kind": "resume",
+      "time": null,
+      "published": "2026-07-10"
+    }
+  ]
+}

@@ -4871,6 +4871,208 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function renderSherrittMay([clock, ranks, benchmark, shorts], through, container) {
+  if (through < clock.start) return;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
+  const heading = el("h3", "Sherritt trading around the May sanctions and Gillon proposal");
+  heading.id = "ce-sherritt-may-trading";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  const dateLabel = el("label", "Inspect date");
+  const day = el("select");
+  day.setAttribute("aria-label", "Inspect date");
+  dateLabel.append(day);
+  const marketLabel = el("label", "Market");
+  const market = el("select");
+  market.setAttribute("aria-label", "Market");
+  market.append(new Option("Toronto · CAD", "0"), new Option("U.S. OTC · USD", "1"));
+  marketLabel.append(market);
+  const measureLabel = el("label", "Measure");
+  const measure = el("select");
+  measure.setAttribute("aria-label", "Measure");
+  measure.append(new Option("Closing price and daily range", "price"), new Option("Reported share volume", "volume"));
+  measureLabel.append(measure);
+  const controls = el("div", null, "ce-form4-controls");
+  controls.append(marketLabel, measureLabel, dateLabel);
+  const plot = el("div", null, "ce-chart ce-october-plot");
+  const result = el("div");
+  result.setAttribute("aria-live", "polite");
+  const cutoff = through < clock.end ? through : clock.end;
+  const disclosures = clock.disclosures.filter((record) => record.date <= cutoff && (record.published ?? record.date) <= through);
+  const fileByDay = new Map(shorts.us_sessions.filter(({ record }) => record.published <= through)
+    .map((row) => [row.record.day, row]));
+  const inspectedDates = [...new Set([
+    ...clock.venues.flatMap((venue) => venue.sessions.map((row) => row.date)),
+    ...disclosures.map((record) => record.date),
+    ...[...fileByDay.keys()].filter((date) => date < "2026-05-23"),
+  ])].filter((date) => date >= clock.start && date <= cutoff).sort();
+  day.append(...inspectedDates.map((date) => new Option(filingDate(date), date)));
+  day.value = inspectedDates.includes("2026-05-20") ? "2026-05-20" : inspectedDates.at(-1);
+  if (through >= "2026-05-20") {
+    section.append(el("p", "Sherritt’s site timestamps the Gillon announcement at 8:30:55 a.m. Eastern on May 20. The Toronto halt took effect at 8:33 a.m., before the regular session. Neither price feed has a May 20 quote."));
+  }
+  section.append(controls, plot, result);
+
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const compactVolume = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+  const axisPrice = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const printDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const printTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", timeStyle: "medium" });
+  const milliseconds = (date) => Date.parse(date + "T00:00:00Z");
+  const totalDays = Math.max(86400000, milliseconds(cutoff) - milliseconds(clock.start));
+  const x = (date) => 67 + 270 * (milliseconds(date) - milliseconds(clock.start)) / totalDays;
+
+  function draw() {
+    const index = Number(market.value);
+    const venue = clock.venues[index];
+    const volumes = measure.value === "volume";
+    const price = new Intl.NumberFormat("en-US", { style: "currency", currency: venue.currency, currencyDisplay: "code",
+      minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    const printValue = (value) => volumes ? compactVolume.format(value) : axisPrice.format(value / 1e6);
+    const quotes = venue.sessions.filter(({ date }) => date <= cutoff);
+    const max = Math.max(...quotes.map((row) => volumes ? row.volume_shares : row.high_microunits));
+    const min = volumes ? 0 : Math.min(...quotes.map((row) => row.low_microunits));
+    const y = (value) => 115 - 85 * (value - min) / Math.max(1, max - min);
+    const chart = svg("svg", { viewBox: "0 0 360 150", role: "img",
+      "aria-label": `${venue.symbol} ${volumes ? "reported share volume" : "closing prices and daily ranges"}` });
+    if (cutoff >= "2026-05-20") {
+      const gapStart = x("2026-05-20");
+      const gapWidth = x(cutoff) - gapStart;
+      chart.append(svg("rect", { x: gapStart, y: 21,
+        width: Math.max(1, gapWidth), height: 95, class: "ce-sherritt-chart-gap" }));
+      if (gapWidth > 110) {
+        chart.append(svg("text", { x: gapStart + gapWidth / 2, y: 72, "text-anchor": "middle" }, "No daily quotes"));
+      }
+    }
+    for (const value of new Set([min, max])) {
+      chart.append(svg("line", { x1: 64, x2: 343, y1: y(value), y2: y(value), class: "ce-axis-rule" }));
+      chart.append(svg("text", { x: 60, y: y(value) + 3, "text-anchor": "end" }, printValue(value)));
+    }
+    chart.append(svg("line", { x1: x(day.value), x2: x(day.value), y1: 19, y2: 119, class: "ce-october-range" }));
+    for (const quote of quotes) {
+      const center = x(quote.date);
+      const active = String(quote.date === day.value);
+      const release = String(quote.date === clock.event);
+      if (volumes) {
+        chart.append(svg("rect", { x: center - 1.7, y: y(quote.volume_shares), width: 3.4,
+          height: 115 - y(quote.volume_shares), class: "ce-october-volume", "data-picked": active, "data-release": release }));
+      } else {
+        chart.append(svg("line", { x1: center, x2: center, y1: y(quote.low_microunits), y2: y(quote.high_microunits), class: "ce-october-range" }));
+        chart.append(svg("circle", { cx: center, cy: y(quote.close_microunits), r: active === "true" ? 4 : 2.4,
+          class: "ce-october-close", "data-picked": active, "data-release": release }));
+      }
+    }
+    const ticks = [...new Set([clock.start, clock.event, "2026-05-20", cutoff])]
+      .filter((date) => date <= cutoff);
+    let lastTick = -Infinity;
+    for (const date of ticks) {
+      if (x(date) - lastTick < 39) continue;
+      chart.append(svg("text", { x: x(date), y: 139, "text-anchor": "middle" }, printDay.format(milliseconds(date))));
+      lastTick = x(date);
+    }
+    chart.addEventListener("click", (event) => {
+      const bounds = chart.getBoundingClientRect();
+      const point = 360 * (event.clientX - bounds.left) / bounds.width;
+      day.value = inspectedDates.reduce((closest, candidate) =>
+        Math.abs(x(candidate) - point) < Math.abs(x(closest) - point) ? candidate : closest);
+      draw();
+    });
+    plot.replaceChildren(chart);
+
+    const quote = quotes.find(({ date }) => date === day.value);
+    const finra = fileByDay.get(day.value);
+    const filing = el("p");
+    if (finra) {
+      const message = finra.record.total === null
+        ? "The FINRA OTC file contains no SHERF row for this date. "
+        : `FINRA reports ${number.format(finra.record.short)} short-marked shares out of ${number.format(finra.record.total)} (${(finra.marked_millipct / 1000).toFixed(3)}%). `;
+      filing.append(message);
+      appendLink(filing, "FINRA daily file", finra.record.source);
+    }
+    const priceReport = quote
+      ? `Opened at ${price.format(quote.open_microunits / 1e6)}, closed at ${price.format(quote.close_microunits / 1e6)}, and traded ${number.format(quote.volume_shares)} reported shares.`
+      : index === 0 && day.value === "2026-05-18"
+        ? "Toronto was closed for Victoria Day."
+        : "The price feed has no quote for this date.";
+    result.replaceChildren(el("p", priceReport));
+    if (finra) result.append(filing);
+    if (day.value === clock.event) {
+      const rank = ranks.listings[index];
+      const earlier = rank.earlier_windows.filter((row) => row.both_closes_inside_range);
+      const asLarge = earlier.filter((row) => Math.abs(row.close_change_pct) >= Math.abs(rank.close_change_pct)).length;
+      result.append(el("p", `The close moved ${signed.format(rank.close_change_pct)}%. ${rank.prior_volume_at_least} of ${rank.prior_quoted_sessions} earlier quoted sessions matched that day’s volume or exceeded it. ${asLarge} of ${earlier.length} earlier adjacent quoted returns were as large in absolute terms.`));
+    }
+  }
+  for (const input of [market, measure, day]) input.addEventListener("change", draw);
+  draw();
+  if (through >= clock.event) {
+    const comparisons = el("details", null, "ce-chart-table");
+    const fit = el("select");
+    const fitLabel = el("label", "Pre-order training model");
+    fit.append(...benchmark.fits.map((row, index) => new Option(
+      `${row.training_returns} sessions · ${row.factors === 2 ? "metals and broad market" : "metals"}`, String(index))));
+    fitLabel.append(fit);
+    const forecast = el("p");
+    forecast.setAttribute("aria-live", "polite");
+    const renderForecast = () => {
+      const row = benchmark.fits[Number(fit.value)];
+      forecast.textContent = `The model expected ${signed.format(row.first_expected_pct)}% on May 7. Sherritt’s return was ${signed.format(row.first_difference_pp)} percentage points from that estimate.`;
+    };
+    fit.addEventListener("change", renderForecast);
+    renderForecast();
+    const earlier = benchmark.rolling[0];
+    comparisons.append(el("summary", "May 7 return models"), fitLabel, forecast,
+      el("p", `The training cutoff is April 30, before the sanctions order. The 60-session two-factor model had ${earlier.earlier_abs_at_least} of ${earlier.earlier.length} comparably large one-session gaps in the earlier rolling fits. The gap measures an unusual move without assigning it to a particular cause or trader.`, "ce-note"));
+    section.append(comparisons);
+  }
+  const positions = shorts.positions.filter((row) => row.published <= through);
+  if (positions.length) {
+    const detail = el("details", null, "ce-chart-table");
+    const list = el("ol", null, "ce-licensing-records");
+    for (const row of positions) {
+      const item = el("li");
+      item.append(el("strong", filingDate(row.day)));
+      appendLink(item, `${number.format(row.shares)} reported shares short`, row.source);
+      item.append(el("small", `Published ${filingDate(row.published)}`));
+      list.append(item);
+    }
+    detail.append(el("summary", "Canadian outstanding short positions"), list,
+      el("p", "These are snapshots of open positions. The April and May Canadian files on trades marked short could not be verified.", "ce-note"));
+    section.append(detail);
+  }
+  if (disclosures.length) {
+    const detail = el("details", null, "ce-chart-table");
+    const list = el("ol", null, "ce-licensing-records ce-october-clock");
+    for (const row of disclosures) {
+      const item = el("li");
+      const label = filingDate(row.date);
+      item.append(el("strong", row.time ? label + " · " + printTime.format(new Date(row.time)) : label));
+      appendLink(item, row.title, row.source);
+      item.append(el("small", row.detail));
+      list.append(item);
+    }
+    detail.append(el("summary", "Announcement and exchange clock · Eastern time"), list);
+    section.append(detail);
+  }
+  if (through >= clock.end) {
+    const pauseFiles = [...fileByDay.values()].filter(({ record }) => record.day >= "2026-05-20");
+    const missing = pauseFiles.filter(({ record }) => record.total === null).length;
+    section.append(el("p", `${missing} of ${pauseFiles.length} checked FINRA files from May 20 through July 10 lack a SHERF row. The U.S. price feed reports 94,000 shares on July 10, so missing FINRA rows cannot establish that trading stopped.`, "ce-note"));
+  }
+  if (through >= "2026-05-20") {
+    const proposedWarrant = el("a", "Trace the proposed warrant in 3D");
+    proposedWarrant.href = `?case=cuba&entity=sherritt&item=gillon-warrant&through=${through}`;
+    section.append(proposedWarrant);
+  }
+  sourceLinks(section, [
+    ["Toronto price history", clock.venues[0].source], ["U.S. OTC price history", clock.venues[1].source],
+    ["FINRA coverage", "https://www.finra.org/sites/default/files/2019-07/information-notice-051019.pdf"],
+    ["Download the release clock and market data", resource + "sherritt-may-clock.json"],
+  ]);
+}
+
 function renderOctoberTrading([market, benchmark, clock], through, container) {
   const quoteSeries = market.listings[0];
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
@@ -6728,7 +6930,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts, mayTrading] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6747,6 +6949,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       load("doffermyre-transition.json"),
       Promise.all([load("sherritt-october-sessions.json"), load("sherritt-october-benchmark.json"), load("sherritt-october-clock.json")]),
       load("sherritt-october-shorts.json"),
+      Promise.all([load("sherritt-may-clock.json"), load("sherritt-may-sessions.json"),
+        load("sherritt-may-benchmark.json"), load("sherritt-may-shorts.json")]),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
@@ -6760,6 +6964,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
     if (gillonTransition.status === "fulfilled") renderLicensingClock(gillonTransition.value, through, container, "gillon-transition");
+    if (mayTrading.status === "fulfilled") renderSherrittMay(mayTrading.value, through, container);
     if (octoberTrading.status === "fulfilled") renderOctoberTrading(octoberTrading.value, through, container);
     if (octoberShorts.status === "fulfilled") renderShortExposure(octoberShorts.value, through, container, true);
     if (washburneEnergy.status === "fulfilled") renderWashburneEnergy(washburneEnergy.value, through, container);
