@@ -12554,17 +12554,20 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
     content.append(el("h4", "Which funds and shareholders received the placement cash?"));
     if (original("tanbreez-october-pipe")) {
       const split = el("dl", null, "ce-tanbreez-metrics");
-      autoMeasure(split, "To Critical Metals", "$35 million");
-      autoMeasure(split, "To European Lithium", "$21 million");
-      autoMeasure(split, "To Rimbal", "$14 million");
+      autoMeasure(split, "Agreed to Critical Metals", "$35 million");
+      autoMeasure(split, "Agreed to European Lithium", "$21 million");
+      autoMeasure(split, "Agreed to Rimbal", "$14 million");
       content.append(el("p", "The October 5 agreement identifies Alyeska Master Fund as the buyer in all three legs. It reached EDGAR at 9:22 a.m. Eastern on October 6, before the first regular session after the Reuters report."), split,
         el("p", "The primary issuer leg comprised five million new ordinary shares and warrants for ten million more. European Lithium and Rimbal sold shares they already held."));
       cite(content, [["Purchase agreement and allocation schedules", "tanbreez-october-pipe"]]);
       graphLink(content, "Trace Alyeska’s purchases in the network", "alyeska-master-fund", "tanbreez-aly-pipe");
     }
     if (original("tanbreez-second-pipe")) {
-      content.append(el("p", "Alyeska separately agreed to a $50 million primary subscription on October 15 for 1,470,000 new shares and a pre-funded warrant covering 1,560,303 shares. A contemporaneous European Lithium share sale generated a separate reported $50 million for the selling shareholder."));
+      content.append(el("p", "Alyeska separately agreed to a $50 million primary subscription on October 15 for 1,470,000 new shares and a pre-funded warrant covering 1,560,303 shares."));
       cite(content, [["Alyeska’s second primary agreement", "tanbreez-second-pipe"], ["Alyeska’s resale prospectus", "tanbreez-aly-resale"]]);
+    }
+    if (original("tanbreez-eur-october-16")) {
+      content.append(el("p", "European Lithium separately reported about $50 million from an October 16 block sale of existing shares."));
     }
     const sales = data.secondary_sales.filter((row) => row.public <= through);
     if (!sales.length) {
@@ -12573,7 +12576,7 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
     }
     content.append(el("h4", "European Lithium’s disclosed block sales"));
     const october = sales.filter((row) => row.public >= "2025-10-01");
-    if (october.length === 3) {
+    if (october.length === 3 && october.every((row) => row.net_public <= through)) {
       const amounts = el("dl", null, "ce-tanbreez-metrics");
       autoMeasure(amounts, "Shares sold across three October blocks", number.format(october.reduce((sum, row) => sum + row.shares, 0)));
       autoMeasure(amounts, "October proceeds reported by European Lithium", "About " + dollars.format(october.reduce((sum, row) => sum + row.net, 0)));
@@ -12588,7 +12591,7 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
       const stats = el("dl", null, "ce-tanbreez-metrics");
       autoMeasure(stats, "Block shares", number.format(row.shares));
       autoMeasure(stats, "Price per share", dollarsPrecise.format(row.price_minor / 100));
-      autoMeasure(stats, "Reported proceeds to European Lithium", dollars.format(row.net));
+      if (row.net_public <= through) autoMeasure(stats, "Reported proceeds to European Lithium", dollars.format(row.net));
       if (row.filing_date <= through) autoMeasure(stats, "Shares retained in the SEC filing", number.format(row.remaining));
       receipt.replaceChildren(stats, el("p", row.note));
       sourceLinks(receipt, [["Block sale announcement or agreement", row.source],
@@ -12598,7 +12601,7 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
         if (!receipt.isConnected || selector.value !== row.id) return;
         const gross = el("p", `Block value calculated from price and quantity: ${dollarsPrecise.format(replay.agreed_gross_minor / 100)}.`, "ce-note");
         receipt.append(gross);
-        sourceLinks(receipt, [["Download the block calculation", resource + row.id + ".json"]]);
+        if (row.filing_date <= through) sourceLinks(receipt, [["Download the block calculation", resource + row.id + ".json"]]);
       } catch {
         if (receipt.isConnected && selector.value === row.id) {
           receipt.append(el("p", "The archived block calculation is temporarily unavailable.", "ce-note"));
@@ -12682,6 +12685,10 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
         }
         sourceLinks(details, [[event.source_label || "Announcement or filing", event.source],
           ["Download the return benchmark", resource + file]]);
+        if (event.id === "tanbreez-federal-equity-talks") {
+          cite(details, [["October 6 placement filing", "tanbreez-october-pipe"],
+            ["Bloomberg’s midday White House report", "tanbreez-october-counterreport"]]);
+        }
         if (event.id.startsWith("tanbreez-prior-")) {
           cite(details, [["Reuters on the June 12 letter", "tanbreez-june-reuters"],
             ["June 12 rare-earth licensing news", "tanbreez-june-china"],

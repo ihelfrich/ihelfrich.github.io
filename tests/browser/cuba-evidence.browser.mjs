@@ -4354,6 +4354,19 @@ test("Greenland compares a pre-report rare-earth benchmark and follows the named
     await funding.getByLabel("Share sale").selectOption("tanbreez-eur-october-10");
     await funding.getByText("Block value calculated from price and quantity: $50,050,000.00.", { exact: true }).waitFor();
     assert.match(await funding.getByRole("link", { name: "Trace Alyeska’s purchases in the network" }).getAttribute("href"), /item=tanbreez-aly-pipe/);
+    await page.goto(base + path + "?case=greenland&view=data&through=2025-10-13#ce-greenland-funding");
+    await funding.getByText("Block value calculated from price and quantity: $50,050,000.00.", { exact: true }).waitFor();
+    assert.equal(await funding.getByRole("link", { name: "Schedule 13D amendment" }).count(), 0);
+    assert.equal(await funding.getByRole("link", { name: "Download the block calculation" }).count(), 0);
+    await page.goto(base + path + "?case=greenland&view=data&through=2025-10-14#ce-greenland-funding");
+    await funding.getByRole("link", { name: "Schedule 13D amendment" }).waitFor();
+    await page.goto(base + path + "?case=greenland&view=data&through=2025-10-16#ce-greenland-funding");
+    await funding.getByText("Alyeska separately agreed", { exact: false }).waitFor();
+    assert.equal(await funding.getByText("European Lithium separately reported", { exact: false }).count(), 0);
+    assert.equal(await funding.getByLabel("Share sale").locator('option[value="tanbreez-eur-october-16"]').count(), 0);
+    await page.goto(base + path + "?case=greenland&view=data&through=2025-10-17#ce-greenland-funding");
+    await funding.getByText("European Lithium separately reported", { exact: false }).waitFor();
+    assert.equal(await funding.getByLabel("Share sale").locator('option[value="tanbreez-eur-october-16"]').count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
