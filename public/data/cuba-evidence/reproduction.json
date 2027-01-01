@@ -57,7 +57,10 @@
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
     "expected/venue-activity.json": "5a6349c2e78149e07760389184bf0bc84cbdd8b5bcd1f01dfa43b6bfc83d6c5a",
     "expected/venue-timing.json": "7427f759e4c6b700ba3cdc859ee7dca376baad1293ab6bea81972eec93064b39",
+    "expected/washburne-et-holdings-mark.json": "f11203282c763e00dfcd53cc2df324e7628a7843c9712bf317da5e32796de5e8",
     "expected/washburne-fec-audit.json": "d805b12614df2ce02832b2c8bf13fda06cbf315b5b6d926f3b212be36bcce096",
+    "expected/washburne-public-market-sessions.json": "c6c982574f47d060831167cadf82fcf0e2bd24c006fcb202a36f7deaa0380a6d",
+    "expected/washburne-sun-holdings-mark.json": "4ade8d5b48756576e7061d00b524f9c1cbf6cc4f2b8728bdfc784dd06cd36264",
     "fee_receipts.blood": "167ca4710382b68364736cd97035e3b969cf594c8dccceefee8aa6641f0ed3d1",
     "fuel_routes.blood": "7d0fb6b35730b77e4959e27ff12bce80ecaa3fa8398900bfe1c14fa3ff1ffe9c",
     "fuel_trade.blood": "a21af26c079f0cbec05722c08fe5103c42019d722c0dc6922a7c6534a46c9022",
@@ -92,7 +95,10 @@
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
     "inputs/venue-activity.json": "e6a067bbc073744b16f9b5bdf804996d1946c012633a9d4a1c8323922c0215ee",
     "inputs/venue-timing.json": "8cb34d7b9c649e697153f619816178dcab53aa267c9ce959cea329816bb306e6",
+    "inputs/washburne-et-holdings-mark.json": "1e60a650be1a665ac52a2c8d90bf3b8af8d3b0d185fffa39a4edda0a974c42f3",
     "inputs/washburne-fec-audit.json": "24df92b3d9a420a24a3da09420198d98fdb9357c56139851f649a52c0568e945",
+    "inputs/washburne-public-market-sessions.json": "b5765a3e66bbe6366361ab3ef138473df040fb4aaac31fe9b648a1eeb93041ae",
+    "inputs/washburne-sun-holdings-mark.json": "11c61ba62ed92b78d434a444f1bf6919d4eece7ecd2480e1ec29c6e3a6eba0be",
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "6198e4cc3f1dd01eb5e94e728ad256bba2d001f30ce55454c390bffacc39cfbc",
@@ -496,6 +502,42 @@
       "view": "?case=venezuela&view=data#ce-oversight-production",
       "expected": "expected/oversight-production.json",
       "published_asset": "oversight-production.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "washburne-et-holdings-mark",
+      "title": "Washburne’s disclosed Energy Transfer units",
+      "input": "inputs/washburne-et-holdings-mark.json",
+      "args": [
+        "equity-mark"
+      ],
+      "view": "?case=cuba&view=data#ce-washburne-energy",
+      "expected": "expected/washburne-et-holdings-mark.json",
+      "published_asset": "washburne-et-holdings-mark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "washburne-sun-holdings-mark",
+      "title": "Washburne’s disclosed Sunoco units",
+      "input": "inputs/washburne-sun-holdings-mark.json",
+      "args": [
+        "equity-mark"
+      ],
+      "view": "?case=cuba&view=data#ce-washburne-energy",
+      "expected": "expected/washburne-sun-holdings-mark.json",
+      "published_asset": "washburne-sun-holdings-mark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "washburne-public-market-sessions",
+      "title": "Energy Transfer and Sunoco event-window trading",
+      "input": "inputs/washburne-public-market-sessions.json",
+      "args": [
+        "session-ranks"
+      ],
+      "view": "?case=cuba&view=data#ce-washburne-energy",
+      "expected": "expected/washburne-public-market-sessions.json",
+      "published_asset": "washburne-public-market-sessions.json",
       "comparison": "bytes"
     }
   ]

@@ -4142,6 +4142,126 @@ function renderHerzHoldings(audit, through, ledger, container) {
   }
 }
 
+function renderWashburneEnergy([et, sun, comparison, screen], through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit");
+  const heading = el("h3", "Washburne’s disclosed energy holdings");
+  heading.id = "ce-washburne-energy";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < "2026-02-19") {
+    section.append(el("p", "Sunoco published this holdings disclosure on February 19, 2026."));
+    return;
+  }
+  section.append(el("p", "Sunoco’s annual filing lists the common units attributed to Washburne as of February 13. The marks hold those counts fixed. December positions, actual cash proceeds and financing for the Gillon bid require separate records."));
+  const controls = el("div", null, "ce-form4-controls");
+  const issuerField = el("label", "Issuer");
+  const issuer = el("select");
+  issuer.append(new Option("Energy Transfer LP", "ET"), new Option("Sunoco LP", "SUN"));
+  issuerField.append(issuer);
+  controls.append(issuerField);
+  const output = el("div");
+  const contents = { ET: et, SUN: sun };
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  function drawIssuer() {
+    const mark = contents[issuer.value];
+    const rank = comparison.listings.find(({ symbol }) => symbol === issuer.value);
+    const holdings = el("dl", null, "ce-audit-figures");
+    for (const { position } of mark.positions) {
+      const item = el("div");
+      item.append(el("dt", position.holder), el("dd", `${number.format(position.shares)} common units`));
+      holdings.append(item);
+    }
+    output.replaceChildren(holdings);
+    const visible = mark.marks.filter(({ quote }) => quote.record.date <= through);
+    if (visible.length) {
+      const dateField = el("label", "Trading close");
+      const date = el("select");
+      for (const { quote } of visible) date.append(new Option(filingDate(quote.record.date), quote.record.date));
+      date.value = visible.at(-1).quote.record.date;
+      dateField.append(date);
+      const marketControls = el("div", null, "ce-form4-controls");
+      marketControls.append(dateField);
+      const chart = el("div", null, "ce-matched-night-chart ce-washburne-chart");
+      chart.setAttribute("role", "group");
+      chart.setAttribute("aria-label", "Price moves from the December 24 close");
+      const figures = el("dl", null, "ce-audit-figures");
+      figures.setAttribute("aria-live", "polite");
+      const baseline = visible[0].quote.close_microunits;
+      const maximum = Math.max(1, ...visible.map(({ quote }) => Math.abs(quote.close_microunits - baseline)));
+      const dayButtons = visible.map(({ quote }) => {
+        const button = el("button");
+        button.type = "button";
+        button.value = quote.record.date;
+        const close = price.format(quote.close_microunits / 1_000_000);
+        button.setAttribute("aria-label", `${filingDate(button.value)} · ${close} close`);
+        const change = quote.close_microunits - baseline;
+        const track = el("span", null, "ce-washburne-track");
+        track.setAttribute("aria-hidden", "true");
+        track.dataset.lower = String(change < 0);
+        const bar = el("span", null, "ce-matched-night-mark");
+        bar.style.blockSize = `${Math.abs(change) / maximum * 50}%`;
+        track.append(bar);
+        button.append(track, el("strong", close), el("small", formatDay(button.value)));
+        button.addEventListener("click", () => {
+          date.value = button.value;
+          drawMark();
+        });
+        return button;
+      });
+      chart.append(...dayButtons);
+      function drawMark() {
+        const current = visible.find(({ quote }) => quote.record.date === date.value);
+        for (const button of dayButtons) button.setAttribute("aria-pressed", String(button.value === date.value));
+        const delta = current.change_from_first_mark_microunits / 1_000_000;
+        const rows = [
+          ["Close per unit", price.format(current.quote.close_microunits / 1_000_000)],
+          ["Value of the disclosed units at this close", price.format(current.aggregate_mark_microunits / 1_000_000)],
+          ["Change from December 24", (delta > 0 ? "+" : "") + price.format(delta)],
+        ];
+        figures.replaceChildren(...rows.map(([label, value]) => {
+          const item = el("div");
+          item.append(el("dt", label), el("dd", value));
+          return item;
+        }));
+      }
+      date.addEventListener("change", drawMark);
+      drawMark();
+      output.append(marketControls, chart, figures);
+    }
+    if (through >= rank.reopening.date) {
+      const earlier = rank.earlier_windows.filter(({ close_change_pct: change }) => Math.abs(change) >= Math.abs(rank.close_change_pct));
+      output.append(el("p", `${earlier.length} of ${rank.earlier_windows.length} earlier close-to-close moves were at least as large in absolute terms as December 28. ${rank.prior_volume_at_least} of ${rank.prior_quoted_sessions} earlier sessions matched or exceeded its trading volume.`));
+      output.append(el("p", "The sample starts with the October 5 primary-listing move to TXSE. It includes two shortened sessions, November 27 and December 24.", "ce-note"));
+      sourceLinks(output, [["Market history", rank.source], ["TXSE listing announcement", "https://www.txse.com/press/texas-stock-exchange-celebrates-move-of-energy-transfer-partnership-s-primary-listings"]]);
+    }
+    const source = mark.input.snapshot.denominator_record;
+    sourceLinks(output, [[source.locator, source.source],
+      ["Issuer’s annual-report PDF", "https://www.sunocolp.com/content/userfiles/files/6743e495-7ddb-4275-a16b-6c72136c965b.pdf"]]);
+  }
+  issuer.addEventListener("change", drawIssuer);
+  drawIssuer();
+  section.append(controls, output);
+  if (through >= screen.as_of) {
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Sunoco’s December insider filings"));
+    const month = screen.filings.filter(({ filed }) => filed >= screen.period[0] && filed <= screen.period[1]);
+    details.append(el("p", `The issuer’s index listed ${month.length} December forms through December 11. The reviewed filings name other officers or directors. Later filings and other issuer archives can change coverage.`));
+    const filings = el("ul", null, "ce-venue-comparisons");
+    for (const record of month) {
+      const row = el("li");
+      appendLink(row, `${filingDate(record.filed)} · ${record.owner} · ${record.accession}`, record.url);
+      filings.append(row);
+    }
+    details.append(filings);
+    sourceLinks(details, [["Issuer filing archive", screen.issuer_index], ["Download the reviewed filing list", resource + "washburne-sunoco-filing-screen.json"]]);
+    section.append(details);
+  }
+  const graph = el("a", "Trace the disclosed Energy Transfer holdings in 3D");
+  graph.href = `?case=cuba&entity=ray-washburne&item=washburne-et-attributed-units&through=${through}`;
+  section.append(graph);
+}
+
 function renderGillonRecords([entities, audit], through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-gillon-records");
   const heading = el("h3", "Gillon entities and the rival bidder’s cobalt orders");
@@ -6424,7 +6544,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6438,6 +6558,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
       load("moa-nickel-financing.json"), load("matched-contract-panels.json"), load("prediction-yearend-audit.json"),
       load("oversight-production.json"),
+      Promise.all([load("washburne-et-holdings-mark.json"), load("washburne-sun-holdings-mark.json"),
+        load("washburne-public-market-sessions.json"), load("washburne-sunoco-filing-screen.json")]),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
@@ -6450,6 +6572,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
+    if (washburneEnergy.status === "fulfilled") renderWashburneEnergy(washburneEnergy.value, through, container);
     if (moaFinancing.status === "fulfilled") renderMoaFinancing(moaFinancing.value, through, ledger, container);
     if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);
     else container.append(el("p", "The claims comparison could not load. The workbook and audit are available in the downloads."));

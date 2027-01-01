@@ -1716,6 +1716,41 @@ test("Prediction-market financing keeps the share purchases, accounting gain and
   }
 });
 
+test("Washburne holdings show disjoint positions, time-gated quotes, and the issuer screen", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=cuba&view=data#ce-washburne-energy");
+  try {
+    const region = page.getByRole("region", { name: "Washburne’s disclosed energy holdings" });
+    await waitForPanelHeading(page, region.getByRole("heading"));
+    assert.match(await region.innerText(), /845,430 common units/);
+    const strikeClose = region.getByRole("button", { name: /Dec 28, 2026 · \$19.58 close/ });
+    await strikeClose.tap();
+    assert.equal(await strikeClose.getAttribute("aria-pressed"), "true");
+    assert.equal(await region.getByLabel("Trading close").inputValue(), "2026-12-28");
+    assert.match(await region.innerText(), /\$19,446,542\.72/);
+    assert.match(await region.innerText(), /-\$49,659\.20/);
+    assert.match(await region.innerText(), /47 of 57 earlier close-to-close moves/);
+    await region.getByLabel("Issuer").selectOption("SUN");
+    await region.getByLabel("Trading close").selectOption("2026-12-28");
+    assert.match(await region.innerText(), /3,358 common units/);
+    assert.match(await region.innerText(), /\+\$33\.58/);
+    await region.getByText("Sunoco’s December insider filings").tap();
+    assert.equal(await region.locator("details li").count(), 11);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await region.getByRole("link", { name: "Trace the disclosed Energy Transfer holdings in 3D" }).tap();
+    await page.locator("[data-ce-focus]", { hasText: /Washburne → Energy Transfer/ }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /sun-20251231\.htm$/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-24#ce-washburne-energy");
+    await region.getByLabel("Trading close").waitFor();
+    assert.equal(await region.getByLabel("Trading close").locator("option").count(), 1);
+    assert.equal(await region.getByText("Sunoco’s December insider filings").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Oversight chronology separates a defeated subpoena, later production and future meetings", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

@@ -1084,6 +1084,18 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-matched-night-chart button[data-event="true"] small { font-weight: 700; text-decoration: underline; }
 .ce-matched-night-track { display: flex; align-items: end; justify-content: center; }
 .ce-matched-night-mark { inline-size: 45%; border-radius: 0.12rem; background: var(--cuba-action); }
+.ce-washburne-track { position: relative; }
+.ce-washburne-track::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-block-start: 1px solid var(--ce-line);
+}
+.ce-washburne-track .ce-matched-night-mark { position: absolute; inset: auto auto 50% 27.5%; }
+.ce-washburne-track[data-lower="true"] .ce-matched-night-mark {
+  inset-block: 50% auto;
+  background: var(--cuba-ink-conditional);
+}
 .ce-yearend-trades .ce-register-actions { margin-block: 0.65rem 0.85rem; }
 .ce-yearend-trades label { display: grid; gap: 0.35rem; max-inline-size: 33rem; font: 0.87rem/1.4 var(--font-sans); }
 .ce-yearend-trades select, .ce-matched-markets select { min-block-size: 2.75rem; font-size: 1rem; }
