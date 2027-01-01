@@ -5083,7 +5083,87 @@ function renderOrderSides(audit, through, container) {
   update();
 }
 
-function renderCubaAnnouncement(audit, through, container) {
+function renderCubaSettlement(audit, clock, container) {
+  const box = el("section", null, "ce-settlement");
+  const heading = el("h4", "When did the settlement price cross 50¢?");
+  heading.id = "ce-settlement-crossing";
+  box.setAttribute("aria-labelledby", heading.id);
+  const units = [
+    ["maker_legs", "Maker leg"], ["taker_transactions", "Taker transaction"],
+    ["orders_within_blocks", "Taker order within a block"], ["blocks", "Polygon block"],
+  ];
+  const controls = el("div", null, "ce-form4-controls");
+  const unitLabel = el("label", "Price aggregation");
+  const unit = el("select");
+  for (const [key, label] of units) unit.add(new Option(label, key));
+  unit.value = "taker_transactions";
+  const cutoffLabel = el("label", "Price threshold");
+  const cutoff = el("select");
+  for (const { threshold_mills: mills } of audit.blocks.crossings) cutoff.add(new Option(`${mills / 10}¢`, mills));
+  cutoff.value = "500";
+  unitLabel.append(unit);
+  cutoffLabel.append(cutoff);
+  controls.append(unitLabel, cutoffLabel);
+  const result = el("p", null, "ce-announcement-result");
+  result.setAttribute("aria-live", "polite");
+  const figure = el("figure", null, "ce-announcement-figure");
+  const references = el("div");
+  const cents = (row) => 100 * row.yes_cash / row.shares;
+  const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+  function draw() {
+    const series = audit[unit.value];
+    const reading = unit.selectedOptions[0].textContent;
+    const { first_strict: first, strict_count: strict, exact_count: exact } = series.crossings.find((entry) =>
+      entry.threshold_mills === Number(cutoff.value));
+    const threshold = Number(cutoff.value) / 10;
+    const statement = audit.statement_timestamp;
+    const start = statement - 10;
+    const end = audit.window_end_exclusive;
+    const x = (timestamp) => 35 + 334 * (timestamp - start) / (end - start);
+    const y = (price) => 137 - 1.2 * price;
+    const plot = svg("svg", { viewBox: "0 0 389 163", role: "img", "aria-labelledby": "ce-settlement-plot-title" });
+    plot.append(svg("title", { id: "ce-settlement-plot-title" }, `${reading} settlement prices and the ${threshold}¢ threshold`));
+    for (const price of [0, 25, 50, 75, 100]) {
+      plot.append(svg("line", { x1: 35, y1: y(price), x2: 369, y2: y(price), class: "ce-office-grid" }),
+        svg("text", { x: 30, y: y(price) + 3, "text-anchor": "end" }, `${price}¢`));
+    }
+    for (const seconds of [-10, 0, 15, 30, 45, 60]) {
+      plot.append(svg("text", { x: x(statement + seconds), y: 155, "text-anchor": "middle" },
+        seconds > 0 ? `+${seconds}s` : `${seconds}s`));
+    }
+    plot.append(svg("line", { x1: 35, y1: y(threshold), x2: 369, y2: y(threshold), class: "ce-announcement-marker" }),
+      svg("line", { x1: x(statement), y1: y(100), x2: x(statement), y2: y(0), class: "ce-office-grid" }));
+    for (const point of series.observations.filter((point) => point.timestamp >= start)) {
+      plot.append(svg("circle", { cx: x(point.timestamp), cy: y(cents(point)), r: 2, class: "ce-office-print" }));
+    }
+    if (first && first.timestamp >= start) {
+      plot.append(svg("circle", { cx: x(first.timestamp), cy: y(cents(first)), r: 5,
+        class: "ce-settlement-first" }));
+    }
+    figure.replaceChildren(plot, el("figcaption", "Seconds from the archived written statement. The dashed line marks the selected threshold. The ring marks the first settlement strictly above it."));
+    result.textContent = first
+      ? `${clock(first.timestamp)} Eastern · ${number.format(cents(first))}¢ · ${number.format(first.shares / 1e6)} shares. ${number.format(strict)} above ${threshold}¢ and ${number.format(exact)} exactly at it in the audited window.`
+      : `No settlement crossed ${threshold}¢ in the audited window. ${number.format(exact)} exactly at it.`;
+    references.replaceChildren();
+    if (first) {
+      sourceLinks(references, [[`Polygon block ${first.block}`, `https://polygonscan.com/block/${first.block}`],
+        ...(first.transaction ? [["Settlement receipt", `https://polygonscan.com/tx/${first.transaction}#eventlog`]] : [])]);
+    }
+  }
+
+  unit.addEventListener("change", draw);
+  cutoff.addEventListener("change", draw);
+  box.append(heading, el("p", "One transaction averaged 65.71¢ at 2:08:10 a.m. Eastern. That order settled in four transactions in the block, averaging 39.27¢ per share. The first whole block above 50¢ settled three seconds later."),
+    controls, result, figure, references,
+    el("p", "The source scan covers the reported impact minute through the first minute after the archived statement. Block timestamps record on-chain settlement. Off-chain execution and trader receipt times are unknown.", "ce-note"));
+  sourceLinks(box, [["Download the Blood results", resource + "cuba-settlement-audit.json"],
+    ["Download code and sources", resource + "cuba-settlement-reproduction.zip"]]);
+  container.append(box);
+  draw();
+}
+
+function renderCubaAnnouncement(audit, through, container, settlement) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-announcement");
   const heading = el("h3", "What traded as Trump posted about the strike");
   heading.id = "ce-cuba-announcement";
@@ -5104,7 +5184,7 @@ function renderCubaAnnouncement(audit, through, container) {
   const strike = audit.markets.find(({ id }) => id === "strike");
   const [firstAboveHalf, firstPrice] = audit.strike_first_above_half;
   const writtenAt = audit.markers.at(-1).timestamp;
-  const lead = el("p", `Four strike-contract fills fell between the archived timestamps for the shipyard-labeled image and the written statement. Their Yes-equivalent prices stayed near 13¢. The first observed price above 50¢ in this window came ${firstAboveHalf - writtenAt} seconds after the written statement, at ${cents(firstPrice)}.`);
+  const lead = el("p", `Four strike-contract fills fell between the archived timestamps for the shipyard-labeled image and the written statement. Their Yes-equivalent prices stayed near 13¢. The first taker transaction above 50¢ in the reviewed tape carries a settlement timestamp ${firstAboveHalf - writtenAt} seconds after the archived statement time, at ${cents(firstPrice)}.`);
 
   const markerList = el("dl", null, "ce-announcement-clock");
   for (const { label, timestamp, source } of audit.markers) {
@@ -5207,6 +5287,8 @@ function renderCubaAnnouncement(audit, through, container) {
     el("p", "The independent archive records creation timestamps. Public display times, paid-feed delivery and traders’ information remain unverified.", "ce-note"));
   sourceLinks(section, [["Download the audit", resource + "cuba-announcement-audit.json"]]);
   draw();
+  if (settlement) renderCubaSettlement(settlement, time, section);
+  if (settlement === null) section.append(el("p", "The January 1 settlement audit could not load.", "ce-note"));
 }
 
 function renderCubaOfficeMarkets(audit, through, container) {
@@ -10544,7 +10626,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-order-sides", "Polymarket buying around the strike", trading, ...one("order-sides-audit.json", renderOrderSides)],
     ["ce-fresh-cohort", "New Polymarket profiles and Cuba strike positions", trading, ...one("fresh-cohort-audit.json", renderFreshCohort)],
     ["ce-profile-panel", "New buyers across five Cuba contracts", trading, ...one("profile-panel.json", renderProfilePanel)],
-    ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading, ...one("cuba-announcement-audit.json", renderCubaAnnouncement)],
+    ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading,
+      through >= "2027-01-01" ? ["cuba-announcement-audit.json", "cuba-settlement-audit.json"] : ["cuba-announcement-audit.json"],
+      ([audit, settlement], container) => renderCubaAnnouncement(audit, through, container, settlement)],
     ["ce-market-fees", "Polymarket settlement fees", trading, ...one("polymarket-fee-audit.json", renderFeeReceipts)],
     ["ce-platform-capital", "Ownership of prediction-market platforms", companies, ...one("prediction-platform-capital-audit.json", renderPlatformCapital)],
     ["ce-adviser-register", "1789 Capital adviser disclosures", disclosures, ...one("adviser-register.json", renderAdviserRegister)],
@@ -10651,7 +10735,8 @@ async function drawAnalysis([id, title, , files, draw], target) {
   target.replaceChildren(status);
   try {
     const data = await Promise.all(files.map((file) => {
-      const optional = file === "mesa-mortgage-benchmark.json" || file === "spacex-award-market.json";
+      const optional = file === "mesa-mortgage-benchmark.json" || file === "spacex-award-market.json" ||
+        file === "cuba-settlement-audit.json";
       return optional ? load(file).catch(() => null) : load(file);
     }));
     if (!target.isConnected) return;

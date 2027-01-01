@@ -3124,6 +3124,40 @@ test("The Cuban strike chart separates the earlier images from the written state
   }
 });
 
+test("Cuba's first settlement above a price threshold depends on the aggregation", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-cuba-announcement");
+  const region = page.getByRole("region", { name: "When did the settlement price cross 50¢?" });
+  const result = region.locator("[aria-live]");
+  const aggregation = region.getByLabel("Price aggregation");
+  const threshold = region.getByLabel("Price threshold");
+  try {
+    await region.waitFor();
+    assert.match(await result.innerText(), /2:08:10 AM.*65\.71¢/);
+    assert.match(await region.getByRole("link", { name: "Settlement receipt" }).getAttribute("href"), /0xdbd0edcf.*#eventlog$/);
+    await aggregation.selectOption("blocks");
+    assert.match(await result.innerText(), /2:08:13 AM.*62\.33¢/);
+    assert.equal(await region.getByRole("link", { name: "Polygon block 99824107" }).count(), 1);
+    await aggregation.selectOption("orders_within_blocks");
+    assert.match(await result.innerText(), /2:08:13 AM.*64¢/);
+    await aggregation.selectOption("maker_legs");
+    assert.match(await result.innerText(), /2:08:10 AM.*54\.8¢.*7 exactly/);
+    await threshold.selectOption("700");
+    assert.match(await result.innerText(), /2:08:14 AM.*75¢/);
+    assert.equal(await region.getByRole("img", { name: /70¢ threshold/ }).count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const delayed = [];
+    page.on("request", (request) => { if (request.url().includes("cuba-settlement-audit.json")) delayed.push(request.url()); });
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-cuba-announcement");
+    await page.getByRole("region", { name: "What traded as Trump posted about the strike" }).waitFor();
+    assert.equal(await region.count(), 0);
+    assert.deepEqual(delayed, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Sherritt’s German chart keeps zero-volume prices separate from positive-volume bars", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 } },
     "?case=cuba&view=data#ce-sherritt-german");
