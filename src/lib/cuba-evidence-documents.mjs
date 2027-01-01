@@ -22,7 +22,7 @@ export function prepareDocuments(snapshot) {
     const passages = document.passages.map((passage, index) => ({
       ...passage, index, search: padded(searchText(passage.text)),
     }));
-    const title = padded(searchText(document.title));
+    const title = padded(searchText([document.title, document.edition?.doi_url].filter(Boolean).join(" ")));
     return { ...document, passages, titleSearch: title };
   });
 }
@@ -46,13 +46,15 @@ export function searchDocuments(documents, eligible, through, terms) {
     left.document.title.localeCompare(right.document.title));
 }
 
-export function searchSourceCatalog(sources, observationCounts, { caseId, kind, through }, terms) {
+export function searchSourceCatalog(sources, observationCounts, { caseId, kind, through }, terms, editions) {
   const wanted = terms.map(padded);
   return sources.filter((source) => {
     if (source.published > through || (kind !== "all" && source.kind !== kind) ||
         (caseId !== "all" && !observationCounts.has(source.id))) return false;
     if (!wanted.length) return true;
-    const searchable = padded(searchText([source.title, source.publisher, source.url, source.id].join(" ")));
+    const edition = editions?.get(source.id);
+    const doi = edition && edition.edition_date <= through ? edition.edition?.doi_url : "";
+    const searchable = padded(searchText([source.title, source.publisher, source.url, source.id, doi].filter(Boolean).join(" ")));
     return wanted.every((term) => searchable.includes(term));
   })
     .sort((left, right) => right.published.localeCompare(left.published) || left.title.localeCompare(right.title));

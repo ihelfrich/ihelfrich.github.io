@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { chromium } from "playwright-core";
 import { serve } from "../helpers/serve-dist.mjs";
 
@@ -3988,6 +3989,91 @@ test("Matched Cuba contracts expose missing age data and change both timing and 
     await panel.getByLabel("Purchases in the window", { exact: true }).selectOption("any");
     assert.match(await panel.innerText(), /Buyers without a usable date/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Archived Senate PDFs are searchable, page-addressable and distinguishable from citations", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=sources&coverage=pdf&q=December+29+Senate+letter");
+  try {
+    const register = page.locator("[data-ce-list]");
+    const item = register.locator("li").filter({ hasText: "December 29 Senate letter on the Cuba strike" });
+    const select = page.getByLabel("Text coverage", { exact: true });
+    await item.getByText("Archived PDF and document text", { exact: true }).waitFor();
+    assert.equal(await select.inputValue(), "pdf");
+    assert.ok((await select.boundingBox()).height >= 44);
+    const copy = item.getByRole("link", { name: "Download archived PDF (5 pages)" });
+    const pdfPath = await copy.getAttribute("href");
+    assert.equal(pdfPath, "/data/cuba-evidence/documents/cuba-oversight-letter.pdf");
+    assert.notEqual(await copy.getAttribute("download"), null);
+
+    const pdfResponse = await page.request.get(new URL(pdfPath, base).href);
+    assert.equal(pdfResponse.status(), 200);
+    const pdf = await pdfResponse.body();
+    assert.equal(pdf.subarray(0, 5).toString("ascii"), "%PDF-");
+    const manifestResponse = await page.request.get(base + "/data/cuba-evidence/public-documents.json");
+    const manifest = await manifestResponse.json();
+    const edition = manifest.documents.find(({ source }) => source === "cuba-oversight-letter");
+    assert.equal(createHash("sha256").update(pdf).digest("hex"), edition.archived_pdf.sha256);
+
+    await select.selectOption("citation");
+    await register.getByText("No sources match these filters.").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("coverage"), "citation");
+    await page.getByRole("button", { name: "Documents", exact: true }).tap();
+    assert.equal(await select.inputValue(), "all");
+    await select.selectOption("pdf");
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"legal basis for Monday’s strike on Cuba"');
+    const matching = register.getByRole("button", { name: "December 29 Senate letter on the Cuba strike" });
+    await matching.tap();
+    const passage = register.locator(".ce-document-passage").filter({ has: page.locator("mark") });
+    assert.match(await passage.getByRole("link", { name: "Archived PDF page 2", exact: true }).getAttribute("href"), /cuba-oversight-letter\.pdf#page=2$/);
+    assert.match(await register.getByRole("link", { name: "Open original document" }).getAttribute("href"), /hickenlooper\.senate\.gov/);
+    assert.match(await passage.locator("mark").innerText(), /legal basis for Monday’s strike on Cuba/i);
+    await page.reload();
+    await passage.locator("mark").waitFor();
+    assert.equal(await select.inputValue(), "pdf");
+    await page.getByRole("button", { name: "Browse linked evidence" }).tap();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "cuba-oversight-letter");
+    assert.equal(new URL(page.url()).searchParams.has("coverage"), false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The sanctions paper connects its searchable reprint, license and journal correction by DOI", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=sources&coverage=pdf");
+  try {
+    const register = page.locator("[data-ce-list]");
+    const query = page.getByRole("searchbox", { name: "Search source citations" });
+    await query.fill("10.1016/S2214-109X(25)00189-5");
+    const item = register.locator("li").filter({ hasText: "Effects of international sanctions on age-specific mortality" });
+    await item.getByRole("button", { name: "Read indexed text" }).tap();
+    const reader = register.locator(".ce-document-reader");
+    await reader.waitFor();
+    assert.match(await reader.getByRole("link", { name: "Download archived PDF (19 pages)" }).getAttribute("href"),
+      /sanctions-age-specific-mortality\.pdf$/);
+    assert.equal(await reader.getByRole("link", { name: "Journal correction" }).getAttribute("href"),
+      "https://pubmed.ncbi.nlm.nih.gov/41109254/");
+    assert.equal(await reader.getByRole("link", { name: "CC BY 4.0 license" }).getAttribute("href"),
+      "https://creativecommons.org/licenses/by/4.0/");
+    assert.match(await reader.innerText(), /illustrated cover is omitted/);
+    await page.getByLabel("Known by date").fill("2025-08-01");
+    assert.equal(await reader.getByRole("link", { name: "Journal correction" }).count(), 0);
+    await page.getByLabel("Known by date").fill("2025-10-19");
+    await reader.getByRole("link", { name: "Journal correction" }).waitFor();
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"foreign exchange earnings"');
+    await page.getByRole("searchbox", { name: "Search document text" }).press("Enter");
+    await reader.locator("mark").first().waitFor();
+    assert.match(await reader.locator("mark").first().innerText(), /foreign exchange earnings/i);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -16,6 +16,12 @@ const presets = {
 };
 const pageSize = 18;
 const passagesPerView = 16;
+const coverageOptions = [
+  ["all", "All coverage"], ["pdf", "Archived PDF"], ["full", "Document text"],
+  ["sections", "Selected sections"], ["citation", "Publisher link only"],
+];
+const displayCount = new Intl.NumberFormat("en-US");
+
 const dates = new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
 });
@@ -58,6 +64,27 @@ function originalDocumentLink(document, passage) {
   const url = new URL(document.url);
   if (passage?.pdf_page) url.hash = `page=${passage.pdf_page}`;
   return sourceLink({ title: passage?.pdf_page ? `Original PDF page ${passage.pdf_page}` : "Open original document", url: url.href });
+}
+
+function archivePdfLink(entry, page) {
+  const copy = entry.archived_pdf;
+  if (!copy) return null;
+  if (page) return sourceLink({ title: `Archived PDF page ${page}`, url: `${copy.url}#page=${page}` });
+  const link = element("a", `Download archived PDF (${copy.pages} ${copy.pages === 1 ? "page" : "pages"})`);
+  link.href = copy.url;
+  link.download = "";
+  return link;
+}
+
+function textAvailability(entry, through) {
+  if (!entry || entry.edition_date > through) return "citation";
+  return entry.coverage === "selected sections" ? "sections" : "full";
+}
+
+function matchesCoverage(entry, through, choice) {
+  const text = textAvailability(entry, through);
+  if (choice === "pdf") return text !== "citation" && Boolean(entry.archived_pdf);
+  return choice === "all" || choice === text;
 }
 
 function recordDetails(record, container) {
@@ -135,11 +162,12 @@ function initialize(root, raw) {
   const dataTab = root.querySelector('[data-ce-tab="data"]');
   const motion = root.querySelector("[data-ce-motion]");
   const csv = root.querySelector("[data-ce-csv]");
+  const coverageLabel = root.querySelector("[data-ce-coverage]");
   const allCases = new Set(ledger.evidence.map(({ case_id }) => case_id));
   const caseOptions = [["all", "All cases"], ...[...allCases].sort((a, b) =>
     a === "cuba" ? -1 : (b === "cuba" ? 1 : formatCase(a).localeCompare(formatCase(b))))
     .map((id) => [id, formatCase(id)])];
-  const state = { ...presets.moa, kind: "all", through: ledger.as_of, query: "", tab: "records", visible: pageSize };
+  const state = { ...presets.moa, kind: "all", coverage: "all", through: ledger.as_of, query: "", tab: "records", visible: pageSize };
   let scoped;
   let paused;
   let graph;
@@ -177,6 +205,8 @@ function initialize(root, raw) {
     state.through = /^\d{4}-\d{2}-\d{2}$/.test(cutoff) && cutoff <= ledger.as_of ? cutoff : ledger.as_of;
     state.tab = ["data", "questions", "documents", "sources"].includes(params.get("view")) ? params.get("view") : "records";
     if (state.tab === "sources") state.documentId = "";
+    const coverage = params.get("coverage");
+    state.coverage = coverageOptions.some(([value]) => value === coverage) ? coverage : "all";
     state.passage = state.documentId && /^\d{1,5}$/.test(params.get("passage") ?? "")
       ? params.get("passage") : "";
     jumpToPassage = state.tab === "documents" && Boolean(state.passage);
@@ -194,6 +224,7 @@ function initialize(root, raw) {
       ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query], ["document", state.documentId],
       ["through", state.through === ledger.as_of ? "" : state.through],
       ["view", state.tab === "records" ? "" : state.tab],
+      ["coverage", ["documents", "sources"].includes(state.tab) && state.coverage !== "all" ? state.coverage : ""],
       ["passage", state.tab === "documents" && state.documentId ? state.passage : ""],
       ["to", state.destination], ["direction", state.destination && state.directed ? "forward" : ""],
     ]) {
@@ -518,7 +549,18 @@ function initialize(root, raw) {
     header.append(element("h3", entry.title), element("p",
       `${entry.publisher} · Text available by ${dateLabel(entry.edition_date)} · ${entry.coverage}`, "ce-record-meta"));
     if (entry.ocr) header.append(element("p", "Text extracted from a scan. Check the original for exact wording.", "ce-note"));
-    header.append(originalDocumentLink(entry));
+    const editionLinks = element("div", null, "ce-document-edition-links");
+    editionLinks.append(originalDocumentLink(entry));
+    if (entry.archived_pdf) editionLinks.append(archivePdfLink(entry));
+    if (entry.edition) {
+      header.append(element("p", entry.edition.note, "ce-note"));
+      editionLinks.append(sourceLink({ title: "Publisher DOI", url: entry.edition.doi_url }));
+      if (entry.edition.correction_date <= state.through) {
+        editionLinks.append(sourceLink({ title: "Journal correction", url: entry.edition.correction_url }));
+      }
+      editionLinks.append(sourceLink({ title: "CC BY 4.0 license", url: entry.edition.license_url }));
+    }
+    header.append(editionLinks);
     if (entry.source === "fcscindex" && state.through >= "2026-12-31") {
       const link = element("a", "Compare the searchable workbook with final decisions");
       link.href = `?case=cuba&view=data&through=${state.through}#ce-fcsc-register`;
@@ -531,7 +573,10 @@ function initialize(root, raw) {
       section.tabIndex = -1;
       const locator = element("p", null, "ce-record-meta");
       if (passage.section && !passage.image_url) locator.append(document.createTextNode(passage.section + " · "));
-      if (passage.pdf_page || passage.image_url) locator.append(originalDocumentLink(entry, passage), document.createTextNode(" · "));
+      if (passage.pdf_page || passage.image_url) {
+        const pageLink = passage.pdf_page && !passage.image_url ? archivePdfLink(entry, passage.pdf_page) : null;
+        locator.append(pageLink ?? originalDocumentLink(entry, passage), document.createTextNode(" · "));
+      }
       locator.append(document.createTextNode(`Archived text lines ${passage.extraction_lines.join("–")}`));
       const copy = element("p");
       highlightText(copy, passage.text, terms);
@@ -587,7 +632,8 @@ function initialize(root, raw) {
       return;
     }
     const count = documentHits.length;
-    result.textContent = `${count} ${count === 1 ? "document" : "documents"} · through ${dateLabel(state.through)}`;
+    const copies = documentHits.filter(({ document }) => document.archived_pdf).length;
+    result.textContent = `${displayCount.format(count)} ${count === 1 ? "document" : "documents"} · ${displayCount.format(copies)} archived ${copies === 1 ? "PDF" : "PDFs"} · through ${dateLabel(state.through)}`;
     if (!count) {
       list.append(element("p", "No indexed documents match these filters."));
       return;
@@ -598,7 +644,8 @@ function initialize(root, raw) {
       const row = element("li");
       const open = button(document.title, "read-document", document.source);
       if (passage) open.dataset.passage = passage.index;
-      row.append(open, element("p", `${document.publisher} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
+      const coverageNote = document.archived_pdf ? "Archived PDF and document text" : document.coverage;
+      row.append(open, element("p", `${document.publisher} · ${coverageNote} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
       if (passage) {
         const snippet = element("p", null, "ce-document-excerpt");
         highlightText(snippet, documentExcerpt(passage.text, terms), terms);
@@ -611,8 +658,17 @@ function initialize(root, raw) {
 
   function renderSources() {
     list.replaceChildren();
+    if (!documents && state.coverage !== "all") {
+      more.hidden = true;
+      result.textContent = documentsError ? "Source coverage unavailable" : "Loading source coverage…";
+      if (documentsError) list.append(button("Retry text index", "retry-documents", ""));
+      return;
+    }
     const count = sourceHits.length;
-    result.textContent = `${count} ${count === 1 ? "source" : "sources"} · through ${dateLabel(state.through)}`;
+    const described = documents ? sourceHits.map((source) => indexedById.get(source.id))
+      .filter((index) => textAvailability(index, state.through) !== "citation") : null;
+    const status = described ? ` · ${displayCount.format(described.length)} with indexed text · ${displayCount.format(described.filter((entry) => entry.archived_pdf).length)} archived PDFs` : "";
+    result.textContent = `${displayCount.format(count)} ${count === 1 ? "source" : "sources"}${status} · through ${dateLabel(state.through)}`;
     more.hidden = count <= state.visible;
     if (!count) {
       list.append(element("p", "No sources match these filters."));
@@ -625,18 +681,22 @@ function initialize(root, raw) {
     const items = element("ul", null, "ce-document-results ce-source-catalog");
     for (const source of sourceHits.slice(0, state.visible)) {
       const index = indexedById.get(source.id);
-      const indexed = index && index.edition_date <= state.through;
+      const text = textAvailability(index, state.through);
+      const indexed = text !== "citation";
       const count = sourceCounts.get(source.id) ?? 0;
       const row = element("li");
       const title = sourceLink({ ...source, title: "" });
       highlightText(title, source.title, terms);
       row.append(title, element("p", `${source.publisher} · ${dateLabel(source.published)} · ${sourceNames[source.kind]}`, "ce-record-meta"));
       const availability = indexed
-        ? (index.coverage === "selected sections" ? "Selected sections indexed" : "Text indexed")
+        ? (index.archived_pdf ? "Archived PDF and document text" : (text === "sections" ? "Selected sections indexed" : "Document text indexed"))
         : (documents ? "Publisher link" : "");
       if (availability) row.append(element("p", availability, "ce-record-meta"));
       const actions = element("div", null, "ce-catalog-actions");
-      if (indexed) actions.append(button("Read indexed text", "catalog-read", source.id));
+      if (indexed) {
+        actions.append(button("Read indexed text", "catalog-read", source.id));
+        if (index.archived_pdf) actions.append(archivePdfLink(index));
+      }
       if (count) actions.append(button(`${count} linked ${count === 1 ? "observation" : "observations"}`, "document-evidence", source.id));
       if (actions.childElementCount) row.append(actions);
       items.append(row);
@@ -731,6 +791,15 @@ function initialize(root, raw) {
     }
     const searchingDocuments = state.tab === "documents";
     const searchingSources = state.tab === "sources";
+    const searchingLibrary = searchingDocuments || searchingSources;
+    coverageLabel.hidden = !searchingLibrary;
+    form.classList.toggle("ce-library-filters", searchingLibrary);
+    if (searchingDocuments && state.coverage === "citation") state.coverage = "all";
+    if (searchingLibrary) {
+      const choices = searchingSources ? coverageOptions : coverageOptions.filter(([value]) => value !== "citation");
+      populateOptions(controls.coverage, choices, state.coverage);
+      controls.coverage.disabled = !documents;
+    }
     searchLabel.textContent = searchingSources ? "Search source citations" : (searchingDocuments ? "Search document text" : "Search evidence");
     controls.q.placeholder = searchingSources ? "Title, publisher, or URL" : (searchingDocuments ? 'Words or "an exact phrase"' : "Company, person, or document");
     if (searchingDocuments || searchingSources) {
@@ -741,12 +810,17 @@ function initialize(root, raw) {
       if (searchingSources) {
         sourceCounts = new Map();
         for (const { source } of eligible.evidence) sourceCounts.set(source, (sourceCounts.get(source) ?? 0) + 1);
-        sourceHits = searchSourceCatalog(ledger.sources, sourceCounts, state, terms);
-        if (terms.length) documentSources = new Set(sourceHits.map(({ id }) => id));
+        sourceHits = searchSourceCatalog(ledger.sources, sourceCounts, state, terms, indexedById);
+        if (documents) sourceHits = sourceHits.filter(({ id }) => matchesCoverage(indexedById.get(id), state.through, state.coverage));
+        if (terms.length || (documents && state.coverage !== "all")) documentSources = new Set(sourceHits.map(({ id }) => id));
       } else {
-        eligibleDocuments = new Set(eligible.evidence.map(({ source }) => source));
-        documentHits = documents ? searchDocuments(documents, eligibleDocuments, state.through, terms) : [];
-        if (documents && terms.length && !state.documentId) {
+        eligibleDocuments = state.caseId === "all"
+          ? new Set(ledger.sources.filter(({ published, kind }) => published <= state.through &&
+            (state.kind === "all" || state.kind === kind)).map(({ id }) => id))
+          : new Set(eligible.evidence.map(({ source }) => source));
+        documentHits = documents ? searchDocuments(documents, eligibleDocuments, state.through, terms)
+          .filter(({ document }) => matchesCoverage(document, state.through, state.coverage)) : [];
+        if (documents && (terms.length || state.coverage !== "all") && !state.documentId) {
           documentSources = new Set(documentHits.map(({ document }) => document.source));
         }
       }
@@ -864,6 +938,7 @@ function initialize(root, raw) {
     }
     state.caseId = controls.case.value;
     state.kind = controls.kind.value;
+    if (!coverageLabel.hidden) state.coverage = controls.coverage.value;
     const query = controls.q.value.slice(0, 220);
     if (query !== state.query) state.passage = "";
     state.query = query;
@@ -883,7 +958,7 @@ function initialize(root, raw) {
     const trigger = event.target.closest("button");
     if (!trigger) return;
     if (trigger.dataset.cePreset) {
-      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", documentId: "", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
+      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceAction === "catalog-read") {
@@ -933,7 +1008,7 @@ function initialize(root, raw) {
     } else if (trigger === inspectorLink) {
       focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
-      Object.assign(state, { ...presets.moa, query: "", kind: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
+      Object.assign(state, { ...presets.moa, query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceTab) {

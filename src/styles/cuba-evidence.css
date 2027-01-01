@@ -222,8 +222,12 @@
   gap: 0.64rem;
   align-items: end;
 }
+.ce-filters.ce-library-filters {
+  grid-template-columns: minmax(0, 2.1fr) repeat(4, minmax(0, 1fr)) auto;
+}
 .ce-filters label, .ce-map-navigation label { display: grid; gap: 0.26rem; font: 0.84rem/1.3 var(--font-sans); }
 .ce-filters :is(input, select) { width: 100%; font: 0.91rem/1.3 var(--font-sans); }
+.cuba-evidence .ce-library-filters :is(input, select) { block-size: 2.75rem; }
 .ce-filters input::placeholder { color: var(--ce-quiet); opacity: 1; }
 .ce-filters button { width: fit-content; font: 0.83rem/1.25 var(--font-sans); }
 
@@ -633,7 +637,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   .ce-intro-summary nav { grid-area: files; margin: 0; }
   .ce-lede { grid-area: lede; max-inline-size: 56ch; }
   .ce-intro h1 { max-inline-size: 20ch; }
-  .ce-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ce-filters, .ce-filters.ce-library-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ce-filters .ce-search { grid-column: 1 / -1; }
   .ce-workspace { grid-template-columns: minmax(0, 1fr); }
   .ce-inspector { max-block-size: 25rem; min-block-size: 9rem; }
@@ -665,7 +669,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   .ce-legend button::before { flex: 0 0 auto; inline-size: 1.25rem; }
   .ce-map-navigation { align-items: start; }
   .ce-map-navigation > label { flex: 1 1 100%; }
-  .ce-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ce-filters, .ce-filters.ce-library-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ce-filters :is(input, select) { font-size: 1rem; }
   .ce-register-head { flex-wrap: wrap; }
   .ce-data { grid-template-columns: minmax(0, 1fr); }
@@ -1640,6 +1644,13 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   gap: 0.45rem;
   margin-block: 0.65rem 1rem;
   font: 0.84rem/1.35 var(--font-sans);
+}
+.ce-document-edition-links { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
+.ce-catalog-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.35rem;
 }
 .ce-source-catalog > li > a { font: 650 0.98rem/1.4 var(--font-sans); overflow-wrap: anywhere; }
 .ce-catalog-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }

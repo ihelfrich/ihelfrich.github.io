@@ -164,6 +164,9 @@ const researchTools = [
         <label>Known by
           <input type="date" name="through" aria-label="Known by date" />
         </label>
+        <label data-ce-coverage hidden>Text coverage
+          <select name="coverage" aria-label="Text coverage"></select>
+        </label>
         <button type="button" data-ce-clear>Clear filters</button>
       </form>
     </div>
@@ -295,7 +298,7 @@ const researchTools = [
         <div><dt><a href={files + "mateen-abtc-ownership.json"} download>American Bitcoin ownership filings</a></dt><dd>Justin Mateen’s purchase and filing dates, split-adjusted shares and the reconciliation with his Schedule 13D.</dd></div>
         <div>
           <dt><a href={files + "document-search.sqlite"} download>Searchable sources and documents in SQLite</a></dt>
-          <dd>The citation catalog, indexed documents and filing excerpts, Cuba claims workbook rows and reviewed decisions. <a href={files + "public-documents.json"} download>Download the document text as JSON</a>.</dd>
+          <dd>Search citations, document text and selected passages. The database includes a source availability view, archived PDF links, and the Cuba claims workbook and reviewed decisions. <a href={files + "public-documents.json"} download>Download the document text and PDF checksums as JSON</a>.</dd>
         </div>
         <div><dt><a href={files + "korea-aluminium-review.json"} download>Korea Aluminium duty reviews</a></dt><dd>Separate notices for each period under review, including the final and preliminary figures.</dd></div>
       </dl>
