@@ -157,8 +157,7 @@ function initialize(root, raw) {
   let terms = [];
   let jumpToPassage = false;
   const toolLinks = Array.from(root.querySelectorAll("[data-ce-tool]"), (link) => ({ link, url: new URL(link.href) }));
-  const requestedPanel = location.hash.slice(1);
-  let openingDataLink = ["ce-venue-activity-title", "ce-matched-contract-panels", "ce-yearend-trades", "ce-cuba-memo-trading", "ce-abtc-filings", "ce-citgo-economics", "ce-electricity-grid", "ce-ice-disclosures", "ce-senate-trades", "ce-moa-financing", "ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-canada-auto", "ce-canada-auto-capacity", "ce-canada-auto-lobbying", "ce-canada-auto-markets", "ce-canada-auto-disclosures", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-gillon-transition", "ce-sherritt-may-trading", "ce-sherritt-october-trading", "ce-sherritt-october-shorts", "ce-oversight-production", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-washburne-energy", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
+  let openingDataLink = Boolean(location.hash);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
@@ -671,11 +670,19 @@ function initialize(root, raw) {
       more.hidden = true;
       const chart = element("div", "Loading figures…", "ce-quantitative");
       list.replaceChildren(chart);
-      renderQuantitative(state.caseId, state.through, ledger, chart).then(() => {
-        const heading = openingDataLink ? chart.querySelector(`#${requestedPanel}`) : null;
-        if (openingDataLink && chart.isConnected && heading) {
+      const requestedPanel = location.hash.slice(1);
+      renderQuantitative(state.caseId, state.through, ledger, chart, requestedPanel, (id) => {
+        openingDataLink = false;
+        const url = new URL(location.href);
+        if (url.hash === "#" + id) return;
+        url.hash = id;
+        history.pushState(null, "", url);
+      }).then(() => {
+        const heading = openingDataLink && requestedPanel
+          ? chart.querySelector(`#${CSS.escape(requestedPanel)}`) : null;
+        if (chart.isConnected && location.hash === "#" + requestedPanel && heading) {
           openingDataLink = false;
-          heading.scrollIntoView({ block: "start" });
+          (chart.querySelector(".ce-analysis-picker") || heading).scrollIntoView({ block: "start" });
         }
       }).catch(() => {
         chart.textContent = "The figures could not load. Use the data downloads below.";
@@ -861,6 +868,7 @@ function initialize(root, raw) {
   });
   entity.addEventListener("change", () => choose("entity", entity.value));
   window.addEventListener("popstate", () => {
+    openingDataLink = Boolean(location.hash);
     readAddress();
     syncForm();
     render();

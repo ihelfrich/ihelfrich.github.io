@@ -3574,10 +3574,9 @@ function renderIceDisclosureContext(details, filer, through, ledger) {
   details.append(supplement);
 }
 
-function renderExecutiveTrades(audit, market, through, caseId, ledger, container) {
+function renderExecutiveTrades(audit, market, through, caseId, ledger, container, openingIce = false) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Executive trade disclosures");
-  const openingIce = location.hash === "#ce-ice-disclosures";
   heading.id = openingIce ? "ce-ice-disclosures" : "ce-executive-trades";
   section.setAttribute("aria-labelledby", heading.id);
   const reports = audit.reports.filter(({ published }) => published <= through);
@@ -7609,7 +7608,187 @@ function renderCanadaAutoMarkets(study, parent) {
   update();
 }
 
-export async function renderQuantitative(caseId, through, ledger, container) {
+function cubaAnalyses(through, ledger) {
+  const publicServices = "Infrastructure, trade and oversight";
+  const companies = "Companies, financing and ownership";
+  const trading = "Trading and market prices";
+  const disclosures = "Government and securities disclosures";
+  const one = (file, render) => [[file], ([data], container) => render(data, through, container)];
+  const marketFile = through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json";
+  const equityFile = through < "2026-12-31" ? "us-equities.json" : "us-equities-yearend.json";
+
+  return [
+    ["ce-electricity-grid", "Cuba’s electricity shortfall", publicServices, ...one("cuba-grid-daily.json", renderGrid)],
+    ["ce-oversight-production", "Oversight requests and responses", publicServices, ["oversight-production.json"],
+      ([data], container) => renderLicensingClock(data, through, container, "cuba")],
+    ["ce-fuel-routes", "Fuel shipments and route evidence", publicServices, ...one("fuel-routes-audit.json", renderFuelRoutes)],
+    ["ce-mesa-transactions", "Florida property transactions", companies, ["mesa-property-audit.json", "mesa-mortgage-benchmark.json"],
+      ([audit, benchmark], container) => renderMesaProperty(audit, benchmark, through, container)],
+    ["ce-fuel-trade", "Fuel exports to Cuba", publicServices, ["fuel-trade-audit.json", "cuba-us-fuel.json"],
+      ([audit, eia], container) => renderFuelTrade(audit, eia, through, container)],
+    ["ce-moa-capital-title", "Sherritt ownership and warrants", companies, ...one("moa-capital-structure.json", renderMoaCapital)],
+    ["ce-gillon-ownership", "Gillon ownership and supply links", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json"],
+      (data, container) => renderGillonRecords(data, through, container)],
+    ["ce-gillon-transition", "Doffermyre’s lobbying chronology", disclosures, ["doffermyre-transition.json"],
+      ([data], container) => renderLicensingClock(data, through, container, "gillon-transition")],
+    ["ce-sherritt-may-trading", "Sherritt trading around the May disclosures", trading,
+      ["sherritt-may-clock.json", "sherritt-may-sessions.json", "sherritt-may-benchmark.json", "sherritt-may-shorts.json"],
+      (data, container) => renderSherrittMay(data, through, container)],
+    ["ce-sherritt-october-trading", "Sherritt trading around the October license", trading,
+      ["sherritt-october-sessions.json", "sherritt-october-benchmark.json", "sherritt-october-clock.json"],
+      (data, container) => renderOctoberTrading(data, through, container)],
+    ["ce-sherritt-october-shorts", "Short selling around the October license", trading, ["sherritt-october-shorts.json"],
+      ([data], container) => renderShortExposure(data, through, container, true)],
+    ["ce-washburne-energy", "Washburne’s energy holdings and market prices", companies,
+      ["washburne-et-holdings-mark.json", "washburne-sun-holdings-mark.json", "washburne-public-market-sessions.json", "washburne-sunoco-filing-screen.json"],
+      (data, container) => renderWashburneEnergy(data, through, container)],
+    ["ce-moa-financing", "Moa’s federal and lender nickel purchase rights", companies, ["moa-nickel-financing.json"],
+      ([data], container) => renderMoaFinancing(data, through, ledger, container)],
+    ["ce-fcsc-register", "Certified property claims", publicServices, ...one("fcsc-decision-audit.json", renderClaimRegister)],
+    ["ce-washburne-fec", "Washburne’s political contributions", disclosures, ...one("washburne-fec-audit.json", renderDonorReceipts)],
+    ["ce-toronto-benchmark", "Sherritt and the Toronto benchmarks", trading, ...one(marketFile, renderMarketBenchmark)],
+    ["ce-licensing-clock", "U.S. agency licenses", publicServices, ...one("licensing-clock.json", renderLicensingClock)],
+    ["ce-rival-capital", "Funding for the rival Sherritt bid", companies, ...one("rival-capital-audit.json", renderRivalCapital)],
+    ["ce-sherritt-governance", "Sherritt’s board contest", companies, ...one("sherritt-governance-audit.json", renderSherrittGovernance)],
+    ["ce-sherritt-owners", "Sherritt shareholders and disclosed positions", companies, ...one("sherritt-owner-audit.json", renderSherrittOwners)],
+    ["ce-kyma-exposure", "Kyma’s Sherritt stake and sale proceeds", companies, ...one("kyma-exposure.json", renderKymaExposure)],
+    ["ce-asx-reopening", "Australian market reopening", trading, ...one("asx-reopening-audit.json", renderAsxReopening)],
+    ["ce-short-exposure", "Sherritt short positions and marked trades", trading, ...one("short-exposure-audit.json", renderShortExposure)],
+    ["ce-sherritt-german", "Sherritt trading in Germany", trading, ...one("sherritt-german-audit.json", renderSherrittGerman)],
+    ["ce-venue-timing", "Trading before, during and after the strike", trading, ...one("venue-timing.json", renderVenueTiming)],
+    ["ce-melbana-block9", "Melbana’s Block 9 exposure", companies, ...one("melbana-audit.json", renderMelbanaAudit)],
+    ["ce-antilles-ownership", "Antilles shareholdings", companies, ...one("antilles-holdings.json", renderAntillesHoldings)],
+    ["ce-cuban-electric-assets", "Cuban Electric assets and claims", publicServices, ...one("cuban-electric-assets.json", renderCubanElectricAssets)],
+    ["ce-atlas-exposure", "Atlas fund exposure", companies, ...one("atlas-exposure.json", renderAtlasExposure)],
+    ["ce-polymarket-wave", "Early Polymarket buyer activity", trading, ...one("polymarket-early-wave.json", renderPolymarketWave)],
+    ["ce-order-sides", "Polymarket buying around the strike", trading, ...one("order-sides-audit.json", renderOrderSides)],
+    ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading, ...one("cuba-announcement-audit.json", renderCubaAnnouncement)],
+    ["ce-market-fees", "Polymarket settlement fees", trading, ...one("polymarket-fee-audit.json", renderFeeReceipts)],
+    ["ce-platform-capital", "Ownership of prediction-market platforms", companies, ...one("prediction-platform-capital-audit.json", renderPlatformCapital)],
+    ["ce-adviser-register", "1789 Capital adviser disclosures", disclosures, ...one("adviser-register.json", renderAdviserRegister)],
+    ["ce-moa-market-milestones", "Moa and Sherritt prediction markets", trading, ...one("moa-market-milestones.json", renderMoaMarketMilestones)],
+    ["ce-polymarket-followup", "Polymarket contracts before and after the strike", trading, ...one("polymarket-followup-audit.json", renderPolymarketFollowup)],
+    ["ce-cuba-office", "Díaz-Canel departure trades", trading, ...one("cuba-office-audit.json", renderCubaOfficeMarkets)],
+    ["ce-venue-activity-title", "Trading around the Cuba strike", trading, ...one("venue-activity.json", renderVenueActivity)],
+    ["ce-matched-contract-panels", "How unusual was the strike night?", trading, ["matched-contract-panels.json", "venue-activity.json"],
+      ([audit, activity], container) => renderMatchedContractPanels(audit, activity, through, container)],
+    ["ce-cuba-memo-trading", "Trading around the December 31 Cuba memo", trading,
+      ["cuba-memo-thresholds.json", "cuba-memo-venue-10.json", "cuba-memo-venue-60.json", "cuba-memo-publications.json", "cuba-memo-archived-thresholds.json"],
+      (data, container) => renderMemoTrading(data, through, container)],
+    ["ce-yearend-trades", "Year-end prediction-market trades", trading, ...one("prediction-yearend-audit.json", renderPredictionYearend)],
+    ["ce-early-buyer-cash", "Cash flows for the 32 early buyers", trading, ...one("polymarket-cohort.json", renderEarlyBuyerCash)],
+    ["ce-us-equities-title", "U.S. shares around the strike", trading, [equityFile],
+      ([data], container) => renderSecuritiesScreen(data, through, ledger, container)],
+    ["ce-mariel-freight", "Mariel cargo and carriers", publicServices, ...one("mariel-freight-audit.json", renderMarielFreight)],
+    ["ce-carrier-political", "Carrier political disclosures", disclosures, ...one("carrier-political-audit.json", renderCarrierPolitical)],
+    ["ce-herz-holdings", "Herzfeld holdings and filings", companies, ["herz-holdings-audit.json"],
+      ([data], container) => renderHerzHoldings(data, through, ledger, container)],
+    ["ce-ceiba-capital", "CEIBA ownership and capital structure", companies, ...one("ceiba-capital-audit.json", renderCeibaCapital)],
+    ["ce-dominari-capital", "Dominari shares, warrants and cash", companies, ...one("dominari-capital-audit.json", renderDominariCapital)],
+    ["ce-sec-filings", "December SEC ownership transactions", disclosures, ...one("sec-december-form4.json", renderSecTransactions)],
+    ["ce-abtc-filings", "American Bitcoin ownership reconciliation", disclosures, ...one("mateen-abtc-ownership.json", renderOwnershipReconciliation)],
+    ["ce-senate-trades", "Senate trade disclosures", disclosures, ...one("senate-ptr-audit.json", renderSenateTrades)],
+    ["ce-house-trades", "House trade disclosures", disclosures, ["house-ptr-audit.json"],
+      ([data], container) => renderHouseTrades(data, through, container, "spacex")],
+    ["ce-executive-trades", "Executive trade disclosures", disclosures, ["oge-ptr-audit.json", "spacex-award-market.json"],
+      ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container)],
+    ["ce-ice-disclosures", "ICE trades and divestiture records", disclosures, ["oge-ptr-audit.json", "spacex-award-market.json"],
+      ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container, true)],
+    ["ce-spacex-strike", "SpaceX shares around the strike", trading, ...one("spcx-strike-market.json", renderSpacexMarket)],
+  ];
+}
+
+async function drawCubaAnalysis([id, title, , files, draw], target) {
+  const status = el("p", "Loading figures…");
+  status.setAttribute("role", "status");
+  target.replaceChildren(status);
+  try {
+    const data = await Promise.all(files.map((file) => {
+      const optional = file === "mesa-mortgage-benchmark.json" || file === "spacex-award-market.json";
+      return optional ? load(file).catch(() => null) : load(file);
+    }));
+    if (!target.isConnected) return;
+    status.remove();
+    draw(data, target);
+    if (target.childElementCount) return;
+    const heading = el("h3", title);
+    heading.id = id;
+    target.append(heading, el("p", "This analysis was unavailable by the selected date."));
+  } catch {
+    if (!target.isConnected) return;
+    const heading = el("h3", title);
+    heading.id = id;
+    status.textContent = "The figures could not load.";
+    const retry = el("button", "Retry");
+    retry.type = "button";
+    retry.addEventListener("click", () => drawCubaAnalysis([id, title, null, files, draw], target));
+    target.replaceChildren(heading, status, retry);
+    sourceLinks(target, files.map((file) => ["Download " + file, resource + file]));
+  }
+}
+
+async function renderCubaAnalyses(through, ledger, container, requested, onSelect) {
+  const analyses = cubaAnalyses(through, ledger);
+  const panels = new Map(analyses.map((entry) => [entry[0], entry]));
+  const all = "ce-all-analyses";
+  const label = el("label", "Cuba analysis");
+  const select = el("select");
+  select.setAttribute("aria-label", label.textContent);
+  select.add(new Option("All analyses", all));
+  const groups = new Map();
+  for (const [id, title, group] of analyses) {
+    if (!groups.has(group)) {
+      const section = el("optgroup");
+      section.label = group;
+      groups.set(group, section);
+      select.append(section);
+    }
+    groups.get(group).append(new Option(title, id));
+  }
+  const selected = requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested;
+  select.value = panels.has(selected) || selected === all ? selected : "ce-electricity-grid";
+  label.append(select);
+  const controls = el("div", null, "ce-auto-controls ce-analysis-picker");
+  controls.append(label);
+  const results = el("div");
+  const drawn = new Map();
+  container.replaceChildren(controls, results);
+
+  async function show(id) {
+    if (drawn.has(id)) {
+      results.replaceChildren(drawn.get(id));
+      return;
+    }
+    const view = el("div");
+    results.replaceChildren(view);
+    if (panels.has(id)) {
+      await drawCubaAnalysis(panels.get(id), view);
+      if (view.isConnected) drawn.set(id, view);
+      return;
+    }
+    view.id = all;
+    const entries = analyses.filter(([id]) => id !== "ce-ice-disclosures").map((entry) => [entry, el("div")]);
+    view.append(...entries.map(([, slot]) => slot));
+    let next = 0;
+    async function loadNext() {
+      while (view.isConnected && next < entries.length) {
+        const [entry, slot] = entries[next++];
+        await drawCubaAnalysis(entry, slot);
+      }
+    }
+    await Promise.all([loadNext(), loadNext(), loadNext()]);
+    if (view.isConnected) drawn.set(id, view);
+  }
+
+  select.addEventListener("change", () => {
+    onSelect(select.value);
+    void show(select.value);
+  });
+  await show(select.value);
+}
+
+export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
+  if (caseId === "cuba") return renderCubaAnalyses(through, ledger, container, requested, onSelect);
   if (caseId === "canada-auto") {
     const [exposure, markets, disclosures, capacity, lobbying] = await Promise.all([
       load("canada-auto-exposure.json"), load("canada-auto-market-windows.json"), load("canada-auto-disclosures.json"),
@@ -7652,133 +7831,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     renderHouseTrades(house, through, container, "cvx");
     return;
   }
-  const cuba = caseId === "cuba";
-  const result = await load(cuba ? "cuba-grid-daily.json" : "korea-aluminium-review.json");
+  const result = await load("korea-aluminium-review.json");
   if (!container.isConnected) return;
   container.replaceChildren();
-  if (cuba) {
-    renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts, mayTrading, memoTrading] = await Promise.allSettled([
-      load("moa-capital-structure.json"),
-      load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
-      load("venue-activity.json"), load("polymarket-cohort.json"),
-      load(through && through < "2026-12-31" ? "us-equities.json" : "us-equities-yearend.json"),
-      load("mateen-abtc-ownership.json"), load("sec-december-form4.json"), load("asx-reopening-audit.json"),
-      load("antilles-holdings.json"), load("atlas-exposure.json"), load("melbana-audit.json"), load("venue-timing.json"), load("washburne-fec-audit.json"), load("kyma-exposure.json"), load("fcsc-decision-audit.json"), load("polymarket-early-wave.json"), load("dominari-capital-audit.json"), load("ceiba-capital-audit.json"), load("mariel-freight-audit.json"), load("carrier-political-audit.json"), load("herz-holdings-audit.json"),
-      Promise.all([load("gillon-texas-register.json"), load("glencore-cobalt-orders-audit.json")]),
-      load("polymarket-followup-audit.json"), load("prediction-platform-capital-audit.json"), load("adviser-register.json"), load("short-exposure-audit.json"), load("moa-market-milestones.json"), load("polymarket-fee-audit.json"), load("cuba-office-audit.json"), load("cuba-announcement-audit.json"), load("sherritt-german-audit.json"), load("sherritt-owner-audit.json"), load("sherritt-governance-audit.json"), load("rival-capital-audit.json"), load("licensing-clock.json"), load("cuban-electric-assets.json"),
-      Promise.all([load("fuel-trade-audit.json"), load("cuba-us-fuel.json")]),
-      load("order-sides-audit.json"), load("fuel-routes-audit.json"),
-      Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
-      load("moa-nickel-financing.json"), load("matched-contract-panels.json"), load("prediction-yearend-audit.json"),
-      load("oversight-production.json"),
-      Promise.all([load("washburne-et-holdings-mark.json"), load("washburne-sun-holdings-mark.json"),
-        load("washburne-public-market-sessions.json"), load("washburne-sunoco-filing-screen.json")]),
-      load("doffermyre-transition.json"),
-      Promise.all([load("sherritt-october-sessions.json"), load("sherritt-october-benchmark.json"), load("sherritt-october-clock.json")]),
-      load("sherritt-october-shorts.json"),
-      Promise.all([load("sherritt-may-clock.json"), load("sherritt-may-sessions.json"),
-        load("sherritt-may-benchmark.json"), load("sherritt-may-shorts.json")]),
-      Promise.all([load("cuba-memo-thresholds.json"), load("cuba-memo-venue-10.json"),
-        load("cuba-memo-venue-60.json"), load("cuba-memo-publications.json"), load("cuba-memo-archived-thresholds.json")]),
-    ]);
-    if (!container.isConnected) return;
-    if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
-    if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
-    if (mesaProperty.status === "fulfilled") {
-      const [audit, benchmark] = mesaProperty.value;
-      if (audit.status === "fulfilled") renderMesaProperty(audit.value, benchmark.value, through, container);
-    }
-    if (fuelTrade.status === "fulfilled") renderFuelTrade(...fuelTrade.value, through, container);
-    if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
-    else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
-    if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
-    if (gillonTransition.status === "fulfilled") renderLicensingClock(gillonTransition.value, through, container, "gillon-transition");
-    if (mayTrading.status === "fulfilled") renderSherrittMay(mayTrading.value, through, container);
-    if (octoberTrading.status === "fulfilled") renderOctoberTrading(octoberTrading.value, through, container);
-    if (octoberShorts.status === "fulfilled") renderShortExposure(octoberShorts.value, through, container, true);
-    if (washburneEnergy.status === "fulfilled") renderWashburneEnergy(washburneEnergy.value, through, container);
-    if (moaFinancing.status === "fulfilled") renderMoaFinancing(moaFinancing.value, through, ledger, container);
-    if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);
-    else container.append(el("p", "The claims comparison could not load. The workbook and audit are available in the downloads."));
-    if (donorReceipts.status === "fulfilled") renderDonorReceipts(donorReceipts.value, through, container);
-    else container.append(el("p", "The campaign finance comparison could not load. The audit download is available below."));
-    if (market.status === "fulfilled") renderMarketBenchmark(market.value, through, container);
-    else container.append(el("p", "The Sherritt comparison could not load. The session download is available below."));
-    if (licensingClock.status === "fulfilled") renderLicensingClock(licensingClock.value, through, container);
-    if (rivalCapital.status === "fulfilled") renderRivalCapital(rivalCapital.value, through, container);
-    if (sherrittGovernance.status === "fulfilled") renderSherrittGovernance(sherrittGovernance.value, through, container);
-    if (sherrittOwners.status === "fulfilled") renderSherrittOwners(sherrittOwners.value, through, container);
-    else container.append(el("p", "The shareholding comparison could not load. The audit download is available below."));
-    if (kymaExposure.status === "fulfilled") renderKymaExposure(kymaExposure.value, through, container);
-    else container.append(el("p", "The Kyma share comparison could not load. The audit download is available below."));
-    if (asx.status === "fulfilled") renderAsxReopening(asx.value, through, container);
-    else container.append(el("p", "The Australian comparison could not load. The data download is available below."));
-    if (shortExposure.status === "fulfilled") renderShortExposure(shortExposure.value, through, container);
-    if (sherrittGerman.status === "fulfilled") renderSherrittGerman(sherrittGerman.value, through, container);
-    if (venueTiming.status === "fulfilled") renderVenueTiming(venueTiming.value, through, container);
-    else container.append(el("p", "The venue timing comparison could not load. The audit download is available below."));
-    if (melbana.status === "fulfilled") renderMelbanaAudit(melbana.value, through, container);
-    else container.append(el("p", "The Melbana comparison could not load. The audit download is available below."));
-    if (antilles.status === "fulfilled") renderAntillesHoldings(antilles.value, through, container);
-    else container.append(el("p", "The Antilles ownership comparison could not load. The audit download is available below."));
-    if (cubanElectricAssets.status === "fulfilled") renderCubanElectricAssets(cubanElectricAssets.value, through, container);
-    if (atlas.status === "fulfilled") renderAtlasExposure(atlas.value, through, container);
-    else container.append(el("p", "The Atlas fund disclosures could not load. The audit download is available below."));
-    if (wave.status === "fulfilled") renderPolymarketWave(wave.value, through, container);
-    else container.append(el("p", "The early Polymarket comparison could not load. Its data are available in the downloads."));
-    if (orderSides.status === "fulfilled") renderOrderSides(orderSides.value, through, container);
-    if (cubaAnnouncement.status === "fulfilled") renderCubaAnnouncement(cubaAnnouncement.value, through, container);
-    if (feeReceipts.status === "fulfilled") renderFeeReceipts(feeReceipts.value, through, container);
-    if (platformCapital.status === "fulfilled") renderPlatformCapital(platformCapital.value, through, container);
-    if (adviserRegister.status === "fulfilled") renderAdviserRegister(adviserRegister.value, through, container);
-    if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
-    if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
-    if (cubaOfficeMarkets.status === "fulfilled") renderCubaOfficeMarkets(cubaOfficeMarkets.value, through, container);
-    else {
-      const section = el("section", null, "ce-market-benchmark ce-field-audit ce-office-market");
-      const heading = el("h3", "Díaz-Canel departure trades around the strike");
-      heading.id = "ce-cuba-office";
-      section.setAttribute("aria-labelledby", heading.id);
-      section.append(heading, el("p", "The trading comparison could not load. Reload the page to try again."));
-      sourceLinks(section, [["Download the trading audit", resource + "cuba-office-audit.json"]]);
-      container.append(section);
-    }
-    if (activity.status === "fulfilled") {
-      renderVenueActivity(activity.value, through, container);
-      if (matchedPanels.status === "fulfilled") renderMatchedContractPanels(matchedPanels.value, activity.value, through, container);
-    } else {
-      container.append(el("p", "The trading audit could not load. The audit download is available below."));
-    }
-    if (memoTrading.status === "fulfilled") renderMemoTrading(memoTrading.value, through, container);
-    if (yearendPredictions.status === "fulfilled") renderPredictionYearend(yearendPredictions.value, through, container);
-    if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
-    else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
-    if (securities.status === "fulfilled") renderSecuritiesScreen(securities.value, through, ledger, container);
-    else container.append(el("p", "The U.S. share comparison could not load. The audit download is available below."));
-    if (marielFreight.status === "fulfilled") renderMarielFreight(marielFreight.value, through, container);
-    else container.append(el("p", "The Mariel audit could not load. Its data are available in the downloads."));
-    if (carrierPolitical.status === "fulfilled") renderCarrierPolitical(carrierPolitical.value, through, container);
-    else container.append(el("p", "The carrier political filings could not load. Their audit is available in the downloads."));
-    if (herzHoldings.status === "fulfilled") renderHerzHoldings(herzHoldings.value, through, ledger, container);
-    else container.append(el("p", "The Herzfeld audit could not load. The audit download is available below."));
-    if (ceibaCapital.status === "fulfilled") renderCeibaCapital(ceibaCapital.value, through, container);
-    else container.append(el("p", "The CEIBA audit could not load. Its data are available in the downloads."));
-    if (domhCapital.status === "fulfilled") renderDominariCapital(domhCapital.value, through, container);
-    else container.append(el("p", "The Dominari filing comparison could not load. Its data are available in the downloads."));
-    if (form4.status === "fulfilled") renderSecTransactions(form4.value, through, container);
-    else container.append(el("p", "The December filing search could not load. The transaction download is available below."));
-    if (ownership.status === "fulfilled") renderOwnershipReconciliation(ownership.value, through, container);
-    else container.append(el("p", "The ownership filing comparison could not load. The audit download is available below."));
-    const [house, spacex, executive, nasaMarket, senate] = await Promise.allSettled([
-      load("house-ptr-audit.json"), load("spcx-strike-market.json"),
-      load("oge-ptr-audit.json"), load("spacex-award-market.json"),
-      load("senate-ptr-audit.json"),
-    ]);
-    if (!container.isConnected) return;
-    if (senate.status === "fulfilled") renderSenateTrades(senate.value, through, container);
-    if (house.status === "fulfilled") renderHouseTrades(house.value, through, container, "spacex");
-    if (executive.status === "fulfilled") renderExecutiveTrades(executive.value, nasaMarket.value, through, caseId, ledger, container);
-    if (spacex.status === "fulfilled") renderSpacexMarket(spacex.value, through, container);
-  } else renderTariffs(result, through, ledger, container);
+  renderTariffs(result, through, ledger, container);
 }

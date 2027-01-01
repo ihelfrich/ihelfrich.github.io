@@ -33,7 +33,48 @@ async function waitForPanelHeading(page, heading) {
   }
 }
 
+async function chooseCubaAnalysis(page, id) {
+  await page.getByLabel("Cuba analysis", { exact: true }).selectOption(id);
+}
+
 test.after(async () => { await browser.close(); built?.server.close(); });
+
+test("A mobile analysis link loads only its data and remembers the cutoff when switching tools", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  const dataFiles = new Set();
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/data/cuba-evidence/")) dataFiles.add(path.split("/").at(-1));
+  });
+  try {
+    await page.goto(base + path + "?case=cuba&view=data#ce-matched-contract-panels");
+    const matched = page.getByRole("region", { name: "How unusual was the strike night?" });
+    await waitForPanelHeading(page, matched.getByRole("heading"));
+    assert.deepEqual([...dataFiles].sort(), ["ledger.json", "matched-contract-panels.json", "venue-activity.json"]);
+    const picker = page.getByRole("combobox", { name: "Cuba analysis", exact: true });
+    assert.equal(await picker.inputValue(), "ce-matched-contract-panels");
+    assert.ok((await picker.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+    await page.getByLabel("Known by date").fill("2026-12-29");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
+    await chooseCubaAnalysis(page, "ce-toronto-benchmark");
+    await page.locator("#ce-toronto-benchmark").waitFor();
+    assert.ok(dataFiles.has("tsx-return-benchmark.json"));
+    assert.equal(dataFiles.has("tsx-yearend-return-benchmark.json"), false);
+    assert.match(page.url(), /through=2026-12-29.*#ce-toronto-benchmark$/);
+
+    await page.goBack();
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
+    assert.equal(await page.getByLabel("Cuba analysis").inputValue(), "ce-matched-contract-panels");
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-29");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("The dashboard leads phone readers to working research tools and keeps their cutoff", async () => {
   const { context, page, errors } = await open({
@@ -184,8 +225,8 @@ test("The fuel explorer matches July corrections and exposes October values and 
     await fuel.getByRole("searchbox", { name: /Search by product code/ }).fill("2710121519");
     assert.match(await fuel.locator("ul").innerText(), /18,625,281/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
-    await page.locator("#ce-licensing-clock").waitFor();
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
     assert.equal(await fuel.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
@@ -277,8 +318,8 @@ test("Florida purchase timing separates deed values, later mortgages and reporte
     await panel.getByRole("button", { name: "Loans and trust transfers" }).tap();
     assert.match(await panel.locator("dl").innerText(), /4,146,200/);
     assert.equal(await panel.getByText(/321,500|806,500/).count(), 0);
-    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-08");
-    await page.locator("#ce-fuel-routes").waitFor();
+    await page.getByLabel("Known by date").fill("2026-12-08");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
     assert.equal(await panel.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
@@ -301,8 +342,8 @@ test("The paired Polymarket feeds show the overnight reversal and the statement 
     assert.match(await selected.innerText(), /251,494.42.*250,503.42/s);
     assert.match(await panel.getByRole("link", { name: "December 30 Senate letter" }).getAttribute("href"), /20261230polymarketcubabets\.pdf$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
-    await page.locator("#ce-licensing-clock").waitFor();
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
     assert.equal(await panel.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
@@ -747,6 +788,7 @@ test("House filings distinguish SpaceX page matches from reviewed transactions",
     await house.getByText("2 matching reports", { exact: true }).waitFor();
     assert.match(await house.innerText(), /\$100,001–\$250,000 · Spouse · Private stock/);
     assert.match(await house.getByRole("link", { name: "Lisa McClain · Purchase" }).getAttribute("href"), /20032129\.pdf#page=10$/);
+    await chooseCubaAnalysis(page, "ce-spacex-strike");
     const market = page.getByRole("region", { name: "SpaceX shares around the Cuba strike" });
     assert.match(await market.innerText(), /38 of 40 comparisons/);
     assert.match(await market.innerText(), /Yahoo Finance reports a \$151\.00 December 30 close/);
@@ -1116,6 +1158,7 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     assert.match(await page.locator(".ce-chart-detail").innerText(), /reported|forecast/);
     await page.getByText("View the daily figures").tap();
     assert.ok(await page.locator(".ce-chart-table tbody tr").count() > 25);
+    await chooseCubaAnalysis(page, "ce-all-analyses");
     const benchmark = page.getByRole("region", { name: "Sherritt and the Toronto benchmarks" });
     await benchmark.getByText("+75.00%", { exact: true }).waitFor();
     assert.match(await benchmark.locator(".ce-market-readout").innerText(), /74\.96 percentage points/);
@@ -1152,6 +1195,7 @@ test("Moa ownership scenarios expose the warrant cap and preserve the disclosure
   });
   try {
     await page.getByRole("button", { name: "Data", exact: true }).tap();
+    await chooseCubaAnalysis(page, "ce-moa-capital-title");
     const capital = page.getByRole("region", { name: "Sherritt ownership under a control investment" });
     await capital.getByText("The modeled creditor warrants are below the cap.").waitFor();
     await capital.getByText("Shares and warrants disclosed at closing").tap();
@@ -1179,6 +1223,7 @@ test("The equity charts compare the same horizon and expose the earlier forecast
   });
   try {
     await page.getByRole("button", { name: "Data", exact: true }).tap();
+    await chooseCubaAnalysis(page, "ce-toronto-benchmark");
     const toronto = page.locator(".ce-market-benchmark");
     const rank = toronto.locator(".ce-rolling-gap");
     await rank.getByText(/0 of 50 earlier one-session windows/).waitFor();
@@ -1195,6 +1240,7 @@ test("The equity charts compare the same horizon and expose the earlier forecast
     await rank.getByText(/0 of 48 earlier 3-session windows/).waitFor();
     await toronto.getByText("+60.00%", { exact: true }).waitFor();
     assert.match(await toronto.locator(".ce-market-readout").innerText(), /59\.53 percentage points/);
+    await chooseCubaAnalysis(page, "ce-us-equities-title");
     await page.locator(".ce-securities-list summary").filter({ hasText: "American Bitcoin" }).tap();
     const abtc = page.locator(".ce-securities-list li").filter({ has: page.getByText("Bitcoin fund closing prices") });
     await abtc.getByText(/8 of 51 earlier windows were at least as far/).waitFor();
@@ -1229,7 +1275,7 @@ test("Australian reopening comparisons preserve dated quotes and sample restrict
     const windows = panel.getByRole("combobox", { name: "Earlier window" });
     assert.equal(await windows.locator("option").count(), 93);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30");
+    await page.getByLabel("Known by date").fill("2026-12-30");
     await panel.getByText(/historical comparison had yet to be compiled/).waitFor();
     assert.equal(await panel.getByRole("combobox").count(), 0);
     assert.deepEqual(errors, []);
@@ -1334,6 +1380,7 @@ test("The wallet chart compares equally broad Polymarket nights and respects the
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
   }, "?case=cuba&view=data");
   try {
+    await chooseCubaAnalysis(page, "ce-venue-activity-title");
     const region = page.getByRole("region", { name: "Trading around the Cuba strike" });
     const detail = region.getByText("Compare wallet concentration", { exact: true });
     await detail.tap();
@@ -1358,6 +1405,7 @@ test("The early buyer cohort reconciles account cash and respects when it was co
   });
   try {
     await page.getByRole("button", { name: "Data", exact: true }).tap();
+    await chooseCubaAnalysis(page, "ce-early-buyer-cash");
     const cohort = page.getByRole("region", { name: "Cash flows for the 32 early buyers" });
     await cohort.getByText(/28,389\.35 USDC/).waitFor();
     assert.match(await cohort.innerText(), /matches all 49 early Yes taker buys/);
@@ -1381,7 +1429,7 @@ test("The early buyer cohort reconciles account cash and respects when it was co
 
 test("The ownership reconciliation uses filing dates and links to the underlying Form 4s", async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true },
-    "?case=cuba&view=data&through=2026-12-06");
+    "?case=cuba&view=data&through=2026-12-06#ce-abtc-filings");
   try {
     const ownership = page.getByRole("region", { name: "American Bitcoin ownership filings" });
     await ownership.getByText(/1,101,981 split-adjusted shares/).waitFor();
@@ -1420,7 +1468,7 @@ test("The December filing reader separates purchases and option exchanges using 
     assert.match(await region.getByRole("status").innerText(), /4 transactions in 3 filings/);
     assert.doesNotMatch(await region.innerText(), /Toretta|option shares/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-17");
+    await page.getByLabel("Known by date").fill("2026-12-17");
     await region.getByRole("status").waitFor();
     assert.match(await region.getByRole("status").innerText(), /4 transactions in 3 filings/);
     assert.doesNotMatch(await region.innerText(), /Toretta|Devall/);
@@ -1921,6 +1969,7 @@ test("October trading compares sessions, timestamps and published short measures
     ]);
     assert.match(await trading.getByRole("link", { name: "Trace the license in 3D" }).getAttribute("href"), /item=lobby-license/);
 
+    await chooseCubaAnalysis(page, "ce-sherritt-october-shorts");
     const shorts = page.getByRole("region", { name: "Short positions and marked trades around the October release" });
     assert.equal(await shorts.getByLabel("Position date").inputValue(), "2026-09-30");
     await shorts.getByRole("button", { name: "U.S. OTC trades" }).tap();
@@ -2040,6 +2089,7 @@ test("Market panels change their ranks and year-end tools preserve venue coverag
     assert.ok(dateContrast >= 4.5);
     await matched.getByText("See each contract’s rank for the selected night").tap();
     assert.match(await matched.innerText(), /rank 1 of 9/);
+    await chooseCubaAnalysis(page, "ce-yearend-trades");
     const yearend = page.getByRole("region", { name: "Year-end prediction-market trades" });
     assert.match(await yearend.innerText(), /42,839\.08 contracts in 152 fills/);
     await yearend.getByLabel("U.S. exchange trading session").selectOption("2026-12-28");
@@ -2050,6 +2100,8 @@ test("Market panels change their ranks and year-end tools preserve venue coverag
     assert.match(await yearend.innerText(), /Zero fills in this window/);
     await yearend.getByRole("combobox", { name: "Contract", exact: true }).selectOption("invasion");
     assert.match(await yearend.innerText(), /359 fills/);
+    await chooseCubaAnalysis(page, "ce-matched-contract-panels");
+    assert.equal(await matched.getByLabel("Minimum prior nights per contract").inputValue(), "7");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
