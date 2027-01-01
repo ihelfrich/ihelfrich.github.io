@@ -1,0 +1,85 @@
+{
+  "as_of": "2026-12-31",
+  "checked_at": "2027-01-01T04:46:26+00:00",
+  "main_source": "https://toronto.citynews.ca/2026/12/31/auto-sector-braces-for-impact-as-u-s-tariff-deadline-approaches/",
+  "parallel_syndication": "https://ca.finance.yahoo.com/news/auto-sector-braces-impact-u-201703571.html",
+  "publisher": "Nick Murray, The Canadian Press, via CityNews and Yahoo",
+  "earlier_indexed_version": {
+    "posted": {
+      "from": "2026-12-31T15:17:00-05:00",
+      "before": "2026-12-31T15:18:00-05:00",
+      "granularity": "minute"
+    },
+    "last_updated": {
+      "from": "2026-12-31T16:16:00-05:00",
+      "before": "2026-12-31T16:17:00-05:00",
+      "granularity": "minute"
+    },
+    "headline": "Auto sector braces for impact as U.S. tariff deadline approaches",
+    "observation": "The earlier indexed CityNews version reports that a January 1 tariff increase was not a certainty. It attributes a possible delay to industry and legal sources and describes continuing talks. The parallel Yahoo version reports the same 3:17 p.m. Eastern original publication minute. The earlier version does not give the announced 35% terms."
+  },
+  "later_capture": {
+    "title": "Trump to hit Canada with 35 per cent tariff on passenger vehicles, auto parts",
+    "spider": {
+      "citynews": "5401a327bb09b500d19e2102fa8c598cc608139bc260533bcc2f9f1d7316ac44",
+      "yahoo": "78dc39a298b3004b56d3f703140c87c5c213ed8a9fa792b1e8a00c02fabfb730",
+      "cfjc": "7ded97a48bf712b57a4012ae18729314f0e39602747f2f3ba5130309da777acd"
+    },
+    "qualification": "The live article has been revised. The newer headline cannot be assigned to the earlier posted or revised clock."
+  },
+  "first_verified_exact_35_percent_wire": "2026-12-31T16:17:20-05:00",
+  "source_tape_sha256": "ccb6b35b6414506305ef8f5f9314d3e0627be436354889544a17d4a4c1220b36",
+  "comparison_note": "The first window after 15:18 starts after the publication minute. The study labels use publication clocks, not evidence of a trader seeing a report. Minute precision leaves within-minute ordering unresolved. The final window includes the separate precise 35% wire and the White House page clocks. The existing narrower wire-aligned decomposition still governs any before/after comparison of the precise rate news.",
+  "blood_audit": {
+    "input": "press-clock-market-input.json",
+    "result": "press-clock-market-audit.json",
+    "command": "venue-activity",
+    "timing_findings": [
+      {
+        "market": "KXCANAUTOSTEEL50-27",
+        "executions": [
+          {
+            "eastern": "2026-12-31T16:16:27-05:00",
+            "size": "80.0",
+            "taker_bought_yes": false
+          },
+          {
+            "eastern": "2026-12-31T16:16:27-05:00",
+            "size": "100.0",
+            "taker_bought_yes": false
+          }
+        ],
+        "preceding_comparable_windows": 14,
+        "largest_comparable_volume": "0.0"
+      },
+      {
+        "market": "3840852",
+        "executions": [
+          {
+            "eastern": "2026-12-31T15:31:27-05:00",
+            "size": "296.99",
+            "taker_bought_yes": false
+          },
+          {
+            "eastern": "2026-12-31T15:34:21-05:00",
+            "size": "17.34",
+            "taker_bought_yes": false
+          },
+          {
+            "eastern": "2026-12-31T15:42:03-05:00",
+            "size": "1998.66",
+            "taker_bought_yes": false
+          },
+          {
+            "eastern": "2026-12-31T15:53:40-05:00",
+            "size": "1500.0",
+            "taker_bought_yes": false
+          }
+        ],
+        "preceding_comparable_windows": 14,
+        "largest_comparable_volume": "16.3"
+      }
+    ],
+    "limits": "The two Kalshi fills share the reported revision minute, so their order relative to that revision is unresolved. The four Polymarket No fills follow the earlier reported publication minute and precede the revision minute. The story hypothesis was continued talks or a delay, not the eventual 35% rate. Publication precedes or overlaps some trading without verifying any trader exposure to the story."
+  }
+}

@@ -36,9 +36,11 @@
     "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
     "expected/canada-auto-capacity.json": "3c2b27c01f04c839226d7666627f0770bec838be583f76b545a25ffbb42ec9d9",
     "expected/canada-auto-disclosures.json": "b49191d8f5a9d93e305dab51f43748f574e71882d385d60008b1d140d76527a3",
+    "expected/canada-auto-evening-trades.json": "16d8fb7bc47534245fed0d676922ca8954cf950bd66516864515c1fc3378fad2",
     "expected/canada-auto-exposure.json": "7eda6fb8ad70cd50a04dab453940011c7cd48a003a56641e662c2702105d3813",
     "expected/canada-auto-lobbying.json": "4d44d6992a122b4b5847ae4e808bf803e9c892e9f26badceedf869c014f96fcb",
     "expected/canada-auto-market-windows.json": "429d87ca504216af2f6b2e64dd72a6928b128f4121725fa1b43956b77b3ab5df",
+    "expected/canada-auto-press-clock.json": "c33d639e5a847ce7f5446d51b69c0dde99f38198ad74712f952de03d7a3f5257",
     "expected/ceiba-capital-audit.json": "250a0377545cbfaf842a3ef2aeee1665fb8127b53b600048e05d6418f1fcaa15",
     "expected/citgo-economics.json": "411bbd52e250844b4be45ce915cd954d466326105f475a257f3974df24a059d8",
     "expected/copper-positions-audit.json": "ad26c012d762a6ee7b41b3bdf0bbaaf029eb5a6c7bb0e125a9913c78be1dc150",
@@ -90,9 +92,11 @@
     "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
     "inputs/canada-auto-capacity.json": "b18033618609af5ebc8ac210446bc86d1cdadea943825f3e96772336a2ea39ed",
     "inputs/canada-auto-disclosures.json": "789c9f72fc61a87c374533184620b2484d8d1edafd59873ef653825490294cc1",
+    "inputs/canada-auto-evening-trades.json": "51b4881921ee9e6bbd32c8c2ae3744e211f12d5d93b089d6f0f7494c8fd92f88",
     "inputs/canada-auto-exposure.json": "97e1cd141110d9c4053523a9d1724612ec4daf9988a415faac3ab4895ab4ef8e",
     "inputs/canada-auto-lobbying.json": "6290842b55d412809a9f946b491b27f3e9e1d1e8c5ebdef81fbfe2edfc5263a4",
     "inputs/canada-auto-market-windows.json": "ccb6b35b6414506305ef8f5f9314d3e0627be436354889544a17d4a4c1220b36",
+    "inputs/canada-auto-press-clock.json": "b933e5228a48ae2f019770f4669e7d1027c520ad7543319640e0b2127a4ac0eb",
     "inputs/ceiba-capital-audit.json": "dca64cc4fc13f0484e325b34a6cbb7bdc0549e3c698f8ac876773a3d957ed3a8",
     "inputs/citgo-economics.json": "87c8c9ec48ffd2146b69977c524e583aaca815b80aad71d6f329b9adb270f6c5",
     "inputs/copper-positions-audit.json": "b30341e3f79a10d5ff1d35c2a90d2945e669fae39314489071f167f58b2dfd43",
@@ -145,6 +149,7 @@
     "mortgage_benchmark.blood": "e9aba6715c6c1486881aabc41ce8e6b6279f1aaff2ddd639ca70ffc114c76d66",
     "normalize_auto_lobbying.py": "e3fed5298af1d10ca9ba60a95e54acb97e1620428e27a43f1acef3aa74d7eee6",
     "normalize_canada_auto.py": "49ebd14578f7ea8229f13b66b7b88a04b37da4d09e91a4fd17bbfb364c067205",
+    "normalize_canada_markets.py": "6bc71c8cfcf09a26405e24fca2e9ef7739faf5d76bb4be25cd6163e3a6c53651",
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
     "oge_ptr.blood": "eaf15149b71d0d9fe719ec625bc7550271e5b277bebe54af33bf6ed8a063500f",
     "order_sides.blood": "1227e98c140d9bcd971527a06d67b980fe821415b696132d1493a062495d47d1",
@@ -174,9 +179,12 @@
     "short_exposure.blood": "6a8048c99deb9f67a9d875d2c9ae2a1310dd955c6d9fe3b483a86f528791ea3e",
     "source-records/canada-auto-dec31/annex-lines.csv": "2d5f681f4a02e4779a6830c8ff3b2ae2e8b5e77f406d8d74dee7b8a13d6c35b7",
     "source-records/canada-auto-dec31/annex-receipt.json": "03e3b03035dd16afe53de622d584da8f1ff9b6ed77def54a374fad967676b952",
+    "source-records/canada-auto-dec31/canadian-press-clock-receipt.json": "0bc767a5cf38975dea2dc4ea49cdd05ec9f0ca4698abc370490a9d85d521e800",
     "source-records/canada-auto-dec31/covered-articles-annex.pdf": "fd70bc3cc015ec04b77a4884dc673eb3099f55d674b38831f05bd48040c47b44",
     "source-records/canada-auto-dec31/extract_annex_lines.py": "349e6e15fabd4ef54ff5e1e915aa8778e1e6cbd44010e4ce163196a0ba487052",
     "source-records/canada-auto-dec31/financialjuice-wire-receipt.json": "8cd8db5892bed95c08824b55375088000aad081e3f1fc7710cb8de4ba8044afd",
+    "source-records/canada-auto-dec31/midnight-tail/coverage.json": "5ef1814979009e829b6a1e5bc32edb06ebefddf227b013fc45ebb5d62a9fc4e6",
+    "source-records/canada-auto-dec31/midnight-tail/receipts.json": "29bfbcdb8d574cef37c9a800dbbb4011a9aad6b3e871b1d053b4a64c1f631ae5",
     "source-records/canada-auto-dec31/receipts.json": "18f85d88ed885c09026c87ffc18da666883f3f76d9960d2db9d38b98dd157364",
     "source-records/canada-auto-dec31/relief-lobbying/fr-dec31-search-receipts.json": "c6a08c55048ade2e10b7c602007667bab292d942b67fd78aa4cce0922ee0b867",
     "source-records/canada-auto-dec31/relief-lobbying/oge-toyota-credit-receipt.json": "56772dc79e1f709f3e087ea91e71addd8bea33ed54935eeb797d1ea80b2538fd",
@@ -337,6 +345,40 @@
       ],
       "expected": "expected/canada-auto-market-windows.json",
       "published_asset": "canada-auto-market-windows.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-press-clock",
+      "title": "Canada auto trades around the earlier Canadian Press report",
+      "input": "inputs/canada-auto-press-clock.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-markets",
+      "attachments": [
+        "source-records/canada-auto-dec31/canadian-press-clock-receipt.json",
+        "source-records/canada-auto-dec31/trade-receipts.json"
+      ],
+      "expected": "expected/canada-auto-press-clock.json",
+      "published_asset": "canada-auto-press-clock.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-evening-trades",
+      "title": "Canada auto prediction-market trades through 9:50 p.m. Eastern",
+      "input": "inputs/canada-auto-evening-trades.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-markets",
+      "attachments": [
+        "normalize_canada_markets.py",
+        "source-records/canada-auto-dec31/trade-receipts.json",
+        "source-records/canada-auto-dec31/midnight-tail/coverage.json",
+        "source-records/canada-auto-dec31/midnight-tail/receipts.json"
+      ],
+      "expected": "expected/canada-auto-evening-trades.json",
+      "published_asset": "canada-auto-evening-trades.json",
       "comparison": "bytes"
     },
     {

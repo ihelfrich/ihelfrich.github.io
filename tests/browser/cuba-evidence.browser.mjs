@@ -2694,7 +2694,7 @@ test("The Canada auto tools compare annex lines, content bases and nearby market
     assert.match(await market.innerText(), /4:17:20 p\.m\./);
     await market.getByText("Compare 15 previous days at the same clock time").tap();
     await market.getByRole("button", { name: "2026-12-30 · 0 contracts · 0 fills" }).tap();
-    assert.match(await market.locator("[aria-live]").innerText(), /2026-12-30/);
+    assert.match(await market.locator(".ce-auto-market-days + [aria-live]").innerText(), /2026-12-30/);
     await market.getByLabel("Contract", { exact: true }).selectOption("3840852");
     assert.match(await market.innerText(), /3,812.99 contracts · 4 fills/);
     assert.match(await market.innerText(), /accept a qualifying agreement/);
@@ -2757,6 +2757,39 @@ test("The Canada capacity tool reproduces Blood scenarios and accepts independen
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.getByLabel("Known by date").fill("2026-12-30");
     await panel.waitFor({ state: "detached" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Canada trade audit keeps the Canadian Press clock, precise rate headline and later fills distinct", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
+    "?case=canada-auto&view=data#ce-canada-auto-markets");
+  const market = page.getByRole("region", { name: "Trading around the auto announcements", exact: true });
+  try {
+    await waitForPanelHeading(page, market.getByRole("heading", { name: "Trading around the auto announcements" }));
+    await market.getByText("Publication clocks in Eastern time").tap();
+    assert.match(await market.innerText(), /3:17 p\.m\..*4:16 p\.m\..*4:17:20 p\.m\./s);
+    assert.match(await market.getByRole("link", { name: "See the earlier report in the network" }).getAttribute("href"),
+      /item=canada-auto-cp-reported-delay/);
+    await market.getByLabel("News clock", { exact: true }).selectOption("press");
+    await market.getByText("Compare 14 previous days at the same clock time").waitFor();
+    assert.match(await market.innerText(), /Recorded CityNews revision minute\s+180 contracts · 2 fills/);
+    assert.match(await market.innerText(), /4:16:27 p\.m\..*order relative to the revision is unresolved/s);
+    await market.getByText("Trading after the first hour", { exact: true }).tap();
+    await market.getByText(/5,543 contracts · 8 fills from 5:30 to 9:50/).waitFor();
+    assert.match(await market.innerText(), /Seven No-initiated fills at 7:11 p\.m\. totaled 5,031 contracts/);
+    assert.match(await market.innerText(), /check just after midnight found no reported executions/);
+    await market.getByLabel("Contract", { exact: true }).selectOption("3840852");
+    await market.getByText(/1,707\.38 shares · 4 fills from 5:30 to 9:50/).waitFor();
+    assert.match(await market.innerText(), /three Yes sales and one No buy/);
+    assert.match(await market.innerText(), /3,812\.99 contracts · 4 fills/);
+    assert.match(await market.innerText(), /largest volume in a prior matched interval was 16\.3 shares/);
+    await market.getByLabel("News clock", { exact: true }).selectOption("wire");
+    await market.getByText("Compare 15 previous days at the same clock time").waitFor();
+    assert.match(await market.innerText(), /largest volume in a prior same-clock window was 45 contracts/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

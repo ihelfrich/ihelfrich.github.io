@@ -1,0 +1,69 @@
+{
+  "start_utc": "2027-01-01T02:50:00+00:00",
+  "end_utc_exclusive": "2027-01-01T05:00:00+00:00",
+  "markets": [
+    {
+      "id": "KXCANAUTOSTEEL50-27",
+      "venue": "Kalshi",
+      "records_examined": 0,
+      "fills": 0,
+      "quantity": "0",
+      "executions": []
+    },
+    {
+      "id": "2730834",
+      "venue": "International Polymarket",
+      "records_examined": 301,
+      "fills": 0,
+      "quantity": "0",
+      "executions": []
+    },
+    {
+      "id": "3840852",
+      "venue": "International Polymarket",
+      "records_examined": 500,
+      "fills": 0,
+      "quantity": "0",
+      "executions": []
+    },
+    {
+      "id": "7126246",
+      "venue": "International Polymarket",
+      "records_examined": 495,
+      "fills": 0,
+      "quantity": "0",
+      "executions": []
+    }
+  ],
+  "receipts": {
+    "kalshi-00.json": {
+      "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXCANAUTOSTEEL50-27&min_ts=1798771800&max_ts=1798779600&limit=1000",
+      "sha256": "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7",
+      "received_at": "2027-01-01T05:00:17.983051+00:00",
+      "status": 200,
+      "response_date": "Fri, 01 Jan 2027 05:00:18 GMT"
+    },
+    "poly-2730834-00.json": {
+      "url": "https://data-api.polymarket.com/v2/trades?condition=0x60a79d630c5dec26e7f94440bd23c5912a15b2c28687b5206bd3907e38f8924a&limit=500",
+      "sha256": "3e64fe47a72757ab97720572517bc1f7b6d6ab33cf8ce7720025d0c4c2813588",
+      "received_at": "2027-01-01T05:00:18.409859+00:00",
+      "status": 200,
+      "response_date": "Fri, 01 Jan 2027 05:00:18 GMT"
+    },
+    "poly-3840852-00.json": {
+      "url": "https://data-api.polymarket.com/v2/trades?condition=0xc73321f9828303361b4e18b842c207d84864f6017f09ac50d145fd5fa8c9be2b&limit=500",
+      "sha256": "02fff4fdf0c0d3b421bda8e5ef23bf7f4e678805ed24894b3f5f290137953326",
+      "received_at": "2027-01-01T05:00:18.612135+00:00",
+      "status": 200,
+      "response_date": "Fri, 01 Jan 2027 05:00:18 GMT"
+    },
+    "poly-7126246-00.json": {
+      "url": "https://data-api.polymarket.com/v2/trades?condition=0xb8ab081fd6d7eed05be0f5da6949e01ab8c05b7eeeb18a86764960022d3440ac&limit=500",
+      "sha256": "62002c608f98d620265547f63ca49fdd41789230f20692dbfeb162d07664d151",
+      "received_at": "2027-01-01T05:00:19.369361+00:00",
+      "status": 200,
+      "response_date": "Fri, 01 Jan 2027 05:00:19 GMT"
+    }
+  },
+  "limitation": "A public endpoint capture immediately after the cutoff. The absence of returned executions only describes these four instruments and the recorded interval."
+}

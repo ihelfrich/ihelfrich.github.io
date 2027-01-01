@@ -7552,19 +7552,64 @@ function renderCanadaAutoMarkets(study, parent) {
     "7126246": "This Polymarket contract requires an agreement and a signed U.S. action reducing Section 338 tariffs. The December 31 auto proclamation uses Section 232.",
   };
   const [contractField, contract] = autoSelect("Contract", study.markets.map((row) => [row.id, row.venue + " · " + row.title]));
-  const controls = el("div", null, "ce-auto-controls");
-  controls.append(contractField);
+  const [clockField, clock] = autoSelect("News clock", [
+    ["wire", "35% tariff headline"],
+    ["press", "Canadian Press coverage"],
+  ]);
+  const controls = el("div", null, "ce-auto-controls ce-auto-market-controls");
+  controls.append(contractField, clockField);
+  const pressUrl = "https://toronto.citynews.ca/2026/12/31/auto-sector-braces-for-impact-as-u-s-tariff-deadline-approaches/";
+  const clocks = el("details");
+  const chronology = el("ol", null, "ce-venue-clock");
+  for (const [time, iso, event] of [
+    ["3:17 p.m.", "15:17", "The earlier indexed Canadian Press story describes continued talks and the possibility of delaying a tariff increase."],
+    ["4:16 p.m.", "16:16", "CityNews records a revision to that version. The timestamp gives the minute."],
+    ["4:17:20 p.m.", "16:17:20", "The surviving FinancialJuice headline gives the 35% rate and records an update at 4:18:55 p.m."],
+    ["4:22:31 p.m.", "16:22:31", "The archived White House capacity-program page records this publication time."],
+    ["4:30 p.m.", "16:30", "The archived White House page for the Canada tariff records this publication time."],
+    ["6:00 p.m.", "18:00", "FinancialJuice carries Prime Minister Mark Carney’s response. He said Canada was reviewing the measures and would respond if they took effect."],
+  ]) {
+    const entry = el("li");
+    const timestamp = el("time", time);
+    timestamp.dateTime = "2026-12-31T" + iso + "-05:00";
+    entry.append(timestamp, el("span", event));
+    chronology.append(entry);
+  }
+  clocks.append(el("summary", "Publication clocks in Eastern time"), chronology,
+    el("p", "The current CityNews page carries a later version of the story. The receipt records the earlier indexed version and its timestamps. The original wording of both the Canadian Press story and the FinancialJuice headline remains unverified."));
+  sourceLinks(clocks, [["CityNews story", pressUrl], ["Canadian Press clock receipt", resource + "canada-auto-press-clock-receipt.json"],
+    ["Carney’s response", "https://www.pm.gc.ca/en/news/statements/2026/12/31/statement-prime-minister-carney-proposed-us-auto-tariffs"]]);
+  const graph = el("a", "See the earlier report in the network");
+  graph.href = "?" + new URLSearchParams({ case: "canada-auto", entity: "the-canadian-press", item: "canada-auto-cp-reported-delay" });
+  clocks.append(graph);
   const result = el("div");
-  section.append(title, el("p", "A FinancialJuice report on the 35% tariff carries a 4:17:20 p.m. Eastern publication timestamp. The archived White House pages show 4:22:31 for the capacity program and 4:30 for the Canada proclamation. The surviving headline was updated at 4:18:55. These clocks date the records we found. Earlier circulation and the initial headline wording remain open."), controls, result);
+  const evening = el("details");
+  const later = el("div");
+  later.setAttribute("aria-live", "polite");
+  evening.append(el("summary", "Trading after the first hour"), later);
+  section.append(title, el("p", "An earlier indexed Canadian Press story discusses a possible tariff delay and carries a 3:17 p.m. Eastern posting time. The surviving FinancialJuice headline specifies a 35% rate and carries a 4:17:20 p.m. publication timestamp."),
+    clocks, controls, result, evening);
   parent.append(section);
   const price = (value) => (value === null ? "—" : number.format(Math.round(value * 10000) / 100) + "¢");
+  const vol = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  let pressStudy;
 
   function update() {
-    const selected = study.markets.find((row) => row.id === contract.value);
+    const press = clock.value === "press";
+    if (press && !pressStudy) {
+      status(result, "Loading the Canadian Press comparison…");
+      load("canada-auto-press-clock.json").then((report) => {
+        pressStudy = report;
+        if (result.isConnected && clock.value === "press") update();
+      }).catch(() => {
+        if (result.isConnected && clock.value === "press") status(result, "The Canadian Press comparison could not load. Switch clocks to try again.");
+      });
+      return;
+    }
+    const selected = (press ? pressStudy : study).markets.find((row) => row.id === contract.value);
     const windows = selected.windows.slice(-3);
     const prior = selected.windows.slice(0, -3);
     const atLeast = prior.filter((window) => window.contracts >= windows[0].contracts).length;
-    const vol = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
     const rows = el("dl", null, "ce-auto-trade-windows");
     for (const window of windows) {
       const row = el("div");
@@ -7572,11 +7617,12 @@ function renderCanadaAutoMarkets(study, parent) {
         el("dd", window.fills ? "First and last executed Yes prices · " + price(window.first_yes_price) + " → " + price(window.last_yes_price) : "No observed executions"));
       rows.append(row);
     }
+    const span = press ? "between the publication minute and the revision minute" : "before the first verified wire clock";
     const rank = windows[0].fills
-      ? `${atLeast} of ${prior.length} prior same-clock windows had as much or more volume before the first verified wire clock.`
-      : `No execution before the first verified wire clock. ${prior.filter((day) => day.fills).length} of ${prior.length} prior same-clock windows had trades.`;
+      ? `${atLeast} of ${prior.length} prior same-clock windows had as much or more volume than the interval ${span}.`
+      : `No execution ${span}. ${prior.filter((day) => day.fills).length} of ${prior.length} prior same-clock windows had trades.`;
     const comparisons = el("details");
-    comparisons.append(el("summary", "Compare 15 previous days at the same clock time"));
+    comparisons.append(el("summary", `Compare ${prior.length} previous days at the same clock time`));
     const chart = el("div", null, "ce-auto-market-days");
     const selectedDay = el("p", null, "ce-note");
     selectedDay.setAttribute("aria-live", "polite");
@@ -7598,13 +7644,65 @@ function renderCanadaAutoMarkets(study, parent) {
     }
     comparisons.append(chart, selectedDay);
     result.replaceChildren(el("p", terms[selected.id]), rows, el("p", rank), comparisons);
-    if (selected.id === "KXCANAUTOSTEEL50-27") result.append(el("p", "Two No-initiated fills totaling 180 contracts preceded the wire clock by about 52 seconds. The remaining 22 fills in that burst totaled 8,355 contracts and started about four seconds after the wire timestamp. Multiple fills may come from one order. The tape gives no beneficial account identifiers."));
-    if (selected.id === "3840852") result.append(el("p", "All four pre-wire executions were No buys. The largest volume in a prior same-clock window was 45 contracts."));
+    if (selected.id === "KXCANAUTOSTEEL50-27") result.append(el("p", press
+      ? "Both No-initiated fills occurred at 4:16:27 p.m. Eastern, inside the recorded revision minute. Their order relative to the revision is unresolved. The next 22 fills in the burst began after the wire clock and totaled 8,355 contracts. Multiple fills can come from one order."
+      : "Two No-initiated fills totaling 180 contracts preceded the wire clock by about 52 seconds. The remaining 22 fills in that burst totaled 8,355 contracts and started about four seconds after the wire timestamp. Multiple fills may come from one order. The tape gives no beneficial account identifiers."));
+    if (selected.id === "3840852") result.append(el("p", press
+      ? "The four No buys took place from 3:31:27 to 3:53:40 p.m. Eastern, after the article’s publication minute. The largest volume in a prior matched interval was 16.3 shares. The tape identifies executions, and the traders’ sources remain unknown."
+      : "All four pre-wire executions were No buys. The largest volume in a prior same-clock window was 45 contracts."));
     sourceLinks(result, [["Contract rules", selected.url], ["Public execution endpoint", selected.source],
       ["First verified wire headline", "https://beta.financialjuice.com/news/11z8NB/white-house-strengthening-actions-taken-to-adjust-imports-of-automobiles-and"],
-      ["Download the trade-window results", resource + "canada-auto-market-windows.json"]]);
+      ["Download the trade-window results", resource + (press ? "canada-auto-press-clock.json" : "canada-auto-market-windows.json")]]);
   }
-  contract.addEventListener("change", update);
+
+  function status(target, message) {
+    const note = el("p", message);
+    note.setAttribute("role", "status");
+    target.replaceChildren(note);
+  }
+
+  async function updateEvening() {
+    const id = contract.value;
+    status(later, "Loading the evening comparison…");
+    try {
+      const [report, midnight] = await Promise.all([
+        load("canada-auto-evening-trades.json"),
+        load("canada-auto-midnight-coverage.json").catch(() => null),
+      ]);
+      if (!later.isConnected || contract.value !== id || !evening.open) return;
+      const base = study.markets.find((row) => row.id === id);
+      const full = report.markets.find((row) => row.id === id).windows.at(-1);
+      const hour = base.windows.at(-1);
+      const units = base.venue === "Kalshi" ? "contracts" : "shares";
+      const fills = full.fills - hour.fills;
+      const volume = full.contracts - hour.contracts;
+      later.replaceChildren(el("p", fills
+        ? `${vol.format(volume)} ${units} · ${fills} fills from 5:30 to 9:50 p.m. Eastern. The earlier hour is shown in the headline comparison.`
+        : "The captured tape shows no executions in this later interval."),
+      el("p", "The extended Blood replay ends at 9:50 p.m. Eastern."));
+      if (id === "KXCANAUTOSTEEL50-27") later.append(el("p",
+        "Seven No-initiated fills at 7:11 p.m. totaled 5,031 contracts. A Yes-initiated fill of 512 contracts followed at 9:04:57 p.m."));
+      if (id === "3840852") later.append(el("p",
+        "The four executions include three Yes sales and one No buy. A sale can close an existing Yes position."));
+      const links = [["Download the extended replay results", resource + "canada-auto-evening-trades.json"]];
+      const checked = midnight?.markets.find((row) => row.id === id);
+      if (checked) {
+        later.append(el("p", checked.fills
+          ? `The separate check from 9:50 p.m. to midnight Eastern returned ${checked.fills} additional fills.`
+          : "A check just after midnight found no reported executions in this contract from 9:50 p.m. to midnight Eastern."));
+        links.push(["Midnight tape coverage", resource + "canada-auto-midnight-coverage.json"]);
+      }
+      sourceLinks(later, links);
+    } catch {
+      if (later.isConnected && contract.value === id && evening.open) status(later, "The evening comparison could not load. Reopen it to try again.");
+    }
+  }
+  contract.addEventListener("change", () => {
+    update();
+    if (evening.open) void updateEvening();
+  });
+  clock.addEventListener("change", update);
+  evening.addEventListener("toggle", () => { if (evening.open) void updateEvening(); });
   update();
 }
 
