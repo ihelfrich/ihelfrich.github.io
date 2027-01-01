@@ -8225,13 +8225,13 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
     ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3))],
     ["Banknotes", () => {
       custodyBanknotes(panel, custody.banknotes, audit.banknotes);
-      if (through >= "2027-01-01") {
-        sourceLinks(panel, [["Compare Moneycorp and Numisma",
-          `?case=venezuela&view=data&through=${through}#ce-banknote-providers`]]);
-      }
       if (through >= "2026-12-18") {
-        sourceLinks(panel, [["Trace Numisma’s debits and Fed access",
-          `?case=venezuela&view=data&through=${through}#ce-numisma-access`]]);
+        const analyses = el("div", null, "ce-audit-sources");
+        if (through >= "2027-01-01") {
+          auditLink(analyses, "Compare Moneycorp and Numisma", "venezuela", "ce-banknote-providers", through);
+        }
+        auditLink(analyses, "Trace Numisma’s debits and Fed access", "venezuela", "ce-numisma-access", through);
+        panel.append(analyses);
       }
     }],
     ["KPMG award", () => custodyKpmg(panel, through, custody.vendors.find((row) => row.vendor === "KPMG LLP"), award)],

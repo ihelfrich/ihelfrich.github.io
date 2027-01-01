@@ -2195,9 +2195,13 @@ test("Numisma separates custody debits, the LLC offer and dated Fed decisions on
 test("The banknote vendor comparison keeps Gibraltar access and the U.S. request separate", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
-  }, "?case=venezuela&view=data#ce-banknote-providers");
+  }, "?case=venezuela&view=data#ce-venezuela-custody");
   const panel = page.getByRole("region", { name: "Compare the banknote vendors" });
   try {
+    const custody = page.getByRole("region", { name: "Venezuela custody account" });
+    await custody.getByRole("button", { name: "Banknotes", exact: true }).tap();
+    await custody.getByRole("link", { name: "Compare Moneycorp and Numisma" }).tap();
+    await page.waitForURL(/through=2027-01-01#ce-banknote-providers$/);
     await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
     assert.match(await panel.innerText(), /\$2,400,000\.00.*\$200,000,000\.00.*1\.200%/s);
     assert.match(await panel.innerText(), /November 13, 2019.*July 7, 2023.*pending on November 30, 2026/s);
