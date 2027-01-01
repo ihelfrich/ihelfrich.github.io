@@ -2192,6 +2192,45 @@ test("Numisma separates custody debits, the LLC offer and dated Fed decisions on
   }
 });
 
+test("Liberty Numisma compares filing intervals and gates later adviser ownership by publication date", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-numisma-access");
+  try {
+    const parent = page.getByRole("region", { name: "Numisma’s banknote debits and Fed access" });
+    await parent.getByRole("link", { name: "Compare the SEC filing and ownership records" }).tap();
+    const panel = page.getByRole("region", { name: "Liberty Numisma’s filing and the bank’s sponsor" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.equal(context.pages().length, 1);
+    assert.match(await panel.innerText(), /\$17,000,000\.00.*Nov 24, 2025.*Dec 9, 2025.*Dec 29, 2025/s);
+    assert.match(await panel.innerText(), /35 days after the reported first sale, 20 days after the ordinary deadline/);
+
+    const comparison = panel.getByLabel("Compare the filing interval");
+    const summary = panel.getByRole("status");
+    assert.ok((await comparison.boundingBox()).height >= 44);
+    assert.match(await summary.innerText(), /17 of 59.*median was 14 days/);
+    await comparison.selectOption("equity");
+    assert.match(await summary.innerText(), /811 of 3,116/);
+    await comparison.selectOption("similar-size");
+    assert.match(await summary.innerText(), /3 of 13/);
+    assert.match(await panel.locator('[data-liberty-interval="issuer"]').innerText(), /35–60 days.*Liberty took 35 days/s);
+
+    assert.match(await panel.innerText(), /25% to under 50% ownership band/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the trust’s interest in Cynosure" }).tap();
+    await page.locator("[data-ce-detail]").getByText(/range describes an interest in the registered adviser/).waitFor();
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-23#ce-liberty-numisma");
+    await panel.getByRole("heading", { level: 3 }).waitFor();
+    assert.equal(await panel.getByLabel("Compare the filing interval").count(), 0);
+    assert.equal(await panel.getByRole("heading", { name: "Quarles’s trust and Cynosure" }).count(), 0);
+    assert.match(await panel.innerText(), /35 days after the reported first sale/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The banknote vendor comparison keeps Gibraltar access and the U.S. request separate", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

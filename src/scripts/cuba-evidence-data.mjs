@@ -8301,6 +8301,87 @@ function renderBanknoteProviders(data, through, container) {
   container.append(section);
 }
 
+function renderLibertyFiling(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
+  const heading = el("h3", "Liberty Numisma’s filing and the bank’s sponsor");
+  heading.id = "ce-liberty-numisma";
+  section.setAttribute("aria-labelledby", heading.id);
+  const notice = data.notice;
+  const terms = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(terms, "Equity Liberty Numisma reported sold", vcaMoney(notice.sold_cents));
+  autoMeasure(terms, "Reported first sale", filingDate(notice.first_sale));
+  autoMeasure(terms, "Ordinary Form D deadline", filingDate(data.ordinary_due));
+  autoMeasure(terms, "Public notice entered", filingDate(notice.filed));
+  section.append(heading, el("p", "Liberty Numisma LLC shares executives with Numisma Bank. The notice names the Delaware LLC as the issuer and gives no buyer identities or disposition of its proceeds."), terms,
+    el("p", `The notice reports ${notice.investor_count} investors and appeared ${data.filing_days} days after the reported first sale, ${data.days_after_ordinary_due} days after the ordinary deadline. The SEC treats filing timeliness and eligibility for the exemption as separate questions.`));
+  sourceLinks(section, [["EDGAR filing", notice.source],
+    ["SEC guidance on filing deadlines", "https://www.sec.gov/resources-small-businesses/exempt-offerings/filing-form-d-notice"],
+    ["SEC guidance on exemption eligibility", "https://www.sec.gov/about/divisions-offices/division-corporation-finance/frequently-asked-questions-answers-form-d"]]);
+  custodyGraphLink(section, through, "liberty-numisma", "numisma-liberty-personnel", "Trace the shared executives");
+
+  if (through >= data.quarter_available) {
+    const benchmark = el("section", null, "ce-liberty-benchmark");
+    const labels = [
+      ["equity", "All eligible 506(b) equity notices"],
+      ["banking", "Other Banking and Financial Services"],
+      ["similar-size", "Same industry, $5 million to $50 million sold"],
+    ];
+    const [field, select] = autoSelect("Compare the filing interval", labels);
+    select.value = "banking";
+    const summary = el("p");
+    summary.setAttribute("role", "status");
+    const histogram = el("ol", null, "ce-liberty-intervals");
+    histogram.setAttribute("aria-label", "Comparison notices by calendar days from first sale to filing");
+    const scope = el("p", null, "ce-note");
+    const number = new Intl.NumberFormat("en-US");
+    function draw() {
+      const cohort = data.comparisons.find((entry) => entry.id === select.value);
+      const measured = number.format(cohort.measured);
+      const atLeast = number.format(cohort.at_least_subject);
+      summary.textContent = `${atLeast} of ${measured} measured notices took ${data.filing_days} days or longer. The median was ${cohort.median_half_days / 2} days.`;
+      const peak = Math.max(1, ...cohort.bands.map((band) => band.count));
+      const selected = cohort.bands.find((band) => data.filing_days <= band.through);
+      histogram.replaceChildren(...cohort.bands.map((band) => {
+        const item = el("li");
+        const label = el("span", band.label);
+        const count = el("strong", number.format(band.count));
+        const track = el("span", null, "ce-liberty-interval-track");
+        const bar = el("span", null, "ce-liberty-interval-bar");
+        bar.style.setProperty("--ce-interval-width", `${100 * band.count / peak}%`);
+        track.setAttribute("aria-hidden", "true");
+        track.append(bar);
+        item.append(label, count, track);
+        if (band === selected) {
+          item.dataset.libertyInterval = "issuer";
+          label.append(el("small", `Liberty took ${data.filing_days} days`));
+        }
+        return item;
+      }));
+      scope.textContent = `${number.format(cohort.candidates)} comparison notices filed in Q4 2025. ${number.format(cohort.candidates - cohort.measured)} lacked a usable first-sale interval. Liberty is excluded from every count. These are calendar-day intervals for filings observed in the quarter.`;
+    }
+    select.addEventListener("change", draw);
+    draw();
+    benchmark.append(el("h4", "How long did comparable filings take?"), field, summary, histogram, scope);
+    sourceLinks(benchmark, [["SEC quarterly data", data.quarter_source], ["Archived quarter file", data.quarter_archive],
+      ["Download the Blood comparison", resource + "liberty-numisma-filing-audit.json"]]);
+    section.append(benchmark);
+  }
+
+  if (through >= data.ownership.filed_on) {
+    const ownership = data.ownership;
+    const band = ownership.ownership_range;
+    const terms = el("section");
+    terms.append(el("h4", "Quarles’s trust and Cynosure"),
+      el("p", `In the Form ADV filed ${filingDate(ownership.filed_on)}, ${ownership.advisor} reports the ${ownership.trust} in the ${band.lower_pct}% to under ${band.upper_pct_exclusive}% ownership band. The filing identifies Randal Quarles as chairman and trustee and marks him a control person.`),
+      el("p", "Numisma identifies Cynosure as a sponsor. The adviser’s filing leaves the bank ownership percentage, any stake in the separate LLC and distributions from the Venezuela contracts unresolved."));
+    sourceLinks(terms, [["Form ADV ownership schedule, PDF p. 289", ownership.source + "#page=289"],
+      ["Form ADV reporting structure, PDF p. 294", ownership.source + "#page=294"]]);
+    custodyGraphLink(terms, through, "cynosure-group", "numisma-quarles-trust-cynosure", "Trace the trust’s interest in Cynosure");
+    section.append(terms);
+  }
+  container.append(section);
+}
+
 function renderNumismaAccess(data, through, container) {
   if (!data) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
@@ -8390,6 +8471,7 @@ function renderNumismaAccess(data, through, container) {
     ["Quarles’s reported investment", "https://www.bankingdive.com/news/small-bank-receives-rare-conditional-fed-master-account-numisma/717125/"],
     ["Blood audit and row-level data", resource + "numisma-access-audit.json"]]);
   custodyGraphLink(capital, through, "numisma-bank", "numisma-cynosure-sponsorship", "Trace the sponsor in the network");
+  auditLink(capital, "Compare the SEC filing and ownership records", "venezuela", "ce-liberty-numisma", through);
   section.append(capital);
   container.append(section);
 }
@@ -8490,6 +8572,10 @@ function venezuelaAnalyses(through, ledger) {
   const custodyFiles = through < "2026-11-12" ? [] : ["venezuela-custody-input.json", "venezuela-custody-audit.json"];
   if (through >= "2027-01-01") custodyFiles.push("kpmg-award-funding.json");
   return [
+    ...(through >= "2025-12-29" ? [
+      ["ce-liberty-numisma", "Liberty Numisma’s filing and the bank’s sponsor", "", ["liberty-numisma-filing-audit.json"],
+        ([data], container) => renderLibertyFiling(data, through, container)],
+    ] : []),
     ["ce-oversight-production", "Oversight requests and responses", "", ["oversight-production.json"],
       ([data], container) => renderLicensingClock(data, through, container, "venezuela")],
     ["ce-venezuela-custody", "Venezuela custody account", "", custodyFiles,

@@ -68,6 +68,7 @@
     "expected/house-ptr-audit.json": "74b646e5e7666b3ada624ed97935b0bf97458d305364a47fd0c8fd7d1a4d54ec",
     "expected/kpmg-award-funding.json": "b2476481b7f4115da458d4efde9374fb6bb871df8bfaa59fd501146bf85fe064",
     "expected/kyma-exposure.json": "807423d51988412ad7c310a43a98a3952cceba545c807864139322787989f7a1",
+    "expected/liberty-numisma-filing-audit.json": "cdd96ba4f8b5fac466ca32c890f1dc0c9bbe1a86d6b12496d84ba44b7bb6475e",
     "expected/mariel-freight-audit.json": "07d325b4dbd71ed8a048bf1ffc8b3db49ffc791c9338bf13bd7534d46c293de7",
     "expected/mateen-abtc-ownership.json": "e545c81af53ad02e405ae83a0d560e47ad08fd2e1d704c031597e3dd25de8df8",
     "expected/moa-market-milestones.json": "9912e354e0aa954c7397039a43dc52ba89e836619729315d3e22749b70bddaca",
@@ -135,6 +136,7 @@
     "inputs/house-ptr-audit.json": "3b9266d6f9b00881992bfc0f4490a41be494d712d8c503f1dd0f3495ddfbc4dd",
     "inputs/kpmg-award-funding.json": "5f4448ce29fab38b8351d89ad9b2fe6b56457429473f5ac7c83062ab9e1a4d56",
     "inputs/kyma-exposure.json": "efb65b1bca1fb5f7962643f146ecf78c92daa60f9ef0f5b4c2751dba3b00824b",
+    "inputs/liberty-numisma-filing-audit.json": "4d1f88370ce173be1eac811afbe2c3a228caca64d61c3bb7445f0782b932d8aa",
     "inputs/mariel-freight-audit.json": "91655494a7edbf683d00de5e54def28af6b3f0b64a13c4026e00d9648189eb32",
     "inputs/mateen-abtc-ownership.json": "e32155d5e1a860360f0eb9d199b4856c7486a50a14e600f49f9896f839dfe79b",
     "inputs/moa-market-milestones.json": "130e12096d5567d16e391078d287fce65ea46c3c038adc6ad9bab086b575655f",
@@ -164,9 +166,10 @@
     "inputs/washburne-public-market-sessions.json": "b5765a3e66bbe6366361ab3ef138473df040fb4aaac31fe9b648a1eeb93041ae",
     "inputs/washburne-sun-holdings-mark.json": "11c61ba62ed92b78d434a444f1bf6919d4eece7ecd2480e1ec29c6e3a6eba0be",
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
+    "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "0aa44ae87be62896be8de9fe37379291ed6bc85c3178bb9719944144695b4aad",
+    "main.blood": "912c9acbb8130e62f5f0b4ae7fb46c19162d451602c0c78def0ff9a655682fae",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -179,6 +182,7 @@
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
     "normalize_enforcement_clocks.py": "6ef2a82fbe61159f142366fd62559dc6b3617476455b37a9883539d9ea3d3e12",
     "normalize_kalshi_yearend.py": "cca95bd5c032af5ec14bae5a2412368a2e51df64d047e4e650faffd4addd7540",
+    "normalize_liberty_filing.py": "028aca9ebb7c97f47c44d60803de969ab416807b5cbde3f95e1c4f1edc7f4cab",
     "normalize_numisma.py": "e12e98c8e577efa9a631727ecae0ed952ec90d51627a403354bdec9833926b30",
     "normalize_pmus_cuba.py": "5809b1c2be00dfca058d8c7a57ff031b92157e1e1d1e8ea7e5a178983d2994c5",
     "normalize_vca_award_funding.py": "1dbfbc8410042b80f4a962ca15754c3e352fd00681c48ed0c5f56743a3c1618d",
@@ -231,9 +235,12 @@
     "source-records/cuba-memo-yearend/midnight-evening/international-failure.json": "0d18de4ba1ad77f723a176e3dbbc622bcb3653254b16caa6dfdc646b0654a804",
     "source-records/cuba-memo-yearend/midnight-evening/kalshi-receipt.json": "5e52d2d57069dfa72f5718b6d18e881ce1c087e521f264051a93a060abe84538",
     "source-records/cuba-memo-yearend/normalize.py": "31c4f62159d269932bc558f1a77c2ceb60b4d038687f1749fca056362aad01af",
+    "source-records/numisma/2027-01-01/cynosure-adv-ownership.json": "1dec5769c192086875296b457a0d796753ca07453c7fcff0ea7f47e347b5c46d",
     "source-records/numisma/2027-01-01/fed-access.csv": "bc5b0990e2a274694185c21e609764ef644055cf3eb399f5cce6b71be77f651c",
     "source-records/numisma/2027-01-01/fed-requests.csv": "a4d09c58805a3590e0a9c66a6f0bfc7c1f589358c41e5cc47b528e71192d2abb",
     "source-records/numisma/2027-01-01/liberty-form-d.json": "84dafa3f317cc8860373135d3731604d8af1fbd0c67008512fa5745509346921",
+    "source-records/numisma/2027-01-01/liberty-sec-quarter-receipt.json": "6e737d2291eb553d185005472d752a459c738adec1bd479655e99c3a64bd57bf",
+    "source-records/numisma/2027-01-01/sec-q4-2025-equity-506b.tsv.gz": "783a27cf44e99e0539f565b4fbd636d738fd1c36348ef3ad424631199198d428",
     "source-records/prediction-yearend-2026/us-20261231-daily-report-matched.csv": "acae8130a3196c0c0a896e54bc37a44996b960528b72001f96b34f23227056ea",
     "source-records/prediction-yearend-2026/us-20261231-daily-report-receipt.json": "fa16a0b142669a782e96eaf97d14e4ffaed303f7c2a9ef088e803baf32f6db24",
     "source-records/vca-kpmg-award/2027-01-01/award.json": "a307b0b931dfe2fab08bfd5bd0a57cb67a8788cfeb966a058369cf6c68adc5e4",
@@ -293,6 +300,27 @@
       ],
       "expected": "expected/banknote-provider-comparison.json",
       "published_asset": "banknote-provider-comparison.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "liberty-numisma-filing-audit",
+      "title": "Liberty Numisma filing timing and Cynosure adviser ownership",
+      "input": "inputs/liberty-numisma-filing-audit.json",
+      "args": [
+        "liberty-filing"
+      ],
+      "normalize": [
+        "normalize_liberty_filing.py"
+      ],
+      "view": "?case=venezuela&view=data#ce-liberty-numisma",
+      "attachments": [
+        "source-records/numisma/2027-01-01/liberty-form-d.json",
+        "source-records/numisma/2027-01-01/cynosure-adv-ownership.json",
+        "source-records/numisma/2027-01-01/liberty-sec-quarter-receipt.json",
+        "source-records/numisma/2027-01-01/sec-q4-2025-equity-506b.tsv.gz"
+      ],
+      "expected": "expected/liberty-numisma-filing-audit.json",
+      "published_asset": "liberty-numisma-filing-audit.json",
       "comparison": "bytes"
     },
     {
