@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 17);
+    assert.equal(await directory.getByRole("link").count(), 18);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -1388,7 +1388,7 @@ test("The venue audit distinguishes time zones, sparse closes and absent FINRA r
     await region.getByText("The venue comparison was compiled Dec 31.").waitFor();
     assert.equal(await region.getByRole("combobox").count(), 0);
     await page.goto(base + path);
-    await page.getByRole("button", { name: "Strike trades" }).tap();
+    await page.getByRole("button", { name: "Strike trades", exact: true }).tap();
     await page.getByRole("link", { name: "Compare U.S. and Australian trading" }).tap();
     await region.getByRole("combobox", { name: "U.S. OTC listing" }).waitFor();
     assert.equal(new URL(page.url()).hash, "#ce-venue-timing");
@@ -3761,6 +3761,43 @@ test("Kazakhstan shows the disclosed holder, conditional equity and separate tra
     await panel.getByLabel("Event date").selectOption("2025-09-22");
     assert.match(await panel.innerText(), /8:38:08 a\.m\. Eastern/);
     assert.doesNotMatch(await panel.innerText(), /later reported a Tokayev/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The follow-up Cuba tape uses matched clocks, the right side and different settlement rules", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+    "?case=cuba&view=data#ce-cuba-followup-strikes");
+  try {
+    const panel = page.getByRole("region", { name: "What did traders price after the strike?" });
+    const market = panel.getByRole("combobox", { name: "Contract", exact: true });
+    assert.match(await panel.innerText(), /9,415\.73 shares · 10 fills/);
+    assert.match(await panel.innerText(), /Rank 1 of 67/);
+    assert.ok((await market.boundingBox()).height >= 44);
+    await panel.getByText("Follow the earlier strike-buying addresses").tap();
+    assert.match(await panel.innerText(), /8 of the 32 addresses/);
+    await panel.getByLabel("Minutes before and after").selectOption("30");
+    assert.doesNotMatch(await panel.innerText(), /Rank 1 of 67/);
+    await panel.getByLabel("Public release").selectOption("ap");
+    assert.match(await panel.innerText(), /Other public releases inside this window/);
+    assert.match(await panel.innerText(), /White House publishes the enforcement memo/);
+    await market.selectOption("8102656");
+    assert.match(await panel.innerText(), /41\.0¢/);
+    await market.selectOption("KXTRADEDEALCUBA-27-B270101");
+    assert.match(await panel.innerText(), /Exchange settlement\s*No/);
+    await market.selectOption("KXMEXCUBOIL-27-27FEB01");
+    assert.match(await panel.innerText(), /cargo to depart Mexico/);
+    await panel.getByText("Compare Pemex’s actual reported exports").tap();
+    assert.match(await panel.innerText(), /MXN 256\.2m · 256\.2m · 256\.2m/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await panel.getByRole("link", { name: "Trace the Pemex fuel relationship" }).tap();
+    await page.locator("[data-ce-svg].has-ce-path").waitFor();
+    assert.ok(await page.locator("[data-ce-svg] .ce-edge-group.is-path").count() >= 2);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-cuba-followup-strikes");
+    await panel.getByText("This comparison uses tapes captured on January 1, 2027.").waitFor();
+    assert.equal(await market.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

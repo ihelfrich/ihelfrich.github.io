@@ -2281,3 +2281,37 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-techmet-finance > div > div { margin-block: 0.75rem 1rem; }
 :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten) .ce-auto-trade-windows { margin-block: 0.85rem; }
+
+.cuba-evidence .ce-cuba-followup select {
+  block-size: 2.75rem;
+  inline-size: 100%;
+}
+.ce-followup-price-chart {
+  inline-size: 100%;
+  max-inline-size: 52rem;
+  color: var(--ink);
+}
+.ce-followup-price-chart text {
+  fill: currentColor;
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+.ce-followup-guide {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.16;
+}
+.ce-followup-window {
+  fill: var(--ce-selected);
+  opacity: 0.4;
+}
+.ce-followup-release {
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+}
+.ce-followup-hour { fill: var(--accent); }
+.ce-followup-after {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}

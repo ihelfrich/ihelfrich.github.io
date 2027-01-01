@@ -8,6 +8,8 @@ export const cases = {
 };
 
 const displayNames = {
+  pemex: "Pemex",
+  "servicios-logisticos-y-recursos-estrategicos": "Servicios Logísticos y Recursos Estratégicos",
   "american-ventures-series-xix-skbl": "American Ventures, Series XIX SKBL",
   "american-ventures-llc": "American Ventures, LLC",
   "skyline-builders": "Skyline Builders",

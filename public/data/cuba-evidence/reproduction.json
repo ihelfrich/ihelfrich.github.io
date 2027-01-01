@@ -30,6 +30,7 @@
     "copper_venues.blood": "b93569af1c27517570a342aa62c5aabe102cb1cf71d50231a66f58c77d482b2b",
     "crystallex_lobbying.blood": "176da9e30eedb00142fe28fd310780daf9fb466b576618a41c9953f8b09c3919",
     "crystallex_recovery.blood": "2dca55388bc7c0c103d43c8af80a62d3df9d08a960f475f67fd46c69c5c4d95b",
+    "cuba_followup.blood": "f855d1b609d96a7e0a70fc189c8d6c6f4bb820ad5aa26e1de568444b23af807a",
     "customs_fee.blood": "38f12c64e996e8620bfe201812738ff6264b26ba376f3ae3fce44785caa7fdcb",
     "dfc_awards.blood": "e248901605e931d0cc2a562feeffc75d9830504bb8e6aa70ad5f7e47b128c99a",
     "dfc_mine_review.blood": "2238bb2c29c42aced442d00aa9506d84bc05f2ec1c3f3bd1ca48ffdb9183bca4",
@@ -62,6 +63,7 @@
     "expected/cuba-enforcement-early-report.json": "d25d50338557aa62d426f0ca526f5958f9ae5251bbb0ac779fe708bf4cd542e4",
     "expected/cuba-enforcement-invasion-reference.json": "210a586877f5d84634478453cb02e5d83da146df5b60b6ea25f8acd85809d9da",
     "expected/cuba-enforcement-later-post.json": "8e59429403a7ffd5d04bbbf55cc36320a6aa57c29cfca9ec6e39eb22db20ba8e",
+    "expected/cuba-followup-strikes.json": "823b3a1fedecb54a0c7baef5bd15b4cda2487ce68641ad404ba282889ee9b54f",
     "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
     "expected/cuba-kalshi-yearend-late.json": "6fe6164dbf00f3b2116254ef1664f19d7d798a4f45f4f4d061d6dd94015539af",
     "expected/cuba-memo-archived-thresholds.json": "e62c434d3429f9e3cf97d641c9729305f0812856ce41e85202e3b5642b1e6c8c",
@@ -146,6 +148,7 @@
     "inputs/cuba-enforcement-early-report.json": "2951dc59ab207a4aa66162a5ce606376aff651fcbecaa1e151d4063af5941175",
     "inputs/cuba-enforcement-invasion-reference.json": "901b18e0e7e257715e8896eacc3f99286d7f1674a9c4afbac920afad5b74dc23",
     "inputs/cuba-enforcement-later-post.json": "514382c3b95d6768473af9c2f85a0b112670d87af5850990d22ec04853ba6e95",
+    "inputs/cuba-followup-strikes.json": "7ada064f2c112255a1c9167d47dd50b165144303cb1c69a00754e0abbc8a7b99",
     "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
     "inputs/cuba-kalshi-yearend-late.json": "64756b91c6285ffd8894c0d5c788807562d174544c4a5b1c2647183b460e92af",
     "inputs/cuba-memo-archived-thresholds.json": "30cebe5cfa590b3a1c96766d09128a8bd6949bfd83f285b539ebe7a3250b6e25",
@@ -205,7 +208,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "66ca7c2b6667ff7ef8ad6775a268e734f985f341213c4056849ed90193ae2d94",
+    "main.blood": "790675e4f7b3ee38c374bc301d5f8b3f7902ad47835b8f8be4c84277b3f7020d",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -293,6 +296,7 @@
     "source-records/crystallex-recovery/2027-01-01/FORFshvol20261218.txt.gz": "f18d9a4f00e9c7dc7b76feabdb9742a89c56ac8a96a2847d54897a93b6e8a467",
     "source-records/crystallex-recovery/2027-01-01/court-figures.json": "447bc46b23b8401623c2fc2b7cd4a891585d5b56b4e468a8d650cc8634a18c1e",
     "source-records/crystallex-recovery/2027-01-01/finra-receipt.json": "535ab9d430cf21442a8c7e3098c4dba5b84360a5de12c685126ab8eb3f8fc9d7",
+    "source-records/cuba-followup-strikes-2027-01-01/tape-receipt.json": "2222c6ec320e864ddcbc2bfc2fa94e5926c2111808a5acf4e2d2cfc75ed54dee",
     "source-records/cuba-memo-yearend/ap-dialogue-memo-receipt.json": "174d6ad8a431073e955196a7a476037612524e3c2100f650d5652aea298c57ae",
     "source-records/cuba-memo-yearend/clock.json": "b1a299a372280111192e7d79760e861facf2511c937af7582766dc6a2521619f",
     "source-records/cuba-memo-yearend/enforcement-publication-clocks/clock-receipt.json": "af604f66dd113a8b14a771bcbd937537b3a1411df4cd7d9b1b50e0b7610fc980",
@@ -444,6 +448,21 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "cuba-followup-strikes",
+      "title": "Cuba further-strike, Pemex shipment and Moa license tapes",
+      "input": "inputs/cuba-followup-strikes.json",
+      "args": [
+        "cuba-followup"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-followup-strikes",
+      "attachments": [
+        "source-records/cuba-followup-strikes-2027-01-01/tape-receipt.json"
+      ],
+      "expected": "expected/cuba-followup-strikes.json",
+      "published_asset": "cuba-followup-strikes.json",
+      "comparison": "bytes"
+    },
     {
       "id": "kazakhstan-tungsten",
       "title": "Kazakhstan tungsten financing, ownership and trading",

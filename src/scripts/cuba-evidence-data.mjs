@@ -9891,6 +9891,159 @@ function renderDfcPipeline(data, through, container) {
   container.append(section);
 }
 
+function renderCubaFollowup(data, ledger, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-cuba-followup");
+  const heading = el("h3", "What did traders price after the strike?");
+  heading.id = "ce-cuba-followup-strikes";
+  section.setAttribute("aria-labelledby", heading.id);
+  container.append(section);
+  section.append(heading);
+  if (!data) {
+    section.append(el("p", "This comparison uses tapes captured on January 1, 2027."));
+    return;
+  }
+  const clock = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/New_York" });
+  const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  const stamp = (seconds) => clock.format(seconds * 1000) + " ET";
+  const strike = (row) => row.group === "further-strike";
+  const probabilityPrice = (row, yes) => yes === null ? "No executions" : `${(100 * (strike(row) ? 1 - yes : yes)).toFixed(1)}¢`;
+  const share = (value) => number.format(Math.round(value * 100) / 100);
+  const title = (row) => strike(row) ? `Further strike · through ${shortDate.format(row.deadline * 1000)}`
+    : row.group === "pemex-oil" ? `Pemex shipment · before ${shortDate.format((row.deadline + 60) * 1000)}`
+      : row.group === "moa-license" ? "Moa restart authorization · through Mar 31" : "U.S.–Cuba trade agreement · by year end";
+  const source = (id) => ledger.sources.find((entry) => entry.id === id)?.url;
+  const [dateField, date] = autoSelect("Contract", data.markets.map((row) => [row.id, title(row)]));
+  const [eventField, event] = autoSelect("Public release", data.anchors.map((row) => [row.id, row.label]));
+  const [widthField, width] = autoSelect("Minutes before and after", [[10, "10 minutes"], [30, "30 minutes"], [60, "60 minutes"]]);
+  date.value = "8123291";
+  const selectors = el("div", null, "ce-auto-controls");
+  selectors.append(dateField, eventField, widthField);
+  const marketText = el("div");
+  const readout = el("div");
+  readout.setAttribute("aria-live", "polite");
+  const chart = el("div");
+  section.append(el("p", `The exchange tapes run through ${stamp(data.cutoff)}. The further-strike contracts opened after the December 28 attack.`),
+    selectors, chart, readout, marketText);
+
+  function drawChart(market, anchor) {
+    const low = Math.floor(market.observed_from / 3600) * 3600;
+    const high = data.cutoff;
+    const x = (at) => 38 + 374 * (at - low) / (high - low);
+    const y = (price) => 156 - 135 * (strike(market) ? 1 - price : price);
+    const description = strike(market) ? "Hourly share-weighted price of a further strike"
+      : "Hourly share-weighted Yes price";
+    const plot = svg("svg", { viewBox: "0 0 430 180", role: "img", "aria-label": description, class: "ce-followup-price-chart" });
+    for (const price of [0, 0.5, 1]) {
+      const height = 156 - 135 * price;
+      plot.append(svg("path", { d: `M38 ${height}H412`, class: "ce-followup-guide" }),
+        svg("text", { x: 3, y: height + 4 }, `${price * 100}¢`));
+    }
+    if (anchor.at >= low) {
+      const left = x(anchor.at - Number(width.value) * 60);
+      const right = x(anchor.at + Number(width.value) * 60);
+      plot.append(svg("rect", { x: left, width: right - left, y: 21, height: 135, class: "ce-followup-window" }),
+        svg("path", { d: `M${x(anchor.at)} 21V156`, class: "ce-followup-release" }));
+    }
+    for (const hour of market.hours) {
+      const point = svg("circle", { cx: x(hour.start), cy: y(hour.weighted_yes), r: 2.5,
+        class: hour.start < market.deadline ? "ce-followup-hour" : "ce-followup-after" });
+      point.append(svg("title", {}, `${stamp(hour.start)} · ${probabilityPrice(market, hour.weighted_yes)} · ${share(hour.shares)} shares`));
+      plot.append(point);
+    }
+    const list = el("details", null, "ce-chart-table");
+    const values = el("ul");
+    for (const hour of market.hours) {
+      values.append(el("li", `${stamp(hour.start)} · ${probabilityPrice(market, hour.weighted_yes)} · ${share(hour.shares)} shares`));
+    }
+    list.append(el("summary", "Read the hourly prices and volumes"), values);
+    chart.replaceChildren(el("h4", description), plot,
+      el("p", `${shortDate.format(low * 1000)} to ${shortDate.format(high * 1000)} · The vertical line marks the selected release. Each dot is an hour with fills.`), list);
+  }
+
+  function draw() {
+    const market = data.markets.find((row) => row.id === date.value);
+    const anchor = data.anchors.find((row) => row.id === event.value);
+    const latest = market.entire_tape;
+    const timing = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(timing, "Contract deadline", stamp(market.deadline));
+    autoMeasure(timing, `Last matched ${strike(market) ? "No" : "Yes"} price`, `${probabilityPrice(market, latest.last_yes)} · ${stamp(latest.last_at)}`);
+    autoMeasure(timing, "Taker fills after the event deadline", share(market.after_deadline.fills));
+    autoMeasure(timing, "Total shares and gross fill notional", `${share(latest.shares)} shares · ${share(latest.cash_notional)} ${market.venue === "Kalshi" ? "USD" : "USDC"}`);
+    if (market.catalog_volume !== null) autoMeasure(timing, "Venue catalog volume field", share(market.catalog_volume));
+    if (market.outcome) autoMeasure(timing, "Exchange settlement", `${market.outcome === "no" ? "No" : "Yes"} · ${stamp(market.settled_at)}`);
+    marketText.replaceChildren(timing);
+    if (strike(market)) {
+      marketText.append(el("p", "A further qualifying strike pays No on this contract. The chart displays that side. Earlier December contracts could still trade after the deadline while the exchange gathered evidence for resolution."));
+    } else if (market.group === "pemex-oil") {
+      marketText.append(el("p", "The Kalshi contract requires a qualifying Pemex cargo to depart Mexico within its date range and confirmation by a named source. Announcing a plan to ship fuel does not qualify."));
+    } else if (market.group === "moa-license") {
+      marketText.append(el("p", "The contract requires OFAC authorization for both mining and processing at Moa. An authorization for fuel alone does not qualify."));
+    } else {
+      marketText.append(el("p", "The agreement had to be announced by the United States and acknowledged by Cuba. The contract settled No."));
+    }
+    sourceLinks(marketText, [["Market and settlement rules", market.url], ["Public execution tape", market.tape]]);
+    drawChart(market, anchor);
+    const comparison = market.comparisons.find((row) => row.event === anchor.id && row.minutes === Number(width.value));
+    const selection = el("h4", anchor.label);
+    readout.replaceChildren(selection, el("p", stamp(anchor.at)));
+    if (!comparison) {
+      readout.append(el("p", "This contract does not cover the full event window before its deadline."));
+    } else {
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      for (const [name, row] of [["Before", comparison.before], ["After", comparison.after]]) {
+        autoMeasure(measures, `${name} publication`, `${share(row.shares)} shares · ${number.format(row.fills)} fills · ${probabilityPrice(market, row.weighted_yes)}`);
+        const paid = strike(market) ? row.no_paid : row.yes_paid;
+        const ccy = market.venue === "Kalshi" ? "USD" : "USDC";
+        autoMeasure(measures, `Direct ${strike(market) ? "No" : "Yes"} purchases ${name.toLowerCase()}`, `${paid.toFixed(2)} ${ccy}`);
+      }
+      autoMeasure(measures, "Volume rank for the combined window", `Rank ${comparison.higher_volume + 1} of ${comparison.prior_windows + 1}${comparison.tied_volume ? ` · ${comparison.tied_volume} earlier ties` : ""}`);
+      readout.append(measures, el("p", "The comparison uses nonoverlapping windows of the same length in the previous 48 hours, starting no earlier than the contract opened."));
+      const half = Number(width.value) * 60;
+      const overlaps = data.anchors.filter((item) => item.id !== anchor.id && item.at >= anchor.at - half && item.at < anchor.at + half);
+      if (overlaps.length) {
+        const releases = el("ul");
+        for (const item of overlaps) releases.append(el("li", `${stamp(item.at)} · ${item.label}`));
+        readout.append(el("p", "Other public releases inside this window"), releases);
+      }
+    }
+    sourceLinks(readout, [["Read the selected release", source(anchor.source)]]);
+  }
+
+  for (const picker of [date, event, width]) picker.addEventListener("change", draw);
+  draw();
+  const detail = el("details", null, "ce-chart-table");
+  const ladder = el("dl", null, "ce-auto-trade-windows");
+  for (const row of data.markets.filter(strike)) {
+    const quote = `${probabilityPrice(row, row.yes_ask)}–${probabilityPrice(row, row.yes_bid)}`;
+    const deadline = row.deadline <= data.cutoff ? " · event deadline passed" : "";
+    autoMeasure(ladder, shortDate.format(row.deadline * 1000),
+      `${quote} displayed No price range · opened ${stamp(row.listed)}${deadline}`);
+  }
+  detail.append(el("summary", "Compare the nine strike deadlines"), ladder,
+    el("p", "The displayed ranges use the exchange’s Yes bid and ask for the complementary outcome. The contracts start at their own creation times, with a second set of deadlines added on December 29."));
+  const cohort = el("details", null, "ce-chart-table");
+  cohort.append(el("summary", "Follow the earlier strike-buying addresses"),
+    el("p", `${data.cohort_followup_addresses} of the ${data.cohort_size} addresses that bought the original strike contract before impact appeared in this follow-up tape. ${data.cohort_followup_no_buyers} bought No on at least one contract and ${data.cohort_followup_yes_buyers} bought Yes on at least one. Addresses can appear on both sides. The comparison gives no net positions or identities.`));
+  const oil = el("details", null, "ce-chart-table");
+  const oilReadout = el("dl", null, "ce-auto-trade-windows");
+  const pemex = data.pemex;
+  autoMeasure(oilReadout, "January–September 2025", `${number.format(pemex.crude_2025_bpd)} b/d crude · ${number.format(pemex.refined_2025_bpd)} b/d products`);
+  autoMeasure(oilReadout, "January–September 2026", `${number.format(pemex.refined_2026_bpd)} b/d products reported`);
+  autoMeasure(oilReadout, "Change in reported product volume", `${data.refined_change_pct.toFixed(0)}%`);
+  autoMeasure(oilReadout, "Change in all reported oil volumes", `${data.all_disclosed_oil_change_pct.toFixed(1)}%`);
+  autoMeasure(oilReadout, "Cumulative 2026 sales at March, June and September", `MXN ${pemex.sales_2026_q1}m · ${pemex.sales_2026_h1}m · ${pemex.sales_2026_million_mxn}m`);
+  oil.append(el("summary", "Compare Pemex’s actual reported exports"), oilReadout,
+    el("p", "The 2026 filing reports refined products without a separate crude volume. The reported peso total was flat across the three filings. Their repeated rounded daily rates do not establish cargo dates or a later restart."));
+  sourceLinks(oil, [["Pemex 2025 6-K", source("cuba-pemex-nine-month-2025")], ["March 2026", source("cuba-pemex-q1-2026")], ["June 2026", source("cuba-pemex-q2-2026")], ["September 2026", source("cuba-pemex-nine-month-2026")]]);
+  const graph = el("a", "Trace the Pemex fuel relationship");
+  graph.href = "?" + new URLSearchParams({ case: "cuba", entity: "pemex", to: "cuba", through: data.as_of });
+  const graphLinks = el("div", null, "ce-audit-sources");
+  graphLinks.append(graph);
+  oil.append(graphLinks);
+  section.append(detail, cohort, oil);
+  sourceLinks(section, [["Download the Blood results", resource + "cuba-followup-strikes.json"]]);
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -9958,6 +10111,8 @@ function cubaAnalyses(through, ledger) {
     ["ce-venue-activity-title", "Trading around the Cuba strike", trading, ...one("venue-activity.json", renderVenueActivity)],
     ["ce-matched-contract-panels", "How unusual was the strike night?", trading, ["matched-contract-panels.json", "venue-activity.json"],
       ([audit, activity], container) => renderMatchedContractPanels(audit, activity, through, container)],
+    ["ce-cuba-followup-strikes", "What did traders price after the strike?", trading, through >= "2027-01-01" ? ["cuba-followup-strikes.json"] : [],
+      ([data], container) => renderCubaFollowup(data, ledger, container)],
     ["ce-cuba-memo-trading", "Trading around the December 31 Cuba memo", trading,
       ["cuba-memo-thresholds.json", "cuba-memo-venue-10.json", "cuba-memo-venue-60.json", "cuba-memo-publications.json", "cuba-memo-archived-thresholds.json"],
       (data, container) => renderMemoTrading(data, through, container)],
