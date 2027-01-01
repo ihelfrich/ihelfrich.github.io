@@ -4092,10 +4092,12 @@ test("The Moa bibliography keeps original citations, related records and archive
     await filter.selectOption("unresolved");
     await audit.getByRole("status").getByText("3 of 60 citations").waitFor();
     assert.match(await audit.innerText(), /Financial Times/);
-    await filter.selectOption("related");
+    await filter.selectOption("alternate-edition");
     await query.fill("032421");
     await audit.getByRole("status").getByText("1 of 60 citations").waitFor();
-    assert.match(await audit.innerText(), /separate accession ending in 052880/);
+    assert.match(await audit.innerText(), /052880 is a separate August report/);
+    const exactFiling = audit.getByRole("link", { name: /May 2021 Energy Transfer Form 4/ });
+    assert.match(await exactFiling.getAttribute("href"), /document=washburne-et-may2021-form4/);
     await filter.selectOption("added-source");
     await query.fill("6049");
     await audit.getByRole("status").getByText("1 of 60 citations").waitFor();
