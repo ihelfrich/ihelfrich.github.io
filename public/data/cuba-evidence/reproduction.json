@@ -32,6 +32,7 @@
     "crystallex_recovery.blood": "2dca55388bc7c0c103d43c8af80a62d3df9d08a960f475f67fd46c69c5c4d95b",
     "customs_fee.blood": "38f12c64e996e8620bfe201812738ff6264b26ba376f3ae3fce44785caa7fdcb",
     "dfc_awards.blood": "e248901605e931d0cc2a562feeffc75d9830504bb8e6aa70ad5f7e47b128c99a",
+    "dfc_mine_review.blood": "2238bb2c29c42aced442d00aa9506d84bc05f2ec1c3f3bd1ca48ffdb9183bca4",
     "dfc_pipeline.blood": "616524e976eef5512656dc9a3dff3458975c445d13122371368e94faf90d7d94",
     "dilution.blood": "6c6cdb582fa646aca56ebcfa1dd11bd32d9dc40656caa2333d929ed6b5a16d5e",
     "dmp_nickel.blood": "152fc9ffac3260141f0154531b91345b96e8531f53c7c84785d7613be0a11150",
@@ -68,6 +69,7 @@
     "expected/cuba-memo-venue-10.json": "4476108cf8e334da865fb637b7c27858f6726cdbbf5d65f2aa733e69e2932df8",
     "expected/cuba-memo-venue-60.json": "eba3c4500ed8608613ea85473e7e255808b67d14b0c7dfae19f275f4a44be572",
     "expected/cuba-pmus-open-interest.json": "be495a60914428c18ac97e59345f0fae24f70f85a3f5b75e3a0eee853e65298b",
+    "expected/dfc-mine-review.json": "bcc44375f95774885ddb583399b32730a088282b5ce57ce409868ed2b3b064bb",
     "expected/dfc-pipeline.json": "d0fdc3196f199f7c6b33f7696601114038fc6856dd39f63a54cdecf51b43e87c",
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
@@ -145,6 +147,7 @@
     "inputs/cuba-memo-venue-10.json": "aebc1b1264e506ed33aa7faa54c7aed84b762c1337282f085e1bb518f5fa863f",
     "inputs/cuba-memo-venue-60.json": "6570188541d30cee6fee2676b8bfaf6f7fff95fb5ca89c08964efd870baedd4e",
     "inputs/cuba-pmus-open-interest.json": "10b1f0f67d24a138447a22df2d8cd64b9fcd873541c01cee0c3ae17673540e8c",
+    "inputs/dfc-mine-review.json": "be6b640dd3e4d9c8bdb95e6b92979134ca55738156b6589f4d5fa9a082d1a3ab",
     "inputs/dfc-pipeline.json": "88b763b6a875de2a6daaded3aa623135ba07001a6bdc88645156e8f3d9bca78c",
     "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
@@ -190,7 +193,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "e16fe31702b4edf1b44c6e81275cf18ad210fe8bd6c02ae5b5f36726e56d3f7f",
+    "main.blood": "ad10cb6a8c702c9cf67240e18ff4fa3e79fe90dccc1a62790dc8cff699a0a088",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -204,6 +207,7 @@
     "normalize_crystallex_lobbying.py": "bbf62fa42d4cd2e5939d0d175164d010f464820977f6dc27c34a8e918c4ae316",
     "normalize_crystallex_recovery.py": "e2706eaebadc25d69a2bd10e430d04d2ec393391f3d3113636ed0774798ae11f",
     "normalize_dfc_awards.py": "ff0c9bd5c4f4b3fb9a483f1256f895b0c40d57e6aa187811676402b73beb37da",
+    "normalize_dfc_mine_review.py": "e1398ab889bf265f60f67d025b2f6c60a660a80da54b6a26619d4f66e4e14cf0",
     "normalize_dfc_pipeline.py": "36b8041ccd0c46d67b385d281989f4563ca1354562201452e9bfaae4dbcbd8a5",
     "normalize_enforcement_clocks.py": "6ef2a82fbe61159f142366fd62559dc6b3617476455b37a9883539d9ea3d3e12",
     "normalize_gold_reserve_market.py": "85e8ff7396977e76f7b4fcf2c17d2641dc31a53b0a2e3d184eb512be15681e7f",
@@ -301,6 +305,9 @@
     "source-records/dfc-board-notices/2027-01-01/usaspending-orion-debt-recipient-results.json": "9cd6285ff87c3d5edf0c984b538259f453c1fca98bd8d1b8cbd238d4cf5df3be",
     "source-records/dfc-board-notices/2027-01-01/usaspending-orion-equity-recipient-query.json": "b97be4bb37fd62d311757e64d8e22607a0d262057ab10df4bbb6cf9c5dee3413",
     "source-records/dfc-board-notices/2027-01-01/usaspending-orion-equity-recipient-results.json": "9b3ed450a00f952d4dbb9bdd7ef828793e2613af886b8b49ee678f2fc412029f",
+    "source-records/drc/dfc-project-review-2027-01-01/capture.json": "fa7a62ccf0dbd4d364989a5cbcb5cced3d20481924f1fa4d0f5c113e6b1fa0c2",
+    "source-records/drc/dfc-project-review-2027-01-01/corrective-action-index.csv": "795859e580973adf84da13670b57a5f29e14668e256c4eec7b566e0530e1def9",
+    "source-records/drc/dfc-project-review-2027-01-01/reviewed-terms.json": "ed8ad1f9bef0a89053933ee601f05796441fde69e60b9700d08a344881762990",
     "source-records/gold-reserve-market/2027-01-01/public-market-receipts.json": "c4cc2603870d4021d34729d3af8757be5f0180ae95493ef3416ffeec04db3bbd",
     "source-records/gt-venezuela/2027-01-01/comparison-terms.json": "eb9ee0da52dfcbe370ca265744330ceabf2c1d39e8624bf12373c7df3000612b",
     "source-records/gt-venezuela/2027-01-01/federal-search-receipt.json": "fd496a23b9b29f89439c4d28adc51399336a2e6803493d0171482c633d77ce48",
@@ -331,6 +338,26 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "dfc-mine-review",
+      "title": "Kamoto and Mutanda corrective-action and public filing audit",
+      "input": "inputs/dfc-mine-review.json",
+      "args": [
+        "dfc-mine-review"
+      ],
+      "normalize": [
+        "normalize_dfc_mine_review.py"
+      ],
+      "view": "?case=drc&view=data#ce-dfc-mine-review",
+      "attachments": [
+        "source-records/drc/dfc-project-review-2027-01-01/capture.json",
+        "source-records/drc/dfc-project-review-2027-01-01/corrective-action-index.csv",
+        "source-records/drc/dfc-project-review-2027-01-01/reviewed-terms.json"
+      ],
+      "expected": "expected/dfc-mine-review.json",
+      "published_asset": "dfc-mine-review.json",
+      "comparison": "bytes"
+    },
     {
       "id": "dfc-pipeline",
       "title": "DFC board decisions, Orion award actions and country restrictions",

@@ -9129,6 +9129,123 @@ function renderNumismaAccess(data, through, container) {
   container.append(section);
 }
 
+function renderDfcMineReview(payload, through, container) {
+  if (!payload) return;
+  const { data, summary, scopes } = payload;
+  const panel = el("section", null, "ce-market-benchmark ce-field-audit ce-mine-review");
+  const heading = el("h3", "Kamoto and Mutanda financing review");
+  heading.id = "ce-dfc-mine-review";
+  panel.setAttribute("aria-labelledby", heading.id);
+  panel.append(heading, el("p", `DFC lists ${filingDate(data.comment_open)} through ${filingDate(data.comment_close)} for public comment on the two mines. The published draft identifies Orion and DFC as potential financing sources and sets out proposed conditions for Glencore.`));
+  const topLinks = el("div");
+  sourceLinks(topLinks, [["Review DFC’s public comment instructions", data.links.disclosure], ["Verify the dates in DFC’s register", data.links.registry],
+    ["Read DFC’s statement on approval status", resource + "dfc-congo-mine-review-disclaimer.pdf"]]);
+  auditLink(topLinks, "Trace Orion’s federal awards and outlays", "venezuela", "ce-dfc-pipeline", through);
+  panel.append(topLinks);
+
+  const [mineField, mine] = autoSelect("Mine coverage", [
+    ["all", "Both mines"], ["KCC", "Kamoto and shared actions"], ["MUMI", "Mutanda and shared actions"], ["Both", "Shared actions only"],
+  ]);
+  const [yearField, year] = autoSelect("Proposed year", [
+    ["0", "All years"], ["1", "Year 1"], ["2", "Year 2"], ["3", "Year 3"],
+  ]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(mineField, yearField);
+  const headingActions = el("h4", "Proposed corrective actions");
+  const groupChart = el("div", null, "ce-mine-topics");
+  groupChart.setAttribute("role", "group");
+  groupChart.setAttribute("aria-label", "Filter actions by topic");
+  const actions = new Map(data.actions.map((action) => [action.id, action]));
+  const assetNames = { Both: "Both mines", KCC: "Kamoto", MUMI: "Mutanda" };
+  const status = el("p", null, "ce-note");
+  status.setAttribute("role", "status");
+  const full = el("details", null, "ce-chart-table");
+  const fullSummary = el("summary");
+  const records = el("ol", null, "ce-venue-windows");
+  full.append(fullSummary, records);
+  const overview = el("dl", null, "ce-auto-trade-windows");
+  for (const [label, value] of [["Apply to both mines", summary.both], ["Kamoto only", summary.kcc], ["Mutanda only", summary.mumi]]) {
+    autoMeasure(overview, label, String(value));
+  }
+  let topic = 0;
+  const topicButtons = data.groups.map((name, index) => {
+    const button = el("button");
+    button.type = "button";
+    const label = el("span", name);
+    const tally = el("span", null, "ce-mine-topic-count");
+    const track = el("span", null, "ce-mine-topic-track");
+    track.setAttribute("aria-hidden", "true");
+    button.append(label, tally, track);
+    button.addEventListener("click", () => {
+      topic = topic === index + 1 ? 0 : index + 1;
+      full.open = true;
+      draw();
+    });
+    groupChart.append(button);
+    return { button, tally, track };
+  });
+  function draw() {
+    const scope = scopes.find((entry) => entry.asset === mine.value && entry.year === Number(year.value));
+    const largest = Math.max(1, ...summary.topics);
+    for (const [index, { button, tally, track }] of topicButtons.entries()) {
+      const count = scope.count.topics[index];
+      tally.textContent = String(count);
+      track.style.setProperty("--ce-mine-share", `${count / largest * 100}%`);
+      button.setAttribute("aria-pressed", String(index + 1 === topic));
+    }
+    const rows = scope.actions.map((id) => actions.get(id)).filter((action) => topic === 0 || action.group === topic);
+    status.textContent = `${rows.length} of ${summary.total} proposed actions match${topic ? ` · ${data.groups[topic - 1]}` : ""}.`;
+    fullSummary.textContent = `Read ${rows.length} ${rows.length === 1 ? "matching action" : "matching actions"}`;
+    records.replaceChildren(...rows.map((action) => {
+      const row = el("li");
+      const when = action.first_year === action.last_year ? `Year ${action.first_year}` : `Years ${action.first_year}–${action.last_year}`;
+      row.append(el("strong", `${action.id} ${action.title}`), el("span", `${assetNames[action.asset]} · ${when}`));
+      sourceLinks(row, [[`Corrective plan, p. ${action.page}`, action.url]]);
+      return row;
+    }));
+  }
+  for (const input of [mine, year]) input.addEventListener("change", draw);
+  draw();
+  panel.append(headingActions, el("p", "Years are relative to the draft plan. An action that spans two years appears under either year."),
+    overview, controls, groupChart, status, full);
+
+  const comment = data.receipts.find(({ file }) => file === "cajj-submission.pdf");
+  const agenda = data.receipts.find(({ file }) => file === "december-hearing-agenda.pdf");
+  const comments = el("details", null, "ce-chart-table");
+  const requests = el("ol", null, "ce-venue-windows");
+  for (const request of data.requests) {
+    const row = el("li");
+    row.append(el("strong", request.title), el("p", request.request), el("p", request.evidence_needed));
+    sourceLinks(row, [[`Submission, p. ${request.page}`, `${comment.url}#page=${request.page}`],
+      ...request.related_actions.map((id) => [`Related draft action ${id}`, actions.get(id).url])]);
+    requests.append(row);
+  }
+  comments.append(el("summary", "Read five requests from the Congolese legal-aid group"),
+    el("p", "The December 11 hearing agenda lists a written submission from the Centre d’Aide Juridico-Judiciaire. The links below pair its requests with related draft provisions and identify records that could show how DFC responds."),
+    requests);
+  const royalties = el("section");
+  const royaltyTotal = data.term_scans.flatMap((scan) => scan.hits).reduce((sum, value) => sum + value, 0);
+  royalties.append(el("h4", "Royalties and approval"),
+    el("p", "Human Rights Watch reports that groups at the December 11 hearing asked DFC to address Gertler-linked royalties before the transaction proceeds."),
+    el("p", `A text search for Gertler, Ventora and royalty variants returned ${royaltyTotal} matches in the public corrective plan and redacted baseline audit. The operative royalty agreements, licensing decisions and actual payments require their own records.`),
+    el("p", "The agency’s project decision, its responses to the comments, and the executed financing terms remain unresolved in the records reviewed."));
+  sourceLinks(royalties, [["December 11 hearing agenda", resource + "dfc-december-public-hearing-agenda.pdf"], ["Original agency agenda", agenda.url],
+    ["Human Rights Watch on the hearing", data.links.rights_watch],
+    ...data.term_scans.map((scan) => [scan.file === "corrective-action-plan.pdf" ? "Draft corrective plan" : "Redacted baseline audit", scan.url])]);
+  const graphLinks = el("p", null, "ce-document-actions");
+  for (const [label, entity, item] of [
+    ["Trace Kamoto in the network", "kamoto-copper-company", "drc-orion-kcc"],
+    ["Trace Mutanda in the network", "mutanda-mining", "drc-orion-mutanda"],
+  ]) {
+    const link = el("a", label);
+    link.href = "?" + new URLSearchParams({ case: "drc", entity, item, through });
+    graphLinks.append(link);
+  }
+  panel.append(comments, royalties, graphLinks);
+  sourceLinks(panel, [["Download the Blood audit and action index", resource + "dfc-mine-review.json"]]);
+  container.append(panel);
+}
+
 function dfcPipelineAnalysis(through, group = "") {
   const files = through >= "2027-01-01" ? ["dfc-pipeline.json"] : [];
   return ["ce-dfc-pipeline", "DFC financing and country limits", group, files,
@@ -9645,6 +9762,10 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "drc") return drawAnalysis([
+    "ce-dfc-mine-review", "Kamoto and Mutanda financing review", "", through >= "2027-01-01" ? ["dfc-mine-review.json"] : [],
+    ([data], target) => renderDfcMineReview(data, through, target),
+  ], container);
   const result = await load("korea-aluminium-review.json");
   if (!container.isConnected) return;
   container.replaceChildren();

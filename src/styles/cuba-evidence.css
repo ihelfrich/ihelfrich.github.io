@@ -2076,6 +2076,41 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-trade-windows div { padding: 0.45rem 0.65rem; border-inline-start: 3px solid color-mix(in srgb, var(--cuba-link) 48%, var(--ce-paper)); }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
+.cuba-evidence .ce-mine-review select { block-size: 2.75rem; }
+.ce-mine-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.4rem;
+}
+.cuba-evidence .ce-mine-topics button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem 0.6rem;
+  min-block-size: 44px;
+  padding: 0.5rem 0.6rem;
+  border-color: var(--ce-line);
+  background: var(--ce-paper);
+  color: var(--cuba-ink);
+  text-align: start;
+}
+.cuba-evidence .ce-mine-topics button[aria-pressed="true"] {
+  border-color: var(--cuba-ink-conditional);
+  background: var(--ce-selected);
+}
+.ce-mine-topic-count { font-variant-numeric: tabular-nums; }
+.ce-mine-topic-track {
+  grid-column: 1 / -1;
+  block-size: 0.22rem;
+  background: var(--ce-line);
+}
+.ce-mine-topic-track::before {
+  display: block;
+  inline-size: var(--ce-mine-share);
+  block-size: 100%;
+  background: var(--cuba-link);
+  content: "";
+}
 
 .ce-auto-market-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0.25rem; }
 .ce-auto-market-days button {

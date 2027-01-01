@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 11);
+    assert.equal(await directory.getByRole("link").count(), 12);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -636,6 +636,39 @@ test("Long text in an archived DFC board notice fits the phone reader", async ()
     const links = page.getByRole("link", { name: "Original PDF page 5", exact: true });
     assert.match(await links.first().getAttribute("href"), /Meeting%20Notice%202026.12.11.pdf#page=5$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Congo mine review filters draft actions and links the public requests", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=drc&view=data#ce-dfc-mine-review");
+  try {
+    const panel = page.getByRole("region", { name: "Kamoto and Mutanda financing review" });
+    await waitForPanelHeading(page, panel.getByRole("heading", { name: "Kamoto and Mutanda financing review" }));
+    assert.match(await panel.innerText(), /Dec 3, 2026 through Feb 1, 2027/);
+    assert.match(await panel.innerText(), /35 of 35 proposed actions match/);
+    assert.ok((await panel.getByLabel("Mine coverage").boundingBox()).height >= 44);
+    assert.ok((await panel.getByLabel("Proposed year").boundingBox()).height >= 44);
+    await panel.getByLabel("Mine coverage").selectOption("KCC");
+    await panel.getByLabel("Proposed year").selectOption("2");
+    assert.match(await panel.innerText(), /12 of 35 proposed actions match/);
+    const water = panel.getByRole("button", { name: /Water, emissions and mine closure/ });
+    await water.tap();
+    assert.match(await panel.innerText(), /5 of 35 proposed actions match/);
+    assert.equal(await water.getAttribute("aria-pressed"), "true");
+    await panel.getByText(/Investigate and monitor dust/).waitFor();
+    assert.equal(await panel.getByText(/Inspect Mutanda tailings/).count(), 0);
+    await panel.getByText("Read five requests from the Congolese legal-aid group").tap();
+    const request = panel.locator("li").filter({ hasText: "Independent examination of water shortages" });
+    assert.match(await request.getByRole("link", { name: "Submission, p. 6" }).getAttribute("href"), /Statement_508\.pdf#page=6$/);
+    assert.match(await request.getByRole("link", { name: "Related draft action 3.1" }).getAttribute("href"), /MUMI_508\.pdf#page=2$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
