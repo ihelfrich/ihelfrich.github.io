@@ -27,20 +27,30 @@ export function prepareDocuments(snapshot) {
   });
 }
 
+function findPassageMatches(document, wanted) {
+  if (!wanted.length) return [];
+  return document.passages.flatMap((passage) => {
+    const found = wanted.filter((term) => passage.search.includes(term));
+    return found.length ? [{ passage, found }] : [];
+  });
+}
+
+export function documentPassageMatches(document, terms) {
+  return findPassageMatches(document, terms.map(padded));
+}
+
 export function searchDocuments(documents, eligible, through, terms) {
   const wanted = terms.map(padded);
   return documents.flatMap((document) => {
     if (!eligible.has(document.source) || document.edition_date > through) return [];
     const matchingTitle = wanted.filter((term) => document.titleSearch.includes(term));
-    const matchingText = wanted.filter((term) => document.passages.some(({ search }) => search.includes(term)));
+    const matches = findPassageMatches(document, wanted);
+    const matchingText = new Set(matches.flatMap(({ found }) => found));
     if (new Set([...matchingTitle, ...matchingText]).size < wanted.length) return [];
 
-    const matches = document.passages.map((passage) => ({
-      passage,
-      hits: wanted.filter((term) => passage.search.includes(term)).length,
-    })).filter(({ hits }) => hits > 0)
-      .sort((left, right) => right.hits - left.hits || left.passage.index - right.passage.index);
-    return [{ document, passage: matches[0]?.passage, score: matchingText.length * 2 + matchingTitle.length + (matches[0]?.hits ?? 0) }];
+    const best = matches.reduce((best, current) => current.found.length > (best?.found.length ?? 0) ? current : best, null);
+    return [{ document, passage: best?.passage, matchCount: matches.length,
+      score: matchingText.size * 2 + matchingTitle.length + (best?.found.length ?? 0) }];
   }).sort((left, right) => right.score - left.score ||
     right.document.published.localeCompare(left.document.published) ||
     left.document.title.localeCompare(right.document.title));

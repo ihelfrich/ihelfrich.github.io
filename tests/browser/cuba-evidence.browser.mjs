@@ -628,6 +628,74 @@ test("Full-text document search links a passage to the original and to the same 
   }
 });
 
+test("Document match lists page in source order and share edition-specific passage links", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 782 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=documents");
+  try {
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"Trans-Cuba Oil"');
+    const documentResult = page.getByRole("button", { name: "Certified Cuban claims register (FCSC)" });
+    await documentResult.locator("..").getByText("32 matching passages").waitFor();
+    await documentResult.tap();
+    await page.getByRole("button", { name: "Browse all matching passages" }).tap();
+    const matches = page.locator(".ce-passage-matches");
+    await matches.getByRole("heading", { name: "Matches in this document" }).waitFor();
+    const rows = matches.locator("li");
+    assert.equal(await rows.count(), 12);
+    assert.equal(await rows.first().getByRole("link", { name: "Original PDF page 8" }).count(), 1);
+    assert.match(await rows.first().locator("mark").first().innerText(), /trans-cuba oil/i);
+    await matches.getByRole("button", { name: "Next matches" }).tap();
+    await page.getByText("Matches 13–24 of 32", { exact: true }).waitFor();
+    const passage = rows.first().getByRole("link", { name: /Archived text lines/ });
+    const address = new URL(await passage.getAttribute("href"));
+    assert.equal(address.searchParams.get("case"), "cuba");
+    assert.equal(address.searchParams.get("passage"), "141");
+    assert.equal(address.searchParams.get("lines"), "2343-2359");
+    assert.equal(address.searchParams.get("q"), '"Trans-Cuba Oil"');
+    assert.match(address.searchParams.get("edition"), /^[a-f0-9]{64}$/);
+    assert.match(address.searchParams.get("through"), /^\d{4}-\d{2}-\d{2}$/);
+    const pdf = await rows.first().getByRole("link", { name: /Original PDF page/ }).getAttribute("href");
+    await passage.tap();
+    const selected = page.locator('[data-ce-passage="141"]:focus');
+    await selected.locator("mark").first().waitFor();
+    assert.equal(await selected.getByRole("link", { name: /Original PDF page/ }).getAttribute("href"), pdf);
+
+    await page.goBack();
+    await page.getByText("Matches 13–24 of 32", { exact: true }).waitFor();
+    await matches.getByRole("button", { name: "Next matches" }).tap();
+    await page.getByText("Matches 25–32 of 32", { exact: true }).waitFor();
+    assert.equal(await rows.count(), 8);
+    assert.equal(await matches.getByRole("button", { name: "Next matches" }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(address.href);
+    await selected.locator("mark").first().waitFor();
+
+    const documentIndex = "**/public-documents.json";
+    const reindex = async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      snapshot.documents.find(({ source }) => source === "fcscindex").passages.shift();
+      await route.fulfill({ response, json: snapshot });
+    };
+    await page.route(documentIndex, reindex);
+    await page.goto(address.href);
+    await page.locator('[data-ce-passage="140"]:focus mark').first().waitFor();
+    await page.unroute(documentIndex, reindex);
+
+    address.searchParams.set("edition", "0".repeat(64));
+    await page.goto(address.href);
+    await page.getByText("This link refers to a different text edition.").waitFor();
+    assert.equal(await page.locator("[data-ce-passage]").count(), 0);
+    await page.getByRole("button", { name: "Read the available edition" }).tap();
+    await page.locator("[data-ce-passage]:focus mark").first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.has("edition"), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Long text in an archived DFC board notice fits the phone reader", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,

@@ -1,7 +1,7 @@
 import { mountEvidenceGraph } from "./cuba-evidence-graph.mjs";
 import { renderQuantitative } from "./cuba-evidence-data.mjs";
 import {
-  documentExcerpt, documentHighlights, documentTerms, prepareDocuments, searchDocuments, searchSourceCatalog,
+  documentExcerpt, documentHighlights, documentPassageMatches, documentTerms, prepareDocuments, searchDocuments, searchSourceCatalog,
 } from "../lib/cuba-evidence-documents.mjs";
 import {
   claimRequirements, entityName, evidenceCsv, filteredLedger, formatCase,
@@ -16,6 +16,8 @@ const presets = {
 };
 const pageSize = 18;
 const passagesPerView = 16;
+const matchesPerView = 12;
+const documentStart = { passage: "", passageLines: "", documentEdition: "", matchPage: "" };
 const coverageOptions = [
   ["all", "All coverage"], ["pdf", "Archived PDF"], ["full", "Document text"],
   ["sections", "Selected sections"], ["citation", "Publisher link only"],
@@ -198,6 +200,7 @@ function initialize(root, raw) {
   let eligibleDocuments = new Set();
   let terms = [];
   let jumpToPassage = false;
+  let focusPassageMatches = false;
   const shortcuts = ["records", "documents"].map((tab) => ({
     tab, link: root.querySelector(`[data-ce-${tab}-link]`),
   }));
@@ -226,7 +229,14 @@ function initialize(root, raw) {
     state.coverage = coverageOptions.some(([value]) => value === coverage) ? coverage : "all";
     state.passage = state.documentId && /^\d{1,5}$/.test(params.get("passage") ?? "")
       ? params.get("passage") : "";
-    jumpToPassage = state.tab === "documents" && Boolean(state.passage);
+    state.passageLines = state.passage && /^\d{1,7}-\d{1,7}$/.test(params.get("lines") ?? "")
+      ? params.get("lines") : "";
+    state.matchPage = state.documentId && /^\d{1,5}$/.test(params.get("matches") ?? "")
+      ? params.get("matches") : "";
+    state.documentEdition = state.documentId && /^[a-f0-9]{64}$/.test(params.get("edition") ?? "")
+      ? params.get("edition") : "";
+    jumpToPassage = state.tab === "documents" && state.matchPage === "" && Boolean(state.passage);
+    focusPassageMatches = state.tab === "documents" && state.matchPage !== "";
     state.destination = params.get("to") ?? "";
     state.directed = params.get("direction") === "forward";
     if (state.destination) routeDetails.open = true;
@@ -246,13 +256,17 @@ function initialize(root, raw) {
   function writeAddress() {
     const url = new URL(location.href);
     const params = url.searchParams;
+    const reading = state.tab === "documents" && state.documentId;
     for (const [key, value] of [
       ["case", state.caseId], ["entity", state.focus], ["item", state.item],
       ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query], ["document", state.documentId],
-      ["through", state.through === ledger.as_of ? "" : state.through],
+      ["through", state.through === ledger.as_of && !(reading && state.documentEdition) ? "" : state.through],
       ["view", state.tab === "records" ? "" : state.tab],
       ["coverage", ["documents", "sources"].includes(state.tab) && state.coverage !== "all" ? state.coverage : ""],
-      ["passage", state.tab === "documents" && state.documentId ? state.passage : ""],
+      ["passage", reading ? state.passage : ""],
+      ["lines", reading && state.passage ? state.passageLines : ""],
+      ["edition", reading ? state.documentEdition : ""],
+      ["matches", reading ? state.matchPage : ""],
       ["to", state.destination], ["direction", state.destination && state.directed ? "forward" : ""],
     ]) {
       if (value) params.set(key, value);
@@ -582,7 +596,79 @@ function initialize(root, raw) {
     });
   }
 
-  function renderDocumentReader(entry) {
+  function passageLink(entry, passage) {
+    const url = new URL(location.pathname, location.origin);
+    const params = new URLSearchParams({
+      case: state.caseId, view: "documents", document: entry.source, through: state.through,
+      edition: entry.text_sha256, passage: String(passage.index), lines: passage.extraction_lines.join("-"),
+    });
+    if (state.kind !== "all") params.set("kind", state.kind);
+    if (state.coverage !== "all") params.set("coverage", state.coverage);
+    if (state.query) params.set("q", state.query);
+    url.search = params;
+    url.hash = "ce-records";
+    const link = element("a", `Archived text lines ${passage.extraction_lines.join("–")}`);
+    link.href = url;
+    link.dataset.cePassageLink = "";
+    return link;
+  }
+
+  function passageLocator(entry, passage) {
+    const locator = element("p", null, "ce-record-meta");
+    if (passage.section && !passage.image_url) locator.append(document.createTextNode(passage.section + " · "));
+    if (passage.pdf_page || passage.image_url) {
+      const pageLink = passage.pdf_page && !passage.image_url ? archivePdfLink(entry, passage.pdf_page) : null;
+      locator.append(pageLink ?? originalDocumentLink(entry, passage), document.createTextNode(" · "));
+    }
+    locator.append(passageLink(entry, passage));
+    return locator;
+  }
+
+  function renderPassageMatches(reader, entry, matches) {
+    const page = Math.floor(Number(state.matchPage) / matchesPerView) * matchesPerView;
+    const lastPage = Math.floor(Math.max(0, matches.length - 1) / matchesPerView) * matchesPerView;
+    const first = Math.min(page, lastPage);
+    const end = Math.min(first + matchesPerView, matches.length);
+    state.matchPage = String(first);
+    const section = element("section", null, "ce-passage-matches");
+    const title = element("h4", "Matches in this document");
+    title.tabIndex = -1;
+    section.append(title);
+    if (!matches.length) {
+      section.append(element("p", "No passages contain these search terms.", "ce-note"));
+      result.textContent = "No matching passages";
+    } else {
+      result.textContent = `Matches ${first + 1}–${end} of ${displayCount.format(matches.length)}`;
+      if (terms.length > 1) section.append(element("p", "Each result contains at least one search term.", "ce-note"));
+      const items = element("ol", null, "ce-passage-matches-list");
+      items.start = first + 1;
+      for (const { passage } of matches.slice(first, end)) {
+        const row = element("li");
+        const excerpt = element("p", null, "ce-document-excerpt");
+        highlightText(excerpt, documentExcerpt(passage.text, terms), terms);
+        row.append(passageLocator(entry, passage), excerpt);
+        items.append(row);
+      }
+      section.append(items);
+      if (matches.length > matchesPerView) {
+        const navigation = element("div", null, "ce-document-actions");
+        navigation.setAttribute("role", "group");
+        navigation.setAttribute("aria-label", "Browse matching passages");
+        if (first > 0) navigation.append(button("Previous matches", "passage-matches", first - matchesPerView));
+        if (end < matches.length) navigation.append(button("Next matches", "passage-matches", end));
+        section.append(navigation);
+      }
+    }
+    reader.append(section);
+    list.append(reader);
+    if (focusPassageMatches) {
+      focusPassageMatches = false;
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "start" });
+    }
+  }
+
+  function renderDocumentReader(entry, matches) {
     const anchor = Math.min(Number(state.passage || 0), entry.passages.length - 1);
     const first = Math.floor(anchor / passagesPerView) * passagesPerView;
     const end = Math.min(first + passagesPerView, entry.passages.length);
@@ -613,20 +699,37 @@ function initialize(root, raw) {
       actions.append(link);
     }
     reader.append(actions, header);
+    const showingMatches = state.matchPage !== "" && terms.length > 0;
+    if (terms.length) {
+      const finder = element("div", null, "ce-passage-finder");
+      finder.setAttribute("role", "group");
+      finder.setAttribute("aria-label", "Document search results");
+      const context = button("Document text", "passage-context", "");
+      const count = displayCount.format(matches.length);
+      const onlyMatches = button(matches.length === 1 ? "1 match" : `${count} matches`,
+        "passage-matches", 0);
+      context.setAttribute("aria-pressed", String(!showingMatches));
+      onlyMatches.setAttribute("aria-pressed", String(showingMatches));
+      finder.append(context, onlyMatches);
+      reader.append(finder);
+    }
+    if (showingMatches) {
+      renderPassageMatches(reader, entry, matches);
+      return;
+    }
     for (const passage of entry.passages.slice(first, end)) {
       const section = element("section", null, "ce-document-passage");
       section.dataset.cePassage = passage.index;
       section.tabIndex = -1;
-      const locator = element("p", null, "ce-record-meta");
-      if (passage.section && !passage.image_url) locator.append(document.createTextNode(passage.section + " · "));
-      if (passage.pdf_page || passage.image_url) {
-        const pageLink = passage.pdf_page && !passage.image_url ? archivePdfLink(entry, passage.pdf_page) : null;
-        locator.append(pageLink ?? originalDocumentLink(entry, passage), document.createTextNode(" · "));
-      }
-      locator.append(document.createTextNode(`Archived text lines ${passage.extraction_lines.join("–")}`));
       const copy = element("p");
       highlightText(copy, passage.text, terms);
-      section.append(locator, copy);
+      section.append(passageLocator(entry, passage));
+      if (passage.index === anchor && matches.length > 1) {
+        const related = element("div", null, "ce-document-actions ce-passage-return");
+        related.append(button("Browse all matching passages", "passage-matches", 0));
+        section.append(related);
+      }
+      section.append(copy);
       reader.append(section);
     }
     if (entry.passages.length > passagesPerView) {
@@ -659,20 +762,30 @@ function initialize(root, raw) {
       return;
     }
     if (state.documentId) {
-      const document = documents.find(({ source }) => source === state.documentId);
-      if (document && eligibleDocuments.has(document.source) && document.edition_date <= state.through) {
+      const document = indexedById.get(state.documentId);
+      const available = document && eligibleDocuments.has(document.source) && document.edition_date <= state.through &&
+        matchesCoverage(document, state.through, state.coverage);
+      const editionMatches = available && (!state.documentEdition || state.documentEdition === document.text_sha256);
+      const citedPassage = editionMatches && state.passageLines
+        ? document.passages.find((passage) => passage.extraction_lines.join("-") === state.passageLines) : null;
+      if (editionMatches && (!state.passageLines || citedPassage)) {
+        const matches = documentPassageMatches(document, terms);
+        if (citedPassage) state.passage = String(citedPassage.index);
         if (terms.length && !state.passage) {
-          const hit = documentHits.find(({ document }) => document.source === state.documentId);
-          if (hit?.passage) state.passage = String(hit.passage.index);
+          const best = matches.reduce((best, current) => current.found.length > (best?.found.length ?? 0) ? current : best, null);
+          if (best) state.passage = String(best.passage.index);
         }
-        renderDocumentReader(document);
+        renderDocumentReader(document, matches);
       } else {
         jumpToPassage = false;
         result.textContent = "Document text unavailable in this view";
         const source = ledger.sourceById.get(state.documentId);
-        list.append(element("p", document ? "The archived edition is outside these filters."
+        list.append(element("p", editionMatches ? "The cited lines are no longer indexed as a passage."
+          : available ? "This link refers to a different text edition."
+          : document ? "The archived edition is outside these filters."
           : "This source is linked in the ledger but has no text in the public document index."),
         button("Back to documents", "back-to-documents", ""));
+        if (available) list.append(button("Read the available edition", "available-edition", ""));
         if (source?.published <= state.through) list.append(sourceLink(source));
       }
       return;
@@ -686,13 +799,14 @@ function initialize(root, raw) {
     }
     more.hidden = count <= state.visible;
     const items = element("ul", null, "ce-document-results");
-    for (const { document, passage } of documentHits.slice(0, state.visible)) {
+    for (const { document, passage, matchCount } of documentHits.slice(0, state.visible)) {
       const row = element("li");
       const open = button(document.title, "read-document", document.source);
       if (passage) open.dataset.passage = passage.index;
       const coverageNote = document.archived_pdf ? "Archived PDF and document text" : document.coverage;
       row.append(open, element("p", `${document.publisher} · ${coverageNote} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
       if (passage) {
+        row.append(element("p", matchCount === 1 ? "1 matching passage" : `${displayCount.format(matchCount)} matching passages`, "ce-record-meta"));
         const snippet = element("p", null, "ce-document-excerpt");
         highlightText(snippet, documentExcerpt(passage.text, terms), terms);
         row.append(snippet);
@@ -869,6 +983,7 @@ function initialize(root, raw) {
       loadPublicDocuments();
       const eligible = filteredLedger(ledger, { ...state, documentId: "", query: "" });
       terms = documentTerms(state.query);
+      if (!terms.length) state.matchPage = "";
       let documentSources;
       if (searchingSources) {
         sourceCounts = new Map();
@@ -881,7 +996,7 @@ function initialize(root, raw) {
           ? new Set(ledger.sources.filter(({ published, kind }) => published <= state.through &&
             (state.kind === "all" || state.kind === kind)).map(({ id }) => id))
           : new Set(eligible.evidence.map(({ source }) => source));
-        documentHits = documents ? searchDocuments(documents, eligibleDocuments, state.through, terms)
+        documentHits = documents && !state.documentId ? searchDocuments(documents, eligibleDocuments, state.through, terms)
           .filter(({ document }) => matchesCoverage(document, state.through, state.coverage)) : [];
         if (documents && (terms.length || state.coverage !== "all") && !state.documentId) {
           documentSources = new Set(documentHits.map(({ document }) => document.source));
@@ -1025,7 +1140,7 @@ function initialize(root, raw) {
       event.preventDefault();
       // Lenis also handles fragment clicks on window, even after preventDefault.
       event.stopPropagation();
-      Object.assign(state, { tab, documentId: "", passage: "", visible: pageSize });
+      Object.assign(state, documentStart, { tab, documentId: "", visible: pageSize });
       render();
       controls.q.focus({ preventScroll: true });
       form.closest(".ce-controls").scrollIntoView({ block: "start" });
@@ -1034,7 +1149,11 @@ function initialize(root, raw) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (state.tab !== "documents" && state.tab !== "sources") return;
-    if (state.documentId && state.passage && list.querySelector(".ce-document-reader")) {
+    if (state.documentId && state.matchPage !== "" && list.querySelector(".ce-passage-matches")) {
+      const title = list.querySelector(".ce-passage-matches h4");
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "start" });
+    } else if (state.documentId && state.passage && list.querySelector(".ce-document-reader")) {
       jumpToPassage = true;
       renderRegister();
     } else {
@@ -1052,7 +1171,11 @@ function initialize(root, raw) {
     state.kind = controls.kind.value;
     if (!coverageLabel.hidden) state.coverage = controls.coverage.value;
     const query = controls.q.value.slice(0, 220);
-    if (query !== state.query) state.passage = "";
+    if (query !== state.query) {
+      state.passage = "";
+      state.passageLines = "";
+      if (state.matchPage !== "") state.matchPage = "0";
+    }
     state.query = query;
     state.through = controls.through.value && controls.through.value <= ledger.as_of
       ? controls.through.value : ledger.as_of;
@@ -1067,36 +1190,65 @@ function initialize(root, raw) {
     render();
   });
   root.addEventListener("click", async (event) => {
+    const anchoredPassage = event.target.closest("a[data-ce-passage-link]");
+    if (anchoredPassage) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (anchoredPassage.href !== location.href) history.pushState(null, "", anchoredPassage.href);
+      readAddress();
+      syncForm();
+      render();
+      return;
+    }
     const trigger = event.target.closest("button");
     if (!trigger) return;
     if (trigger.dataset.cePreset) {
       startCase(presets[trigger.dataset.cePreset].caseId);
-      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", coverage: "all", documentId: "", visible: pageSize, destination: "", directed: false });
+      Object.assign(state, documentStart, presets[trigger.dataset.cePreset],
+        { query: "", kind: "all", coverage: "all", documentId: "", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceAction === "catalog-read") {
-      Object.assign(state, { tab: "documents", query: "", documentId: trigger.dataset.id, passage: "",
+      Object.assign(state, documentStart, { tab: "documents", query: "", documentId: trigger.dataset.id,
         item: "", destination: "" });
       syncForm();
       render();
       focusRegister();
     } else if (trigger.dataset.ceAction === "read-document") {
-      Object.assign(state, { documentId: trigger.dataset.id, passage: trigger.dataset.passage ?? "",
+      Object.assign(state, documentStart, { documentId: trigger.dataset.id, passage: trigger.dataset.passage ?? "",
         item: "", destination: "" });
       jumpToPassage = Boolean(state.passage);
       render();
       if (!state.passage) focusRegister();
     } else if (trigger.dataset.ceAction === "passage-page") {
       state.passage = trigger.dataset.id;
+      state.passageLines = "";
+      jumpToPassage = true;
+      renderRegister();
+      writeAddress();
+    } else if (trigger.dataset.ceAction === "passage-matches") {
+      state.matchPage = trigger.dataset.id;
+      jumpToPassage = false;
+      focusPassageMatches = true;
+      renderRegister();
+      writeAddress();
+    } else if (trigger.dataset.ceAction === "passage-context" || trigger.dataset.ceAction === "available-edition") {
+      if (trigger.dataset.ceAction === "available-edition") {
+        Object.assign(state, documentStart);
+      }
+      state.matchPage = "";
+      focusPassageMatches = false;
       jumpToPassage = true;
       renderRegister();
       writeAddress();
     } else if (trigger.dataset.ceAction === "back-to-documents") {
-      Object.assign(state, { documentId: "", passage: "", visible: pageSize });
+      Object.assign(state, documentStart, { documentId: "", visible: pageSize });
       render();
       focusRegister();
     } else if (trigger.dataset.ceAction === "document-evidence") {
-      Object.assign(state, { query: "", passage: "", documentId: trigger.dataset.id, tab: "records", visible: pageSize });
+      Object.assign(state, documentStart, { query: "",
+        documentId: trigger.dataset.id, tab: "records", visible: pageSize });
       syncForm();
       render();
       focusRegister();
@@ -1106,14 +1258,13 @@ function initialize(root, raw) {
     } else if (trigger.dataset.ceAction === "document") {
       const record = ledger.evidenceById.get(trigger.dataset.id);
       if (!record) return;
-      Object.assign(state, { caseId: "all", kind: "all", query: "", documentId: record.source,
+      Object.assign(state, documentStart, { caseId: "all", kind: "all", query: "", documentId: record.source,
         item: record.id, tab: "records", visible: pageSize, destination: "" });
       syncForm();
       render();
       focusRegister();
     } else if (trigger.dataset.ceAction === "clear-document") {
-      state.documentId = "";
-      state.visible = pageSize;
+      Object.assign(state, documentStart, { documentId: "", visible: pageSize });
       render();
       focusRegister();
     } else if (trigger.dataset.ceAction) {
@@ -1124,12 +1275,13 @@ function initialize(root, raw) {
       focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
       startCase("cuba");
-      Object.assign(state, { ...presets.moa, query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
+      Object.assign(state, documentStart, { ...presets.moa, query: "", kind: "all", coverage: "all", documentId: "",
+        through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceTab) {
       state.tab = trigger.dataset.ceTab;
-      if (state.tab === "sources") Object.assign(state, { documentId: "", passage: "" });
+      if (state.tab === "sources") Object.assign(state, documentStart, { documentId: "" });
       state.visible = pageSize;
       render();
     } else if (trigger === more) {
