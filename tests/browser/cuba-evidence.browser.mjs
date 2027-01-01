@@ -2157,6 +2157,41 @@ test("The Venezuela custody explorer traces reported cash and the federal award 
   }
 });
 
+test("Numisma separates custody debits, the LLC offer and dated Fed decisions on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-numisma-access");
+  const panel = page.getByRole("region", { name: "Numisma’s banknote debits and Fed access" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.innerText(), /\$2,766,916\.00.*May 31, 2024.*\$17,000,000\.00/s);
+    await panel.getByText("Read the three custody debits", { exact: true }).tap();
+    assert.match(await panel.innerText(), /\$948,500\.00.*\$988,416\.00.*\$830,000\.00/s);
+    const measures = panel.locator(".ce-vca-access dl");
+    assert.match(await measures.innerText(), /28.*Approved\s+1.*Without a dated action\s+15/s);
+    await panel.getByText("Inspect the Fed request rows", { exact: true }).tap();
+    await panel.getByLabel("Show request status").selectOption("Approved");
+    await panel.getByRole("status").getByText("1 request", { exact: true }).waitFor();
+    await panel.getByText("NUMISMA BANK (FORMERLY KNOWN AS CURRENCY RESERVE BANK)", { exact: true }).waitFor();
+    const date = panel.getByLabel("Reconstruct Fed decisions through");
+    assert.ok((await date.boundingBox()).height >= 44);
+    await date.selectOption("2026-11-30");
+    await panel.getByRole("status").getByText("3 requests", { exact: true }).waitFor();
+    assert.match(await measures.innerText(), /48.*Approved\s+3.*Without a dated action\s+20/s);
+    assert.match(await panel.innerText(), /leaves the buyers, the LLC’s rights in the bank and the disposition of its proceeds unidentified/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the sponsor in the network" }).tap();
+    await page.waitForURL(/numisma-cynosure-sponsorship/);
+    await page.locator("[data-ce-detail]").getByText(/Cynosure's investment size/).waitFor();
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-12-17#ce-numisma-access");
+    await page.getByLabel("Venezuela analysis").waitFor();
+    assert.equal(await page.getByRole("option", { name: "Numisma’s banknote debits and Fed access" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Four memo clocks compare equal windows and keep uncovered international trades distinct", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

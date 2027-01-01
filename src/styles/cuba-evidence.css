@@ -1232,6 +1232,21 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   border-color: var(--cuba-link);
   background: var(--ce-paper);
 }
+.ce-vca-access > .ce-auto-trade-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ce-vca-access > .ce-auto-trade-windows > :first-child { grid-column: 1 / -1; }
+.ce-vca-access-chart {
+  display: flex;
+  block-size: 0.7rem;
+  margin-block: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--ce-line);
+  border-radius: 0.2rem;
+}
+.ce-vca-access-chart span { flex-basis: 0; }
+.ce-vca-access-chart [data-status="approved"] { background: var(--cuba-link); }
+.ce-vca-access-chart [data-status="rejected"] { background: var(--cuba-ink-conditional); }
+.ce-vca-access-chart [data-status="withdrawn"] { background: var(--cuba-ink-reported); }
+.ce-vca-access-chart [data-status="without_dated_action"] { background: var(--cuba-active-fill); }
 .ce-vca-month-bar { flex: 1; background: var(--cuba-link); }
 .ce-vca-month-bar[data-flow="debit"] { background: var(--ce-selected); border: 1px solid var(--ce-quiet); }
 .ce-vca-month-tick {

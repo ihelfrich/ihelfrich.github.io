@@ -8223,7 +8223,13 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
   const views = [
     ["Monthly balances", () => custodyBalances(panel, custody, audit)],
     ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3))],
-    ["Banknotes", () => custodyBanknotes(panel, custody.banknotes, audit.banknotes)],
+    ["Banknotes", () => {
+      custodyBanknotes(panel, custody.banknotes, audit.banknotes);
+      if (through >= "2026-12-18") {
+        sourceLinks(panel, [["Trace Numisma’s debits and Fed access",
+          `?case=venezuela&view=data&through=${through}#ce-numisma-access`]]);
+      }
+    }],
     ["KPMG award", () => custodyKpmg(panel, through, custody.vendors.find((row) => row.vendor === "KPMG LLP"), award)],
   ];
   const buttons = views.map(([title], index) => {
@@ -8245,6 +8251,99 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
     ...(award ? [["Blood funding reconciliation", resource + "kpmg-award-funding.json"]] : [])]);
   custodyGraphLink(section, through, "venezuela-custody-account", "vca-kpmg-debit", "Trace the custody debit in the network");
   select(0);
+  container.append(section);
+}
+
+function renderNumismaAccess(data, through, container) {
+  if (!data) return;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
+  const heading = el("h3", "Numisma’s banknote debits and Fed access");
+  heading.id = "ce-numisma-access";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "The custody account lists three debits for Numisma’s banknote services in 2026. The bank obtained access to Federal Reserve services in 2024. An earlier private offering belongs to the separately incorporated Liberty Numisma LLC."));
+  const amounts = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(amounts, "Gross custody debits", vcaMoney(data.gross_debits_cents));
+  autoMeasure(amounts, "Fed access effective", filingDate(data.access_effective));
+  autoMeasure(amounts, "Equity sold by Liberty Numisma LLC", vcaMoney(data.issuer.sold_cents));
+  section.append(amounts);
+
+  const payments = el("details", null, "ce-chart-table");
+  const debits = el("ol", null, "ce-venue-windows");
+  for (const row of data.debits) {
+    const item = el("li");
+    item.append(el("strong", filingDate(row.date)),
+      el("span", vcaMoney(row.amount_cents) + (row.returned ? " · reported returned" : "")));
+    debits.append(item);
+  }
+  payments.append(el("summary", "Read the three custody debits"), debits,
+    el("p", "The rows record gross debits from the custody account. The bank’s costs, remittances and any distributions to investors require separate records.", "ce-note"));
+  sourceLinks(payments, [["Custody report, figure 25", data.custody_source]]);
+  custodyGraphLink(payments, through, "venezuela-custody-account", "vca-numisma-debits", "Trace the custody debits in the network");
+  section.append(payments);
+
+  const [dateField, date] = autoSelect("Reconstruct Fed decisions through", data.windows.map((window) => [
+    window.through, filingDate(window.through),
+  ]));
+  const statusRows = [
+    ["Approved", "approved"], ["Rejected", "rejected"],
+    ["Withdrawn", "withdrawn"], ["Without a dated action", "without_dated_action"],
+  ];
+  const [statusField, status] = autoSelect("Show request status", [
+    ["all", "All statuses"], ...statusRows.map(([label]) => [label, label]),
+  ]);
+  const comparison = el("section", null, "ce-vca-access");
+  comparison.append(el("h4", "Compare the Fed’s Tier 3 decisions"),
+    el("p", `This comparison uses the Fed’s ${filingDate(data.snapshot_on)} export, published ${filingDate(data.published_on)}. Set a date to count the requests filed by then and their dated actions. The export retains the latest recorded action for each row.`));
+  const measures = el("dl", null, "ce-auto-trade-windows");
+  measures.setAttribute("aria-live", "polite");
+  const chart = el("div", null, "ce-vca-access-chart");
+  chart.setAttribute("aria-hidden", "true");
+  const details = el("details", null, "ce-chart-table");
+  const count = el("p");
+  count.setAttribute("role", "status");
+  const list = el("ol", null, "ce-venue-windows");
+  details.append(el("summary", "Inspect the Fed request rows"), statusField, count, list);
+  function draw() {
+    const selected = data.windows.find((window) => window.through === date.value);
+    measures.replaceChildren();
+    autoMeasure(measures, "Requests filed by this date", String(selected.submitted));
+    chart.replaceChildren();
+    for (const [label, key] of statusRows) {
+      const value = selected[key];
+      autoMeasure(measures, label, String(value));
+      const bar = el("span");
+      bar.dataset.status = key;
+      bar.style.flexGrow = String(value);
+      chart.append(bar);
+    }
+    const visible = selected.rows.filter((row) => status.value === "all" || row.action === status.value);
+    count.textContent = `${visible.length} ${visible.length === 1 ? "request" : "requests"}`;
+    list.replaceChildren(...visible.map((row) => {
+      const item = el("li");
+      item.append(el("strong", row.institution),
+        el("span", `${row.district} · Filed ${filingDate(row.submitted)}`),
+        el("span", row.acted ? `${row.action} ${filingDate(row.acted)}` : row.action));
+      return item;
+    }));
+  }
+  date.addEventListener("change", draw);
+  status.addEventListener("change", draw);
+  draw();
+  comparison.append(dateField, chart, measures, details);
+  sourceLinks(comparison, [["Fed requests CSV", data.request_source], ["Fed existing access CSV", data.access_source]]);
+  custodyGraphLink(comparison, through, "numisma-bank", "numisma-fed-access", "Trace the Fed approval in the network");
+  section.append(comparison);
+
+  const capital = el("section");
+  capital.append(el("h4", "The bank and the private offering"),
+    el("p", `Liberty Numisma, LLC reported ${vcaMoney(data.issuer.sold_cents)} sold to ${data.issuer.investor_count} investors in a ${data.issuer.exemption} offer. The first sale was ${filingDate(data.issuer.first_sale)}. The public notice was filed ${filingDate(data.issuer.filed)} and names ${data.issuer.shared_personnel.join(" and ")} as directors. It leaves the buyers, the LLC’s rights in the bank and the disposition of its proceeds unidentified.`),
+    el("p", "CT Insider identified Cynosure as a Numisma investor and former Fed governor Randal Quarles as Cynosure’s chair in 2024. Quarles previously described his interest in the bank’s predecessor as a modest investment. He and Numisma’s chief executive said he had no role in the approval process. His stake at the time of the 2026 debits and any investor distributions remain unverified."));
+  sourceLinks(capital, [["SEC Form D", data.issuer.source],
+    ["CT Insider, 2024", "https://www.ctinsider.com/business/article/numisma-bank-fintech-greenwich-ct-19787340.php"],
+    ["Quarles’s reported investment", "https://www.bankingdive.com/news/small-bank-receives-rare-conditional-fed-master-account-numisma/717125/"],
+    ["Blood audit and row-level data", resource + "numisma-access-audit.json"]]);
+  custodyGraphLink(capital, through, "numisma-bank", "numisma-cynosure-sponsorship", "Trace the sponsor in the network");
+  section.append(capital);
   container.append(section);
 }
 
@@ -8348,6 +8447,10 @@ function venezuelaAnalyses(through, ledger) {
       ([data], container) => renderLicensingClock(data, through, container, "venezuela")],
     ["ce-venezuela-custody", "Venezuela custody account", "", custodyFiles,
       (data, container) => renderVenezuelaCustody(data, through, container)],
+    ...(through >= "2026-12-18" ? [
+      ["ce-numisma-access", "Numisma’s banknote debits and Fed access", "", ["numisma-access-audit.json"],
+        ([data], container) => renderNumismaAccess(data, through, container)],
+    ] : []),
     ["ce-citgo-economics", "CITGO bids and funding", "", ["citgo-economics.json"],
       ([data], container) => renderCitgoEconomics(data, through, container)],
     ["ce-bare-block", "GeoPark’s Bare Block acquisition", "", ["bare-block-audit.json"],
