@@ -1,0 +1,36 @@
+{
+  "captured_at": "2027-01-01T05:05:32+00:00",
+  "as_of": "2026-12-31",
+  "ap_publication": {
+    "utc": "2026-12-31T21:35:36+00:00",
+    "english_indexed_source": "https://apnews.com/article/16aac6eb07ca531a96da00db1421c91e",
+    "english_access": "Indexed Associated Press copy supplies the clock. A direct archival fetch met an HTTP 403 challenge.",
+    "english_syndication": "https://cmg-cmg-tv-10080-prod.web.arc-cdn.net/news/national/cuba-signals-potential-dialogue-after-us-strikes-havana-sees-increased-military-presence/PXU5E6CTYBGORLS6HAQXFKWSPM/",
+    "english_syndication_spider": "eb9e30d84ea6846012161af337ec3293d08f0707f835679b1d1c74a452a4cf7a",
+    "english_syndication_posting": "2026-12-31 7:18 p.m. Eastern (minute precision, later syndication)",
+    "spanish_syndication": "https://www.audacy.com/winsnoticias/noticias/entrevista-cuba-eeuu-ataque-vicecanciller-cossio-trump-d3885411a672bcbc9ced8148e14208b7",
+    "spanish_spider": "ed5ffa776f7b6852e3940d732671dfb0216d7bf4d5cb23a6fdee3b66edd2cdf6",
+    "spanish_posting": "2026-12-31 5:06 p.m. Eastern (minute precision, separate syndication)",
+    "observation": "Deputy Foreign Minister Carlos Fernández de Cossío described conditional willingness for a structured dialogue. The Spanish syndication also records his distinction between existing channels and exchanges that had not advanced.",
+    "qualification": "An interview describing possible talks does not establish a scheduled meeting, agreement, or an interlocutor named by both sides. The English publication clock is not an interview clock."
+  },
+  "earlier_positions": {
+    "december29_indexed": "https://apnews.com/article/923b16829c5e6d42dd30a79a810ef895",
+    "observation": "The Associated Press reported that Trump described Rubio as communicating with Cuba, and separately reported the Cuban U.N. representative’s denial of talks.",
+    "qualification": "The liveblog timestamp dates the page, not the specific entry. Public positions use different terms for contact and negotiations."
+  },
+  "memo_publication_utc": "2026-12-31T22:00:24+00:00",
+  "memo_receipt": "clock.json",
+  "invasion_fill": {
+    "timestamp_utc": "2026-12-31T21:44:22+00:00",
+    "outcome": "Yes",
+    "taker_side": "SELL",
+    "shares": 19032.41,
+    "price_usdc": 0.0020533054,
+    "gross_usdc_rounded": 39.08,
+    "source": "https://data-api.polymarket.com/v2/trades?condition=0x80ebf0a88a44bf737d4047b3accd7108285c69b84257e5c684bdc4c715c81139&limit=1000&taker_only=true",
+    "qualification": "Shares times execution price before fees. This does not give net proceeds, a cost basis or account-level profit."
+  },
+  "prior_input_sha256": "6570188541d30cee6fee2676b8bfaf6f7fff95fb5ca89c08964efd870baedd4e",
+  "method": "The full view divides the existing pre-memo period at the AP English publication timestamp. The shorter view uses equal ten-minute windows on either side of that timestamp. Both use the same captured venue tapes. Counts describe executions and leave traders’ information and the causes of price movements open."
+}

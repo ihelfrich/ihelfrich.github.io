@@ -2062,6 +2062,47 @@ test("The Cuba memo chart changes publication comparisons without treating missi
   }
 });
 
+test("The Cuba memo loads the AP comparison on demand and preserves fill direction and empty prices", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-cuba-memo-trading");
+  const panel = page.getByRole("region", { name: "Trading around the December 31 Cuba memo" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    const files = () => page.evaluate(() => performance.getEntriesByType("resource")
+      .map(({ name }) => new URL(name).pathname).filter((path) => path.includes("/cuba-ap-dialogue-")));
+    assert.deepEqual(await files(), []);
+    await panel.getByText("Compare trading around the earlier AP interview", { exact: true }).tap();
+    const contract = panel.getByLabel("Contract around the AP report");
+    const comparison = panel.getByLabel("Comparison around the AP report");
+    const measure = panel.getByLabel("Volume measure", { exact: true });
+    await contract.waitFor();
+    assert.equal((await files()).length, 3);
+    const rows = panel.locator(".ce-memo-dialogue li");
+    assert.equal(await rows.count(), 3);
+    assert.match(await rows.nth(1).innerText(), /1,610.1 contracts · 13 fills/);
+    await measure.selectOption("hour");
+    assert.match(await rows.nth(1).innerText(), /3,895.4 contracts per hour · 13 fills/);
+    await contract.selectOption("invasion");
+    await comparison.selectOption("ap");
+    await measure.selectOption("total");
+    assert.equal(await rows.count(), 2);
+    assert.match(await rows.last().innerText(), /19,560.98 shares · 3 fills/);
+    assert.match(await panel.locator(".ce-memo-dialogue").innerText(), /sale of 19,032.41 Yes shares at 0.205¢ each.*39.08 USDC/);
+    await contract.selectOption("moa");
+    assert.match(await rows.last().innerText(), /0 shares · 0 fills.*No observed execution price/s);
+    await contract.selectOption("deal");
+    assert.match(await rows.last().innerText(), /0 shares · 0 fills.*No observed execution price/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "See the AP interview in the network" }).tap();
+    await page.waitForURL(/associated-press-cossio-dialogue/);
+    await page.locator("[data-ce-detail]").getByText(/Carlos Fernández de Cossío said structured dialogue/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Market panels change their ranks and year-end tools preserve venue coverage on mobile", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

@@ -1117,6 +1117,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-venue-windows li > span { text-align: end; }
 .ce-venue-windows small { grid-column: 1 / -1; color: var(--ce-quiet); font-size: 0.77rem; }
+.ce-memo-dialogue .ce-venue-windows li + li { margin-block-start: 0.65rem; }
 .ce-venue-track { grid-column: 1 / -1; display: block; block-size: 0.46rem; background: color-mix(in srgb, var(--ink) 8%, var(--ce-paper)); }
 .ce-venue-track > span { display: block; block-size: 100%; background: var(--accent); }
 .ce-venue-windows [data-stage="0"] .ce-venue-track > span { background: var(--ce-selected); border-block: 1px solid var(--ce-quiet); }

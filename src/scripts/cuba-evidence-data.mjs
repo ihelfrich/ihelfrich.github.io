@@ -42,6 +42,12 @@ function el(tag, text, className) {
   return element;
 }
 
+function showStatus(target, message) {
+  const note = el("p", message);
+  note.setAttribute("role", "status");
+  target.replaceChildren(note);
+}
+
 function svg(tag, attrs, text) {
   const element = document.createElementNS(svgNamespace, tag);
   for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
@@ -4884,6 +4890,91 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function memoDialogueComparison(content, [full, local, receipt]) {
+  const titles = {
+    "KXTRUMPACTD-26DEC31-YES": "Any action on Dec 31",
+    "KXTRUMPACT-26DEC27-T5": "5+ actions that week",
+    "KXTRUMPACT-26DEC27-T6": "6+ actions that week",
+    "KXTRUMPACT-26DEC27-T8": "8+ actions that week",
+    custody: "Díaz-Canel custody",
+    deal: "Year-end economic deal",
+    regime: "Regime falls by Dec 31",
+    "regime-next": "Regime falls by Jan 31",
+    moa: "Moa license by Mar 31",
+  };
+  const [contractField, contract] = autoSelect("Contract around the AP report",
+    full.markets.map((market) => [market.id, `${market.venue === "Kalshi" ? "Kalshi" : "Polymarket"} · ${titles[market.id] ?? market.title}`]));
+  contract.value = "KXTRUMPACT-26DEC27-T8";
+  const [windowField, sample] = autoSelect("Comparison around the AP report", [
+    ["both", "Before, between and after both publications"],
+    ["ap", "10 minutes on each side of the AP report"],
+  ]);
+  const [measureField, measure] = autoSelect("Volume measure", [
+    ["total", "Total volume"], ["hour", "Volume per hour"],
+  ]);
+  const comparison = el("div");
+  comparison.setAttribute("aria-live", "polite");
+  const controls = el("div", null, "ce-form4-controls");
+  controls.append(contractField, windowField, measureField);
+  content.replaceChildren(
+    el("p", "The indexed Associated Press report appeared at 4:35:36 p.m. Eastern, 24 minutes and 48 seconds before the White House memo. Deputy Foreign Minister Carlos Fernández de Cossío described the conditions under which Cuba was willing to talk."),
+    controls, comparison,
+    el("p", "The AP timestamp dates the indexed report. The interview time and first circulation remain unknown. Volume per hour adjusts for different window lengths. These windows describe trades and cannot establish their causes.", "ce-note"),
+  );
+  sourceLinks(content, [
+    ["Indexed AP report", receipt.ap_publication.english_indexed_source],
+    ["Later English syndication", receipt.ap_publication.english_syndication],
+    ["Publication and trade receipt", resource + "cuba-ap-dialogue-receipt.json"],
+    ["Download both publication windows", resource + "cuba-ap-dialogue-memo.json"],
+    ["Download ten-minute AP windows", resource + "cuba-ap-dialogue-10.json"],
+  ]);
+  const graph = el("a", "See the AP interview in the network");
+  graph.href = "?case=cuba&entity=associated-press&item=associated-press-cossio-dialogue";
+  content.append(graph);
+
+  const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeStyle: "medium" });
+  const volume = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const price = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+  const time = (seconds) => clock.format(new Date(seconds * 1000));
+  const printed = (value) => price.format(value * 100) + "¢";
+
+  function draw() {
+    const close = sample.value === "ap";
+    const market = (close ? local : full).markets.find((row) => row.id === contract.value);
+    const windows = close ? market.windows.slice(1) : market.windows;
+    const hourly = measure.value === "hour";
+    const sizes = windows.map((row) => hourly ? row.contracts * 3600 / (row.end - row.start) : row.contracts);
+    const max = Math.max(1, ...sizes);
+    const list = el("ol", null, "ce-venue-windows");
+    const unit = market.venue === "Kalshi" ? "contracts" : "shares";
+    windows.forEach((row, index) => {
+      const item = el("li");
+      item.dataset.stage = String(index);
+      const name = close ? row.label : ["Before the AP report", "Between the report and memo", "First hour after the memo"][index];
+      const track = el("span", null, "ce-venue-track");
+      track.setAttribute("aria-hidden", "true");
+      const bar = el("span");
+      bar.style.width = `${sizes[index] / max * 100}%`;
+      track.append(bar);
+      item.append(el("strong", name),
+        el("span", `${volume.format(sizes[index])} ${unit}${hourly ? " per hour" : ""} · ${number.format(row.fills)} ${row.fills === 1 ? "fill" : "fills"}`),
+        track,
+        el("small", `${time(row.start)}–${time(row.end)} Eastern · ${row.fills
+          ? `Executed Yes prices ${printed(row.first_yes_price)} → ${printed(row.last_yes_price)}`
+          : "No observed execution price"}`));
+      list.append(item);
+    });
+    comparison.replaceChildren(list);
+    if (market.id === "invasion") {
+      const print = receipt.invasion_fill;
+      comparison.append(el("p", `At ${clock.format(new Date(print.timestamp_utc))} Eastern, the largest fill in the ten minutes after the AP report was a sale of ${volume.format(print.shares)} Yes shares at ${printed(print.price_usdc)} each, or approximately ${volume.format(print.gross_usdc_rounded)} USDC before fees.`, "ce-note"));
+    }
+    appendLink(comparison, market.venue + " execution tape", market.source);
+  }
+  for (const input of [contract, sample, measure]) input.addEventListener("change", draw);
+  draw();
+}
+
 function renderMemoTrading([study, shortTapes, longTapes, context, archive], through, container) {
   if (through < study.as_of) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
@@ -4894,6 +4985,23 @@ function renderMemoTrading([study, shortTapes, longTapes, context, archive], thr
   const older = study.comparisons.filter(({ tape }) => tape.date < context.subject_week);
   section.append(heading, el("p", "At 5:00:24 p.m. Eastern, the White House posted its seventh action of the week. Kalshi’s eight-action contract still needed one more qualifying item. Two automobile proclamations had appeared that afternoon."));
   container.append(section);
+  const dialogue = el("details", null, "ce-chart-table");
+  const dialogueContent = el("div", null, "ce-memo-dialogue");
+  dialogue.append(el("summary", "Compare trading around the earlier AP interview"), dialogueContent);
+  section.append(dialogue);
+  let dialogueStarted = false;
+  dialogue.addEventListener("toggle", async () => {
+    if (!dialogue.open || dialogueStarted) return;
+    dialogueStarted = true;
+    showStatus(dialogueContent, "Loading the AP interview and trading windows…");
+    try {
+      const files = await Promise.all(["cuba-ap-dialogue-memo.json", "cuba-ap-dialogue-10.json", "cuba-ap-dialogue-receipt.json"].map(load));
+      if (dialogue.isConnected) memoDialogueComparison(dialogueContent, files);
+    } catch {
+      dialogueStarted = false;
+      if (dialogue.isConnected) showStatus(dialogueContent, "The interview comparison could not load. Close and reopen it to try again.");
+    }
+  });
 
   const controls = el("div", null, "ce-form4-controls");
   const windowLabel = el("label", "Window on each side");
@@ -7597,12 +7705,12 @@ function renderCanadaAutoMarkets(study, parent) {
   function update() {
     const press = clock.value === "press";
     if (press && !pressStudy) {
-      status(result, "Loading the Canadian Press comparison…");
+      showStatus(result, "Loading the Canadian Press comparison…");
       load("canada-auto-press-clock.json").then((report) => {
         pressStudy = report;
         if (result.isConnected && clock.value === "press") update();
       }).catch(() => {
-        if (result.isConnected && clock.value === "press") status(result, "The Canadian Press comparison could not load. Switch clocks to try again.");
+        if (result.isConnected && clock.value === "press") showStatus(result, "The Canadian Press comparison could not load. Switch clocks to try again.");
       });
       return;
     }
@@ -7655,15 +7763,9 @@ function renderCanadaAutoMarkets(study, parent) {
       ["Download the trade-window results", resource + (press ? "canada-auto-press-clock.json" : "canada-auto-market-windows.json")]]);
   }
 
-  function status(target, message) {
-    const note = el("p", message);
-    note.setAttribute("role", "status");
-    target.replaceChildren(note);
-  }
-
   async function updateEvening() {
     const id = contract.value;
-    status(later, "Loading the evening comparison…");
+    showStatus(later, "Loading the evening comparison…");
     try {
       const [report, midnight] = await Promise.all([
         load("canada-auto-evening-trades.json"),
@@ -7694,7 +7796,7 @@ function renderCanadaAutoMarkets(study, parent) {
       }
       sourceLinks(later, links);
     } catch {
-      if (later.isConnected && contract.value === id && evening.open) status(later, "The evening comparison could not load. Reopen it to try again.");
+      if (later.isConnected && contract.value === id && evening.open) showStatus(later, "The evening comparison could not load. Reopen it to try again.");
     }
   }
   contract.addEventListener("change", () => {

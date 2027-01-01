@@ -46,6 +46,8 @@
     "expected/copper-positions-audit.json": "ad26c012d762a6ee7b41b3bdf0bbaaf029eb5a6c7bb0e125a9913c78be1dc150",
     "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
     "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
+    "expected/cuba-ap-dialogue-10.json": "1500efaad86956b6cab88aaf13109aaac61fdd30110420b15b29908fc077fd3c",
+    "expected/cuba-ap-dialogue-memo.json": "623c4b065831be13c4c82ca601f32cba018ae0ea911542d60bbfbadefafd8073",
     "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
     "expected/cuba-memo-archived-thresholds.json": "e62c434d3429f9e3cf97d641c9729305f0812856ce41e85202e3b5642b1e6c8c",
     "expected/cuba-memo-thresholds.json": "b8d15039a27ccdd4b4e1ad9aa37c3290f608755155efb4cb6b6739633be8d259",
@@ -102,6 +104,8 @@
     "inputs/copper-positions-audit.json": "b30341e3f79a10d5ff1d35c2a90d2945e669fae39314489071f167f58b2dfd43",
     "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
     "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
+    "inputs/cuba-ap-dialogue-10.json": "cd2fd72c02fad8e8a492f095b33def9aba6c2f8a3251656382df317f680129b6",
+    "inputs/cuba-ap-dialogue-memo.json": "016e2bd8d601fb322171d760a3e05e6b4af7b82a62d50f38829995decb30902a",
     "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
     "inputs/cuba-memo-archived-thresholds.json": "30cebe5cfa590b3a1c96766d09128a8bd6949bfd83f285b539ebe7a3250b6e25",
     "inputs/cuba-memo-thresholds.json": "fa52001614ab557901cc60b3fa119aa1f5f19a8c4c9b6019fb17edbc5a0f48d5",
@@ -193,6 +197,9 @@
     "source-records/copper-cftc/december-copper.json": "f09e6682cf6e3115845eddf2425d3dd4c84e368cc53fa0bc2bfba29d7699c108",
     "source-records/copper-cftc/july-copper.json": "bef5c059c3889cf69e7602b25e1668693fecde1fdae6a7ca7519d7208fb78417",
     "source-records/copper-cftc/receipts.json": "d863c61140bac99eaf22a8b2147ea83c0277c0c04b1250f13ccb71bb58fe5972",
+    "source-records/cuba-memo-yearend/ap-dialogue-memo-receipt.json": "174d6ad8a431073e955196a7a476037612524e3c2100f650d5652aea298c57ae",
+    "source-records/cuba-memo-yearend/clock.json": "b1a299a372280111192e7d79760e861facf2511c937af7582766dc6a2521619f",
+    "source-records/cuba-memo-yearend/normalize.py": "31c4f62159d269932bc558f1a77c2ceb60b4d038687f1749fca056362aad01af",
     "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
     "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
     "trade_review.blood": "b2ce996260bdc8c83818a434d0f2a45b11c51ec56f6e41957506cd580a17326d",
@@ -285,6 +292,35 @@
       "view": "?case=cuba&view=data#ce-cuba-memo-trading",
       "expected": "expected/cuba-memo-venue-60.json",
       "published_asset": "cuba-memo-venue-60.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-ap-dialogue-memo",
+      "title": "Prediction-market executions before and between the AP interview and Cuba memo",
+      "input": "inputs/cuba-ap-dialogue-memo.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-memo-trading",
+      "attachments": [
+        "source-records/cuba-memo-yearend/ap-dialogue-memo-receipt.json",
+        "source-records/cuba-memo-yearend/clock.json",
+        "source-records/cuba-memo-yearend/normalize.py"
+      ],
+      "expected": "expected/cuba-ap-dialogue-memo.json",
+      "published_asset": "cuba-ap-dialogue-memo.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-ap-dialogue-10",
+      "title": "Ten-minute execution windows around the AP interview publication",
+      "input": "inputs/cuba-ap-dialogue-10.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-memo-trading",
+      "expected": "expected/cuba-ap-dialogue-10.json",
+      "published_asset": "cuba-ap-dialogue-10.json",
       "comparison": "bytes"
     },
     {
