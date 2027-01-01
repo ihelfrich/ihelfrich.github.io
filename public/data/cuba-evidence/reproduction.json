@@ -114,6 +114,8 @@
     "expected/tsx-return-benchmark.json": "49bc7e3bb0f9e588d18ed5e4d692288b5480f37d0ef1279d0000c5e7fd03f861",
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
     "expected/ukraine-finance.json": "e6f3fce1d3eb129e69bf75a566a05ffc29157cfc58a69b844ef77a53294ef639",
+    "expected/ukraine-minerals-draft-to-bulletin.json": "bbcfda674e02435223e370d20bca57db41078e53dae69a5bb6da6ab75368151d",
+    "expected/ukraine-minerals-quarter-hours.json": "fac918c9748c8e7325ee90940712eb1e9e7dfa2eed3a8cb14e36967285db1ba9",
     "expected/vault-credit.json": "001eb91c7c9ea5cc749e68809d559f130a1b1eb942db51645c944d5791c4dfd4",
     "expected/venezuela-custody-audit.json": "2170d5fda176096ca77b4e5da29b3df6def87f259c153b4331a210b39e15e3c1",
     "expected/venezuela-legal-vendor-audit.json": "015480ccb7a84b2dc03d7a0b8c20cb22510d57702ec3dea60c1f54b205b419c2",
@@ -208,6 +210,8 @@
     "inputs/tsx-return-benchmark.json": "f52848e7b144668f487f38d17d92d47b91f4ec406706583e6d9be60335c028a1",
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
     "inputs/ukraine-finance.json": "fc016932ec9e84b8ba4d48b295a677deeb938ab030c5daaa05fab4a9cbb1b673",
+    "inputs/ukraine-minerals-draft-to-bulletin.json": "40cd7e8ff4b2c730a6b75dbff86e18503614e69710161443fbf7171ab37d63f1",
+    "inputs/ukraine-minerals-quarter-hours.json": "4a284b0226707741f733606ede2f45414db95f7e2e9864a5d2d3d4ce9eed7e14",
     "inputs/vault-credit.json": "8351c5f32912a9827c92d1e7855d40fb004e9458eaaf277c54ac99b7a6cf8e5a",
     "inputs/venezuela-custody-audit.json": "4eece300522316b455ba3abf72e5a2615ed758298b20a49b1076381b94a3e20f",
     "inputs/venezuela-legal-vendor-audit.json": "33abf67cf5c5509b2146d1dd68e2a2d43be72180e6b3153f89558d572228a5ba",
@@ -1805,6 +1809,30 @@
       "view": "?case=cuba&view=data#ce-washburne-energy",
       "expected": "expected/washburne-sun-holdings-mark.json",
       "published_asset": "washburne-sun-holdings-mark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-minerals-quarter-hours",
+      "title": "Ukraine minerals signing, quarter-hour trading",
+      "input": "inputs/ukraine-minerals-quarter-hours.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=ukraine&view=data#ce-ukraine-finance",
+      "expected": "expected/ukraine-minerals-quarter-hours.json",
+      "published_asset": "ukraine-minerals-quarter-hours.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-minerals-draft-to-bulletin",
+      "title": "Ukraine minerals negotiations, draft to signing confirmation",
+      "input": "inputs/ukraine-minerals-draft-to-bulletin.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=ukraine&view=data#ce-ukraine-finance",
+      "expected": "expected/ukraine-minerals-draft-to-bulletin.json",
+      "published_asset": "ukraine-minerals-draft-to-bulletin.json",
       "comparison": "bytes"
     },
     {

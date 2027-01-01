@@ -11885,7 +11885,8 @@ function renderUkraineFinance(data, through, ledger, container) {
   const heading = el("h3", "Ukraine’s reconstruction money and the Dobra tender");
   heading.id = "ce-ukraine-finance-title";
   const [viewField, view] = autoSelect("Ukraine analysis", [
-    ["fund", "Fund and projects"], ["tender", "Dobra tender"], ["trading", "Trading and disclosures"],
+    ["fund", "Fund and projects"], ["tender", "Dobra tender"], ["trading", "Equity trading and filings"],
+    ["prediction", "Minerals-deal bets"],
   ]);
   const output = el("div");
   function source(id) {
@@ -12060,7 +12061,106 @@ function renderUkraineFinance(data, through, ledger, container) {
     }
   }
 
-  const views = { fund: fundView, tender: tenderView, trading: tradeView };
+  async function predictionView() {
+    const panel = el("div");
+    output.append(panel);
+    if (through < data.as_of) {
+      panel.append(el("p", "The historical trade tapes were verified after the selected cutoff."));
+      return;
+    }
+
+    const [clockField, clock] = autoSelect("Announcement comparison", [
+      ["quarter", "15-minute signing windows"], ["draft", "Reuters draft report to Treasury bulletin"],
+    ]);
+    const [contractField, contract] = autoSelect("Signing deadline", [
+      ["before-may", "Before May 1, 2025"], ["before-june", "Before June 1, 2025"],
+    ]);
+    const controls = el("div", null, "ce-auto-controls");
+    const comparison = el("div");
+    controls.append(clockField, contractField);
+    comparison.setAttribute("aria-live", "polite");
+    panel.append(el("h4", "Trading around the April 30 agreement"), controls, comparison,
+      el("p", "Treasury confirmed the signing at 5:35 p.m. Eastern. Reuters had reported a draft at 10:06 a.m. Earlier reporting and any announcement outside these sources can change the interpretation of trades before the bulletin."));
+    sourceLinks(panel, [["Treasury bulletin", source("ukraine-urif-signing-bulletin")],
+      ["Reuters draft report", source("ukraine-urif-reuters-draft")]]);
+    panel.append(el("h4", "The disputed March settlement"),
+      el("p", "The separate March rare-earth agreement contract settled Yes before its deadline, after Polymarket clarified that the parties had yet to reach a qualifying agreement at the time of its clarification. That settlement produced a payout distinct from the contracts tied to an April or May signing."));
+    sourceLinks(panel, [["March contract and clarification", source("ukraine-minerals-march-contract")],
+      ["Reporting on the dispute", source("ukraine-minerals-march-dispute")]]);
+
+    const files = { quarter: "ukraine-minerals-quarter-hours.json", draft: "ukraine-minerals-draft-to-bulletin.json" };
+    const amount = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const cents = (value) => value === null ? "No reported trades" : amount.format(value * 100) + "¢";
+    async function drawMarket() {
+      const chosenClock = clock.value;
+      const chosenContract = contract.value;
+      const file = files[chosenClock];
+      comparison.replaceChildren(el("p", "Loading the archived tape…"));
+      let study;
+      try {
+        study = await load(file);
+      } catch {
+        if (!panel.isConnected || chosenClock !== clock.value || chosenContract !== contract.value) return;
+        const retry = el("button", "Retry the archived tape");
+        retry.type = "button";
+        retry.addEventListener("click", drawMarket);
+        comparison.replaceChildren(el("p", "The archived tape could not be loaded."), retry);
+        return;
+      }
+      if (!panel.isConnected || chosenClock !== clock.value || chosenContract !== contract.value) return;
+      const tape = study.markets.find((market) => market.id === chosenContract);
+      const windows = tape.windows.slice(-3);
+      const windowChart = el("div", null, "ce-auto-bars");
+      windowChart.setAttribute("role", "group");
+      windowChart.setAttribute("aria-label", "Direct Yes purchases by window");
+      const maxNotional = Math.max(1, ...windows.map((row) => row.yes_buy_notional));
+      const windowButtons = windows.map((row) => {
+        const button = el("button");
+        button.type = "button";
+        button.append(el("span", row.label), el("strong", amount.format(row.yes_buy_notional) + " USDC"));
+        button.style.setProperty("--ce-auto-share", percent(100 * row.yes_buy_notional / maxNotional));
+        windowChart.append(button);
+        return button;
+      });
+      const stats = el("dl", null, "ce-auto-trade-windows");
+      const detail = el("details", null, "ce-chart-table");
+      const prior = tape.windows.slice(0, -3);
+      const priorLabel = prior.length === 1 ? "window" : "windows";
+      detail.append(el("summary", `See ${prior.length} previous ${priorLabel} at the same clock time`));
+      const history = el("ul");
+      for (const row of [...prior].reverse()) {
+        history.append(el("li", `${row.label} · ${amount.format(row.yes_buy_notional)} USDC in ${row.yes_buy_fills} Yes purchases`));
+      }
+      detail.append(history);
+      comparison.replaceChildren(windowChart, stats, el("p", prior.length
+        ? `${tape.baseline_days_at_least_as_high} of ${prior.length} earlier same-clock ${priorLabel} reached the first window’s Yes buy notional.`
+        : "The contract opened too recently to construct an earlier same-clock comparison."));
+      if (prior.length) comparison.append(detail);
+      sourceLinks(comparison, [["Contract rules", tape.url], ["Read the Polymarket trade feed", tape.source],
+        ["Download the Blood analysis", resource + file]]);
+      comparison.append(el("p", "Yes buy notional is the sum of price times size for direct taker Yes purchases. The displayed prices convert No executions to their Yes equivalents. The feed reports proxy addresses. Beneficial ownership and access to information remain open.", "ce-note"));
+      function drawWindow(index) {
+        const row = windows[index];
+        windowButtons.forEach((button, position) => button.setAttribute("aria-pressed", String(position === index)));
+        stats.replaceChildren();
+        autoMeasure(stats, "Taker trade records", number.format(row.fills));
+        autoMeasure(stats, "Direct Yes purchases", number.format(row.yes_buy_fills));
+        autoMeasure(stats, "Direct Yes purchase notional", `${amount.format(row.yes_buy_notional)} USDC`);
+        autoMeasure(stats, "First and last Yes-equivalent trade prices", `${cents(row.first_yes_price)} to ${cents(row.last_yes_price)}`);
+        autoMeasure(stats, "Proxy addresses buying Yes", number.format(row.wallets.yes_buying_proxies));
+        if (row.wallets.top_five_share !== null) {
+          autoMeasure(stats, "Share of Yes purchase notional at the five largest addresses", percent(100 * row.wallets.top_five_share));
+        }
+      }
+      windowButtons.forEach((button, index) => button.addEventListener("click", () => drawWindow(index)));
+      drawWindow(0);
+    }
+    clock.addEventListener("change", drawMarket);
+    contract.addEventListener("change", drawMarket);
+    await drawMarket();
+  }
+
+  const views = { fund: fundView, tender: tenderView, trading: tradeView, prediction: predictionView };
   function draw() {
     output.replaceChildren();
     views[view.value]();

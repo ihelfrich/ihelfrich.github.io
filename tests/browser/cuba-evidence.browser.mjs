@@ -4147,6 +4147,7 @@ test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence
   try {
     const panel = page.getByRole("region", { name: "Ukraine’s reconstruction money and the Dobra tender" });
     const analysis = panel.getByLabel("Ukraine analysis");
+    assert.ok((await analysis.boundingBox()).height >= 44);
     assert.match(await panel.innerText(), /US\$75 million.*US\$5 million.*US\$3\.6 million/s);
     assert.match(await panel.innerText(), /US\$185 million.*€85 million.*US\$77 million/s);
     await analysis.selectOption("tender");
@@ -4154,7 +4155,9 @@ test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence
     await panel.getByText("Read all nine scores").tap();
     assert.equal(await panel.getByRole("listitem").count(), 9);
     assert.match(await panel.innerText(), /15\.40%.*7\.00%/s);
-    await panel.getByLabel("Costs claimed, share of gross output").selectOption("65");
+    const cost = panel.getByLabel("Costs claimed, share of gross output");
+    assert.ok((await cost.boundingBox()).height >= 44);
+    await cost.selectOption("65");
     assert.match(await panel.innerText(), /1\.75%.*3\.50%/s);
     assert.equal(await panel.locator(".ce-vca-access-chart").count(), 2);
     assert.match(await panel.innerText(), /UAH 59\.65 million.*UAH 1\.35 million/s);
@@ -4165,6 +4168,20 @@ test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence
     assert.match(await panel.innerText(), /0 of 59 earlier 2-session windows/);
     await panel.getByRole("link", { name: "Fluence’s after-close guidance cut" }).waitFor();
     assert.match(await panel.innerText(), /US\$85\.5 million.*US\$83\.1 million/s);
+    await analysis.selectOption("prediction");
+    const markets = panel.getByRole("group", { name: "Direct Yes purchases by window" });
+    await markets.getByRole("button", { name: /50,874.86 USDC/ }).waitFor();
+    assert.match(await panel.innerText(), /0 of 29 earlier same-clock windows/);
+    const after = markets.getByRole("button", { name: /97,385.34 USDC/ });
+    await after.tap();
+    assert.equal(await after.getAttribute("aria-pressed"), "true");
+    assert.match(await panel.innerText(), /Taker trade records\s+149/);
+    await panel.getByLabel("Signing deadline").selectOption("before-june");
+    await markets.getByRole("button", { name: /11,735.24 USDC/ }).waitFor();
+    assert.match(await panel.innerText(), /1 earlier same-clock window/);
+    await panel.getByLabel("Announcement comparison").selectOption("draft");
+    await markets.getByRole("button", { name: /Hour before the Reuters draft report/ }).waitFor();
+    assert.match(await panel.innerText(), /opened too recently/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
 
