@@ -6,8 +6,8 @@
   "tariff_source": "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states/",
   "expansion_source": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-american-automotive-manufacturing-and-adjusting-imports-of-automobiles-and-automobile-parts-into-the-united-states/",
   "annex_source": "https://www.whitehouse.gov/wp-content/uploads/2026/12/2026CanadianAutosEngines.prc_.ANNEX_.pdf",
-  "detail_rows": 13190,
-  "canada_rows": 782,
+  "detail_rows": 13073,
+  "canada_rows": 770,
   "annex": [
     {
       "prefix": "87032201",
@@ -90,10 +90,6 @@
       "category": "core automobile parts"
     },
     {
-      "prefix": "870421",
-      "category": "core automobile parts"
-    },
-    {
       "prefix": "87060015",
       "category": "core automobile parts"
     },
@@ -107,10 +103,6 @@
     },
     {
       "prefix": "8707905020",
-      "category": "core automobile parts"
-    },
-    {
-      "prefix": "870124",
       "category": "core automobile parts"
     },
     {
@@ -480,17 +472,6 @@
       "world_oct": 947495034,
       "world_ytd": 7205445821,
       "world_duty_ytd": 1510324540
-    },
-    {
-      "hts": "8701240045",
-      "description": "ROAD TRACTORS FOR SEMI-TRAILERS, NEW, ELECTRIC MOTOR, G.V.W. EXCEEDING 36,287 KG (80,000 POUNDS)",
-      "prefix": "870124",
-      "canada_oct": 0,
-      "canada_ytd": 0,
-      "canada_duty_ytd": 0,
-      "world_oct": 0,
-      "world_ytd": 216960,
-      "world_duty_ytd": 0
     },
     {
       "hts": "8703220110",
@@ -1096,17 +1077,6 @@
       "world_oct": 2229305,
       "world_ytd": 18362723,
       "world_duty_ytd": 1796349
-    },
-    {
-      "hts": "8704210100",
-      "description": "MOTOR VEHICLES FOR TRANSPORT OF GOODS, NESOI, DIESEL ENGINE, GVW NOT EXCEEDING 5 METRIC TONS",
-      "prefix": "870421",
-      "canada_oct": 40954690,
-      "canada_ytd": 515626279,
-      "canada_duty_ytd": 32701378,
-      "world_oct": 84583329,
-      "world_ytd": 1663965242,
-      "world_duty_ytd": 104238095
     },
     {
       "hts": "8706000540",

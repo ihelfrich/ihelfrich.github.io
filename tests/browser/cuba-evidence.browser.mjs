@@ -2602,10 +2602,12 @@ test("The Canada auto tools compare annex lines, content bases and nearby market
   const panel = page.getByRole("region", { name: "Canadian auto tariffs and import exposure", exact: true });
   try {
     await waitForPanelHeading(page, panel.getByRole("heading", { name: "Canadian auto tariffs and import exposure" }));
-    assert.match(await panel.innerText(), /\$23,471,261,023/);
+    assert.match(await panel.innerText(), /\$22,955,634,744/);
+    assert.match(await panel.innerText(), /Annex lines\s+33/);
     await panel.getByLabel("Product lines").selectOption("core automobile parts");
     await panel.getByLabel("Import period").selectOption("oct");
-    assert.match(await panel.innerText(), /\$487,575,004/);
+    assert.match(await panel.innerText(), /\$446,620,314/);
+    assert.match(await panel.innerText(), /Annex lines\s+21/);
     await panel.getByText("Inspect the matching ten-digit codes", { exact: true }).tap();
     await panel.getByLabel("Annex line", { exact: true }).selectOption("87060003");
     assert.match(await panel.innerText(), /no matching commodity code/);

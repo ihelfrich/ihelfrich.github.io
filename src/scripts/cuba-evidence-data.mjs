@@ -7093,7 +7093,7 @@ function renderCanadaAuto(data, market, disclosures, through, container) {
   lineControls.append(lineField);
   const list = el("ul", null, "ce-auto-codes");
   details.append(lineControls, list);
-  exposure.append(controls, metrics, bars, details, el("p", "The values are imports for consumption under the listed classifications. Some codes also cover goods used outside the passenger-car supply chain. Census customs value does not provide the U.S.-only content deduction."));
+  exposure.append(controls, metrics, bars, details, el("p", "The values are imports for consumption under the listed classifications. The match uses the annex’s code column. References in its descriptions are outside the calculation. Census customs value does not provide the U.S.-only content deduction."));
   sourceLinks(exposure, [["Official annex", data.input.annex_source], ["Census archive", data.input.census_source],
     ["Download the Blood input", resource + "canada-auto-exposure-input.json"]]);
   section.append(exposure);
