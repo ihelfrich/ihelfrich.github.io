@@ -8,6 +8,12 @@ export const cases = {
 };
 
 const displayNames = {
+  "us-export-import-bank": "U.S. Export-Import Bank",
+  "vaultco": "VaultCo LLC",
+  "john-jovanovic": "John Jovanovic",
+  "mercuria-metals-america": "Mercuria Metals America",
+  "glencore-limited": "Glencore Ltd.",
+  "brett-lambert": "Brett Lambert",
   techmet: "TechMet Ltd.",
   "techmet-mercuria": "TechMet–Mercuria S.A.",
   "brazilian-nickel": "Brazilian Nickel Ltd.",

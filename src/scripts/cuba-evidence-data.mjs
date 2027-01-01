@@ -10312,6 +10312,205 @@ function renderTechMetFinance(data, through, container) {
   container.append(section);
 }
 
+function renderVaultCredit(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vault-credit");
+  const heading = el("h3", "Project Vault’s loan, suppliers and safeguards");
+  heading.id = "ce-vault-credit";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  if (!data) {
+    section.append(el("p", "EXIM posted the first board agenda in this audit on January 23, 2026."));
+    container.append(section);
+    return;
+  }
+  const { input } = data;
+  const anchor = (key, page) => vaultSources[key] + (page ? `#page=${page}` : "");
+  const vaultSources = {
+    board: "https://www.exim.gov/news/minutes/board-meeting-minutes-2026-02-02",
+    loan: "https://www.exim.gov/news/project-vault",
+    register: "https://catalog.data.gov/dataset/authorizations-from-10-01-2006-thru-06-30-2025",
+    annual: "https://img.exim.gov/s3fs-public/reports/annual/exim-fy-2026-amr-final_signed.pdf",
+    counsel: "https://www.davispolk.com/experience/exim-11-7-billion-u-s-strategic-minerals-and-metals-vault-program",
+    officer: "https://www.exim.gov/leadership-governance/leadership/officers/john-jovanovic",
+    house: "https://www.govinfo.gov/content/pkg/CHRG-119hhrg64107/pdf/CHRG-119hhrg64107.pdf",
+    senate: "https://www.banking.senate.gov/imo/media/doc/jovanovic_resptowarrenqfrs1.pdf",
+    warren: "https://www.banking.senate.gov/imo/media/doc/20260612lettertoeximpresidentjovanovicreqfrs.pdf",
+    law: "https://www.govinfo.gov/content/pkg/BILLS-119s5985enr/html/BILLS-119s5985enr.htm",
+    signature: "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s5985.xml",
+  };
+  const options = [["loan", "Federal loan and first borrowing"]];
+  if (through >= "2026-02-02") options.push(["oversight", "Supplier selection and oversight"]);
+  if (through >= input.market_event) options.push(["market", "Glencore trading"]);
+  if (through >= input.enacted) options.push(["law", "New EXIM ownership rule"]);
+  const [viewField, view] = autoSelect("Project Vault research view", options);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(viewField);
+  const output = el("div");
+  section.append(controls, output);
+  const money = (cents) => disclosureMoney.format(cents / 100);
+  const per = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2, signDisplay: "exceptZero" });
+
+  function drawLoan() {
+    if (through < "2026-02-02") {
+      output.append(el("p", "The January 23 agenda lists AP300117 for final approval as a direct loan to a legally independent Delaware entity."));
+      sourceLinks(output, [["January 23 agenda", anchor("board")]]);
+      return;
+    }
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(measures, "EXIM’s announced principal ceiling", money(input.reported_principal));
+    if (through >= input.counsel_publication) {
+      autoMeasure(measures, "First borrowing, per transaction counsel", money(input.initial_borrowing_approx));
+      autoMeasure(measures, "Share of announced principal", `${data.first_borrowing_pct_of_principal}%`);
+      output.append(el("p", `Davis Polk says VaultCo borrowed the money at closing to make term loans to Glencore Ltd. and Mercuria Metals America, LLC. The adviser describes about ${money(input.private_structure_approx)} in planned private financing. Glencore and Mercuria separately announced commitments of ${money(input.provider_commitments)} each. The amount wired to each trader remains open.`));
+      sourceLinks(output, [["Davis Polk’s closing account", anchor("counsel")],
+        ["Glencore’s commitment", "https://www.glencore.com/media-and-insights/news/glencore-partners-with-us-exim-bank-to-build-strategic-minerals-reserve-fund"],
+        ["Mercuria’s commitment", "https://mercuria.com/mercuria-commits-500-million-to-vaultco-u-s-critical-mineral-stockpile-in-partnership-with-the-u-s-export-import-bank/"]]);
+    }
+    output.prepend(measures);
+    if (through >= input.dataset_updated) {
+      const [rowField, picker] = autoSelect("Agency authorization record", input.register.map((row) => [row.id, row.id]));
+      const line = el("div");
+      const showRow = () => {
+        const row = input.register.find(({ id }) => id === picker.value);
+        const stats = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(stats, "Approved amount field", money(row.approved));
+        autoMeasure(stats, "Disbursed amount field", money(row.disbursed));
+        autoMeasure(stats, "Undisbursed exposure field", money(row.undisbursed));
+        line.replaceChildren(stats, el("p", `Both entries use deal ${input.deal}. The operative date field is ${filingDate(row.effective)}. The catalog describes decisions through ${filingDate(input.decision_coverage_ends)} and dates the edition ${filingDate(input.dataset_updated)}. The dataset leaves the balance after the initial closing unresolved.`));
+      };
+      picker.addEventListener("change", showRow);
+      showRow();
+      output.append(rowField, line);
+      sourceLinks(output, [["EXIM transaction dataset and field definitions", anchor("register")]]);
+    }
+    if (through >= input.as_of) {
+      output.append(el("p", `The two rows total ${money(data.paired_approval_fields)}. EXIM’s annual report gives the same potential total including interest and fees, yet prints an addition of ${money(input.printed_annual_addition)}. The addition implied by its own totals is ${money(data.annual_total_excess_over_principal)}. The executed agreement and credit ledger would resolve the terms and actual draw balance.`));
+      sourceLinks(output, [["FY2026 EXIM report, page 13 and footnote 7", anchor("annual", 15)]]);
+    }
+    sourceLinks(output, [["EXIM’s first approval announcement", anchor("loan")], ["Board agenda, item 5", anchor("board")]]);
+  }
+
+  function drawOversight() {
+    output.append(el("p", "EXIM named Hartree, Mercuria and Traxys as suppliers on February 2. Its own biography identifies EXIM President John Jovanovic as a former investment director at Mercuria."));
+    sourceLinks(output, [["Initial supplier announcement", anchor("loan")], ["Jovanovic’s EXIM biography", anchor("officer")]]);
+    if (through >= "2026-06-12") {
+      output.append(el("p", "Senate questions asked for the loan terms and whether EXIM could withdraw financing if Vault violated binding anti-corruption rules. Jovanovic invited specific document requests and described general compliance procedures. The written response does not identify a withdrawal clause."));
+      sourceLinks(output, [["Senate written responses, pages 7–9", anchor("senate", 7)], ["Warren’s June follow-up, page 4", anchor("warren", 4)]]);
+    }
+    if (through >= input.as_of) {
+      output.append(el("p", "House questions asked whether the suppliers competed for the work, whether Jovanovic took part in selecting Mercuria, and whether he formally recused. His answer says he followed applicable ethics and recusal obligations. It leaves the selection procedure, personal role and existence of a formal recusal unresolved."));
+      sourceLinks(output, [["House questions and response, printed pages 71–72", anchor("house", 75)]]);
+      const washington = el("a", "Trace Washburne’s connection to the former Mercuria executive");
+      washington.href = "?" + new URLSearchParams({ case: "all", entity: "ray-washburne", to: "mercuria", through });
+      output.append(el("p", "At the House hearing Jovanovic also described Ray Washburne, the founder of Gillon Capital, as a friend. The public records leave any VaultCo role or financial interest for Washburne unresolved."), washington);
+    }
+  }
+
+  function drawMarket() {
+    const [baseField, baseline] = autoSelect("Earlier London sessions", [
+      ["0", "20 sessions"], ["1", "40 sessions"], ["2", "All available sessions since June 1"],
+    ]);
+    const index = data.market_points.findIndex((row) => row.date === input.market_event);
+    const visible = data.market_points.slice(index - 3, index + 4).filter((row) => row.date <= through);
+    const largest = Math.max(...visible.map((row) => row.volume));
+    const [sessionField, session] = autoSelect("Glencore trading session", visible.map((row) => [row.date, filingDate(row.date)]));
+    session.value = input.market_event;
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    measures.setAttribute("aria-live", "polite");
+    const bars = el("div", null, "ce-glencore-spark");
+    bars.style.gridTemplateColumns = `repeat(${visible.length}, minmax(0, 1fr))`;
+    bars.setAttribute("aria-hidden", "true");
+    const labels = el("div", null, "ce-glencore-spark-labels");
+    const selectedLabel = el("strong");
+    labels.append(el("span", formatDay(visible[0].date)), selectedLabel, el("span", formatDay(visible.at(-1).date)));
+    const details = el("details", null, "ce-chart-table");
+    const sessions = el("ul");
+    for (const row of visible) {
+      const bar = el("span");
+      bar.style.blockSize = `${100 * row.volume / largest}%`;
+      bar.dataset.session = row.date;
+      bars.append(bar);
+      sessions.append(el("li", `${filingDate(row.date)} · ${(row.close / 10000).toFixed(2)}p · ${number.format(row.volume)} shares`));
+    }
+    details.append(el("summary", "Glencore prices and volume by session"), sessions);
+    function draw() {
+      const point = visible.find((row) => row.date === session.value);
+      const rank = point.ranks[Number(baseline.value)];
+      measures.replaceChildren();
+      selectedLabel.textContent = formatDay(point.date);
+      for (const mark of bars.children) {
+        if (mark.dataset.session === point.date) mark.dataset.selected = "true";
+        else delete mark.dataset.selected;
+      }
+      autoMeasure(measures, "Glencore close and daily return", `${(point.close / 10000).toFixed(2)}p · ${per.format(point.raw_pct)}%`);
+      autoMeasure(measures, "Return less FTSE 100", `${per.format(point.relative_pp)} percentage points`);
+      autoMeasure(measures, "Shares and volume rank", `${number.format(point.volume)} · rank ${rank.higher + 1} of ${rank.observations + 1}`);
+    }
+    baseline.addEventListener("change", draw);
+    session.addEventListener("change", draw);
+    draw();
+    const selectors = el("div", null, "ce-auto-controls");
+    selectors.append(sessionField, baseField);
+    output.append(selectors, measures, bars, labels, details, el("p", "Glencore reported the VaultCo deal on September 23. After London closed the previous day, Nth Cycle announced a separate Glencore term sheet with projected offtake over $1 billion. Kensington filed it with the SEC that evening. Daily bars leave the price effect of each disclosure and the identities of traders unresolved."));
+    sourceLinks(output, [["Glencore release", "https://www.glencore.com/media-and-insights/news/glencore-partners-with-us-exim-bank-to-build-strategic-minerals-reserve-fund"],
+      ["September 22 Form 425", "https://www.sec.gov/Archives/edgar/data/2102713/000119312526397915/d159150d425.htm"],
+      ["London price and volume", "https://finance.yahoo.com/quote/GLEN.L/history/"], ["FTSE 100 history", "https://finance.yahoo.com/quote/%5EFTSE/history/"]]);
+  }
+
+  function drawLaw() {
+    const [dateField, date] = autoSelect("Hypothetical authorization date", [
+      ["2026-02-02", "February 2, 2026 · original Vault authorization"],
+      ["2027-03-29", "March 29, 2027"], [input.first_covered_date, "March 30, 2027"],
+    ]);
+    const [interestField, interest] = autoSelect("Hypothetical covered individual’s stake", [
+      ["dollars", "$350,000, below 20% of the class"],
+      ["votes", "20% of the class, below $350,000"],
+      ["below", "Below both thresholds"], ["listed", "$350,000 in an S&P 500 company, below 20%"],
+      ["fund", "Interest held through an excepted investment fund"],
+    ]);
+    const result = el("p");
+    result.setAttribute("aria-live", "polite");
+    function draw() {
+      if (date.value < input.first_covered_date) {
+        result.textContent = `Section 317’s new prohibition excludes authorizations before ${filingDate(input.first_covered_date)}.`;
+      } else if (interest.value === "dollars" || interest.value === "votes") {
+        result.textContent = "The scenario meets the significant-interest test. Under these assumptions, §317 prohibits EXIM assistance.";
+      } else if (interest.value === "listed") {
+        result.textContent = "The S&P 500 exception applies to the dollar test. The separate 20% test still applies to the class.";
+      } else {
+        result.textContent = "This scenario does not meet the significant-interest test in §317.";
+      }
+    }
+    date.addEventListener("change", draw);
+    interest.addEventListener("change", draw);
+    draw();
+    const choices = el("div", null, "ce-auto-controls");
+    choices.append(dateField, interestField);
+    output.append(el("p", "This screen assumes a transaction requiring Board approval and a covered individual’s interest in the applicant or relevant exporter or importer. The screen applies the stated thresholds and holding exceptions. The law also has a specific recusal exception for relatives of certain Cabinet-level officials."),
+      choices, result, el("p", `The signed bill starts this rule ${input.law_delay_days} days after enactment. A later amendment, new loan or new authorization requires its own record and date.`));
+    sourceLinks(output, [["Enrolled text, §317", anchor("law")], ["Official date of signature", anchor("signature")]]);
+  }
+
+  function draw() {
+    output.replaceChildren();
+    if (view.value === "loan") drawLoan();
+    else if (view.value === "oversight") drawOversight();
+    else if (view.value === "market") drawMarket();
+    else drawLaw();
+  }
+  view.addEventListener("change", draw);
+  draw();
+  if (through >= input.counsel_publication) {
+    const graphLinks = el("div", null, "ce-audit-sources");
+    const graph = el("a", "Trace EXIM financing to Mercuria Metals America");
+    graph.href = "?" + new URLSearchParams({ case: "drc", entity: "us-export-import-bank", to: "mercuria-metals-america", through });
+    graphLinks.append(graph);
+    section.append(graphLinks);
+  }
+  if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit", resource + "vault-credit.json"]]);
+  container.append(section);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
   if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
     container, requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested, onSelect);
@@ -10352,6 +10551,8 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "drc") {
     const reviews = [
+      ["ce-vault-credit", "Project Vault’s loan and safeguards", "", through >= "2026-01-23" ? ["vault-credit.json"] : [],
+        ([data], target) => renderVaultCredit(data, through, target)],
       ["ce-dfc-mine-review", "Kamoto and Mutanda financing review", "", through >= "2027-01-01" ? ["dfc-mine-review.json"] : [],
         ([data], target) => renderDfcMineReview(data, through, target)],
       ["ce-glencore-review-market", "Glencore trading around the Congo review", "", through >= "2027-01-01" ? ["glencore-review-market.json"] : [],

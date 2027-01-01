@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 15);
+    assert.equal(await directory.getByRole("link").count(), 16);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3670,6 +3670,51 @@ test("TechMet separates the successor loan subsidy, corrected ownership, and Lon
     assert.deepEqual(await view.locator("option").allTextContents(), ["Brazilian Nickel shares"]);
     assert.match(await panel.innerText(), /483,235,314/);
     assert.doesNotMatch(await panel.innerText(), /483,435,314|71,303,880/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Project Vault keeps the EXIM ceiling, first draw, conflict records and trading ranks distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=drc&view=data#ce-vault-credit");
+  try {
+    const panel = page.getByRole("region", { name: "Project Vault’s loan, suppliers and safeguards" });
+    await panel.waitFor();
+    const view = panel.getByLabel("Project Vault research view");
+    assert.match(await panel.innerText(), /\$10,000,000,000[\s\S]*\$962,000,000[\s\S]*9\.62%/);
+    await panel.getByLabel("Agency authorization record").selectOption("07300117XXAA03");
+    assert.match(await panel.innerText(), /Approved amount field\s+\$8,200,000,000[\s\S]*Disbursed amount field\s+\$0/);
+    assert.match(await panel.innerText(), /\$18,200,000,000[\s\S]*\$8,200,000[\s\S]*\$8,200,000,000/);
+    await view.selectOption("oversight");
+    assert.match(await panel.innerText(), /whether he formally recused/);
+    assert.ok(await panel.getByRole("link", { name: "Trace Washburne’s connection to the former Mercuria executive" }).isVisible());
+    await view.selectOption("market");
+    assert.match(await panel.innerText(), /39,804,470 · rank 9 of 21/);
+    await panel.getByLabel("Earlier London sessions").selectOption("2");
+    assert.match(await panel.innerText(), /rank 36 of 82/);
+    await panel.getByLabel("Glencore trading session").selectOption("2026-09-24");
+    assert.notEqual(await panel.locator(".ce-glencore-spark [data-selected]").getAttribute("data-session"), "2026-09-23");
+    assert.match(await panel.innerText(), /Glencore close and daily return/);
+    await view.selectOption("law");
+    assert.match(await panel.innerText(), /excludes authorizations before Mar 30, 2027/);
+    await panel.getByLabel("Hypothetical authorization date").selectOption("2027-03-30");
+    assert.match(await panel.innerText(), /Under these assumptions, §317 prohibits/);
+    await panel.getByLabel("Hypothetical covered individual’s stake").selectOption("listed");
+    assert.match(await panel.innerText(), /The S&P 500 exception applies to the dollar test/);
+    assert.ok((await view.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace EXIM financing to Mercuria Metals America" }).tap();
+    await page.locator("[data-ce-svg].has-ce-path").waitFor({ state: "visible" });
+    assert.ok(await page.locator("[data-ce-svg] .ce-edge-group.is-path").count() >= 2);
+
+    await page.goto(base + path + "?case=drc&view=data&through=2026-06-13#ce-vault-credit");
+    await panel.waitFor();
+    assert.deepEqual(await view.locator("option").allTextContents(),
+      ["Federal loan and first borrowing", "Supplier selection and oversight"]);
+    assert.doesNotMatch(await panel.innerText(), /\$962,000,000|\$18,200,000,000/);
+    assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }

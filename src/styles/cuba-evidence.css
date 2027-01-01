@@ -2272,12 +2272,12 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   color: var(--cuba-selection-ink);
 }
 
-.cuba-evidence .ce-techmet-finance select { block-size: 2.75rem; inline-size: 100%; }
-.ce-techmet-finance > div > label {
+.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit) select { block-size: 2.75rem; inline-size: 100%; }
+:is(.ce-techmet-finance, .ce-vault-credit) > div > label {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.65rem;
   font-weight: 650;
 }
 .ce-techmet-finance > div > div { margin-block: 0.75rem 1rem; }
-.ce-techmet-finance .ce-auto-trade-windows { margin-block: 0.85rem; }
+:is(.ce-techmet-finance, .ce-vault-credit) .ce-auto-trade-windows { margin-block: 0.85rem; }
