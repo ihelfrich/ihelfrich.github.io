@@ -47,6 +47,7 @@
     "expected/moa-nickel-financing.json": "86995a0cfded6a9d73a37d62e530de8fce14080e532be4ff34f57e5df0a46abc",
     "expected/oge-ptr-audit.json": "44d9cce1c58ee7d0d4d54777267ff810d0bfba0d557d6292bbf32cff86d92ac1",
     "expected/order-sides-audit.json": "61ffc1ea6a2baeeb96742775b9b97d6eaa2925d9b2d5324dd0060a2c535e7eee",
+    "expected/oversight-production.json": "4aa8b875f0d1f573e98395b09bd626255cd9cd3cafc5d3ea689c843c279845ab",
     "expected/pacific-coast-audit.json": "d9fd91c21e79899f9cb83381b91b9114d95e3c0d6602b2c73cee596e05ada699",
     "expected/polymarket-early-wave.json": "d879e25ea4451e2c6078360b861efa5a93346a9373f72bafa52a6b6002dbcd94",
     "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
@@ -81,6 +82,7 @@
     "inputs/moa-nickel-financing.json": "7857e3f7a60be3426daf0f7879d2aeadf24a58c4d0cbfdfc112b23740f80dee4",
     "inputs/oge-ptr-audit.json": "6f84290527c8976214ce77041889bb874d096320bb2df33416f08040c92b51fe",
     "inputs/order-sides-audit.json": "ad7d7d79ee6980b4243696257674e08740150d24c2debc5a0ad171ad416a37e3",
+    "inputs/oversight-production.json": "efc5d00538bffc3ef82af0545ae76a360fe5e25c0ecfbc986bebde5642283f50",
     "inputs/pacific-coast-audit.json": "873e1b238cef7c72ea70e905a36793858b648e4696e56473a5a8a08a8970687a",
     "inputs/polymarket-early-wave.json": "07921ef9bc3fc184cf9e24e15a52ce37e50151b2ecf76441727014c5aeafac9c",
     "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
@@ -482,6 +484,18 @@
       "view": "?case=cuba&view=data#ce-fuel-trade",
       "expected": "expected/fuel-trade-audit.json",
       "published_asset": "fuel-trade-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "oversight-production",
+      "title": "Cuba and Venezuela oversight chronology",
+      "input": "inputs/oversight-production.json",
+      "args": [
+        "licensing-clock"
+      ],
+      "view": "?case=venezuela&view=data#ce-oversight-production",
+      "expected": "expected/oversight-production.json",
+      "published_asset": "oversight-production.json",
       "comparison": "bytes"
     }
   ]

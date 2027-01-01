@@ -1716,6 +1716,39 @@ test("Prediction-market financing keeps the share purchases, accounting gain and
   }
 });
 
+test("Oversight chronology separates a defeated subpoena, later production and future meetings", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
+  }, "?case=venezuela&view=data#ce-oversight-production");
+  try {
+    const region = page.getByRole("region", { name: "Oversight requests and responses" });
+    await waitForPanelHeading(page, region.getByRole("heading"));
+    await region.getByLabel("Oversight trail").selectOption("NABEP agreement");
+    assert.match(await region.innerText(), /17 days/);
+    assert.doesNotMatch(await region.innerText(), /January 5 Cuba plenary/);
+    await region.getByText("House subcommittee roll call on the NABEP subpoenas").tap();
+    assert.match(await region.innerText(), /Salazar voted nay/);
+    assert.match(await region.getByRole("link", { name: /separate yea and nay columns/ }).getAttribute("href"), /CRPT-119-FA07-Vote001-20260915\.pdf$/);
+    assert.match(await region.getByRole("link", { name: "Archived roll call (PDF)" }).getAttribute("href"), /house-nabep-subpoena-roll-call\.pdf$/);
+    await region.getByRole("link", { name: "See Salazar’s vote in the evidence graph" }).tap();
+    await page.locator("[data-ce-focus]", { hasText: /Salazar → NABEP/ }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /CRPT-119-FA07-Vote001-20260915\.pdf$/);
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-15#ce-oversight-production");
+    await region.getByText("House subcommittee roll call on the NABEP subpoenas").waitFor();
+    assert.doesNotMatch(await region.innerText(), /partial production|17 days/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-oversight-production");
+    await region.getByText("General Assembly president announces a Cuba plenary").waitFor();
+    assert.doesNotMatch(await region.innerText(), /cancels the January 5|NABEP subpoenas/);
+    await page.goto(base + path + "?case=cuba&view=data#ce-oversight-production");
+    await region.getByLabel("Oversight trail").selectOption("United Nations record");
+    assert.match(await region.innerText(), /cancels the January 5 Cuba plenary/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Market panels change their ranks and year-end tools preserve venue coverage on mobile", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

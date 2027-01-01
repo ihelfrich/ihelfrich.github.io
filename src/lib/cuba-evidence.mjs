@@ -92,6 +92,7 @@ const displayNames = {
   "dp-delta-finance": "DP Delta Finance",
   "delta-petroleum-nv": "Delta Petroleum N.V.",
   "cvp-venezuela": "Corporación Venezolana del Petróleo",
+  "nabep": "NABEP",
   "caracas-march-flight": "March 10 Caracas charter",
   "delta-oil-block": "Delta oil block",
   "cabimas-oil-block": "Cabimas oil block",

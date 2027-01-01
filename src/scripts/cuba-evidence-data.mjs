@@ -933,23 +933,28 @@ function renderAsxReopening(audit, through, container) {
   listingChanged();
 }
 
-function renderLicensingClock(audit, through, container) {
+function renderLicensingClock(audit, through, container, oversightCase = "") {
+  const trails = oversightCase === "cuba" ? ["Congressional oversight", "United Nations record"]
+    : oversightCase === "venezuela" ? ["NABEP agreement", "Custody account"] : null;
   const section = el("section", null, "ce-market-benchmark ce-licensing-clock");
-  const title = el("h3", "What did U.S. agencies authorize?");
-  title.id = "ce-licensing-clock";
+  const title = el("h3", trails ? "Oversight requests and responses" : "What did U.S. agencies authorize?");
+  title.id = trails ? "ce-oversight-production" : "ce-licensing-clock";
   section.setAttribute("aria-labelledby", title.id);
   section.append(title);
   container.append(section);
 
-  const records = audit.records.filter(({ disclosure }) => disclosure.date <= through)
+  const records = audit.records.filter(({ disclosure, trail }) => disclosure.date <= through && (!trails || trails.includes(trail)))
     .sort((left, right) => left.disclosure.date.localeCompare(right.disclosure.date));
   if (!records.length) {
-    section.append(el("p", "The earliest regulatory text in this comparison is the July 2025 edition of the contingent-contract rule."));
+    section.append(el("p", trails ? "No records in this comparison had been published by the selected date."
+      : "The earliest regulatory text in this comparison is the July 2025 edition of the contingent-contract rule."));
     return;
   }
-  section.append(el("p", "The records distinguish talks from permission to buy fuel, pay under the consent agreement, restart a mine or complete a transaction. The elapsed days come from dated records. Agency receipt and decision dates are needed to compare review times."));
+  section.append(el("p", trails
+    ? "Follow the requests, votes, and reports of document production. Elapsed days compare public record dates. Each entry gives the source and the records still needed to establish what was delivered."
+    : "The records distinguish talks from permission to buy fuel, pay under the consent agreement, restart a mine or complete a transaction. The elapsed days come from dated records. Agency receipt and decision dates are needed to compare review times."));
   const field = el("div", null, "ce-form4-controls");
-  const label = el("label", "Licensing trail");
+  const label = el("label", trails ? "Oversight trail" : "Licensing trail");
   const select = el("select");
   select.append(new Option("All trails", ""), ...Array.from(new Set(records.map(({ trail }) => trail)), (trail) => new Option(trail)));
   label.append(select);
@@ -968,7 +973,7 @@ function renderLicensingClock(audit, through, container) {
       value.append(el("dt", interval.label), el("dd", `${number.format(days)} days`));
       elapsed.append(value);
     }
-    list.replaceChildren(...selected.map(({ title: name, stage, trail, event_date: eventDate, disclosure, finding, missing }) => {
+    list.replaceChildren(...selected.map(({ id, title: name, stage, trail, event_date: eventDate, disclosure, finding, missing }) => {
       const item = el("li");
       const opened = el("details");
       const summary = el("summary");
@@ -978,7 +983,15 @@ function renderLicensingClock(audit, through, container) {
       opened.append(summary, el("p", finding));
       if (eventDate && eventDate !== disclosure.date) opened.append(el("p", `The source puts the event on ${eventDate}.`, "ce-note"));
       opened.append(el("p", missing, "ce-licensing-needed"));
-      sourceLinks(opened, [[`Read the source (${disclosure.locator})`, disclosure.source]]);
+      const links = [[`Read the source (${disclosure.locator})`, disclosure.source]];
+      if (id === "nabep-subpoena-motion") links.push(["Archived motion (PDF)", resource + "house-nabep-subpoena-motion.pdf"]);
+      if (id === "nabep-subpoena-vote") links.push(["Archived roll call (PDF)", resource + "house-nabep-subpoena-roll-call.pdf"]);
+      sourceLinks(opened, links);
+      if (id === "nabep-subpoena-vote") {
+        const graph = el("a", "See Salazar’s vote in the evidence graph");
+        graph.href = `?case=venezuela&entity=maria-elvira-salazar&item=salazar-nabep-subpoena-vote&through=${through}`;
+        opened.append(graph);
+      }
       item.append(opened);
       return item;
     }));
@@ -997,7 +1010,8 @@ function renderLicensingClock(audit, through, container) {
       ["Treasury’s public records portal", "https://home.treasury.gov/footer/freedom-of-information-act/submit-a-request"]]);
     section.append(request);
   }
-  sourceLinks(section, [["Download the licensing chronology", resource + "licensing-clock.json"]]);
+  sourceLinks(section, [trails ? ["Download the oversight chronology", resource + "oversight-production.json"]
+    : ["Download the licensing chronology", resource + "licensing-clock.json"]]);
 }
 
 function renderRivalCapital(audit, through, container) {
@@ -6389,11 +6403,13 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     return;
   }
   if (caseId === "venezuela") {
-    const [chevron, house, executive, pacificCoast, bareBlock, citgo] = await Promise.all([
+    const [chevron, house, executive, pacificCoast, bareBlock, citgo, oversight] = await Promise.all([
       load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"), load("citgo-economics.json").catch(() => null),
+      load("oversight-production.json").catch(() => null),
     ]);
     if (!container.isConnected) return;
     container.replaceChildren();
+    if (oversight) renderLicensingClock(oversight, through, container, caseId);
     if (citgo) renderCitgoEconomics(citgo, through, container);
     renderBareBlock(bareBlock, through, container);
     renderPacificCoast(pacificCoast, through, container);
@@ -6408,7 +6424,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6421,8 +6437,10 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       load("order-sides-audit.json"), load("fuel-routes-audit.json"),
       Promise.allSettled([load("mesa-property-audit.json"), load("mesa-mortgage-benchmark.json")]),
       load("moa-nickel-financing.json"), load("matched-contract-panels.json"), load("prediction-yearend-audit.json"),
+      load("oversight-production.json"),
     ]);
     if (!container.isConnected) return;
+    if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
     if (fuelRoutes.status === "fulfilled") renderFuelRoutes(fuelRoutes.value, through, container);
     if (mesaProperty.status === "fulfilled") {
       const [audit, benchmark] = mesaProperty.value;
