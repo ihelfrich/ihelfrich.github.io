@@ -1,13 +1,19 @@
 export const cases = {
   cuba: "Cuba", "canada-auto": "Canadian auto tariffs", venezuela: "Venezuela", "south-korea": "South Korea",
   honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola", techmet: "Brazil and South Africa",
-  uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
+  kazakhstan: "Kazakhstan", uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
   "truth-api": "Truth Social data access", vulcan: "Vulcan Elements",
   "cross-country": "Cross-country evidence",
 };
 
 const displayNames = {
+  "american-ventures-series-xix-skbl": "American Ventures, Series XIX SKBL",
+  "american-ventures-llc": "American Ventures, LLC",
+  "skyline-builders": "Skyline Builders",
+  "kaz-resources": "Kaz Resources LLC",
+  "cove-kaz": "Cove Kaz Capital Group",
+  "severniy-katpar": "Severniy Katpar LLP",
   "us-export-import-bank": "U.S. Export-Import Bank",
   "vaultco": "VaultCo LLC",
   "john-jovanovic": "John Jovanovic",

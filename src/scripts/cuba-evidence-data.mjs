@@ -10511,6 +10511,254 @@ function renderVaultCredit(data, through, container) {
   container.append(section);
 }
 
+function renderKazakhstanTungsten(data, through, ledger, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-kazakhstan-tungsten");
+  const heading = el("h3", "Who financed Kazakhstan’s tungsten deal?");
+  heading.id = "ce-kazakhstan-tungsten";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (!data) {
+    section.append(el("p", "Skyline filed the first subscription agreement in this audit on September 2, 2025."));
+    return;
+  }
+
+  const { input } = data;
+  const c = input.capital;
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const money = (cents) => autoMoney.format(cents / 100);
+  const source = (id) => ledger.sources.find((row) => row.id === id)?.url;
+  const citations = (pairs) => sourceLinks(output, pairs.map(([name, id]) => [name, source(id)]));
+  const events = input.events.filter((row) => row.known <= through);
+  const options = [["capital", "Private capital and federal letters"], ["filings", "SEC ownership"]];
+  if (through >= c.term_sheet_publication) options.push(["scenario", "Proposed share exchange"]);
+  if (events.length) options.push(["market", "Share prices and trading volume"]);
+  if (through >= input.as_of) options.push(["kalshi", "Kalshi tungsten price trades"]);
+  const [viewField, view] = autoSelect("Kazakhstan research view", options);
+  const controls = el("div", null, "ce-auto-controls");
+  const output = el("div");
+  controls.append(viewField);
+  section.append(controls, output);
+
+  function drawCapital() {
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(measures, "August 2025 Skyline placement", money(c.placement_total));
+    autoMeasure(measures, "American Ventures series subscription", `${money(c.av_subscription)} · ${data.av_subscription_pct_of_first_raise.toFixed(1)}% of the round`);
+    if (through >= "2026-02-04") autoMeasure(measures, "DFC letter of interest", `Up to ${money(c.dfc_interest_ceiling)} · non-binding`);
+    if (through >= c.accounts_publication) {
+      autoMeasure(measures, "Skyline advances to Cove Kaz", `${money(c.loan_ceiling)} in two draws · ${c.loan_interest_bps / 100}% annual simple interest`);
+      autoMeasure(measures, "Skyline equity purchase and loan principal", money(data.private_deployed_principal));
+      autoMeasure(measures, "EXIM letter of interest", `Up to ${money(c.exim_interest_ceiling)} · non-binding`);
+    }
+    output.append(measures, el("p", "The August subscription bought an equity-and-warrant package in Skyline. The filing names the American Ventures series and three placement agents, including Dominari Securities."));
+    citations([["August purchase agreement", "kaz-skyline-placement"]]);
+    if (through >= "2026-02-04") citations([["State Department financing release", "kaz-state-dept-loi"]]);
+    if (through >= "2026-04-30") {
+      output.append(el("p", "In April, Cove Kaz announced it had closed the purchase of 70% of Severniy Katpar LLP, which holds the two tungsten licences. Kazakhstan’s Tau-Ken Samruk retained 30%."));
+      citations([["Mine acquisition announcement", "kaz-mine-closing"]]);
+    }
+    if (through >= c.accounts_publication) {
+      const bridge = el("details", null, "ce-chart-table");
+      const rows = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(rows, "October cost for about 20% of Kaz Resources LLC", money(c.kaz_resources_cost));
+      autoMeasure(rows, "Unrealized fair-value gain", money(c.fair_value_gain));
+      autoMeasure(rows, "Exchange difference", money(c.fx_difference));
+      autoMeasure(rows, "March 31 carrying amount", money(c.carrying_value));
+      bridge.append(el("summary", "Reconcile the Kaz Resources carrying amount"), rows);
+      output.append(bridge, el("p", "The two private advances were US$23.1 million in April and US$21.9 million in June. The US$1.6 billion of combined federal letters described possible financing."));
+      citations([["Amended annual report, Note 6 and subsequent events", "kaz-skyline-accounts"]]);
+    }
+    if (through >= "2026-11-10") {
+      output.append(el("p", "On November 10, Reuters reported that EXIM and DFC did not plan to approve financing for the project. The report cites a U.S. official."));
+      citations([["Reuters report", "kaz-reuters-financing"]]);
+    }
+  }
+
+  function drawFilings() {
+    const entries = [
+      ["kaz-placement-subscription", "August purchase agreement"],
+      ["kaz-qle-control-closed", "Quantum Leap Energy’s voting control"],
+      ["kaz-qle-trump-notes", "Quantum Leap Energy’s note offering"],
+      ["kaz-qle-class-b-transfer", "March supervoting share exchange"],
+      ["kaz-nyt-family-exposure", "Reported family interests"],
+      ["kaz-anson-position", "Anson group"],
+      ["kaz-av-beneficial-block", "American Ventures series"],
+      ["kaz-philadelphia-position", "Philadelphia Financial group"],
+      ["kaz-mckenzie-position", "McKenzie group"],
+    ];
+    const filings = entries.flatMap(([id, name]) => {
+      const entry = ledger.evidence.find((row) => row.id === id);
+      const publication = ledger.sources.find((row) => row.id === entry?.source);
+      return publication?.published <= through ? [{ name, entry, publication }] : [];
+    });
+    const [pickerField, picker] = autoSelect("Ownership filing or report", filings.map(({ entry, name }) => [entry.id, name]));
+    const area = el("div");
+    area.setAttribute("aria-live", "polite");
+    function draw() {
+      const { entry, publication } = filings.find(({ entry }) => entry.id === picker.value);
+      const dates = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(dates, "Reporting event or agreement", filingDate(entry.date));
+      autoMeasure(dates, "Public filing or publication", filingDate(publication.published));
+      area.replaceChildren(dates, el("p", entry.observation), el("p", entry.qualification));
+      sourceLinks(area, [["Read the original", publication.url]]);
+    }
+    picker.value = filings.some(({ entry }) => entry.id === "kaz-av-beneficial-block") ? "kaz-av-beneficial-block" : filings[0].entry.id;
+    picker.addEventListener("change", draw);
+    draw();
+    output.append(pickerField, area);
+  }
+
+  function drawScenario() {
+    const [quoteField, quote] = autoSelect("Assumed Cove Kaz price per share", [
+      ["200", "$2"], ["400", "$4"], ["600", "$6"], [String(c.subscription_price), "$8 · announced subscription"],
+      ["1000", "$10"], ["1200", "$12"],
+    ]);
+    quote.value = String(c.subscription_price);
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    measures.setAttribute("aria-live", "polite");
+    function draw() {
+      const mark = Number(quote.value) * c.proposed_distribution_shares;
+      const perShare = mark / c.skyline_as_converted_shares_approx;
+      measures.replaceChildren();
+      autoMeasure(measures, "Gross mark on proposed Cove Kaz block", money(mark));
+      autoMeasure(measures, "Gross mark per as-converted Skyline share", price.format(perShare / 100));
+      autoMeasure(measures, "Skyline’s stated stake before and after a full option pool", `About ${c.reported_cove_stake_pct}% → ${data.announced_cove_stake_after_full_option_pool_pct.toFixed(1)}%`);
+    }
+    quote.addEventListener("change", draw);
+    draw();
+    output.append(el("p", `After ending the April merger, the parties proposed exchanging Skyline’s Kaz Resources stake and Cove Kaz loan for ${number.format(c.proposed_distribution_shares)} restricted shares in Cove Kaz.`),
+      quoteField, measures, el("p", `At the announced $8 price, the arithmetic is ${price.format(data.calculated_skyline_share_mark_cents / 100)} per as-converted Skyline share using approximately 147 million shares. Skyline printed ${price.format(c.issuer_printed_per_share / 100)}. Cove Kaz separately announced ${money(c.new_investment)} in proposed new funding.`),
+      el("p", "The marks assume the exchange occurs. A listing and any distribution to Skyline holders require additional steps. The scenario uses a fully diluted 10% employee pool."));
+    citations([["Signed termination and term sheet", "kaz-termination-sec"], ["Skyline valuation announcement", "kaz-skyline-replacement"], ["Cove Kaz subscription announcement", "kaz-cove-commitment"]]);
+  }
+
+  function drawMarket() {
+    const [companyField, company] = autoSelect("Security", [["skyline", "Skyline · SKBL, KAZR, CRMN"], ["dominari", "Dominari · DOMH"]]);
+    const [eventField, event] = autoSelect("Event date", events.map(({ date, label }) => [date, `${formatDay(date)} ${date.slice(0, 4)} · ${label}`]));
+    event.value = events.some(({ date }) => date === "2026-11-12") ? "2026-11-12" : events.at(-1).date;
+    const [baselineField, baseline] = autoSelect("Earlier full sessions", [["0", "20 sessions"], ["1", "60 sessions"], ["2", "All observed sessions since August 2025"]]);
+    baseline.value = "1";
+    const [etfField, etf] = autoSelect("Return comparison", [["small_cap_pp", "IWM · U.S. small caps"], ["rare_earth_pp", "REMX · rare earth and strategic metals"]]);
+    const [dateField, date] = autoSelect("Trading session", []);
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(companyField, eventField, dateField, baselineField, etfField);
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    measures.setAttribute("aria-live", "polite");
+    const bars = el("div", null, "ce-glencore-spark");
+    bars.setAttribute("aria-hidden", "true");
+    const labels = el("div", null, "ce-glencore-spark-labels");
+    const details = el("details", null, "ce-chart-table");
+    const rows = el("ul");
+    details.append(el("summary", "Read the daily prices and volumes"), rows);
+    let visible;
+    function draw() {
+      const point = visible.find((row) => row.date === date.value);
+      const rank = point.ranks[Number(baseline.value)];
+      measures.replaceChildren();
+      labels.replaceChildren(el("span", formatDay(visible[0].date)), el("strong", formatDay(point.date)), el("span", formatDay(visible.at(-1).date)));
+      for (const mark of bars.children) {
+        if (mark.dataset.session === point.date) mark.dataset.selected = "true";
+        else delete mark.dataset.selected;
+      }
+      autoMeasure(measures, "Close and daily return", `${price.format(point.close / 10000)} · ${signed.format(point.raw_pct)}%`);
+      autoMeasure(measures, "Return less benchmark", `${signed.format(point[etf.value])} percentage points`);
+      const ties = rank.tied ? ` · ${rank.tied} earlier ties` : "";
+      autoMeasure(measures, "Share volume and rank", `${number.format(point.volume)} · rank ${rank.higher + 1} of ${rank.observations + 1}${ties}`);
+    }
+    function selectEvent() {
+      const series = data[`${company.value}_market`];
+      const center = series.findIndex((row) => row.date === event.value);
+      visible = series.slice(Math.max(0, center - 3), center + 4).filter((row) => row.date <= through);
+      const largest = Math.max(...visible.map((row) => row.volume));
+      date.replaceChildren(...visible.map((row) => new Option(filingDate(row.date), row.date)));
+      date.value = event.value;
+      bars.style.gridTemplateColumns = `repeat(${visible.length}, minmax(0, 1fr))`;
+      bars.replaceChildren(...visible.map((row) => {
+        const bar = el("span");
+        bar.style.blockSize = `${100 * row.volume / largest}%`;
+        bar.dataset.session = row.date;
+        return bar;
+      }));
+      rows.replaceChildren(...visible.map((row) => el("li", `${filingDate(row.date)} · ${price.format(row.close / 10000)} · ${number.format(row.volume)} shares`)));
+      draw();
+    }
+    for (const picker of [date, baseline, etf]) picker.addEventListener("change", draw);
+    for (const picker of [company, event]) picker.addEventListener("change", selectEvent);
+    selectEvent();
+    output.append(controls, measures, bars, labels, details,
+      el("p", "Ranks count higher-volume prior full sessions in the shared Yahoo Finance series. Returns use unadjusted closes and subtract the selected ETF’s return. Daily bars leave order times and trader identities unresolved."));
+    const context = el("div");
+    function drawContext() {
+      context.replaceChildren();
+      if (event.value === "2025-09-22") {
+        context.append(el("p", "EDGAR accepted ASP Isotopes’ disclosure of its subsidiary’s Skyline voting control at 8:38:08 a.m. Eastern, before regular trading."));
+        sourceLinks(context, [["SEC filing timestamp", source("kaz-qle-clock")]]);
+        if (through >= "2026-04-30") {
+          context.append(el("p", "The Financial Times later reported a Tokayev–Trump conversation that day."));
+          sourceLinks(context, [["Financial Times account", source("kaz-financial-times")]]);
+        }
+        if (through >= "2026-06-28") {
+          context.append(el("p", "The New York Times reported a September 23 conversation."));
+          sourceLinks(context, [["New York Times account", source("kaz-nyt")]]);
+        }
+      }
+      if (event.value === "2026-11-12") {
+        context.append(el("p", "On November 12 Skyline changed its ticker and announced a separate uranium and critical metals term sheet."));
+        sourceLinks(context, [["November ticker notice", source("kaz-skyline-ticker")], ["SuperCritical Materials term sheet", source("kaz-skyline-uranium")]]);
+      }
+    }
+    event.addEventListener("change", drawContext);
+    drawContext();
+    output.append(context);
+    sourceLinks(output, [["Skyline prices", source("kaz-skyline-market")], ["Dominari prices", "https://finance.yahoo.com/quote/DOMH/history/"], ["IWM history", "https://finance.yahoo.com/quote/IWM/history/"], ["REMX history", "https://finance.yahoo.com/quote/REMX/history/"]]);
+  }
+
+  function drawKalshi() {
+    const [filterField, filter] = autoSelect("Kalshi trades", [["all", "All trades"], ["block", "Block trades"], ["other", "Trades outside blocks"]]);
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    measures.setAttribute("aria-live", "polite");
+    const rows = el("ul");
+    function draw() {
+      measures.replaceChildren();
+      const fills = input.kalshi_trades.filter((row) => filter.value === "all" || row.block === (filter.value === "block"));
+      const selected = fills.reduce((total, row) => total + row.count_hundredths, 0);
+      autoMeasure(measures, "Selected contracts and fills", `${number.format(selected / 100)} contracts in ${fills.length} fills`);
+      autoMeasure(measures, "Block share of all screened volume", `${(100 * data.kalshi_block_hundredths / data.kalshi_total_hundredths).toFixed(2)}%`);
+      rows.replaceChildren(...fills.map((row) => {
+        const threshold = row.ticker.split("-T").at(-1);
+        const expiry = row.ticker.includes("26FEB27") ? "Feb. 26" : "Jan. 29";
+        const time = row.timestamp.slice(0, 19).replace("T", " ");
+        return el("li", `${time} UTC · ${expiry} at or above ${autoMoney.format(Number(threshold))} per MTU · ${number.format(row.count_hundredths / 100)} contracts · Yes price ${price.format(row.yes_price_units / 10000)}`);
+      }));
+    }
+    filter.addEventListener("change", draw);
+    draw();
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Read the time, threshold and price for each fill"), rows);
+    output.append(el("p", "Four 25,000-contract blocks traded in about 75 seconds on December 10. These contracts settle on the Fastmarkets tungsten APT price. The tape leaves open who traded and whether they held exposure to Cove Kaz."),
+      filterField, measures, shareBar(data.kalshi_block_hundredths, data.kalshi_total_hundredths), details,
+      el("p", "The five year-end tungsten thresholds showed zero volume. The dated tungsten price series opened in December. Five Polymarket International title and question searches found no matching contract tied to the project."));
+    citations([["Kalshi tungsten price markets", "kaz-kalshi-apt-tape"], ["Polymarket catalog query", "kaz-poly-catalog"]]);
+  }
+
+  const views = { capital: drawCapital, filings: drawFilings, scenario: drawScenario, market: drawMarket, kalshi: drawKalshi };
+  function draw() {
+    output.replaceChildren();
+    views[view.value]();
+  }
+  view.addEventListener("change", draw);
+  draw();
+  if (through >= c.av_position_publication) {
+    const graph = el("a", "Trace Dominari’s reported voting power to the mine");
+    graph.href = "?" + new URLSearchParams({ case: "kazakhstan", entity: "dominari-holdings", to: "severniy-katpar", through });
+    const links = el("div", null, "ce-audit-sources");
+    links.append(graph);
+    section.append(links);
+  }
+  if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit", resource + "kazakhstan-tungsten.json"]]);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
   if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
     container, requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested, onSelect);
@@ -10542,6 +10790,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "kazakhstan") {
+    const result = through >= "2025-09-02" ? await load("kazakhstan-tungsten.json") : null;
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderKazakhstanTungsten(result, through, ledger, container);
+    return;
+  }
   if (caseId === "techmet") {
     const result = through >= "2025-10-06" ? await load("techmet-finance.json") : null;
     if (!container.isConnected) return;

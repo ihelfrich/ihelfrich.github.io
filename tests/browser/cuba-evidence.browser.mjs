@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 16);
+    assert.equal(await directory.getByRole("link").count(), 17);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3714,6 +3714,53 @@ test("Project Vault keeps the EXIM ceiling, first draw, conflict records and tra
     assert.deepEqual(await view.locator("option").allTextContents(),
       ["Federal loan and first borrowing", "Supplier selection and oversight"]);
     assert.doesNotMatch(await panel.innerText(), /\$962,000,000|\$18,200,000,000/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Kazakhstan shows the disclosed holder, conditional equity and separate trading tapes", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+    "?case=kazakhstan&view=data#ce-kazakhstan-tungsten");
+  try {
+    const panel = page.getByRole("region", { name: "Who financed Kazakhstan’s tungsten deal?" });
+    const view = panel.getByLabel("Kazakhstan research view");
+    assert.match(await panel.innerText(), /\$65,000,000/);
+    assert.ok((await view.boundingBox()).height >= 44);
+    await view.selectOption("filings");
+    assert.match(await panel.innerText(), /1,675,788 Skyline Class A shares/);
+    await panel.getByLabel("Ownership filing or report").selectOption("kaz-qle-trump-notes");
+    assert.match(await panel.innerText(), /US\$64\.3 million initial convertible-note agreement/);
+    await view.selectOption("scenario");
+    assert.match(await panel.innerText(), /\$511,959,640/);
+    await panel.getByLabel("Assumed Cove Kaz price per share").selectOption("400");
+    assert.match(await panel.innerText(), /\$255,979,820/);
+    await view.selectOption("market");
+    assert.match(await panel.innerText(), /35,209,300 · rank 1 of 61/);
+    await panel.getByLabel("Earlier full sessions").selectOption("2");
+    assert.match(await panel.innerText(), /35,209,300 · rank 2 of 322/);
+    await panel.getByLabel("Event date").selectOption("2025-09-22");
+    assert.match(await panel.innerText(), /7,688,900 · rank 2 of 36/);
+    assert.match(await panel.innerText(), /8:38:08 a\.m\. Eastern/);
+    await view.selectOption("kalshi");
+    assert.match(await panel.innerText(), /100,268\.69 contracts in 11 fills/);
+    await panel.getByLabel("Kalshi trades", { exact: true }).selectOption("block");
+    assert.match(await panel.innerText(), /100,000 contracts in 4 fills/);
+    await panel.getByText("Read the time, threshold and price for each fill").tap();
+    assert.match(await panel.innerText(), /22:38:38 UTC/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await panel.getByRole("link", { name: "Trace Dominari’s reported voting power to the mine" }).tap();
+    await page.locator("[data-ce-svg].has-ce-path").waitFor();
+    assert.ok(await page.locator("[data-ce-svg] .ce-edge-group.is-path").count() >= 4);
+    await page.goto(base + path + "?case=kazakhstan&view=data&through=2025-09-22#ce-kazakhstan-tungsten");
+    await view.selectOption("filings");
+    const options = await panel.getByLabel("Ownership filing or report").locator("option").allTextContents();
+    assert.deepEqual(options, ["August purchase agreement", "Quantum Leap Energy’s voting control"]);
+    await view.selectOption("market");
+    await panel.getByLabel("Event date").selectOption("2025-09-22");
+    assert.match(await panel.innerText(), /8:38:08 a\.m\. Eastern/);
+    assert.doesNotMatch(await panel.innerText(), /later reported a Tokayev/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
