@@ -1989,11 +1989,14 @@ test("The Cuba memo chart changes publication comparisons without treating missi
     assert.match(await panel.innerText(), /0 of 4 with executions on both sides/);
     await panel.getByText("Same-clock trades in the earlier eight-action contracts", { exact: true }).tap();
     assert.match(await panel.innerText(), /414 after/);
+    await panel.getByText("Older weeks that reached the eight-action threshold", { exact: true }).tap();
+    assert.match(await panel.innerText(), /4,723 contracts across 28 executions/);
     await panel.getByLabel("Exclude other publications in the window").uncheck();
     assert.match(await panel.innerText(), /7 of 21 earlier publications/);
     await panel.getByLabel("Window on each side").selectOption("60");
     assert.match(await panel.innerText(), /2,618.63 contracts across 40 executions/);
     assert.match(await panel.innerText(), /8 of 19 earlier publications/);
+    assert.match(await panel.innerText(), /3,799.01 contracts across 21 executions/);
     assert.match(await panel.innerText(), /preceding hour includes both automobile proclamations/);
     const publication = panel.getByLabel("Inspect a publication");
     await publication.selectOption({ index: 1 });

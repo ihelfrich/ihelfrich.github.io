@@ -4871,7 +4871,7 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
-function renderMemoTrading([study, shortTapes, longTapes, context], through, container) {
+function renderMemoTrading([study, shortTapes, longTapes, context, archive], through, container) {
   if (through < study.as_of) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
   const heading = el("h3", "Trading around the December 31 Cuba memo");
@@ -4908,11 +4908,15 @@ function renderMemoTrading([study, shortTapes, longTapes, context], through, con
   const clockList = el("ul", null, "ce-venue-windows");
   clockDetail.append(el("summary", "Same-clock trades in the earlier eight-action contracts"), clockList,
     el("p", "These Thursdays match the strike and clock time. The weeks differed in how many actions remained and in whether news arrived near the anchor.", "ce-note"));
+  const archiveDetail = el("details", null, "ce-chart-table");
+  const archiveList = el("ul", null, "ce-venue-windows");
+  archiveDetail.append(el("summary", "Older weeks that reached the eight-action threshold"), archiveList,
+    el("p", "The July and September bundles included both the seventh and eighth postings at the same timestamp. On September 17 the eighth posting followed the seventh by 4 minutes and 56 seconds. The memo left the market one action short throughout its first hour.", "ce-note"));
   const marketDetail = el("details", null, "ce-chart-table");
   const marketList = el("ul", null, "ce-venue-windows");
   marketDetail.append(el("summary", "International Polymarket executions"), marketList,
     el("p", "The recovered U.S. departure-contract file ends before this memo’s publication. Toronto’s regular session had already closed.", "ce-note"));
-  section.append(controls, summary, chartBox, detail, peers, clockDetail, marketDetail);
+  section.append(controls, summary, chartBox, detail, peers, clockDetail, archiveDetail, marketDetail);
 
   const prices = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   const printPrice = (units) => units === null ? "no execution price" : `${prices.format(units / 100)}¢`;
@@ -4986,12 +4990,19 @@ function renderMemoTrading([study, shortTapes, longTapes, context], through, con
     const asLarge = comparable.filter((row) => windowOf(row).post.contract_hundredths >= target.post.contract_hundredths).length;
     const paired = comparable.filter((row) => gap(windowOf(row)) !== null);
     const asLargePrice = paired.filter((row) => gap(windowOf(row)) >= gap(target)).length;
-    peers.textContent = `${asLarge} of ${comparable.length} earlier publications matched or exceeded the memo’s subsequent volume. ${asLargePrice} of ${paired.length} with executions on both sides matched or exceeded its price move. The earlier weeks supplied no seventh publication for an exact eight-action comparison.`;
+    peers.textContent = `${asLarge} of ${comparable.length} earlier publications matched or exceeded the memo’s subsequent volume. ${asLargePrice} of ${paired.length} with executions on both sides matched or exceeded its price move. None of the six weeks in this sample reached seven postings.`;
     clockList.replaceChildren(...context.same_clock.map((row) => {
       const [before, after] = row.windows[String(minutes)];
       const item = el("li");
       appendLink(item, filingDate(row.anchor.slice(0, 10)), row.pages[0].url);
       item.append(el("span", `${prices.format(Number(before.contracts))} contracts before · ${prices.format(Number(after.contracts))} after`));
+      return item;
+    }));
+    archiveList.replaceChildren(...archive.comparisons.filter(({ tape }) => tape.at < archive.subject_at).map((row) => {
+      const item = el("li");
+      appendLink(item, filingDate(row.tape.date), row.tape.trades_source);
+      const window = windowOf(row);
+      item.append(el("span", window ? printSize(window.post) + " after the seventh posting" : "Exchange window unavailable"));
       return item;
     }));
     const crossVenue = minutes === 10 ? shortTapes : longTapes;
@@ -7088,7 +7099,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.all([load("sherritt-may-clock.json"), load("sherritt-may-sessions.json"),
         load("sherritt-may-benchmark.json"), load("sherritt-may-shorts.json")]),
       Promise.all([load("cuba-memo-thresholds.json"), load("cuba-memo-venue-10.json"),
-        load("cuba-memo-venue-60.json"), load("cuba-memo-publications.json")]),
+        load("cuba-memo-venue-60.json"), load("cuba-memo-publications.json"), load("cuba-memo-archived-thresholds.json")]),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
