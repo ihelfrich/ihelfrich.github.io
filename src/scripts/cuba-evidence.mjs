@@ -156,6 +156,7 @@ function initialize(root, raw) {
   let eligibleDocuments = new Set();
   let terms = [];
   let jumpToPassage = false;
+  const toolLinks = Array.from(root.querySelectorAll("[data-ce-tool]"), (link) => ({ link, url: new URL(link.href) }));
   const requestedPanel = location.hash.slice(1);
   let openingDataLink = ["ce-venue-activity-title", "ce-matched-contract-panels", "ce-yearend-trades", "ce-abtc-filings", "ce-citgo-economics", "ce-electricity-grid", "ce-ice-disclosures", "ce-senate-trades", "ce-moa-financing", "ce-copper-venues", "ce-copper-positioning", "ce-copper-tariff", "ce-order-sides", "ce-fuel-routes", "ce-mesa-transactions", "ce-fuel-trade", "ce-cuban-electric-assets", "ce-licensing-clock", "ce-oversight-production", "ce-rival-capital", "ce-sherritt-governance", "ce-sherritt-owners", "ce-sherritt-german", "ce-cuba-announcement", "ce-cuba-office", "ce-market-fees", "ce-moa-market-milestones", "ce-short-exposure", "ce-adviser-register", "ce-platform-capital", "ce-polymarket-followup", "ce-gillon-ownership", "ce-washburne-energy", "ce-mariel-freight", "ce-carrier-political", "ce-chevron-timing", "ce-pacific-coast", "ce-bare-block", "ce-house-trades", "ce-executive-trades", "ce-spacex-strike", "ce-ceiba-capital", "ce-herz-holdings", "ce-dominari-capital", "ce-polymarket-wave", "ce-fcsc-register", "ce-sec-filings", "ce-asx-reopening", "ce-toronto-benchmark", "ce-venue-timing", "ce-washburne-fec", "ce-kyma-exposure", "ce-antilles-ownership", "ce-atlas-exposure", "ce-melbana-block9"].includes(requestedPanel);
   controls.through.max = ledger.as_of;
@@ -703,6 +704,11 @@ function initialize(root, raw) {
   }
 
   function render() {
+    for (const { link, url } of toolLinks) {
+      if (state.through === ledger.as_of) url.searchParams.delete("through");
+      else url.searchParams.set("through", state.through);
+      link.href = url.pathname + url.search + url.hash;
+    }
     const searchingDocuments = state.tab === "documents";
     const searchingSources = state.tab === "sources";
     searchLabel.textContent = searchingSources ? "Search source citations" : (searchingDocuments ? "Search document text" : "Search evidence");

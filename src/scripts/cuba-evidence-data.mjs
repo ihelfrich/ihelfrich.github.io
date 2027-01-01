@@ -4260,6 +4260,19 @@ function renderWashburneEnergy([et, sun, comparison, screen], through, container
   const graph = el("a", "Trace the disclosed Energy Transfer holdings in 3D");
   graph.href = `?case=cuba&entity=ray-washburne&item=washburne-et-attributed-units&through=${through}`;
   section.append(graph);
+  if (through >= "2026-12-31") {
+    const priorRoles = el("details", null, "ce-chart-table");
+    priorRoles.append(el("summary", "Washburne and Doffermyre’s earlier roles"));
+    priorRoles.append(el("p", "Doffermyre was OPIC’s general counsel during Washburne’s tenure as CEO. At Energy Transfer, Doffermyre was on staff while Washburne sat on the general partner’s board. The records identify their roles. Gillon’s funding remains undisclosed."));
+    const links = el("div", null, "ce-audit-sources");
+    const employment = el("a", "Follow Doffermyre’s Energy Transfer role in 3D");
+    employment.href = `?case=cuba&entity=energy-transfer&item=doffermyre-energy-transfer-employment&through=${through}`;
+    const agreement = el("a", "Read the ethics agreement");
+    agreement.href = `?case=cuba&view=documents&document=doffermyre-oge-ethics-2025&through=${through}`;
+    links.append(employment, agreement);
+    priorRoles.append(links);
+    section.append(priorRoles);
+  }
 }
 
 function renderGillonRecords([entities, audit], through, container) {

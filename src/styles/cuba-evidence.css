@@ -116,6 +116,51 @@
   stroke-width: 1.65;
   stroke-linecap: round;
 }
+.ce-tools {
+  margin-block: clamp(1.5rem, 4vw, 3.25rem);
+  scroll-margin-block-start: 6rem;
+}
+.ce-tools h2 {
+  margin: 0 0 0.85rem;
+  font: 560 clamp(1.6rem, 2.6vw, 2.25rem)/1.12 var(--font-serif);
+  letter-spacing: -0.025em;
+}
+.ce-tools ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 1.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ce-tools ul > li {
+  margin: 0;
+  border-block-start: 1px solid var(--ce-line);
+}
+.ce-tools a {
+  display: grid;
+  align-content: start;
+  gap: 0.32rem;
+  min-block-size: 100%;
+  padding-block: 0.8rem 0.95rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+.ce-tools a strong {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  text-underline-offset: 0.2em;
+  font: 690 1rem/1.35 var(--font-sans);
+}
+.ce-tools a:is(:hover, :focus-visible) strong { text-decoration-color: currentColor; }
+.ce-tools a span { color: var(--ce-quiet); font: 0.88rem/1.48 var(--font-sans); }
+@media (width < 55rem) {
+  .ce-tools ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width < 34rem) {
+  .ce-tools ul { grid-template-columns: minmax(0, 1fr); }
+}
 .ce-lede {
   max-inline-size: 50ch;
   margin: 0;

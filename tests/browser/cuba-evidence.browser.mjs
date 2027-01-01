@@ -35,6 +35,38 @@ async function waitForPanelHeading(page, heading) {
 
 test.after(async () => { await browser.close(); built?.server.close(); });
 
+test("The dashboard leads phone readers to working research tools and keeps their cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    const entry = page.getByRole("link", { name: "Research tools", exact: true });
+    assert.ok((await entry.boundingBox()).y < 340);
+    await entry.tap();
+    const directory = page.getByRole("region", { name: "Research tools" });
+    await waitForPanelHeading(page, directory.getByRole("heading"));
+    assert.equal(await directory.getByRole("link").count(), 6);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
+    await markets.tap();
+    const panel = page.getByRole("region", { name: "How unusual was the strike night?" });
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    await panel.getByLabel("Minimum prior nights per contract").selectOption("7");
+    assert.match(await panel.innerText(), /2 of 12 contracts hit a strict high/);
+
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    const citgo = directory.getByRole("link", { name: /How do the CITGO bids compare/ });
+    assert.match(await citgo.getAttribute("href"), /case=venezuela&view=data&through=2026-12-30#ce-citgo-economics$/);
+    await citgo.tap();
+    await waitForPanelHeading(page, page.getByRole("region", { name: "CITGO bids and payments" }).getByRole("heading", { name: "CITGO bids and payments" }));
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A dated source and its qualifications are visible, and graph controls move the view", async () => {
   const { context, page, errors } = await open();
   try {
@@ -1745,6 +1777,35 @@ test("Washburne holdings show disjoint positions, time-gated quotes, and the iss
     await region.getByLabel("Trading close").waitFor();
     assert.equal(await region.getByLabel("Trading close").locator("option").count(), 1);
     assert.equal(await region.getByText("Sunoco’s December insider filings").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The published ethics agreement is searchable and the prior employer is traceable", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-washburne-energy");
+  try {
+    const holdings = page.getByRole("region", { name: "Washburne’s disclosed energy holdings" });
+    await holdings.getByText("Washburne and Doffermyre’s earlier roles", { exact: true }).tap();
+    const employer = holdings.getByRole("link", { name: "Follow Doffermyre’s Energy Transfer role in 3D" });
+    const agreement = holdings.getByRole("link", { name: "Read the ethics agreement" });
+    await agreement.tap();
+    const reader = page.locator(".ce-document-reader");
+    await reader.getByRole("heading", { name: /Doffermyre’s April 2025 Interior ethics agreement/ }).waitFor();
+    assert.match(await reader.innerText(), /I resigned from my position with Energy Transfer in February 2025/);
+    assert.ok(await reader.getByRole("link", { name: "Original PDF page 2" }).count());
+
+    await page.goBack();
+    await holdings.getByText("Washburne and Doffermyre’s earlier roles", { exact: true }).evaluate((summary) => { summary.parentElement.open = true; });
+    await employer.tap();
+    await page.locator("[data-ce-focus]", { hasText: /Doffermyre → Energy Transfer/ }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /energy\.senate\.gov/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-washburne-energy");
+    await holdings.getByRole("combobox", { name: "Issuer" }).waitFor();
+    assert.equal(await holdings.getByText("Washburne and Doffermyre’s earlier roles", { exact: true }).count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
