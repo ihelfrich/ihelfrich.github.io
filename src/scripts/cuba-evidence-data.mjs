@@ -8564,7 +8564,7 @@ function renderGoldReserveMarket(audit, receipts, through, container) {
       autoMeasure(stats, "GDX from the Nov. 30 close", change(row.benchmark_wire_pct));
     }
     if (isUs) {
-      const short = original.us_short + original.us_exempt;
+      const short = original.us_short;
       autoMeasure(stats, "Short-marked shares", `${number.format(short)} · ${pct.format(100 * short / row.shares)}%`);
     }
     comparison.textContent = rank
@@ -9129,6 +9129,150 @@ function renderNumismaAccess(data, through, container) {
   container.append(section);
 }
 
+function renderGlencoreReviewMarket(audit, through, container) {
+  if (!audit) return;
+  const { context, markets, london_benchmark: benchmark } = audit;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-glencore-market");
+  const heading = el("h3", "Glencore trading around the Congo review");
+  heading.id = "ce-glencore-review-market";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "Compare Glencore’s London listing with its U.S. depositary receipts and ordinary-share quotation. Each listing keeps its own trading hours, units and source coverage."));
+  const [eventField, event] = autoSelect("Reference event", context.events.map((row) => [row.id, row.title]));
+  event.value = context.default_event;
+  const [marketField, market] = autoSelect("Glencore listing", markets.map((row) => [row.symbol, `${row.name} · ${row.symbol}`]));
+  market.value = "GLNCY";
+  const [sampleField, sample] = autoSelect("Volume comparison", [
+    ["reference", "Full sessions through December 2"], ["quarter", "All full sessions in October–December"],
+  ]);
+  const [sessionField, session] = autoSelect("Trading session", []);
+  const [fitField, fit] = autoSelect("London return model", benchmark.fits.map((row, index) => [
+    String(index), `${row.training_returns} sessions · ${row.factors === 2 ? "Antofagasta and FTSE 100" : "Antofagasta"}`,
+  ]));
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(eventField, marketField, sampleField, sessionField, fitField);
+  const clock = el("p", null, "ce-note");
+  const chart = el("div", null, "ce-crystallex-lobby-years ce-gold-session-bars");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Five sessions around the selected reference");
+  const measures = el("dl", null, "ce-auto-trade-windows");
+  measures.setAttribute("aria-live", "polite");
+  const status = el("p", null, "ce-note");
+  status.setAttribute("role", "status");
+  const sources = el("div");
+  const price = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+  const ratio = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signed = (value) => value == null ? "Unavailable" : `${value > 0 ? "+" : ""}${ratio.format(value)}`;
+  const coverage = el("p", null, "ce-note");
+  const contextDetails = el("details", null, "ce-chart-table");
+  const repurchases = el("ol", null, "ce-venue-windows");
+  for (const notice of audit.issuer_notices) {
+    const item = el("li");
+    item.append(el("strong", `${number.format(notice.shares)} ordinary shares`),
+      el("span", `Purchased ${filingDate(notice.trade_date)} · published ${filingDate(notice.posted_date)} at ${notice.posted_time} London time`));
+    sourceLinks(item, [["Issuer notice", notice.url]]);
+    repurchases.append(item);
+  }
+  const dealer = el("ol", null, "ce-venue-windows");
+  for (const row of audit.ubs_sessions) {
+    const item = el("li");
+    item.append(el("strong", filingDate(row.date)),
+      el("span", `${number.format(row.shares)} London shares across ${number.format(row.n)} trades`),
+      el("small", `${row.first} to ${row.last} as printed in the annex`));
+    dealer.append(item);
+  }
+  contextDetails.append(el("summary", "Read the issuer and broker trading disclosures"),
+    el("p", context.sec_note), repurchases, el("h4", "UBS purchases reported with the December 14 notice"),
+    el("p", `The annex reports ${number.format(context.ubs.trade_count)} London executions totaling ${number.format(context.ubs.shares)} ordinary shares across five sessions. These are purchases by UBS for its own account under the buyback arrangements. The issuer’s transaction and publication dates appear above.`),
+    dealer);
+  contextDetails.append(el("p", "FINRA’s ShortVolume field already includes exempt short trades. It measures executed trades reported to the facility during the session."));
+  sourceLinks(contextDetails, [["UBS execution annex", context.ubs.source], ["Issuer announcements", context.links.issuer_archive],
+    ["August buyback announcement", context.links.buyback_program], ["April SEC depositary registration", context.links.sec_registration]]);
+  const provenance = el("div");
+  sourceLinks(provenance, [["FINRA file definitions", context.links.finra], ["London Exchange trading hours", context.links.london_rules],
+    ["U.S. ADR terms", context.links.adr], ["U.S. ordinary-share listing", context.links.ordinary],
+    ["Independent London close reference", context.links.london_crosscheck], ["December Federal Reserve decision", context.links.fed],
+    ["Download the Blood audit and session rows", resource + "glencore-review-market.json"]]);
+  auditLink(provenance, "Examine the proposed mine financing", "drc", "ce-dfc-mine-review", through);
+  const marketPath = el("a", "Trace the disclosed broker purchases in the network");
+  marketPath.href = "?" + new URLSearchParams({ case: "drc", entity: "glencore-plc", item: "drc-ubs-glencore-executions", through });
+  provenance.append(marketPath);
+  section.append(controls, clock, chart, measures, status, coverage, sources, contextDetails, provenance);
+
+  function drawSession(listing) {
+    const row = listing.rows.find(({ session: observation }) => observation.date === session.value);
+    const day = row.session;
+    const selected = context.events.find(({ id }) => id === event.value);
+    const isLondon = listing.symbol === "GLEN.L";
+    measures.replaceChildren();
+    autoMeasure(measures, isLondon ? "London vendor volume" : "FINRA ORF volume",
+      day.shares == null ? "No symbol row" : `${number.format(day.shares)} shares`);
+    autoMeasure(measures, "Vendor closing price", day.close == null ? "No positive-volume quote" :
+      isLondon ? `${price.format(day.close / 1e6)}p` : `US$${price.format(day.close / 1e6)}`);
+    if (row.return_pct != null) autoMeasure(measures, `Return since ${formatDay(row.prior_close_date)}`, `${signed(row.return_pct)}%`);
+    if (!isLondon && day.short != null && day.shares > 0) {
+      autoMeasure(measures, "FINRA short-marked shares", `${number.format(day.short)} · ${ratio.format(100 * day.short / day.shares)}%`);
+    }
+    if (isLondon) {
+      const fitted = benchmark.fits[Number(fit.value)].windows.find(({ date }) => date === day.date);
+      if (fitted) {
+        autoMeasure(measures, "Expected London return", `${signed(fitted.daily_expected_pct)}%`);
+        autoMeasure(measures, "Actual less expected", `${signed(fitted.daily_difference_pp)} percentage points`);
+      }
+      const ubs = audit.ubs_sessions.find(({ date }) => date === day.date);
+      if (ubs) autoMeasure(measures, "UBS shares in the December 14 annex", number.format(ubs.shares));
+    }
+    const rank = row[sample.value];
+    status.textContent = rank
+      ? `${rank.larger} of ${rank.n} comparison sessions exceeded this volume and ${rank.equal} matched it. This session was ${ratio.format(rank.multiple)}× the comparison median of ${number.format(rank.median)} shares.`
+      : "No comparison rank is available for this observation.";
+    coverage.textContent = `${listing.full_sessions - listing.missing_full_rows} of ${listing.full_sessions} full sessions in the quarter have a volume row. ${listing.reference_days - listing.reference_missing} of ${listing.reference_days} full sessions through December 2 have a row. Shortened sessions stay visible and are omitted from comparison samples.`;
+    for (const point of chart.querySelectorAll("button")) point.setAttribute("aria-pressed", String(point.value === day.date));
+    sources.replaceChildren();
+    sourceLinks(sources, [[isLondon ? "London quote series" : "Original FINRA file for this day", day.source],
+      ...(isLondon ? [] : [["U.S. closing quote series", listing.quote_source]]), ["Reference event record", selected.source]]);
+  }
+
+  function drawWindow() {
+    const listing = markets.find(({ symbol }) => symbol === market.value);
+    const selected = context.events.find(({ id }) => id === event.value);
+    const isLondon = listing.symbol === "GLEN.L";
+    const anchor = isLondon ? selected.london : selected.us;
+    const position = listing.rows.findIndex(({ session: row }) => row.date === anchor);
+    const window = listing.rows.slice(Math.max(0, position - 2), position + 3);
+    const largest = Math.max(1, ...listing.rows.map(({ session: row }) => row.shares ?? 0));
+    fitField.hidden = !isLondon;
+    clock.textContent = `${selected.clock} Reference in this listing ${filingDate(anchor)}.`;
+    session.replaceChildren(...window.map(({ session: row }) => new Option(filingDate(row.date), row.date)));
+    session.value = anchor;
+    chart.replaceChildren(...window.map(({ session: row }) => {
+      const button = el("button");
+      button.type = "button";
+      button.value = row.date;
+      if (row.date === anchor) button.dataset.event = "true";
+      const printed = row.shares == null ? "No row" : number.format(row.shares);
+      button.setAttribute("aria-label", `${filingDate(row.date)} · ${printed}${row.shares == null ? "" : " shares"}`);
+      const track = el("span", null, "ce-crystallex-lobby-track");
+      const bar = el("span");
+      bar.style.inlineSize = `${100 * (row.shares ?? 0) / largest}%`;
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      button.append(el("span", formatDay(row.date)), track, el("strong", printed));
+      button.addEventListener("click", () => {
+        session.value = row.date;
+        drawSession(listing);
+      });
+      return button;
+    }));
+    drawSession(listing);
+  }
+  for (const input of [event, market]) input.addEventListener("change", drawWindow);
+  for (const input of [sample, session, fit]) input.addEventListener("change", () => {
+    drawSession(markets.find(({ symbol }) => symbol === market.value));
+  });
+  drawWindow();
+  container.append(section);
+}
+
 function renderDfcMineReview(payload, through, container) {
   if (!payload) return;
   const { data, summary, scopes } = payload;
@@ -9141,6 +9285,7 @@ function renderDfcMineReview(payload, through, container) {
   sourceLinks(topLinks, [["Review DFC’s public comment instructions", data.links.disclosure], ["Verify the dates in DFC’s register", data.links.registry],
     ["Read DFC’s statement on approval status", resource + "dfc-congo-mine-review-disclaimer.pdf"]]);
   auditLink(topLinks, "Trace Orion’s federal awards and outlays", "venezuela", "ce-dfc-pipeline", through);
+  auditLink(topLinks, "Check Glencore trading around the public review", "drc", "ce-glencore-review-market", through);
   panel.append(topLinks);
 
   const [mineField, mine] = autoSelect("Mine coverage", [
@@ -9762,10 +9907,15 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
-  if (caseId === "drc") return drawAnalysis([
-    "ce-dfc-mine-review", "Kamoto and Mutanda financing review", "", through >= "2027-01-01" ? ["dfc-mine-review.json"] : [],
-    ([data], target) => renderDfcMineReview(data, through, target),
-  ], container);
+  if (caseId === "drc") {
+    const reviews = [
+      ["ce-dfc-mine-review", "Kamoto and Mutanda financing review", "", through >= "2027-01-01" ? ["dfc-mine-review.json"] : [],
+        ([data], target) => renderDfcMineReview(data, through, target)],
+      ["ce-glencore-review-market", "Glencore trading around the Congo review", "", through >= "2027-01-01" ? ["glencore-review-market.json"] : [],
+        ([data], target) => renderGlencoreReviewMarket(data, through, target)],
+    ];
+    return renderAnalysisPicker(reviews, "Congo analysis", "ce-dfc-mine-review", container, requested, onSelect);
+  }
   const result = await load("korea-aluminium-review.json");
   if (!container.isConnected) return;
   container.replaceChildren();

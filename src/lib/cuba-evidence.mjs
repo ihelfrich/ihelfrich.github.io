@@ -128,6 +128,8 @@ const displayNames = {
   "us-commerce": "U.S. Commerce Department",
   "commerce-department": "Commerce Department",
   "trump-media": "Trump Media",
+  "glencore-plc": "Glencore plc",
+  "ubs-london": "UBS AG, London Branch",
   "donald-trump-jr": "Donald Trump Jr.",
 };
 

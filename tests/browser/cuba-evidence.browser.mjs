@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 12);
+    assert.equal(await directory.getByRole("link").count(), 13);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -669,6 +669,44 @@ test("The Congo mine review filters draft actions and links the public requests"
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.getByLabel("Known by date").fill("2026-12-31");
     await page.getByText("This analysis was unavailable by the selected date.").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Glencore trading uses market-specific hearing dates and separates UBS execution records", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=drc&view=data#ce-glencore-review-market");
+  try {
+    const panel = page.getByRole("region", { name: "Glencore trading around the Congo review" });
+    const session = panel.getByLabel("Trading session", { exact: true });
+    assert.equal(await session.inputValue(), "2026-12-11");
+    await panel.getByRole("button", { name: /Dec 10, 2026.*3,073,564 shares/ }).tap();
+    assert.match(await panel.innerText(), /0 of 43 comparison sessions exceeded/);
+    assert.match(await panel.innerText(), /4\.16× the comparison median/);
+    await panel.getByLabel("Volume comparison").selectOption("quarter");
+    assert.match(await panel.innerText(), /0 of 62 comparison sessions exceeded this volume and 1 matched/);
+    await panel.getByLabel("Glencore listing").selectOption("GLCNF");
+    await session.selectOption("2026-12-10");
+    assert.match(await panel.innerText(), /FINRA ORF volume\s+No symbol row/);
+    assert.match(await panel.innerText(), /No comparison rank is available/);
+    await panel.getByLabel("Glencore listing").selectOption("GLEN.L");
+    assert.equal(await session.inputValue(), "2026-12-14");
+    assert.match(await panel.innerText(), /17:30 in London/);
+    await session.selectOption("2026-12-10");
+    assert.match(await panel.innerText(), /Actual less expected\s+\+0\.49 percentage points/);
+    assert.match(await panel.innerText(), /UBS shares in the December 14 annex\s+2,165,531/);
+    await panel.getByLabel("London return model").selectOption("2");
+    assert.match(await panel.innerText(), /Actual less expected\s+-0\.04 percentage points/);
+    await panel.getByText("Read the issuer and broker trading disclosures").tap();
+    await panel.getByText(/Purchased Dec 11, 2026 · published Dec 14, 2026/).waitFor();
+    await panel.getByText("2,165,531 London shares across 1,728 trades").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the disclosed broker purchases in the network" }).tap();
+    await page.locator("[data-ce-focus-context]").filter({ hasText: "Executed London buyback purchases" }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-summary]").innerText(), /7\.44 million London shares/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
