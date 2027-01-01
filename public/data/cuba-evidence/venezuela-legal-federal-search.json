@@ -1,0 +1,278 @@
+{
+  "as_of": "2027-01-01",
+  "authority": "USAspending.gov",
+  "scope": "Name-based prime award and indefinite-delivery vehicle searches. The date-filtered requests cover January 1, 2025 through January 1, 2027.",
+  "records": {
+    "federal-autocomplete": {
+      "request": {
+        "url": "https://api.usaspending.gov/api/v2/autocomplete/recipient/",
+        "method": "POST",
+        "payload": {
+          "search_text": "Greenberg Traurig",
+          "limit": 30
+        },
+        "status": 200,
+        "date": "Fri, 01 Jan 2027 07:43:45 GMT",
+        "last_modified": null,
+        "retrieved_at": "2027-01-01T07:43:45+00:00"
+      },
+      "response_sha256": "f41e0a5bd1724fe9ca8e0914f0b7995c9b47091dc4fa31b0b8247f5febcc4203",
+      "results": [
+        {
+          "recipient_name": "GREENBERG TRAURIG, P.A.",
+          "recipient_level": null,
+          "uei": null,
+          "duns": null
+        },
+        {
+          "recipient_name": "GREENBERG TRAURIG LLP",
+          "recipient_level": null,
+          "uei": null,
+          "duns": null
+        }
+      ],
+      "pagination": null
+    },
+    "federal-prime": {
+      "request": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "payload": {
+          "filters": {
+            "recipient_search_text": [
+              "GREENBERG TRAURIG"
+            ],
+            "award_type_codes": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "time_period": [
+              {
+                "start_date": "2025-01-01",
+                "end_date": "2027-01-01"
+              }
+            ]
+          },
+          "fields": [
+            "Award ID",
+            "Recipient Name",
+            "Description",
+            "Start Date",
+            "End Date",
+            "Award Amount",
+            "Awarding Agency",
+            "Awarding Sub Agency",
+            "Funding Agency",
+            "Funding Sub Agency"
+          ],
+          "page": 1,
+          "limit": 100,
+          "sort": "Start Date",
+          "order": "desc"
+        },
+        "status": 200,
+        "date": "Fri, 01 Jan 2027 07:43:44 GMT",
+        "last_modified": null,
+        "retrieved_at": "2027-01-01T07:43:44+00:00"
+      },
+      "response_sha256": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+      "results": [],
+      "pagination": {
+        "page": 1,
+        "hasNext": false,
+        "last_record_unique_id": null,
+        "last_record_sort_value": "None"
+      }
+    },
+    "federal-idv": {
+      "request": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "payload": {
+          "filters": {
+            "recipient_search_text": [
+              "GREENBERG TRAURIG"
+            ],
+            "award_type_codes": [
+              "IDV_A",
+              "IDV_B",
+              "IDV_B_A",
+              "IDV_B_B",
+              "IDV_B_C",
+              "IDV_C",
+              "IDV_D",
+              "IDV_E"
+            ],
+            "time_period": [
+              {
+                "start_date": "2025-01-01",
+                "end_date": "2027-01-01"
+              }
+            ]
+          },
+          "fields": [
+            "Award ID",
+            "Recipient Name",
+            "Description",
+            "Start Date",
+            "End Date",
+            "Award Amount",
+            "Awarding Agency",
+            "Awarding Sub Agency",
+            "Funding Agency",
+            "Funding Sub Agency"
+          ],
+          "page": 1,
+          "limit": 100,
+          "sort": "Start Date",
+          "order": "desc"
+        },
+        "status": 200,
+        "date": "Fri, 01 Jan 2027 07:43:45 GMT",
+        "last_modified": null,
+        "retrieved_at": "2027-01-01T07:43:44+00:00"
+      },
+      "response_sha256": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+      "results": [],
+      "pagination": {
+        "page": 1,
+        "hasNext": false,
+        "last_record_unique_id": null,
+        "last_record_sort_value": "None"
+      }
+    },
+    "federal-prime-all": {
+      "request": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "payload": {
+          "filters": {
+            "recipient_search_text": [
+              "GREENBERG TRAURIG"
+            ],
+            "award_type_codes": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "fields": [
+            "Award ID",
+            "Recipient Name",
+            "Description",
+            "Start Date",
+            "End Date",
+            "Award Amount",
+            "Awarding Agency",
+            "Awarding Sub Agency",
+            "Funding Agency",
+            "Funding Sub Agency"
+          ],
+          "page": 1,
+          "limit": 100,
+          "sort": "Start Date",
+          "order": "desc"
+        },
+        "status": 200,
+        "date": "Fri, 01 Jan 2027 07:43:45 GMT",
+        "last_modified": null,
+        "retrieved_at": "2027-01-01T07:43:45+00:00"
+      },
+      "response_sha256": "204fa666a60c00b5919d2e6e06757e59a1dd1c4fa386420b458e2da9ca33d5bc",
+      "results": [
+        {
+          "internal_id": 186533523,
+          "Award ID": "W52P1J21P0009",
+          "Recipient Name": "GREENBERG TRAURIG LLP",
+          "Description": "ADA THIRD PARTY MITIGATION SERVICES FOR FLUOR V USG.",
+          "Start Date": "2021-01-07",
+          "End Date": "2021-12-31",
+          "Award Amount": 25566.95,
+          "Awarding Agency": "Department of Defense",
+          "Awarding Sub Agency": "Department of the Army",
+          "Funding Agency": "Department of Defense",
+          "Funding Sub Agency": "Department of the Army",
+          "awarding_agency_id": 1173,
+          "agency_slug": "department-of-defense",
+          "generated_internal_id": "CONT_AWD_W52P1J21P0009_9700_-NONE-_-NONE-"
+        },
+        {
+          "internal_id": 145190064,
+          "Award ID": "OPIC14C0001",
+          "Recipient Name": "GREENBERG TRAURIG, P.A.",
+          "Description": "IGF::CL::IGF",
+          "Start Date": "2013-12-11",
+          "End Date": "2015-09-30",
+          "Award Amount": 9900.0,
+          "Awarding Agency": "Overseas Private Investment Corporation",
+          "Awarding Sub Agency": "Overseas Private Investment Corporation",
+          "Funding Agency": "Overseas Private Investment Corporation",
+          "Funding Sub Agency": "Overseas Private Investment Corporation",
+          "awarding_agency_id": 800,
+          "agency_slug": "overseas-private-investment-corporation",
+          "generated_internal_id": "CONT_AWD_OPIC14C0001_7700_-NONE-_-NONE-"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "hasNext": false,
+        "last_record_unique_id": null,
+        "last_record_sort_value": "None"
+      }
+    },
+    "federal-idv-all": {
+      "request": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "payload": {
+          "filters": {
+            "recipient_search_text": [
+              "GREENBERG TRAURIG"
+            ],
+            "award_type_codes": [
+              "IDV_A",
+              "IDV_B",
+              "IDV_B_A",
+              "IDV_B_B",
+              "IDV_B_C",
+              "IDV_C",
+              "IDV_D",
+              "IDV_E"
+            ]
+          },
+          "fields": [
+            "Award ID",
+            "Recipient Name",
+            "Description",
+            "Start Date",
+            "End Date",
+            "Award Amount",
+            "Awarding Agency",
+            "Awarding Sub Agency",
+            "Funding Agency",
+            "Funding Sub Agency"
+          ],
+          "page": 1,
+          "limit": 100,
+          "sort": "Start Date",
+          "order": "desc"
+        },
+        "status": 200,
+        "date": "Fri, 01 Jan 2027 07:43:45 GMT",
+        "last_modified": null,
+        "retrieved_at": "2027-01-01T07:43:45+00:00"
+      },
+      "response_sha256": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+      "results": [],
+      "pagination": {
+        "page": 1,
+        "hasNext": false,
+        "last_record_unique_id": null,
+        "last_record_sort_value": "None"
+      }
+    }
+  }
+}

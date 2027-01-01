@@ -2100,3 +2100,10 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-contact-timeline :is(time, small) { display: inline-block; margin-inline-end: 0.7rem; }
 .ce-contact-timeline h4 { margin-block: 0.25rem; }
 .ce-contact-timeline p { margin-block: 0.25rem; }
+
+.ce-legal-record {
+  margin-block: 0.9rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid var(--ce-line);
+}
+.ce-legal-record :is(h4, p) { margin-block: 0.3rem; }

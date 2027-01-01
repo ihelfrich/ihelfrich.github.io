@@ -8094,7 +8094,7 @@ function custodyBalances(container, custody, audit) {
   draw();
 }
 
-function custodyVendors(container, vendors, showAward) {
+function custodyVendors(container, vendors, showAward, through) {
   const name = el("label", "Vendor name");
   const query = el("input");
   query.type = "search";
@@ -8108,7 +8108,9 @@ function custodyVendors(container, vendors, showAward) {
   const awardLink = el("button", "Trace KPMG’s federal award");
   awardLink.type = "button";
   awardLink.addEventListener("click", showAward);
-  container.append(fields, total, awardLink, list,
+  const legalLink = el("div", null, "ce-audit-sources");
+  auditLink(legalLink, "Trace Greenberg Traurig’s legal payments", "venezuela", "ce-venezuela-legal-vendor", through);
+  container.append(fields, total, awardLink, legalLink, list,
     el("p", "Figure 25 includes original debits marked returned. Later rows for the same vendor remain separate entries.", "ce-note"));
   function draw() {
     const term = query.value.trim().toLowerCase();
@@ -8117,6 +8119,7 @@ function custodyVendors(container, vendors, showAward) {
     const returned = rows.reduce((sum, row) => sum + (row.returned ? row.amount_cents : 0), 0);
     total.textContent = `${rows.length} ${rows.length === 1 ? "debit" : "debits"} · ${vcaMoney(gross)} gross · ${vcaMoney(returned)} marked returned`;
     awardLink.hidden = !rows.some(({ vendor }) => vendor === "KPMG LLP");
+    legalLink.hidden = !rows.some(({ vendor }) => vendor === "Greenberg Traurig LLP");
     list.replaceChildren(...rows.map((row) => {
       const li = el("li");
       li.append(el("strong", row.vendor), el("span", vcaMoney(row.amount_cents)),
@@ -8222,7 +8225,7 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
   const panel = el("div");
   const views = [
     ["Monthly balances", () => custodyBalances(panel, custody, audit)],
-    ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3))],
+    ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3), through)],
     ["Banknotes", () => {
       custodyBanknotes(panel, custody.banknotes, audit.banknotes);
       if (through >= "2026-12-18") {
@@ -8379,6 +8382,89 @@ function renderLibertyFiling(data, through, container) {
     custodyGraphLink(terms, through, "cynosure-group", "numisma-quarles-trust-cynosure", "Trace the trust’s interest in Cynosure");
     section.append(terms);
   }
+  container.append(section);
+}
+
+function renderLegalVendor(data, through, ledger, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
+  const heading = el("h3", "Venezuela’s legal payments and contracts");
+  heading.id = "ce-venezuela-legal-vendor";
+  section.setAttribute("aria-labelledby", heading.id);
+
+  const records = el("div");
+  function evidence(id, label) {
+    const row = ledger.evidenceById.get(id);
+    if (!row || row.date > through || row.citation.published > through) return;
+    const card = el("section", null, "ce-legal-record");
+    card.append(el("h4", label), el("p", row.observation), el("p", row.qualification, "ce-note"));
+    sourceLinks(card, [[row.locator, row.citation.url]]);
+    records.append(card);
+    return card;
+  }
+  const views = [
+    ["payments", "Custody payments"],
+    ["engagements", "Litigation and oil contracts"],
+    ["disclosures", "Federal and FARA disclosures"],
+  ];
+  const [field, select] = autoSelect("Show legal records", views);
+  select.value = through >= data.records.debit_publication ? "payments" : "engagements";
+  function draw() {
+    records.replaceChildren();
+    if (select.value === "payments") {
+      if (through < data.records.debit_publication) {
+        records.append(el("p", `The custody report containing the debits became public on ${filingDate(data.records.debit_publication)}.`, "ce-note"));
+        return;
+      }
+      const totals = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(totals, "Gross debits to Greenberg Traurig", vcaMoney(data.custody_gross_cents));
+      autoMeasure(totals, "Share of all reported gross vendor debits", `${(data.custody_share_hundredths_of_percent / 100).toFixed(2)}%`);
+      const chart = el("ol", null, "ce-liberty-intervals");
+      chart.setAttribute("aria-label", "Greenberg Traurig custody debits");
+      for (const debit of data.records.debits) {
+        const row = el("li");
+        const track = el("span", null, "ce-liberty-interval-track");
+        const bar = el("span", null, "ce-liberty-interval-bar");
+        bar.style.setProperty("--ce-interval-width", `${100 * debit.amount_cents / data.custody_gross_cents}%`);
+        track.setAttribute("aria-hidden", "true");
+        track.append(bar);
+        row.append(el("strong", filingDate(debit.date)), el("span", vcaMoney(debit.amount_cents)), track);
+        chart.append(row);
+      }
+      const debit = ledger.evidenceById.get("vca-gt-debit-september");
+      records.append(totals, chart, el("p", "Both entries describe legal and professional advisory services. Invoices or matter numbers would show which work the account paid for."));
+      sourceLinks(records, [[debit.locator, debit.citation.url]]);
+      custodyGraphLink(records, through, "greenberg-traurig", "custody-gt-legal-debits", "Trace the debits in the network");
+      return;
+    }
+    if (select.value === "engagements") {
+      evidence("ven-gt-crystallex-appointment", "Venezuela appoints counsel in the Crystallex case");
+      evidence("ven-gt-pdvsa-advice", "Greenberg Traurig confirms oil-contract advice for PDVSA");
+      evidence("ven-gt-crystallex-motion", "The firm files for Venezuela in the Third Circuit");
+      const contract = evidence("ven-hogan-pdvsa-fees", "PDVSA hires Hogan Lovells for debt advice");
+      if (contract) {
+        const totals = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(totals, "Hogan Lovells fees", vcaMoney(data.records.comparison_fees_cents));
+        autoMeasure(totals, "Tax", vcaMoney(data.records.comparison_tax_cents));
+        autoMeasure(totals, "Reimbursable expense cap", vcaMoney(data.records.comparison_expense_cap_cents));
+        autoMeasure(totals, "Contract total with maximum expenses", vcaMoney(data.comparison_maximum_cents));
+        contract.append(totals);
+      }
+      return;
+    }
+    const awards = evidence("ven-gt-usa-award-search", "USAspending award search");
+    if (awards) sourceLinks(awards, [["Download the award queries and results", resource + "venezuela-legal-federal-search.json"]]);
+    evidence("ven-gt-fara-november", "Greenberg Traurig’s November FARA filing");
+    evidence("ven-hogan-pdvsa-fara-receipts", "Hogan Lovells’ disclosed receipts through August");
+    if (!records.hasChildNodes()) {
+      records.append(el("p", "The reviewed federal and FARA disclosures fall after the selected date.", "ce-note"));
+    }
+  }
+  select.addEventListener("change", draw);
+  section.append(heading, field, records);
+  if (through >= data.records.as_of) {
+    sourceLinks(section, [["Download the Blood comparison", resource + "venezuela-legal-vendor-audit.json"]]);
+  }
+  draw();
   container.append(section);
 }
 
@@ -8646,6 +8732,10 @@ function venezuelaAnalyses(through, ledger) {
     ...(through >= "2027-01-01" ? [
       ["ce-banknote-providers", "Compare the banknote vendors", "", ["banknote-provider-comparison.json"],
         ([data], container) => renderBanknoteProviders(data, through, container)],
+    ] : []),
+    ...(through >= "2026-06-11" ? [
+      ["ce-venezuela-legal-vendor", "Venezuela’s legal payments and contracts", "", ["venezuela-legal-vendor-audit.json"],
+        ([data], container) => renderLegalVendor(data, through, ledger, container)],
     ] : []),
     ...(through >= "2026-08-13" ? [
       ["ce-numisma-contacts", "Numisma’s banknote work and U.S. contacts", "", ["numisma-contact-audit.json"],

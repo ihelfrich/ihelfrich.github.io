@@ -2157,6 +2157,47 @@ test("The Venezuela custody explorer traces reported cash and the federal award 
   }
 });
 
+test("Venezuela’s legal explorer separates custody debits, contract terms and disclosure dates", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-venezuela-custody");
+  try {
+    await page.getByRole("button", { name: "Vendor debits", exact: true }).tap();
+    await page.getByRole("searchbox", { name: "Vendor name" }).fill("Greenberg");
+    await page.getByRole("link", { name: "Trace Greenberg Traurig’s legal payments" }).tap();
+    const panel = page.getByRole("region", { name: "Venezuela’s legal payments and contracts" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /\$5,000,000\.00.*3\.76%.*\$2,000,000\.00.*\$3,000,000\.00/s);
+    const menu = panel.getByLabel("Show legal records");
+    assert.ok((await menu.boundingBox()).height >= 44);
+    await menu.selectOption("engagements");
+    assert.match(await panel.innerText(), /Crystallex.*PDVSA.*\$4,999,110\.00.*\$6,898,771\.80/s);
+    await menu.selectOption("disclosures");
+    assert.match(await panel.innerText(), /two older prime awards.*no Venezuela or PDVSA engagement.*no receipts/s);
+    const receipt = panel.getByRole("link", { name: "Download the award queries and results" });
+    const screen = await (await page.request.get(new URL(await receipt.getAttribute("href"), base).href)).json();
+    assert.equal(screen.records["federal-prime-all"].results.length, 2);
+    assert.deepEqual(screen.records["federal-prime"].results, []);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-07-12#ce-venezuela-legal-vendor");
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /Greenberg Traurig confirms oil-contract advice/);
+    assert.equal(await panel.getByText("Hogan Lovells fees", { exact: true }).count(), 0);
+    await menu.selectOption("payments");
+    await panel.getByText(/custody report containing the debits became public/).waitFor();
+    assert.equal(await panel.getByText("$5,000,000.00", { exact: true }).count(), 0);
+
+    await page.goto(base + path + "?case=venezuela&view=data#ce-venezuela-legal-vendor");
+    await panel.getByRole("link", { name: "Trace the debits in the network" }).tap();
+    await page.waitForURL(/custody-gt-legal-debits/);
+    await page.locator("[data-ce-detail]").getByText(/The custody ledger does not identify which matters/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Numisma separates custody debits, the LLC offer and dated Fed decisions on a phone", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
