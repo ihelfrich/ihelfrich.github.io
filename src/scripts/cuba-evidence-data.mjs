@@ -220,7 +220,7 @@ const marketLabels = {
   S: "Sherritt", XBM: "Base metals", XIC: "Canada stocks", FM: "First Quantum", LUN: "Lundin Mining",
 };
 
-function rollingGap(comparison) {
+function rollingGap(comparison, eventLabel = "strike-window") {
   const panel = el("div", null, "ce-rolling-gap");
   const { event, earlier, earlier_abs_at_least: count, horizon_sessions: horizon } = comparison;
   const unit = horizon === 1 ? "one-session" : `${horizon}-session`;
@@ -245,7 +245,7 @@ function rollingGap(comparison) {
   const axis = el("div", null, "ce-rolling-axis");
   axis.setAttribute("aria-hidden", "true");
   axis.append(el("span", `−${extent} pp`), el("span", "0"), el("span", `+${extent} pp`));
-  panel.append(plot, axis, el("p", `The bars show earlier windows. Gold marks the strike-window gap of ${signedReturn.format(event.gap_pp)} percentage points.`, "ce-rolling-note"));
+  panel.append(plot, axis, el("p", `The bars show earlier windows. Gold marks the ${eventLabel} gap of ${signedReturn.format(event.gap_pp)} percentage points.`, "ce-rolling-note"));
 
   const details = el("details", null, "ce-chart-table");
   details.append(el("summary", "Check an earlier window"));
@@ -11878,7 +11878,209 @@ function renderKazakhstanTungsten(data, through, ledger, container) {
   if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit", resource + "kazakhstan-tungsten.json"]]);
 }
 
+function renderUkraineFinance(data, through, ledger, container) {
+  const section = el("section", null, "ce-quantitative ce-ukraine-finance");
+  section.id = "ce-ukraine-finance";
+  section.setAttribute("aria-labelledby", "ce-ukraine-finance-title");
+  const heading = el("h3", "Ukraine’s reconstruction money and the Dobra tender");
+  heading.id = "ce-ukraine-finance-title";
+  const [viewField, view] = autoSelect("Ukraine analysis", [
+    ["fund", "Fund and projects"], ["tender", "Dobra tender"], ["trading", "Trading and disclosures"],
+  ]);
+  const output = el("div");
+  function source(id) {
+    const record = ledger.sourceById.get(id);
+    return record?.published <= through ? record.url : undefined;
+  }
+  function citations(pairs) {
+    const known = pairs.map(([label, id]) => [label, source(id)]).filter(([, url]) => url);
+    if (known.length) sourceLinks(output, known);
+  }
+  const millions = (value, currency = "US$") => `${currency}${number.format(value / 1_000_000)} million`;
+  const percent = (value) => `${value.toFixed(2)}%`;
+  const labelDate = (date) => new Intl.DateTimeFormat("en-US", {
+    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+  }).format(new Date(date + "T00:00:00Z"));
+  section.append(heading, viewField, output);
+  container.append(section);
+
+  function fundView() {
+    const fund = data.fund;
+    output.append(el("p", "Follow U.S. money into the joint fund and the separate decisions to finance individual projects. The records use different reporting dates and currencies."));
+    const accounts = el("dl", null, "ce-auto-trade-windows");
+    if (through >= fund.accounting_known_by) {
+      autoMeasure(accounts, "U.S. seed capital committed", millions(fund.committed_usd));
+      autoMeasure(accounts, "DFC cash disbursed to the fund", millions(fund.disbursed_usd));
+      autoMeasure(accounts, "DFC carrying value at September 30", millions(fund.carrying_usd));
+      output.append(el("h4", "Audited federal accounts"), accounts, shareBar(fund.disbursed_usd, fund.committed_usd),
+        el("p", `${percent(data.dfc_commitment_disbursed_pct)} of the U.S. seed commitment was disbursed in FY2026. The audited note describes the U.S. partnership interests and a ten-year period before distributions.`));
+      citations([["DFC financial statements, page 67", "ukraine-urif-dfc-amr"]]);
+    } else {
+      output.append(el("p", "The audited figures are outside the selected public-record cutoff."));
+    }
+    const project = el("dl", null, "ce-auto-trade-windows");
+    if (through >= fund.dfc_ceiling_known_by) autoMeasure(project, "DFC board financing ceiling for DTEK", millions(fund.dfc_board_ceiling_usd));
+    if (through >= fund.dtek_structure_known_by) autoMeasure(project, "DTEK’s project financing structure", millions(fund.dtek_structure_eur, "€"));
+    if (through >= fund.reported_approvals_known_by) autoMeasure(project, "December reported total fund approvals", millions(fund.fund_approved_usd_reported));
+    if (project.childElementCount) {
+      output.append(el("h4", "Project financing and later approvals"), project,
+        el("p", "Treasury named DTEK’s operating storage project and a proposed BGV minerals platform in October. Project draw records would establish how much money each received."));
+      citations([["Treasury’s October approvals", "ukraine-urif-treasury-october"],
+        ["DFC resolution", "ukraine-dfc-dtek-ceiling"], ["DTEK disclosure", "ukraine-dtek-october-structure"],
+        ["Reported approvals as of December", "ukraine-urif-reported-77m"]]);
+    }
+    const trace = el("a", "Trace the fund’s governance in the network");
+    trace.href = "?" + new URLSearchParams({ case: "ukraine", entity: "us-ukraine-reconstruction-fund", through });
+    output.append(trace);
+  }
+
+  function tenderView() {
+    const tender = data.tender;
+    if (through < tender.decision) {
+      output.append(el("p", "The Cabinet had yet to announce a tender winner by this date."));
+      return;
+    }
+    output.append(el("p", "Ukraine selected Dobra Lithium Holdings JV. The Cabinet named TechMet and The Rock Holdings and put the tender minimum at US$179 million, including US$167 million conditional on commercial reserves."));
+    citations([["Cabinet award and required investment", "ukraine-dobra-cabinet-selection"]]);
+    if (source("ukraine-dobra-adviser-ownership")) {
+      output.append(el("p", "The bidder’s lawyers identified Ronald Lauder as the owner of RSL Group, which formed the joint venture with TechMet. An inaugural committee filing records his US$1 million donation in December 2024. What role, if any, that support played in the tender remains open."));
+      citations([["Ownership described by the bidder’s advisers", "ukraine-dobra-adviser-ownership"], ["Inaugural committee filing", "ukraine-lauder-inaugural-fec"]]);
+    }
+    if (through >= tender.scores_known_by) {
+      const score = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(score, "Dobra Lithium Holdings", `${data.dobra_half_points / 2} of ${data.maximum_half_points / 2} points`);
+      autoMeasure(score, "European Lithium Ukraine", `${data.european_half_points / 2} of ${data.maximum_half_points / 2} points`);
+      const method = el("details", null, "ce-chart-table");
+      method.append(el("summary", "Read all nine scores"));
+      const table = el("ul");
+      for (const row of tender.scores) table.append(el("li", `${row.name} · Dobra ${row.dobra_half_points / 2}, European Lithium ${row.european_half_points / 2}, maximum ${row.maximum_half_points / 2}`));
+      method.append(table);
+      appendLink(method, "Inspect the scanned scorecard", "https://nadra.info/wp-content/uploads/2026/07/PSA-Dobra-Protocol-10-_-19-nadra.info-_lithium.jpeg");
+      const controls = el("div", null, "ce-auto-controls");
+      const [costField, cost] = autoSelect("Costs claimed, share of gross output",
+        [...new Set(data.fiscal.map((row) => row.claimed_cost_pct))].map((value) => [String(value), `${value}%`]));
+      const [recoveryField, recovery] = autoSelect("Dobra ratio of cumulative receipts to costs",
+        [...new Set(data.fiscal.map((row) => row.recovery_tenths))].map((value) => [String(value), (value / 10).toFixed(1)]));
+      const [priceField, price] = autoSelect("European Lithium price per tonne",
+        [...new Set(data.fiscal.map((row) => row.usd_per_tonne))].map((value) => [String(value), `US$${number.format(value)}`]));
+      recovery.value = "20";
+      price.value = "2500";
+      controls.append(costField, recoveryField, priceField);
+      const returns = el("dl", null, "ce-auto-trade-windows");
+      returns.setAttribute("aria-live", "polite");
+      function drawShares() {
+        const row = data.fiscal.find((r) => r.claimed_cost_pct === Number(cost.value) &&
+          r.recovery_tenths === Number(recovery.value) && r.usd_per_tonne === Number(price.value));
+        returns.replaceChildren();
+        autoMeasure(returns, "Dobra bid · state share of gross output", percent(row.dobra_state_gross_bps / 100));
+        autoMeasure(returns, "European Lithium bid · state share of gross output", percent(row.european_state_gross_bps / 100));
+        const stateShares = [row.dobra_state_gross_bps, row.european_state_gross_bps];
+        for (const [index, share] of stateShares.entries()) {
+          returns.children[index].lastElementChild.append(shareBar(share, 3500));
+        }
+        autoMeasure(returns, "Dobra bid · costs recovered in this scenario", `${row.dobra_cost_pct}% of output`);
+        autoMeasure(returns, "European Lithium bid · costs recovered in this scenario", `${row.european_cost_pct}% of output`);
+      }
+      for (const control of [cost, recovery, price]) control.addEventListener("change", drawShares);
+      drawShares();
+      output.append(el("h4", "The commission’s scoring"), score, method,
+        el("h4", "Compare the proposed production shares"), controls, returns,
+        el("p", "The two bars use the same scale, from 0% to 35% of gross output.", "ce-note"),
+        el("p", "The bid summaries use different cost caps and thresholds for the state’s share of profit production. Here both bids start with the same claimed costs. The ratio and price drive different schedules. The calculation excludes deferred costs, tax and bonuses. Actual production and the signed fiscal terms remain open.", "ce-note"));
+      citations([["Full protocol and fiscal terms", "ukraine-dobra-protocol-10"]]);
+    }
+    if (through >= tender.fee_known_by) {
+      const fee = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(fee, "State’s permit position reported by NADRA.info", millions(tender.relayed_state_fee_uah, "UAH "));
+      autoMeasure(fee, "Investor position reported by NADRA.info", millions(tender.relayed_bidder_fee_uah, "UAH "));
+      autoMeasure(fee, "Hypothetical 50% fund share of state position", millions(data.indicative_state_fee_fund_uah, "UAH "));
+      autoMeasure(fee, "Hypothetical 50% fund share of investor position", millions(data.indicative_bidder_fee_fund_uah, "UAH "));
+      output.append(el("h4", "The unresolved permit fee"), fee,
+        el("p", "The December ministry response and reproduced minutes leave the fee clause open. The amounts come from separately reported sources. The fund figures apply a 50% contribution to each amount if the license qualifies and the fee is paid."));
+      citations([["Ministry response and minutes", "ukraine-dobra-ministry-late-december"], ["Reported fee positions", "ukraine-dobra-reported-fees"],
+        ["Ukrainian agency’s description of the 50% rule", "ukraine-urif-royalty-rule"], ["Reported court proceedings", "ukraine-dobra-hearing-procedure"]]);
+    }
+  }
+
+  function tradeView() {
+    const events = data.events.filter((row) => row.benchmark.first_event_session <= through);
+    if (!events.length) {
+      output.append(el("p", "No screened trading window had opened by the selected date."));
+      return;
+    }
+    const controls = el("div", null, "ce-auto-controls");
+    const [eventField, event] = autoSelect("Trading event", events.map((row) => [row.id, row.title]));
+    const [windowField, window] = autoSelect("Sessions from the event", []);
+    if (events.some((row) => row.id === "urif-additions")) event.value = "urif-additions";
+    controls.append(eventField, windowField);
+    const comparison = el("div");
+    comparison.setAttribute("aria-live", "polite");
+    output.append(controls, comparison);
+    const selected = () => events.find((row) => row.id === event.value);
+    function draw() {
+      const row = selected();
+      const horizon = Number(window.value);
+      const rolling = row.benchmark.rolling.find((entry) => entry.horizon_sessions === horizon);
+      const outcome = rolling.event;
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(measures, "Adjusted close return", `${signedReturn.format(outcome.actual_pct)}%`);
+      autoMeasure(measures, "Sector and broad market forecast", `${signedReturn.format(outcome.expected_pct)}%`);
+      autoMeasure(measures, "Gap against the forecast", `${signedReturn.format(outcome.gap_pp)} percentage points`);
+      autoMeasure(measures, "Event-day share volume", `${number.format(row.session_shares)} · ${row.earlier_volume_at_least} of ${row.earlier_sessions} earlier sessions reached it`);
+      comparison.replaceChildren(el("h4", `${row.symbol} · ${labelDate(outcome.start_session)} to ${labelDate(outcome.end_session)}`),
+        el("p", row.release), el("p", row.context), measures, rollingGap(rolling, "selected-window"),
+        el("p", `The 60-session model uses ${row.benchmark.sources[1].symbol} and SPY. Forecasts condition on contemporaneous ETF returns. Earlier windows overlap. Daily bars give session prices and volume.`, "ce-note"));
+      sourceLinks(comparison, [["Dated event record", row.source],
+        ...row.benchmark.sources.map(({ symbol, url }) => [`${symbol} historical closes`, url])]);
+      if (row.id === "dtek-board")
+        sourceLinks(comparison, [["Fluence’s after-close guidance cut", source("ukraine-fluence-guidance-8k")]]);
+      if (row.id === "dobra-selection" && source("ukraine-eur-crml-closed-scheme")) {
+        comparison.append(el("p", "CRML later acquired European Lithium in November 2026. The January comparison follows a stock then held by the losing bidder’s parent."));
+        sourceLinks(comparison, [["November change of ownership", source("ukraine-eur-crml-closed-scheme")]]);
+      }
+    }
+    function selectEvent() {
+      const available = selected().benchmark.rolling.filter((r) => r.event.end_session <= through);
+      window.replaceChildren(...available.map((r) => new Option(String(r.horizon_sessions), String(r.horizon_sessions))));
+      window.value = "1";
+      draw();
+    }
+    event.addEventListener("change", selectEvent);
+    window.addEventListener("change", draw);
+    selectEvent();
+    if (through >= data.sale.shares_known_by) {
+      const sale = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(sale, "Shares sold by European Lithium", number.format(data.sale.shares));
+      autoMeasure(sale, "Reported gross proceeds", millions(data.sale.gross_usd));
+      if (through >= data.sale.net_known_by) autoMeasure(sale, "Reported net proceeds", millions(data.sale.net_usd));
+      autoMeasure(sale, "CRML stake after the sale", percent(data.sale_remaining_pct));
+      output.append(el("h4", "The losing bidder’s parent sold CRML shares"), sale,
+        el("p", "The January 21 Rule 144 sale paid European Lithium. The filing does not connect the sale to the tender decision."));
+      citations([["Schedule 13D amendment", "ukraine-eur-crml-rule144"], ["Interim statements with the net amount", "ukraine-eur-crml-net-sale"]]);
+    }
+  }
+
+  const views = { fund: fundView, tender: tenderView, trading: tradeView };
+  function draw() {
+    output.replaceChildren();
+    views[view.value]();
+  }
+  view.addEventListener("change", draw);
+  draw();
+  const download = el("a", "Download the Blood audit");
+  download.href = resource + "ukraine-finance.json";
+  download.download = "";
+  section.append(download);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
+  if (caseId === "ukraine") {
+    const result = await load("ukraine-finance.json");
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderUkraineFinance(result, through, ledger, container);
+    return;
+  }
   if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
     container, requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested, onSelect);
   if (caseId === "canada-auto") {

@@ -87,7 +87,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 23);
+    assert.equal(await directory.getByRole("link").count(), 24);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -4135,6 +4135,47 @@ test("Moa restart cash changes with exercise terms and gross bridge treatment on
     await page.getByLabel("Known by date").fill("2026-12-20");
     await panel.getByText("This comparison was unavailable by the selected date.").waitFor();
     assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence trading window", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=ukraine&view=data#ce-ukraine-finance");
+  try {
+    const panel = page.getByRole("region", { name: "Ukraine’s reconstruction money and the Dobra tender" });
+    const analysis = panel.getByLabel("Ukraine analysis");
+    assert.match(await panel.innerText(), /US\$75 million.*US\$5 million.*US\$3\.6 million/s);
+    assert.match(await panel.innerText(), /US\$185 million.*€85 million.*US\$77 million/s);
+    await analysis.selectOption("tender");
+    assert.match(await panel.innerText(), /93 of 100 points.*37 of 100 points/s);
+    await panel.getByText("Read all nine scores").tap();
+    assert.equal(await panel.getByRole("listitem").count(), 9);
+    assert.match(await panel.innerText(), /15\.40%.*7\.00%/s);
+    await panel.getByLabel("Costs claimed, share of gross output").selectOption("65");
+    assert.match(await panel.innerText(), /1\.75%.*3\.50%/s);
+    assert.equal(await panel.locator(".ce-vca-access-chart").count(), 2);
+    assert.match(await panel.innerText(), /UAH 59\.65 million.*UAH 1\.35 million/s);
+    await analysis.selectOption("trading");
+    await panel.getByLabel("Trading event").selectOption("dtek-board");
+    await panel.getByLabel("Sessions from the event").selectOption("2");
+    assert.match(await panel.innerText(), /[-−]21\.35 percentage points/);
+    assert.match(await panel.innerText(), /0 of 59 earlier 2-session windows/);
+    await panel.getByRole("link", { name: "Fluence’s after-close guidance cut" }).waitFor();
+    assert.match(await panel.innerText(), /US\$85\.5 million.*US\$83\.1 million/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+
+    await page.goto(base + path + "?case=ukraine&view=data&through=2026-01-21#ce-ukraine-finance");
+    await analysis.selectOption("tender");
+    assert.equal(await panel.getByRole("link", {name: /Ownership described/}).count(), 0);
+    assert.equal(await panel.getByText("The commission’s scoring").count(), 0);
+    await analysis.selectOption("trading");
+    await panel.getByLabel("Trading event").selectOption("dobra-selection");
+    assert.equal(await panel.getByRole("link", {name: /November change of ownership/}).count(), 0);
+    assert.equal(await panel.getByText("Reported net proceeds").count(), 0);
   } finally {
     await context.close();
   }

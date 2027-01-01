@@ -2098,6 +2098,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-trade-windows div { padding: 0.45rem 0.65rem; border-inline-start: 3px solid color-mix(in srgb, var(--cuba-link) 48%, var(--ce-paper)); }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
+.ce-ukraine-finance .ce-auto-trade-windows .ce-vca-access-chart { margin-block: 0.43rem 0; padding: 0; border: 0; }
 .cuba-evidence :is(.ce-mine-review, .ce-glencore-market, .ce-analysis-picker) select { block-size: 2.75rem; }
 .ce-glencore-depth { margin-block: 1.35rem; padding-block-start: 1rem; border-block-start: 1px solid var(--ce-line); }
 .ce-glencore-views { display: flex; flex-wrap: wrap; gap: 0.45rem; }
