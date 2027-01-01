@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 19);
+    assert.equal(await directory.getByRole("link").count(), 20);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3865,6 +3865,57 @@ test("The Vulcan tool keeps payments, market ranks, filing flags and publication
     await panel.getByRole("link", { name: "Trace ReElement’s offtake with Vulcan" }).tap();
     await page.locator("[data-ce-svg].has-ce-path").waitFor();
     assert.match(page.url(), /entity=reelement-technologies.*to=vulcan-elements/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("The Hadrian tool links Army actions, portfolio disclosures and the first session after the story", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=hadrian&view=data#ce-hadrian-financing");
+  try {
+    const panel = page.getByRole("region", { name: "What did Hadrian receive?" });
+    const view = panel.getByLabel("Hadrian research view");
+    await panel.getByText("Cumulative obligation", { exact: true }).waitFor();
+    await panel.getByLabel("Army contract action").selectOption("2");
+    assert.match(await panel.innerText(), /\$50,157,000/);
+    await panel.getByLabel("Army contract action").selectOption("3");
+    assert.match(await panel.innerText(), /\$79,436,000/);
+    await panel.getByLabel("Public financing record").selectOption("navy");
+    assert.match(await panel.innerText(), /\$900,000,000/);
+    assert.match(await panel.innerText(), /37\.5%/);
+
+    await view.selectOption("offerings");
+    await panel.getByLabel("SEC offering notice").selectOption("0002151832-26-000001");
+    assert.match(await panel.innerText(), /\$50,000,000 · 4 investors/);
+
+    await view.selectOption("holdings");
+    assert.match(await panel.innerText(), /\$3,484,000 at \$800,000 cost/);
+    await panel.getByLabel("Portfolio holder").selectOption("T. Rowe Price Science & Technology Fund");
+    assert.match(await panel.innerText(), /\$101,829,000 at \$24,587,000 cost/);
+    assert.match(await panel.innerText(), /\$38,733,000 reported value/);
+
+    await view.selectOption("market");
+    assert.equal(await panel.getByLabel("Trading session").inputValue(), "2026-11-25");
+    assert.match(await panel.innerText(), /1,157,929 shares · rank 13 of 61/);
+    assert.match(await panel.innerText(), /18:00:00 ET, after the regular close/);
+    await panel.getByLabel("Public event").selectOption("2026-11-24");
+    assert.match(await panel.innerText(), /842,771 shares · rank 36 of 61/);
+
+    await view.selectOption("catalogs");
+    assert.match(await panel.innerText(), /7,837 market rows/);
+    await panel.getByLabel("Prediction-market catalog").selectOption("us");
+    assert.match(await panel.innerText(), /40 event rows/);
+    await panel.getByLabel("Prediction-market catalog").selectOption("kalshi");
+    assert.match(await panel.innerText(), /0 of 18,557 series/);
+
+    await page.getByLabel("Known by date").fill("2026-11-23");
+    await panel.getByLabel("Hadrian research view").selectOption("holdings");
+    assert.equal(await panel.getByLabel("Portfolio holder").getByRole("option", { name: /T. Rowe Price/ }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await panel.getByRole("link", { name: "Inspect disclosed ownership links" }).tap();
+    await page.locator("[data-ce-svg].has-ce-path").waitFor();
+    assert.match(page.url(), /entity=trinity-capital.*to=hadrian-automation/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

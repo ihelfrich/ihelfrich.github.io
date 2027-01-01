@@ -3,12 +3,17 @@ export const cases = {
   honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola", techmet: "Brazil and South Africa",
   kazakhstan: "Kazakhstan", uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
-  "truth-api": "Truth Social data access", vulcan: "Vulcan Elements",
+  "truth-api": "Truth Social data access", vulcan: "Vulcan Elements", hadrian: "Hadrian Automation",
   "cross-country": "Cross-country evidence",
 };
 
 const displayNames = {
   pemex: "Pemex",
+  "hadrian-automation": "Hadrian Automation",
+  "trinity-capital": "Trinity Capital",
+  "t-rowe-price-science-technology-fund": "T. Rowe Price Science & Technology Fund",
+  "wcm-hadrian-vehicle": "WCM Partners X, Series X5",
+  "lockheed-martin": "Lockheed Martin",
   "vulcan-elements": "Vulcan Elements",
   "reelement-technologies": "ReElement Technologies",
   "american-resources-corp": "American Resources Corp.",

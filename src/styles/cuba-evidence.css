@@ -2272,15 +2272,15 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   color: var(--cuba-selection-ink);
 }
 
-.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) select { block-size: 2.75rem; inline-size: 100%; }
-:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) > div > label {
+.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing) select { block-size: 2.75rem; inline-size: 100%; }
+:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing) > div > label {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.65rem;
   font-weight: 650;
 }
 .ce-techmet-finance > div > div { margin-block: 0.75rem 1rem; }
-:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) .ce-auto-trade-windows { margin-block: 0.85rem; }
+:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing) .ce-auto-trade-windows { margin-block: 0.85rem; }
 
 .cuba-evidence .ce-cuba-followup select {
   block-size: 2.75rem;

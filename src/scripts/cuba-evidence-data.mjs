@@ -10666,6 +10666,276 @@ function renderVaultCredit(data, through, container) {
   container.append(section);
 }
 
+function renderHadrianFinancing(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-hadrian-financing");
+  const heading = el("h3", "What did Hadrian receive?");
+  heading.id = "ce-hadrian-financing";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (!data) {
+    section.append(el("p", "This analysis was unavailable by the selected date."));
+    return;
+  }
+  const { input } = data;
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const quote = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const holdings = input.holdings.filter((row) => row.published <= through);
+  const events = input.events.filter((row) => row.date <= through && row.session <= through);
+  const choices = [
+    ["funding", "Public financing"],
+    ["offerings", "Private offerings and filings"],
+    ...(holdings.length ? [["holdings", "Reported portfolio holdings"]] : []),
+    ...(events.length ? [["market", "Trade around an announcement"]] : []),
+    ...(through >= input.as_of ? [["catalogs", "Prediction-market coverage"]] : []),
+  ];
+  const [field, view] = autoSelect("Hadrian research view", choices);
+  const output = el("div");
+  section.append(field, output);
+
+  function graphLink(label, entity) {
+    const p = el("p");
+    const link = el("a", label);
+    link.href = "?" + new URLSearchParams({ case: "hadrian", entity, to: "hadrian-automation", through });
+    p.append(link);
+    return p;
+  }
+
+  function showFunding() {
+    if (through < input.award.signed) {
+      output.append(el("p", "The first public award in this review was announced March 17, 2026."));
+      return;
+    }
+    const { award, navy } = input;
+    const [publicField, instrument] = autoSelect("Public financing record", [
+      ["army", "Army contract"],
+      ...(through >= navy.announced ? [["navy", "Navy program"]] : []),
+      ...(through >= "2026-11-24" ? [["loan", "Reported Pentagon loan"]] : []),
+    ]);
+    const body = el("div");
+    function showInstrument() {
+      body.replaceChildren();
+      if (instrument.value === "army") {
+        if (through < input.as_of) {
+          body.append(el("p", "The Army announced a $39.2 million initial obligation at $80 million cumulative face value on March 17. The transaction-by-transaction comparison uses the January 1 USAspending snapshot."));
+          sourceLinks(body, [["Army contract announcement", award.release]]);
+          return;
+        }
+        const [actionField, action] = autoSelect("Army contract action", award.actions.map((item, index) => [
+          String(index), `${filingDate(item.date)} · ${item.label}`,
+        ]));
+        action.value = String(award.actions.length - 1);
+        const amounts = el("dl", null, "ce-auto-trade-windows");
+        amounts.setAttribute("aria-live", "polite");
+        function balance() {
+          const index = Number(action.value);
+          const change = award.actions[index];
+          amounts.replaceChildren();
+          autoMeasure(amounts, "Change in obligation", usd.format(change.cents / 100));
+          autoMeasure(amounts, "Cumulative obligation", usd.format(data.balance_path_cents[index] / 100));
+        }
+        action.addEventListener("change", balance);
+        balance();
+        body.append(actionField, amounts, el("p",
+          `Four transactions reconcile to ${usd.format(award.committed / 100)} in obligations. The March notice gave ${usd.format(award.initial_face)} as cumulative face value. September’s ${usd.format(data.gross_reductions_cents / 100)} reduction and matching addition cancel in the final balance. USAspending records one offer and no linked outlay accounts. Actual payments remain unverified.`));
+        sourceLinks(body, [["Federal award and action history", award.url], ["March 17 contract notice", award.release]]);
+      } else if (instrument.value === "navy") {
+        const amounts = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(amounts, "Announced Navy program", usd.format(navy.public));
+        autoMeasure(amounts, "Announced private capital", usd.format(navy.private));
+        autoMeasure(amounts, "Navy share of announced amounts", `${data.navy_public_percent}%`);
+        body.append(amounts);
+        if (through >= navy.company_discussion) {
+          body.append(el("p", "Hadrian says it signed the agreement in June and tied government payments to deliverables. The January 1 recipient search did not identify the Navy instrument or a payment record."));
+          sourceLinks(body, [["Hadrian’s December update", navy.company_url]]);
+        }
+        sourceLinks(body, [["Navy announcement", navy.url]]);
+      } else {
+        const item = input.financing.find((row) => row.date === "2026-11-24");
+        body.append(el("p", `ProPublica reported talks about a ${usd.format(item.amount)} loan. The Pentagon disputed the amount and described early discussions. No signed lending commitment or draw appeared in the records reviewed.`));
+        sourceLinks(body, [["ProPublica’s report and the Pentagon response", item.url]]);
+      }
+    }
+    instrument.addEventListener("change", showInstrument);
+    showInstrument();
+    output.append(publicField, body);
+  }
+
+  function showOfferings() {
+    const rows = input.financing.filter((row) => row.date <= through && row.date !== "2026-11-24");
+    for (const row of rows) {
+      const value = row.amount ? usd.format(row.amount) : `${usd.format(row.valuation)} valuation`;
+      output.append(el("h4", `${row.label} · ${value}`), el("p", row.detail));
+      sourceLinks(output, [["Issuer announcement", row.url]]);
+    }
+    const offers = input.offers.filter((row) => row.filed <= through);
+    if (offers.length) {
+      const [offerField, offer] = autoSelect("SEC offering notice", offers.map((row) => [
+        row.accession, `${row.entity} · ${filingDate(row.filed)}`,
+      ]));
+      const detail = el("dl", null, "ce-auto-trade-windows");
+      const notice = el("div");
+      function showOffer() {
+        const row = offers.find((item) => item.accession === offer.value);
+        detail.replaceChildren();
+        notice.replaceChildren();
+        autoMeasure(detail, "Securities sold at filing", `${usd.format(row.sold)} · ${row.investors} investors`);
+        autoMeasure(detail, "First sale", filingDate(row.first_sale));
+        autoMeasure(detail, "Offering size", row.offered ? usd.format(row.offered) : "Indefinite");
+        notice.append(el("p", row.entity === "Hadrian Automation"
+          ? "The notice reports securities sold by the issuer as of its filing. The press announcement has its own scope and date."
+          : "WCM filed as the issuer of its fund interests. Its sales amount does not identify the fund’s cash paid to Hadrian or 1789 Capital’s allocation."));
+        sourceLinks(notice, [["SEC Form D", row.url]]);
+      }
+      offer.addEventListener("change", showOffer);
+      showOffer();
+      output.append(offerField, detail, notice);
+    }
+    if (through >= "2026-01-09") output.append(graphLink("Trace 1789 Capital’s reported participation", "1789-capital"));
+  }
+
+  function showHoldings() {
+    const [holderField, holder] = autoSelect("Portfolio holder", [...new Set(holdings.map((row) => row.holder))].map((name) => [name, name]));
+    const [dateField, date] = autoSelect("Portfolio date", []);
+    const details = el("div");
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(holderField, dateField);
+    function draw() {
+      const row = holdings.find((item) => item.holder === holder.value && item.date === date.value);
+      const marks = data.marks.find((item) => item.holder === row.holder && item.date === row.date);
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(measures, "Carrying value and disclosed cost", `${usd.format(marks.total_mark)} at ${usd.format(marks.total_cost)} cost`);
+      autoMeasure(measures, "Carrying value above cost", usd.format(marks.above_cost));
+      for (const item of row.positions) {
+        autoMeasure(measures, item.label, `${number.format(item.shares)} units · ${usd.format(item.fair_value)} reported value`);
+      }
+      details.replaceChildren(measures, el("p", `The portfolio date is ${filingDate(row.date)}. The filing became public ${filingDate(row.published)}. These are reported portfolio marks.`));
+      if (row.holder === "Trinity Capital" && row.date === "2026-09-30") {
+        details.append(el("p", `The mark increased ${usd.format(data.trin_mark_change_qoq)} from June with the same units and cost. September’s holding was about ${data.trin_nav_share_pct.toFixed(2)}% of Trinity’s net assets. EDGAR accepted the filing at ${input.filing_clocks.trinity.slice(11)}.`));
+      }
+      if (row.holder.startsWith("T. Rowe")) {
+        details.append(el("p", `These positions belong to the Science & Technology Fund. The rights line is a separate security from the preferred shares. EDGAR accepted the filing at ${input.filing_clocks.science_technology.slice(11)}.`));
+      }
+      sourceLinks(details, [["Portfolio filing and schedule", row.url]]);
+    }
+    function changeHolder() {
+      const visible = holdings.filter((row) => row.holder === holder.value);
+      date.replaceChildren(...visible.map((row) => new Option(filingDate(row.date), row.date)));
+      date.value = visible.at(-1).date;
+      draw();
+    }
+    holder.addEventListener("change", changeHolder);
+    date.addEventListener("change", draw);
+    changeHolder();
+    output.append(controls, details, graphLink("Inspect disclosed ownership links", "trinity-capital"));
+  }
+
+  function showMarket() {
+    const [stockField, stock] = autoSelect("Public security", [["trin", "TRIN · Trinity Capital"], ["lmt", "LMT · Lockheed Martin"]]);
+    const [eventField, event] = autoSelect("Public event", events.map((row) => [row.session, `${formatDay(row.date)} · ${row.label}`]));
+    event.value = events.some((row) => row.session === "2026-11-25") ? "2026-11-25" : events.at(-1).session;
+    const [rankField, rank] = autoSelect("Previous full sessions", [["0", "20 sessions"], ["1", "60 sessions"], ["2", "All observed sessions"]]);
+    rank.value = "1";
+    const [dateField, date] = autoSelect("Trading session", []);
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(stockField, rankField, dateField);
+    const chart = el("div", null, "ce-glencore-spark ce-vulcan-volume");
+    chart.setAttribute("role", "group");
+    chart.setAttribute("aria-label", "Daily share volume around the selected event");
+    const measures = el("dl", null, "ce-auto-trade-windows ce-vulcan-market-measures");
+    measures.setAttribute("aria-live", "polite");
+    const context = el("div");
+    let visible;
+    function draw() {
+      const row = visible.find((item) => item.date === date.value);
+      const selected = row.ranks[Number(rank.value)];
+      measures.replaceChildren();
+      autoMeasure(measures, "Close and daily return", `${quote.format(row.close / 10000)} · ${signed.format(row.adjusted_pct)}%`);
+      autoMeasure(measures, "Daily return less ITA", `${signed.format(row.relative_pp)} percentage points`);
+      autoMeasure(measures, "Share volume and rank", `${number.format(row.volume)} shares · rank ${selected.higher + 1} of ${selected.observations + 1}`);
+      autoMeasure(measures, "Open versus prior close", `${signed.format(row.gap_pct)}%`);
+      for (const bar of chart.children) bar.setAttribute("aria-pressed", String(bar.value === row.date));
+    }
+    function selectEvent() {
+      const tape = data[`${stock.value}_market`];
+      const index = tape.findIndex((row) => row.date === event.value);
+      visible = tape.slice(Math.max(0, index - 3), index + 4).filter((row) => row.date <= through);
+      date.replaceChildren(...visible.map((row) => new Option(filingDate(row.date), row.date)));
+      date.value = event.value;
+      const max = Math.max(...visible.map((row) => row.volume));
+      chart.style.gridTemplateColumns = `repeat(${visible.length}, minmax(0, 1fr))`;
+      chart.replaceChildren(...visible.map((row) => {
+        const button = el("button");
+        button.type = "button";
+        button.value = row.date;
+        button.setAttribute("aria-label", `${filingDate(row.date)}, ${number.format(row.volume)} shares`);
+        const mark = el("span");
+        mark.style.blockSize = `${Math.max(4, 100 * row.volume / max)}%`;
+        button.append(mark, el("small", row.date.slice(8)));
+        button.addEventListener("click", () => { date.value = row.date; draw(); });
+        return button;
+      }));
+      context.replaceChildren();
+      const selected = events.find((row) => row.session === event.value);
+      const links = [[selected.label, selected.url]];
+      if (event.value === "2026-11-24" || event.value === "2026-11-25") {
+        context.append(el("p", `On November 24, EDGAR accepted the portfolio filing at ${input.filing_clocks.science_technology.slice(11)}. ProPublica published the loan story at ${input.filing_clocks.loan_report.slice(11)}, after the regular close. November 25 was the first regular session after the story.`));
+      }
+      if (event.value === "2026-11-04") {
+        links.push(["Reuters on the defense-sector selloff after the election", "https://www.investing.com/news/stock-market-news/defense-firms-fall-as-democratic-victory-stokes-fears-of-tighter-pentagon-budget-5000702"]);
+      }
+      sourceLinks(context, links);
+      draw();
+    }
+    rank.addEventListener("change", draw);
+    date.addEventListener("change", draw);
+    stock.addEventListener("change", selectEvent);
+    event.addEventListener("change", selectEvent);
+    selectEvent();
+    output.append(eventField, chart, measures, controls, context, el("p",
+      "The screen adds reported cash distributions to the daily price returns. Volume ranks use earlier full sessions. Trinity held Hadrian preferred securities. Lockheed separately disclosed a commercial relationship. Daily stock prints leave trader identity, order timing and the cause of each move unresolved."));
+    sourceLinks(output, Object.entries(input.charts).map(([key, url]) => [key === "calendar" ? "Equity exchange calendar" : `${key} price history`, url]));
+  }
+
+  function showCatalogs() {
+    const [venueField, venue] = autoSelect("Prediction-market catalog", [["gamma", "International Polymarket"], ["us", "Polymarket U.S."], ["kalshi", "Kalshi series"]]);
+    const rows = el("dl", null, "ce-auto-trade-windows");
+    const sources = el("div");
+    function draw() {
+      rows.replaceChildren();
+      sources.replaceChildren();
+      if (venue.value !== "kalshi") {
+        const catalog = input.coverage[venue.value];
+        const eventCount = venue.value === "gamma" ? data.gamma_events_scanned : data.us_events_scanned;
+        const marketCount = venue.value === "gamma" ? data.gamma_market_rows_scanned : data.us_markets_scanned;
+        autoMeasure(rows, "Event and market rows returned", `${number.format(eventCount)} event rows · ${number.format(marketCount)} market rows`);
+        for (const query of new Set(catalog.map((row) => row.query))) {
+          const pages = catalog.filter((row) => row.query === query);
+          autoMeasure(rows, query, `${pages.length} ${pages.length === 1 ? "page" : "pages"} · ${pages.reduce((sum, row) => sum + row.matches.length, 0)} named matches`);
+        }
+        sourceLinks(sources, [["Polymarket public search", catalog[0].url]]);
+      } else {
+        autoMeasure(rows, "Named series matches", `${input.coverage.kalshi.matches.length} of ${number.format(input.coverage.kalshi.series)} series`);
+        sourceLinks(sources, [["Kalshi series catalog", input.coverage.kalshi.url]]);
+      }
+    }
+    venue.addEventListener("change", draw);
+    draw();
+    output.append(venueField, rows, sources, el("p",
+      "The January 1 screen checked returned event and market names on both Polymarket exchanges and Kalshi series titles for Hadrian or 1789 Capital. Rows can repeat across queries. Differently named markets and listings outside the results remain untested."));
+  }
+
+  const views = { funding: showFunding, offerings: showOfferings, holdings: showHoldings, market: showMarket, catalogs: showCatalogs };
+  function show() {
+    output.replaceChildren();
+    views[view.value]();
+  }
+  view.addEventListener("change", show);
+  show();
+  if (through >= input.as_of) sourceLinks(section, [["Download Blood audit JSON", resource + "hadrian-financing.json"]]);
+}
+
 function renderVulcanFinancing(data, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vulcan-financing");
   const heading = el("h3", "What did Vulcan and ReElement receive?");
@@ -11196,6 +11466,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "hadrian") {
+    const result = through >= "2025-07-17" ? await load("hadrian-financing.json") : null;
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderHadrianFinancing(result, through, container);
+    return;
+  }
   if (caseId === "vulcan") {
     const result = through >= "2025-08-19" ? await load("vulcan-financing.json") : null;
     if (!container.isConnected) return;
