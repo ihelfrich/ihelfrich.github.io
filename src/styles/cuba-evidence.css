@@ -1936,20 +1936,20 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-bars button {
   display: flex; justify-content: space-between; gap: 0.65rem; min-block-size: 44px;
   padding-inline: 0.7rem; text-align: start; font-variant-numeric: tabular-nums;
-  background: linear-gradient(90deg, #d7e7e3 var(--ce-auto-share), #f1f3ef var(--ce-auto-share));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cuba-link) 16%, var(--ce-paper)) var(--ce-auto-share), color-mix(in srgb, var(--ce-line) 25%, var(--ce-paper)) var(--ce-auto-share));
 }
 .ce-auto-bars button[aria-pressed="true"] { outline: 2px solid var(--cuba-link); outline-offset: -2px; }
 .ce-auto-codes { list-style: none; padding-inline: 0; }
 .ce-auto-codes li { display: grid; gap: 0.2rem; padding: 0.45rem 0; border-block-end: 1px solid var(--ce-line); }
 .ce-auto-codes span { font-size: 0.85rem; }
 .ce-auto-trade-windows { display: grid; gap: 0.45rem; }
-.ce-auto-trade-windows div { padding: 0.45rem 0.65rem; border-inline-start: 3px solid #81a9a0; }
+.ce-auto-trade-windows div { padding: 0.45rem 0.65rem; border-inline-start: 3px solid color-mix(in srgb, var(--cuba-link) 48%, var(--ce-paper)); }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
 
 .ce-auto-market-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0.25rem; }
 .ce-auto-market-days button {
   min-block-size: 44px; padding-inline: 0.1rem; font-variant-numeric: tabular-nums;
-  background: linear-gradient(0deg, #d7e7e3 var(--ce-auto-share), #f1f3ef var(--ce-auto-share));
+  background: linear-gradient(0deg, color-mix(in srgb, var(--cuba-link) 16%, var(--ce-paper)) var(--ce-auto-share), color-mix(in srgb, var(--ce-line) 25%, var(--ce-paper)) var(--ce-auto-share));
 }
 .ce-auto-market-days button[aria-pressed="true"] { outline: 2px solid var(--cuba-link); outline-offset: -2px; }

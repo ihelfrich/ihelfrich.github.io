@@ -7207,12 +7207,16 @@ function renderCanadaAuto(data, market, disclosures, through, container) {
   const stocks = el("details");
   stocks.append(el("summary", "What the companies had already disclosed"),
     el("p", "Ford reported about $500 million in earlier tariff-related receipts and expected about $2.2 billion across reimbursements and supplier offsets. GM described a $500 million favorable net tariff effect in a nine-month cost comparison. Stellantis reported €600 million in net tariff costs through September. Magna identified recoveries and lower tariffs as contributors to its adjusted EBIT change."),
+    el("p", "GM CFO Paul Jacobson reported selling 75,000 common shares on December 21 at a weighted average of $87.69. Two December 22 Ford filings report December 18 gifts and a share-class exchange, with no open-market sale in either form. These are selected issuer filings."),
     el("p", "These reports predate the December program. The regular December 31 stock closes precede both White House page clocks, and neither a timestamped after-hours tape nor post-announcement holdings are included here."));
   sourceLinks(stocks, [
     ["Ford Form 10-Q", "https://web.archive.org/web/20261217154535id_/https://www.sec.gov/Archives/edgar/data/37996/000003799626000191/f-20260930.htm"],
     ["General Motors Form 10-Q", "https://web.archive.org/web/20261217194016id_/https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm"],
     ["Stellantis Q3 results", "https://www.stellantis.com/en/news/press-releases/2026/october/third-quarter-2026-financial-results"],
     ["Magna Q3 review", "https://www.magna.com/docs/default-source/financial-disclosures/2026/q3/magna_q3-2026-report.pdf#page=2"],
+    ["Jacobson’s Form 4", "https://investors.gm.com/static-files/35280084-510e-420e-9753-824bfe2891c4"],
+    ["Ford Class B gifts", "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000037996/72a6f937-84da-46a1-a753-6d8cf1d5beea.pdf"],
+    ["Ford share exchange", "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000037996/2876ca3e-df78-4386-93d4-a96354e14cfd.pdf"],
   ]);
   section.append(stocks);
   renderCanadaAutoDisclosures(disclosures, through, section);
