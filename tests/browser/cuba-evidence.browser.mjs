@@ -3104,6 +3104,12 @@ test("The CEIBA hotel tool separates operating evidence, secured debt and cash r
     const hotel = ceiba.getByLabel("Hotel", { exact: true });
     assert.equal(await hotel.inputValue(), "trinidad");
     assert.match(await ceiba.innerText(), /TosCuba as manager.*US\$67,881,667.*US\$1,733,134.*US\$53,394,419\.27/s);
+    assert.equal(await ceiba.getByRole("link", { name: "Meliá announced" }).getAttribute("href"),
+      "https://www.cnmv.es/Portal/Informacion-Privilegiada/Resultado-IP?nreg=3282");
+    for (const [name, leaf] of [["CEIBA management review", 29], ["Note 5 loan terms and payments", 72], ["CEIBA cash flow statement", 61]]) {
+      assert.equal(await ceiba.getByRole("link", { name, exact: true }).getAttribute("href"),
+        `https://ceibainvest.com/wp-content/uploads/2026/04/CEIBAInvestmentsAnnualReport31Dec2025.pdf#page=${leaf}`);
+    }
     await hotel.selectOption("palmeras");
     const selected = ceiba.locator("[aria-live]");
     assert.match(await selected.innerText(), /Sol Palmeras.*Miramar S\.A.*604.*607/s);

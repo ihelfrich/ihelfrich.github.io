@@ -2147,15 +2147,22 @@ function renderCeibaCapital(audit, through, container) {
       ["Fair value of CEIBA's direct loan at December 2025", dollars(report.direct_fair_value_dollars.reported)],
       ["Fair value of CEIBA's indirect equity in TosCuba", dollars(finance.group_trinidad_equity_fair_usd)],
     ]);
-    credit.append(el("p", `CEIBA’s management review gives the group’s loan face at around ${dollars(report.group_face_cents.reported / 100)}. The tranche balances and participation rates in Note 5 imply ${dollars(report.group_face_cents.derived / 100)}. The disclosed figures leave a gap of about ${dollars(Math.round(report.group_face_cents.reported_less_derived / 100))}.`),
-      el("p", "The amended contract scheduled payments to resume in July 2026. The sources reviewed leave actual payments after Meliá’s exit and the bank recipient of later room charges unverified.", "ce-note"));
-    sourceLinks(credit, [cited("annual-2025"), cited("grant-2021"), cited("debt-conversion"), cited("ceiba-winddown")]);
+    credit.append(el("p", `CEIBA’s management review puts the group’s share of outstanding principal at about ${dollars(report.group_face_cents.reported / 100)}. Applying the participation rates in Note 5 to the two tranche balances gives ${dollars(report.group_face_cents.derived / 100)}. The difference of about ${dollars(Math.round(report.group_face_cents.reported_less_derived / 100))} concerns how the lenders divide the principal. Neither figure measures cash received.`),
+      el("p", "The amended contract scheduled payments to resume in July 2026. The records reviewed leave payments after Meliá’s exit and the recipient of later room charges unverified.", "ce-note"));
+    const annual = find("annual-2025").url;
+    sourceLinks(credit, [
+      ["CEIBA management review", annual + "#page=29"],
+      ["Note 5 loan terms and payments", annual + "#page=72"],
+      ["CEIBA cash flow statement", annual + "#page=61"],
+      cited("grant-2021"), cited("debt-conversion"), cited("ceiba-winddown"),
+    ]);
     const guides = el("div");
     sourceLinks(guides, [["Download the Blood results", resource + "ceiba-hotel-audit.json"],
       ["Download the code and input", resource + "ceiba-hotel-reproduction.zip"]]);
-    view.replaceChildren(el("h4", "The five hotels after Meliá’s exit"),
-      el("p", "Meliá ended management and marketing on July 24, 2026. The properties appear under new names in a public booking index. CEIBA’s ownership records trace the properties to two Cuban joint ventures."),
-      inputs, property, credit, guides);
+    const exit = el("p", "On July 21, 2026, ");
+    appendLink(exit, "Meliá announced", find("exit").url);
+    exit.append(" that its subsidiary would stop managing and marketing Cuban hotels on July 24. A booking index lists the five properties under new names. CEIBA’s ownership records trace them to two Cuban joint ventures.");
+    view.replaceChildren(el("h4", "The five hotels after Meliá’s exit"), exit, inputs, property, credit, guides);
 
     function update() {
       const hotel = assets.find((asset) => asset.id === picker.value);
