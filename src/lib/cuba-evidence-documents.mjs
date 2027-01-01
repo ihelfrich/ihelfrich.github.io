@@ -5,6 +5,7 @@ const tokens = (text) => [...text.matchAll(words)].map((match) => ({
 }));
 const searchText = (text) => tokens(text).map(({ word }) => word).join(" ");
 const padded = (text) => " " + text + " ";
+const encoder = new TextEncoder();
 
 export function documentTerms(query) {
   const terms = [...query.matchAll(/"([^"]*)"|([^\s"]+)/gu)].flatMap(([, phrase, unquoted]) => {
@@ -14,17 +15,46 @@ export function documentTerms(query) {
   return [...new Set(terms.filter(Boolean))];
 }
 
-export function prepareDocuments(snapshot) {
+async function passageCitation(document, passage) {
+  if (!globalThis.crypto?.subtle) return "";
+  const identity = JSON.stringify([
+    document.source, document.text_sha256, passage.extraction_lines,
+    passage.pdf_page ?? null, passage.section ?? null, passage.image_url ?? null, passage.text,
+  ]);
+  const hash = await globalThis.crypto.subtle.digest("SHA-256", encoder.encode(identity));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function prepareDocuments(snapshot) {
   if (snapshot.schema_version !== 1 || !Array.isArray(snapshot.documents)) {
     throw new Error("Unsupported document index");
   }
-  return snapshot.documents.map((document) => {
-    const passages = document.passages.map((passage, index) => ({
+  return Promise.all(snapshot.documents.map(async (document) => {
+    const passages = await Promise.all(document.passages.map(async (passage, index) => ({
       ...passage, index, search: padded(searchText(passage.text)),
-    }));
+      citation: await passageCitation(document, passage),
+    })));
     const title = padded(searchText([document.title, document.edition?.doi_url].filter(Boolean).join(" ")));
     return { ...document, passages, titleSearch: title };
-  });
+  }));
+}
+
+export function resolveDocumentPassage(passages, { passageCitation, passageLines, passage }) {
+  const atLines = (entry) => entry.extraction_lines.join("-") === passageLines;
+  if (passageCitation) {
+    const matches = passages.filter((entry) => entry.citation === passageCitation && (!passageLines || atLines(entry)));
+    return matches.length === 1 ? { selected: matches[0] } : { missing: true };
+  }
+  if (passageLines) {
+    const matches = passages.filter(atLines);
+    if (matches.length > 1) return { alternatives: matches };
+    return matches.length ? { selected: matches[0] } : { missing: true };
+  }
+  if (passage) {
+    const selected = passages[Number(passage)];
+    return selected ? { selected } : { missing: true };
+  }
+  return {};
 }
 
 function findPassageMatches(document, wanted) {

@@ -1790,6 +1790,12 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   margin-block: 0.35rem 0;
   font: 430 clamp(1rem, 1.3vw, 1.13rem)/1.54 var(--font-serif);
 }
+.ce-passage-choices li > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+.ce-passage-choices button { min-block-size: 2.75rem; }
 .ce-document-reader .ce-passage-return { margin-block: 0.35rem; }
 .ce-document-passage {
   scroll-margin-block-start: 7rem;

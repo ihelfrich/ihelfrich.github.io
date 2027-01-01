@@ -653,6 +653,7 @@ test("Document match lists page in source order and share edition-specific passa
     assert.equal(address.searchParams.get("lines"), "2343-2359");
     assert.equal(address.searchParams.get("q"), '"Trans-Cuba Oil"');
     assert.match(address.searchParams.get("edition"), /^[a-f0-9]{64}$/);
+    assert.match(address.searchParams.get("citation"), /^[a-f0-9]{64}$/);
     assert.match(address.searchParams.get("through"), /^\d{4}-\d{2}-\d{2}$/);
     const pdf = await rows.first().getByRole("link", { name: /Original PDF page/ }).getAttribute("href");
     await passage.tap();
@@ -669,6 +670,11 @@ test("Document match lists page in source order and share edition-specific passa
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     await page.goto(address.href);
+    await selected.locator("mark").first().waitFor();
+
+    const legacy = new URL(address);
+    legacy.searchParams.delete("citation");
+    await page.goto(legacy.href);
     await selected.locator("mark").first().waitFor();
 
     const documentIndex = "**/public-documents.json";
@@ -690,6 +696,67 @@ test("Document match lists page in source order and share edition-specific passa
     await page.getByRole("button", { name: "Read the available edition" }).tap();
     await page.locator("[data-ce-passage]:focus mark").first().waitFor();
     assert.equal(new URL(page.url()).searchParams.has("edition"), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Shared line ranges keep distinct passage links after reindexing and offer a legacy choice", async () => {
+  const directory = "?case=lesotho&view=documents&document=lesotho-tariff-pause-eo&through=2027-01-01";
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 782 }, isMobile: true, hasTouch: true,
+  }, directory + "&passage=3");
+  try {
+    const focused = page.locator("[data-ce-passage]:focus");
+    await focused.waitFor();
+    const text = await focused.locator("p").last().textContent();
+    const address = new URL(await focused.locator("[data-ce-passage-link]").getAttribute("href"));
+    assert.equal(address.searchParams.get("lines"), "11-11");
+    assert.match(address.searchParams.get("citation"), /^[a-f0-9]{64}$/);
+    const legacy = new URL(address);
+    legacy.searchParams.delete("citation");
+    await page.goto(legacy.href);
+    const chooser = page.locator(".ce-passage-choices");
+    await chooser.getByRole("heading", { name: "Choose the cited passage" }).waitFor();
+    assert.equal(await page.locator("[data-ce-passage]").count(), 0);
+    assert.equal(await chooser.getByRole("link").count(), 3);
+    await chooser.getByRole("link", { name: "Open passage 4" }).tap();
+    await focused.waitFor();
+    assert.equal(await focused.locator("p").last().textContent(), text);
+
+    const index = "**/public-documents.json";
+    async function updateIndex(route, modify) {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      modify(snapshot.documents.find(({ source }) => source === "lesotho-tariff-pause-eo").passages);
+      await route.fulfill({ response, json: snapshot });
+    }
+    const reorder = (route) => updateIndex(route, (passages) => {
+      [passages[2], passages[3]] = [passages[3], passages[2]];
+    });
+    await page.route(index, reorder);
+    await page.reload();
+    await focused.waitFor();
+    assert.equal(await focused.getAttribute("data-ce-passage"), "2");
+    assert.equal(await focused.locator("p").last().textContent(), text);
+    const restored = new URL(page.url());
+    assert.equal(restored.searchParams.get("citation"), address.searchParams.get("citation"));
+    await page.unroute(index, reorder);
+
+    const remove = (route) => updateIndex(route, (passages) => passages.splice(3, 1));
+    await page.route(index, remove);
+    await page.reload();
+    const missing = page.getByText("The cited passage is unavailable in this text edition.");
+    await missing.waitFor();
+    assert.equal(await page.locator("[data-ce-passage]").count(), 0);
+    await page.unroute(index, remove);
+
+    restored.searchParams.set("citation", "");
+    await page.goto(restored.href);
+    await missing.waitFor();
+    assert.equal(await page.locator("[data-ce-passage]").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

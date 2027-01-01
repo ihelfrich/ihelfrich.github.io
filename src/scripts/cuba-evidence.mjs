@@ -1,7 +1,8 @@
 import { mountEvidenceGraph } from "./cuba-evidence-graph.mjs";
 import { renderQuantitative } from "./cuba-evidence-data.mjs";
 import {
-  documentExcerpt, documentHighlights, documentPassageMatches, documentTerms, prepareDocuments, searchDocuments, searchSourceCatalog,
+  documentExcerpt, documentHighlights, documentPassageMatches, documentTerms, prepareDocuments, resolveDocumentPassage,
+  searchDocuments, searchSourceCatalog,
 } from "../lib/cuba-evidence-documents.mjs";
 import {
   claimRequirements, entityName, evidenceCsv, filteredLedger, formatCase,
@@ -17,7 +18,7 @@ const presets = {
 const pageSize = 18;
 const passagesPerView = 16;
 const matchesPerView = 12;
-const documentStart = { passage: "", passageLines: "", documentEdition: "", matchPage: "" };
+const documentStart = { passage: "", passageLines: "", passageCitation: "", documentEdition: "", matchPage: "" };
 const coverageOptions = [
   ["all", "All coverage"], ["pdf", "Archived PDF"], ["full", "Document text"],
   ["sections", "Selected sections"], ["citation", "Publisher link only"],
@@ -227,15 +228,19 @@ function initialize(root, raw) {
     if (state.tab === "sources") state.documentId = "";
     const coverage = params.get("coverage");
     state.coverage = coverageOptions.some(([value]) => value === coverage) ? coverage : "all";
-    state.passage = state.documentId && /^\d{1,5}$/.test(params.get("passage") ?? "")
-      ? params.get("passage") : "";
-    state.passageLines = state.passage && /^\d{1,7}-\d{1,7}$/.test(params.get("lines") ?? "")
-      ? params.get("lines") : "";
+    const citationField = (name, pattern) => {
+      if (!state.documentId || !params.has(name)) return "";
+      const value = params.get(name);
+      return pattern.test(value) ? value : "invalid";
+    };
+    state.passage = citationField("passage", /^\d{1,5}$/);
+    state.passageLines = citationField("lines", /^\d{1,7}-\d{1,7}$/);
+    state.passageCitation = citationField("citation", /^[a-f0-9]{64}$/);
     state.matchPage = state.documentId && /^\d{1,5}$/.test(params.get("matches") ?? "")
       ? params.get("matches") : "";
-    state.documentEdition = state.documentId && /^[a-f0-9]{64}$/.test(params.get("edition") ?? "")
-      ? params.get("edition") : "";
-    jumpToPassage = state.tab === "documents" && state.matchPage === "" && Boolean(state.passage);
+    state.documentEdition = citationField("edition", /^[a-f0-9]{64}$/);
+    jumpToPassage = state.tab === "documents" && state.matchPage === "" &&
+      Boolean(state.passage || state.passageLines || state.passageCitation);
     focusPassageMatches = state.tab === "documents" && state.matchPage !== "";
     state.destination = params.get("to") ?? "";
     state.directed = params.get("direction") === "forward";
@@ -264,7 +269,8 @@ function initialize(root, raw) {
       ["view", state.tab === "records" ? "" : state.tab],
       ["coverage", ["documents", "sources"].includes(state.tab) && state.coverage !== "all" ? state.coverage : ""],
       ["passage", reading ? state.passage : ""],
-      ["lines", reading && state.passage ? state.passageLines : ""],
+      ["lines", reading ? state.passageLines : ""],
+      ["citation", reading ? state.passageCitation : ""],
       ["edition", reading ? state.documentEdition : ""],
       ["matches", reading ? state.matchPage : ""],
       ["to", state.destination], ["direction", state.destination && state.directed ? "forward" : ""],
@@ -585,8 +591,8 @@ function initialize(root, raw) {
     fetch(url).then((response) => {
       if (!response.ok) throw new Error("Document index unavailable");
       return response.json();
-    }).then((snapshot) => {
-      documents = prepareDocuments(snapshot);
+    }).then(prepareDocuments).then((entries) => {
+      documents = entries;
       indexedById = new Map(documents.map((entry) => [entry.source, entry]));
     }).catch(() => {
       documentsError = true;
@@ -596,18 +602,19 @@ function initialize(root, raw) {
     });
   }
 
-  function passageLink(entry, passage) {
+  function passageLink(entry, passage, label = `Archived text lines ${passage.extraction_lines.join("–")}`) {
     const url = new URL(location.pathname, location.origin);
     const params = new URLSearchParams({
       case: state.caseId, view: "documents", document: entry.source, through: state.through,
-      edition: entry.text_sha256, passage: String(passage.index), lines: passage.extraction_lines.join("-"),
+      edition: entry.text_sha256, citation: passage.citation,
+      passage: String(passage.index), lines: passage.extraction_lines.join("-"),
     });
     if (state.kind !== "all") params.set("kind", state.kind);
     if (state.coverage !== "all") params.set("coverage", state.coverage);
     if (state.query) params.set("q", state.query);
     url.search = params;
     url.hash = "ce-records";
-    const link = element("a", `Archived text lines ${passage.extraction_lines.join("–")}`);
+    const link = element("a", label);
     link.href = url;
     link.dataset.cePassageLink = "";
     return link;
@@ -620,7 +627,8 @@ function initialize(root, raw) {
       const pageLink = passage.pdf_page && !passage.image_url ? archivePdfLink(entry, passage.pdf_page) : null;
       locator.append(pageLink ?? originalDocumentLink(entry, passage), document.createTextNode(" · "));
     }
-    locator.append(passageLink(entry, passage));
+    if (passage.citation) locator.append(passageLink(entry, passage));
+    else locator.append(document.createTextNode(`Archived text lines ${passage.extraction_lines.join("–")}`));
     return locator;
   }
 
@@ -753,6 +761,31 @@ function initialize(root, raw) {
     }
   }
 
+  function renderPassageChoices(entry, alternatives) {
+    result.textContent = `${alternatives.length} passages share the cited lines`;
+    const reader = element("article", null, "ce-document-reader ce-passage-choices");
+    const title = element("h3", "Choose the cited passage");
+    title.tabIndex = -1;
+    const items = element("ol", null, "ce-passage-matches-list");
+    for (const passage of alternatives) {
+      const row = element("li");
+      const label = `Open passage ${passage.index + 1}`;
+      const open = passage.citation ? passageLink(entry, passage, label) : button(label, "passage-page", passage.index);
+      const excerpt = element("p", null, "ce-document-excerpt");
+      highlightText(excerpt, documentExcerpt(passage.text, terms), terms);
+      row.append(open, excerpt);
+      items.append(row);
+    }
+    reader.append(title, element("p", entry.title, "ce-record-meta"), items,
+      button("Back to documents", "back-to-documents", ""));
+    list.append(reader);
+    if (jumpToPassage) {
+      jumpToPassage = false;
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "center" });
+    }
+  }
+
   function renderDocuments() {
     list.replaceChildren();
     more.hidden = true;
@@ -766,11 +799,12 @@ function initialize(root, raw) {
       const available = document && eligibleDocuments.has(document.source) && document.edition_date <= state.through &&
         matchesCoverage(document, state.through, state.coverage);
       const editionMatches = available && (!state.documentEdition || state.documentEdition === document.text_sha256);
-      const citedPassage = editionMatches && state.passageLines
-        ? document.passages.find((passage) => passage.extraction_lines.join("-") === state.passageLines) : null;
-      if (editionMatches && (!state.passageLines || citedPassage)) {
+      const citation = editionMatches ? resolveDocumentPassage(document.passages, state) : {};
+      if (citation.alternatives) {
+        renderPassageChoices(document, citation.alternatives);
+      } else if (editionMatches && !citation.missing) {
         const matches = documentPassageMatches(document, terms);
-        if (citedPassage) state.passage = String(citedPassage.index);
+        if (citation.selected) state.passage = String(citation.selected.index);
         if (terms.length && !state.passage) {
           const best = matches.reduce((best, current) => current.found.length > (best?.found.length ?? 0) ? current : best, null);
           if (best) state.passage = String(best.passage.index);
@@ -780,7 +814,7 @@ function initialize(root, raw) {
         jumpToPassage = false;
         result.textContent = "Document text unavailable in this view";
         const source = ledger.sourceById.get(state.documentId);
-        list.append(element("p", editionMatches ? "The cited lines are no longer indexed as a passage."
+        list.append(element("p", editionMatches ? "The cited passage is unavailable in this text edition."
           : available ? "This link refers to a different text edition."
           : document ? "The archived edition is outside these filters."
           : "This source is linked in the ledger but has no text in the public document index."),
@@ -1174,6 +1208,7 @@ function initialize(root, raw) {
     if (query !== state.query) {
       state.passage = "";
       state.passageLines = "";
+      state.passageCitation = "";
       if (state.matchPage !== "") state.matchPage = "0";
     }
     state.query = query;
@@ -1224,6 +1259,7 @@ function initialize(root, raw) {
     } else if (trigger.dataset.ceAction === "passage-page") {
       state.passage = trigger.dataset.id;
       state.passageLines = "";
+      state.passageCitation = "";
       jumpToPassage = true;
       renderRegister();
       writeAddress();
