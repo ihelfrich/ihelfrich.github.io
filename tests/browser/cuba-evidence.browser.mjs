@@ -4517,3 +4517,41 @@ test("The October 6 Tanbreez cutoff survives the financing, graph and document l
     await context.close();
   }
 });
+
+test("The heading and tab title follow the case through direct links, filters and history", async () => {
+  for (const width of [375, 1280]) {
+    const { context, page, errors } = await open({
+      viewport: { width, height: 812 }, isMobile: width === 375, hasTouch: width === 375,
+    });
+    const heading = page.getByRole("heading", { level: 1 });
+    const cases = page.getByLabel("Case", { exact: true });
+    async function checkCase(id, name) {
+      await page.waitForFunction((name) => document.title.includes(name) &&
+        document.querySelector("#ce-explorer").textContent.includes(name), name, { timeout: 3000 });
+      assert.equal(await cases.inputValue(), id);
+      assert.equal(await page.getByLabel("Known by date").inputValue(), "2025-10-06");
+      assert.equal(new URL(page.url()).searchParams.get("through"), "2025-10-06");
+      assert.ok((await page.title()).startsWith(await heading.innerText()));
+      if (id !== "cuba") assert.doesNotMatch(await page.title(), /Cuba/);
+    }
+    try {
+      assert.equal(await heading.innerText(), "Who could profit from U.S. pressure on Cuba?");
+      // Finish loading the default page before navigating away from its modules.
+      await page.waitForLoadState("networkidle");
+      await page.goto(base + path + "?case=greenland&entity=alyeska-master-fund&item=tanbreez-aly-pipe&through=2025-10-06");
+      await checkCase("greenland", "Greenland");
+      await cases.selectOption("venezuela");
+      await checkCase("venezuela", "Venezuela");
+      await page.locator('[data-ce-preset="moa"]').click();
+      await checkCase("cuba", "Cuba");
+      await page.goBack();
+      await checkCase("venezuela", "Venezuela");
+      await page.goBack();
+      await checkCase("greenland", "Greenland");
+      assert.equal(new URL(page.url()).searchParams.get("item"), "tanbreez-aly-pipe");
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+});

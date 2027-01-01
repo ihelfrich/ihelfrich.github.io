@@ -142,6 +142,14 @@ function initialize(root, raw) {
   const cutoffButton = root.querySelector("[data-ce-cutoff]");
   const lede = root.querySelector(".ce-lede");
   const introduction = lede.textContent;
+  const heading = root.querySelector("#ce-explorer");
+  const cubaHeading = heading.textContent;
+  const originalTitle = document.title;
+  const caseHeadings = new Map([
+    ["cuba", cubaHeading],
+    ["greenland", "Who could profit from U.S. policy toward Greenland?"],
+    ["all", "Who could profit from U.S. foreign policy?"],
+  ]);
   const datedSource = root.querySelector("[data-ce-dates]");
   const eventDate = datedSource.querySelector("[data-ce-event-date]");
   const publicationDate = datedSource.querySelector("[data-ce-source-date]");
@@ -223,6 +231,16 @@ function initialize(root, raw) {
     state.directed = params.get("direction") === "forward";
     if (state.destination) routeDetails.open = true;
     state.visible = pageSize;
+  }
+
+  // One history entry per case change. Within a case, typing, orbiting and
+  // navigating records still refine a single address.
+  function startCase(id) {
+    if (state.caseId === id) return;
+    const url = new URL(location.href);
+    url.hash = "";
+    url.searchParams.set("case", id);
+    history.pushState(null, "", url);
   }
 
   function writeAddress() {
@@ -812,6 +830,11 @@ function initialize(root, raw) {
   }
 
   function render() {
+    const caseHeading = caseHeadings.get(state.caseId) ?? formatCase(state.caseId);
+    if (heading.textContent !== caseHeading) {
+      heading.textContent = caseHeading;
+      document.title = originalTitle.replace(cubaHeading, caseHeading);
+    }
     cutoffButton.textContent = "Known by " + dateLabel(state.through);
     lede.textContent = state.caseId === "cuba" && state.through === ledger.as_of ? introduction
       : "The graph includes records only when both the event and the source publication fall on or before " +
@@ -1020,6 +1043,7 @@ function initialize(root, raw) {
   });
   form.addEventListener("input", () => {
     if (controls.case.value !== state.caseId) {
+      startCase(controls.case.value);
       state.focus = "";
       state.item = "";
       state.destination = "";
@@ -1046,6 +1070,7 @@ function initialize(root, raw) {
     const trigger = event.target.closest("button");
     if (!trigger) return;
     if (trigger.dataset.cePreset) {
+      startCase(presets[trigger.dataset.cePreset].caseId);
       Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", coverage: "all", documentId: "", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
@@ -1098,6 +1123,7 @@ function initialize(root, raw) {
       returnTo = inspectorLink;
       focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
+      startCase("cuba");
       Object.assign(state, { ...presets.moa, query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
