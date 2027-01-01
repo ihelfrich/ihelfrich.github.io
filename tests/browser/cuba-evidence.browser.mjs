@@ -1733,6 +1733,10 @@ test("Oversight chronology separates a defeated subpoena, later production and f
     await region.getByRole("link", { name: "See Salazar’s vote in the evidence graph" }).tap();
     await page.locator("[data-ce-focus]", { hasText: /Salazar → NABEP/ }).waitFor();
     assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /CRPT-119-FA07-Vote001-20260915\.pdf$/);
+    await page.goto(base + path + "?case=venezuela&view=data#ce-oversight-production");
+    await region.getByLabel("Oversight trail").selectOption("Custody account");
+    await region.getByText("State releases the custody account report").tap();
+    assert.match(await region.innerText(), /excludes professional audit and attestation services/);
     await page.goto(base + path + "?case=venezuela&view=data&through=2026-09-15#ce-oversight-production");
     await region.getByText("House subcommittee roll call on the NABEP subpoenas").waitFor();
     assert.doesNotMatch(await region.innerText(), /partial production|17 days/);
@@ -1742,6 +1746,7 @@ test("Oversight chronology separates a defeated subpoena, later production and f
     await page.goto(base + path + "?case=cuba&view=data#ce-oversight-production");
     await region.getByLabel("Oversight trail").selectOption("United Nations record");
     assert.match(await region.innerText(), /cancels the January 5 Cuba plenary/);
+    assert.equal(await region.locator("dd").innerText(), "1 day");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {

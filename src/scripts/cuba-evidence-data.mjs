@@ -970,7 +970,7 @@ function renderLicensingClock(audit, through, container, oversightCase = "") {
     for (const { interval, days, known_by: knownBy } of audit.elapsed) {
       if (knownBy > through || !selected.some(({ id }) => id === interval.from || id === interval.to)) continue;
       const value = el("div");
-      value.append(el("dt", interval.label), el("dd", `${number.format(days)} days`));
+      value.append(el("dt", interval.label), el("dd", `${number.format(days)} ${days === 1 ? "day" : "days"}`));
       elapsed.append(value);
     }
     list.replaceChildren(...selected.map(({ id, title: name, stage, trail, event_date: eventDate, disclosure, finding, missing }) => {
