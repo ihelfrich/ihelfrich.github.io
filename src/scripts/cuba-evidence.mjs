@@ -367,6 +367,8 @@ function initialize(root, raw) {
         ["cuba-poly-both-sides-comparison", "ce-order-sides", "See Yes buying before and after the statement"],
         ["cuba-poly-new-profile-cutoffs", "ce-fresh-cohort", "Compare profiles before impact and the statement"],
         ["cuba-poly-new-profile-coverage", "ce-fresh-cohort", "Inspect account coverage across comparison dates"],
+        ["cuba-poly-retained-lot-bounds", "ce-fresh-cohort", "Try the floor on retained purchase lots"],
+        ["cuba-poly-five-contract-profile-panel", "ce-profile-panel", "Compare activity across the five contracts"],
         ["copper-kalshi-daily-order-window", "ce-copper-venues", "Compare daily Kalshi trading before and after release"],
         ["copper-kalshi-daily-volume-rank", "ce-copper-venues", "Inspect matched overnight trading windows"],
         ["copper-poly-cable-dec2026", "ce-copper-venues", "Compare the insulated-conductor contract"],

@@ -75,7 +75,7 @@
     "expected/dfc-pipeline.json": "d0fdc3196f199f7c6b33f7696601114038fc6856dd39f63a54cdecf51b43e87c",
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
-    "expected/fresh-cohort-audit.json": "109bb57493bb80a2ac1bf202cdbc388ab05b90ee1ea73ed203c3fbdd915b2953",
+    "expected/fresh-cohort-audit.json": "012fefef118ea345f0afd9299f9e5bec0939ecbdc52bfcd247a3d701f84f9cbc",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
     "expected/glencore-review-market.json": "8ca3f832fb24bc604f82054d914f55b5dd869941e3d6c5b8b59c357a27302fd8",
     "expected/gold-reserve-finance.json": "173101a8d0710940f6269b7a41bb43f907db0656d8a488d8ba11414561eb5e8d",
@@ -98,6 +98,7 @@
     "expected/pacific-coast-audit.json": "d9fd91c21e79899f9cb83381b91b9114d95e3c0d6602b2c73cee596e05ada699",
     "expected/polymarket-early-wave.json": "d879e25ea4451e2c6078360b861efa5a93346a9373f72bafa52a6b6002dbcd94",
     "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
+    "expected/profile-panel.json": "46dc1a2ab480964197cdb52fb721a366f5c63dad641a9519269f898f72445d19",
     "expected/sec-december-form4.json": "f66f0a2b0d6765a53f52898c4e0f7ab3c9333122dc5f042deb318b30b09afbde",
     "expected/senate-ptr-audit.json": "dfb1835e72ca75f841b6d094b8c85b30d74b1416d840ddcd820b500737a71d86",
     "expected/sherritt-bridge.json": "3266cab16415d8822d604a6dd985b9e557672a995849904d919269f260af7496",
@@ -121,7 +122,7 @@
     "expected/washburne-public-market-sessions.json": "c6c982574f47d060831167cadf82fcf0e2bd24c006fcb202a36f7deaa0380a6d",
     "expected/washburne-sun-holdings-mark.json": "4ade8d5b48756576e7061d00b524f9c1cbf6cc4f2b8728bdfc784dd06cd36264",
     "fee_receipts.blood": "167ca4710382b68364736cd97035e3b969cf594c8dccceefee8aa6641f0ed3d1",
-    "fresh_cohort.blood": "86b61c9e4b78168ba416fed0e96be72b6a3ef338882508a4da205dd957855bb1",
+    "fresh_cohort.blood": "8820c3b85850749fb0a4df60d003b0bc1c3d13eeb13452e8dd80fa2b3457e875",
     "fuel_routes.blood": "7d0fb6b35730b77e4959e27ff12bce80ecaa3fa8398900bfe1c14fa3ff1ffe9c",
     "fuel_trade.blood": "a21af26c079f0cbec05722c08fe5103c42019d722c0dc6922a7c6534a46c9022",
     "glencore_review_market.blood": "0005ece6289f8f62eeea0db54f888c749353d897605b7be8f97a92fc33a7a030",
@@ -188,6 +189,7 @@
     "inputs/pacific-coast-audit.json": "873e1b238cef7c72ea70e905a36793858b648e4696e56473a5a8a08a8970687a",
     "inputs/polymarket-early-wave.json": "07921ef9bc3fc184cf9e24e15a52ce37e50151b2ecf76441727014c5aeafac9c",
     "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
+    "inputs/profile-panel.json": "7587f50704910668a8418b6b2b40866d905ef107c3270f86d32cb1825526e97a",
     "inputs/sec-december-form4.json": "014e20103ae01410126934e8ecbcb05181631f9ba4c37e360f59059433e6dda2",
     "inputs/senate-ptr-audit.json": "ad7ce397127d741d90da20dd8dcfc46d084f47fd6981f147235dbb8e9ca920ca",
     "inputs/sherritt-bridge.json": "86e028c8136a682559063567e485d9e5ccafe1ab82be42d4a78388a288b7adab",
@@ -216,7 +218,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "6d430d5407ce635e723b5a31992973d6302575ba58a7f84d7f8629410318666e",
+    "main.blood": "94eafbd360fa184e89ebb6571923c54b04d8d948bfdc739ec1bbfcb47f551ce9",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -256,6 +258,7 @@
     "platform_capital.blood": "a6739359a5b0d095be9cc3d1579a605c322745136ce3d7839307d888385977eb",
     "prediction_audit.blood": "deac9bc21f6242206d19f548b60ab44e5c8756cc4ecee79e4c7f9a426972f500",
     "proceeds.blood": "bb6787d15ba41b206c8fdb7a7549e56efe4fd8647db7d51dab9b1e0d6825ac3b",
+    "profile_panel.blood": "96ed75347139ad8eb3da0bbbc65e4da6bfd3476e11419929dd459ea86925f9af",
     "property_timing.blood": "76fab4abc8e3bdc53421209d59fe82e25a97ab8165cbf23492d9d0aff28ae1e2",
     "public_snapshot.blood": "eee2144688a5fce75fa3bdd1fc466e654aa76236f39fedbe10da6226ac726461",
     "reconcile.blood": "2f9407668bb822443d0cff8bc16aee8dfe6f033bd7e64c50129ae5da49fd0c7a",
@@ -315,6 +318,7 @@
     "source-records/cuba-memo-yearend/midnight-evening/international-failure.json": "0d18de4ba1ad77f723a176e3dbbc622bcb3653254b16caa6dfdc646b0654a804",
     "source-records/cuba-memo-yearend/midnight-evening/kalshi-receipt.json": "5e52d2d57069dfa72f5718b6d18e881ce1c087e521f264051a93a060abe84538",
     "source-records/cuba-memo-yearend/normalize.py": "31c4f62159d269932bc558f1a77c2ceb60b4d038687f1749fca056362aad01af",
+    "source-records/cuba-profile-panel/capture-summary.json": "1e5a69f5f95e671b30f735d953a3b857274f3a3cbbbdaf9a7169dde6d5a895f6",
     "source-records/dfc-board-notices/2027-01-01/active-projects.json": "bc1d90809dd3b00fe9fbafd1dd8d140018aec44bc26e443d2c194b8c7c8a3b1e",
     "source-records/dfc-board-notices/2027-01-01/programs-reviewed.json": "9300b5a174d53cc72e12559fb324d92426782f50555ec9b41f6a6874c38454cf",
     "source-records/dfc-board-notices/2027-01-01/usaspending-orion-87917836-account-count.json": "40257d848f5a222e4168084f2bec74184ae477dd1bcc58e94f03cbefdf698966",
@@ -484,6 +488,21 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "profile-panel",
+      "title": "New international Polymarket buyers across five Cuba contracts",
+      "input": "inputs/profile-panel.json",
+      "args": [
+        "profile-panel"
+      ],
+      "view": "?case=cuba&view=data#ce-profile-panel",
+      "attachments": [
+        "source-records/cuba-profile-panel/capture-summary.json"
+      ],
+      "expected": "expected/profile-panel.json",
+      "published_asset": "profile-panel.json",
+      "comparison": "bytes"
+    },
     {
       "id": "fresh-cohort-audit",
       "title": "Cuba strike public profiles and reconstructed Yes positions",

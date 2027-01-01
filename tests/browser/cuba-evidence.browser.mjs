@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 21);
+    assert.equal(await directory.getByRole("link").count(), 22);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3940,6 +3940,9 @@ test("The Cuba profile screen changes cohort thresholds and uses the pre-impact 
     await panel.getByLabel("Profile age", { exact: true }).selectOption("recent");
     assert.equal(await chart.getByRole("button", { name: "Reported impact, 42 accounts" }).getAttribute("aria-pressed"), "true");
     await panel.getByLabel("Profile age", { exact: true }).selectOption("any");
+    await panel.getByLabel("Position minimum", { exact: true }).selectOption("retained_minimum");
+    assert.equal(await chart.getByRole("button", { name: "Reported impact, 53 accounts" }).getAttribute("aria-pressed"), "true");
+    assert.match(await panel.innerText(), /1 additional late-period account could clear/);
     await panel.getByLabel("Position minimum", { exact: true }).selectOption("any_positive");
     assert.equal(await chart.getByRole("button", { name: "Reported impact, 144 accounts" }).getAttribute("aria-pressed"), "true");
     await panel.getByLabel("Position minimum", { exact: true }).selectOption("material");
@@ -3950,6 +3953,41 @@ test("The Cuba profile screen changes cohort thresholds and uses the pre-impact 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.getByLabel("Known by date").fill("2026-12-31");
     await panel.waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Matched Cuba contracts expose missing age data and change both timing and purchase thresholds", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-profile-panel");
+  try {
+    const panel = page.getByRole("region", { name: "Were new buyers concentrated in the strike contract?" });
+    const chart = panel.getByRole("group", { name: "Compare young accounts across contracts" });
+    const strike = chart.getByRole("button", { name: /^U\.S\. strike,/ });
+    await strike.waitFor();
+    assert.equal(await chart.getByRole("button").count(), 5);
+    assert.equal(await strike.getAttribute("aria-pressed"), "true");
+    for (const control of await panel.getByRole("combobox").all()) {
+      assert.ok((await control.boundingBox()).height >= 44);
+    }
+    const firstRate = await strike.getAttribute("aria-label");
+    assert.match(await panel.innerText(), /191/);
+    await panel.getByLabel("Account age at first buy", { exact: true }).selectOption("hour");
+    assert.notEqual(await strike.getAttribute("aria-label"), firstRate);
+    await panel.getByLabel("Chart measure", { exact: true }).selectOption("gross");
+    assert.match(await panel.innerText(), /Gross purchases by dated new profiles/);
+    await chart.getByRole("button", { name: /^U\.S.–Cuba economic deal,/ }).tap();
+    assert.match(await chart.getByRole("button", { pressed: true }).getAttribute("aria-label"), /No qualifying purchases/);
+    await panel.getByLabel("Comparison window", { exact: true }).selectOption("post-post");
+    assert.match(await panel.innerText(), /4:08:03 AM/);
+    assert.match(await panel.getByRole("link", { name: /Open the U.S.–Cuba economic deal contract/ }).getAttribute("href"), /us-x-cuba-economic-deal/);
+    await panel.getByLabel("Purchased outcome", { exact: true }).selectOption("outcome");
+    await panel.getByLabel("Purchases in the window", { exact: true }).selectOption("any");
+    assert.match(await panel.innerText(), /Buyers without a usable date/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

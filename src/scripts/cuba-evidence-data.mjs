@@ -4772,6 +4772,7 @@ function renderFreshCohort(audit, through, container) {
   const basis = choice("Position record ", [["activity", "Account activity"], ["tape", "Trade feed"]], "activity");
   const floor = choice("Position minimum ", [
     ["material", "100 Yes shares and 25 spent"],
+    ["retained_minimum", "100 Yes shares and 25 retained"],
     ["any_positive", "Any positive purchased position"],
   ], "material");
   const age = choice("Profile age ", [
@@ -4793,6 +4794,7 @@ function renderFreshCohort(audit, through, container) {
     el("summary", "How the accounts were counted"),
     el("p", "The main chart covers proxies with a Yes purchase on this contract since December 16. The opening date comes from Polymarket’s public profile and the first purchase can be on either side of the contract. Each cutoff excludes trades stamped in that second or later."),
     el("p", "The trade feed includes resting and taking orders. Account activity adds recorded splits and merges when deriving the Yes position. Gross spend adds Yes purchases before the cutoff. BETINT reports a $25 cost floor on the position held. The cost of the remaining shares depends on which lots were sold."),
+    el("p", "The retained-cost setting counts an account only if the cheapest possible allocation of its recorded acquisition lots clears 25 in quoted collateral. The high end uses the dearest lots. Shares created by a split carry no assigned Yes purchase cost in this comparison."),
     el("p", "Earlier-only buyers appear in the separate count when the trade feed clears both position floors. The eight December 20–27 comparisons use the same Eastern clock as the written statement and carry forward positions still open. Adjacent counts can include the same account."),
     el("p", "A public profile can be absent, lack a date or disagree with the proxy. Control of those accounts and access to advance information remain unresolved."),
   );
@@ -4870,10 +4872,142 @@ function renderFreshCohort(audit, through, container) {
         .map((record) => record[basis.value][screen].accounts);
       coverage.textContent = `The eight earlier sessions ranged from ${Math.min(...prior)} to ${Math.max(...prior)} accounts. Of ${number.format(snapshot.yes_buyers)} late-period buyers by this cutoff, ${number.format(snapshot.missing_profile)} lacked a usable profile date, including ${number.format(snapshot.missing_profile_at_floors)} whose trades cleared both floors.`;
     }
-    const events = snapshot[basis.value === "activity" ? "earlier_activity" : "earlier_tape"];
-    earlier.textContent = `The earlier-only screen adds ${events.accounts} accounts at the fixed size floors and first-purchase age rule. ${number.format(snapshot.earlier_missing_profile)} earlier-only accounts cleared the trade floors and lacked a usable profile date.`;
+    const earlierBasis = `earlier_${basis.value}`;
+    if (floor.value === "retained_minimum") {
+      const uncertain = snapshot[basis.value][screen.replace("minimum", "possible")].accounts - values.accounts;
+      const earlierMinimum = snapshot[`${earlierBasis}_retained_minimum`].accounts;
+      const earlierMaximum = snapshot[`${earlierBasis}_retained_possible`].accounts;
+      earlier.textContent = `${uncertain} additional late-period ${uncertain === 1 ? "account" : "accounts"} could clear the retained-cost floor depending on which recorded lots were sold. Earlier-only buyers add ${earlierMinimum}${earlierMaximum === earlierMinimum ? "" : `–${earlierMaximum}`} at this floor.`;
+    } else {
+      const events = snapshot[earlierBasis];
+      earlier.textContent = `The earlier-only screen adds ${events.accounts} accounts at the fixed size floors and first-purchase age rule. ${number.format(snapshot.earlier_missing_profile)} earlier-only accounts cleared the trade floors and lacked a usable profile date.`;
+    }
   }
   for (const select of [basis, floor, age]) select.addEventListener("change", draw);
+  draw();
+}
+
+function renderProfilePanel(audit, through, container) {
+  if (through && through < audit.as_of) return;
+  const panel = el("section", null, "ce-quantitative ce-profile-panel");
+  panel.id = "ce-profile-panel";
+  panel.setAttribute("aria-labelledby", "ce-profile-panel-title");
+  const title = el("h3", "Were new buyers concentrated in the strike contract?");
+  title.id = "ce-profile-panel-title";
+  const settings = el("div", null, "ce-fresh-controls");
+  function choice(label, options, initial) {
+    const field = el("label", label);
+    const select = el("select");
+    select.setAttribute("aria-label", label);
+    for (const [value, text] of options) {
+      const option = el("option", text);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = initial;
+    field.append(select);
+    settings.append(field);
+    return select;
+  }
+  const clock = choice("Comparison window", audit.clocks.map(({ id, label }) => [id, label]), "statement");
+  const age = choice("Account age at first buy", [["week", "Seven days or less"], ["hour", "One hour or less"]], "week");
+  const outcome = choice("Purchased outcome", [["yes", "Yes only"], ["outcome", "Either outcome"]], "yes");
+  const minimum = choice("Purchases in the window", [["material", "At least 25"], ["any", "Any amount"]], "material");
+  const metric = choice("Chart measure", [["buyers", "Share of buyers"], ["gross", "Share of quoted spend"]], "buyers");
+  const legend = el("div", null, "ce-profile-legend");
+  legend.append(el("span", "Dated new profiles"), el("span", "Unresolved profile dates"));
+  const chart = el("div", null, "ce-profile-chart");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Compare young accounts across contracts");
+  const detail = el("div", null, "ce-order-selection");
+  detail.setAttribute("aria-live", "polite");
+  const time = el("p");
+  const figures = el("dl", null, "ce-audit-figures");
+  const selectedSource = el("p");
+  const source = el("a", "Open the selected market");
+  source.target = "_blank";
+  source.rel = "noopener";
+  selectedSource.append(source);
+  detail.append(time, figures, selectedSource);
+  const notes = el("details", null, "ce-fresh-method");
+  notes.append(
+    el("summary", "How the contracts and buyers were compared"),
+    el("p", "The panel uses the five international Polymarket contracts in the existing Cuba screen that were listed before the comparison period and had a December 31 deadline. It includes the strike, invasion, Díaz-Canel custody, economic deal and regime contracts."),
+    el("p", "Each buyer is counted once per contract and window. The age test uses the first purchase of the selected outcome inside the window. The purchase floor applies to the buyer’s total spend in quoted collateral for that window. Quoted spend is price times shares, including resting and taking buy orders."),
+    el("p", "The striped portion shows how much larger the share could be if every buyer without a usable creation date qualified. Related markets share public news and can share the same buyers. These windows measure new buying. The holdings screen above measures positions still open."),
+  );
+  panel.append(title,
+    el("p", "Compare five contracts that were already trading before the strike. Each bar shows the share tied to dated new profiles and the range left open by missing dates."),
+    settings, legend, chart, detail, notes,
+  );
+  sourceLinks(panel, [
+    ["Public profile documentation", audit.profile_docs],
+    ["Download the matched results", resource + "profile-panel.json"],
+  ]);
+  container.append(panel);
+
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const quote = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const stamp = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/New_York",
+  });
+  let selected = "strike";
+  const rows = audit.markets.map((market) => {
+    const button = el("button");
+    button.type = "button";
+    const name = el("span", market.label);
+    const value = el("span", null, "ce-profile-rate");
+    const track = el("span", null, "ce-profile-track");
+    const dated = el("span", null, "ce-profile-dated");
+    const unknown = el("span", null, "ce-profile-undated");
+    track.setAttribute("aria-hidden", "true");
+    track.append(dated, unknown);
+    button.append(name, value, track);
+    button.addEventListener("click", () => { selected = market.id; draw(); });
+    chart.append(button);
+    return { market, button, value, dated, unknown };
+  });
+
+  function draw() {
+    const index = audit.clocks.findIndex(({ id }) => id === clock.value);
+    const period = audit.clocks[index];
+    const key = `${minimum.value}_${outcome.value}`;
+    let current;
+    for (const row of rows) {
+      const sample = row.market.windows[index][key];
+      const isPicked = row.market.id === selected;
+      if (isPicked) current = { market: row.market, sample };
+      const total = sample[metric.value];
+      const counted = metric.value === "buyers" ? sample[`at_most_${age.value}`] : sample[`${age.value}_gross`];
+      const missing = metric.value === "buyers" ? sample.undated : sample.unknown_gross;
+      const rate = total === 0 ? 0 : counted / total;
+      const uncertainty = total === 0 ? 0 : missing / total;
+      row.dated.style.inlineSize = `${rate * 100}%`;
+      row.unknown.style.inlineSize = `${uncertainty * 100}%`;
+      row.value.textContent = total === 0 ? "No qualifying purchases"
+        : missing === 0 ? percent.format(rate) : `${percent.format(rate)}–${percent.format(rate + uncertainty)}`;
+      row.button.setAttribute("aria-label", `${row.market.label}, ${row.value.textContent}`);
+      row.button.setAttribute("aria-pressed", String(isPicked));
+    }
+    const { market, sample } = current;
+    time.textContent = `${market.label} · ${stamp.format(new Date(period.start * 1000))} to ${stamp.format(new Date(period.end * 1000))} Eastern`;
+    const ageLabel = age.value === "hour" ? "an hour" : "seven days";
+    figures.replaceChildren(...[
+      ["Buyers", number.format(sample.buyers)],
+      [`Opened within ${ageLabel} of first buy`, number.format(sample[`at_most_${age.value}`])],
+      ["Buyers without a usable date", number.format(sample.undated)],
+      ["Gross purchases in quoted collateral", quote.format(sample.gross / 1e6)],
+      ["Gross purchases by dated new profiles", quote.format(sample[`${age.value}_gross`] / 1e6)],
+    ].map(([label, text]) => {
+      const group = el("div");
+      group.append(el("dt", label), el("dd", text));
+      return group;
+    }));
+    source.href = market.source;
+    source.textContent = `Open the ${market.label} contract`;
+  }
+
+  for (const select of [clock, age, outcome, minimum, metric]) select.addEventListener("change", draw);
   draw();
 }
 
@@ -10232,6 +10366,7 @@ function cubaAnalyses(through, ledger) {
     ["ce-polymarket-wave", "Early Polymarket buyer activity", trading, ...one("polymarket-early-wave.json", renderPolymarketWave)],
     ["ce-order-sides", "Polymarket buying around the strike", trading, ...one("order-sides-audit.json", renderOrderSides)],
     ["ce-fresh-cohort", "New Polymarket profiles and Cuba strike positions", trading, ...one("fresh-cohort-audit.json", renderFreshCohort)],
+    ["ce-profile-panel", "New buyers across five Cuba contracts", trading, ...one("profile-panel.json", renderProfilePanel)],
     ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading, ...one("cuba-announcement-audit.json", renderCubaAnnouncement)],
     ["ce-market-fees", "Polymarket settlement fees", trading, ...one("polymarket-fee-audit.json", renderFeeReceipts)],
     ["ce-platform-capital", "Ownership of prediction-market platforms", companies, ...one("prediction-platform-capital-audit.json", renderPlatformCapital)],
