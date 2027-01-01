@@ -4998,20 +4998,25 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+const memoContractTitles = {
+  "KXTRUMPACTD-26DEC31-YES": "Any action on Dec 31",
+  "KXTRUMPACT-26DEC27-T5": "5+ actions that week",
+  "KXTRUMPACT-26DEC27-T6": "6+ actions that week",
+  "KXTRUMPACT-26DEC27-T8": "8+ actions that week",
+  custody: "Díaz-Canel custody",
+  deal: "Year-end economic deal",
+  regime: "Regime falls by Dec 31",
+  "regime-next": "Regime falls by Jan 31",
+  moa: "Moa license by Mar 31",
+};
+
+function memoContractOption({ id, title, venue }) {
+  return [id, `${venue === "Kalshi" ? "Kalshi" : "Polymarket"} · ${memoContractTitles[id] ?? title}`];
+}
+
 function memoDialogueComparison(content, [full, local, receipt]) {
-  const titles = {
-    "KXTRUMPACTD-26DEC31-YES": "Any action on Dec 31",
-    "KXTRUMPACT-26DEC27-T5": "5+ actions that week",
-    "KXTRUMPACT-26DEC27-T6": "6+ actions that week",
-    "KXTRUMPACT-26DEC27-T8": "8+ actions that week",
-    custody: "Díaz-Canel custody",
-    deal: "Year-end economic deal",
-    regime: "Regime falls by Dec 31",
-    "regime-next": "Regime falls by Jan 31",
-    moa: "Moa license by Mar 31",
-  };
   const [contractField, contract] = autoSelect("Contract around the AP report",
-    full.markets.map((market) => [market.id, `${market.venue === "Kalshi" ? "Kalshi" : "Polymarket"} · ${titles[market.id] ?? market.title}`]));
+    full.markets.map(memoContractOption));
   contract.value = "KXTRUMPACT-26DEC27-T8";
   const [windowField, sample] = autoSelect("Comparison around the AP report", [
     ["both", "Before, between and after both publications"],
@@ -5083,6 +5088,111 @@ function memoDialogueComparison(content, [full, local, receipt]) {
   draw();
 }
 
+function memoClockComparison(content, [early, ap, truth, clocks, trade, historical], memo) {
+  const anchors = [
+    ["Earlier report on the law", clocks.cai, early],
+    ["AP interview about talks", clocks.ap, ap],
+    ["White House memorandum", clocks.memo, memo],
+    ["Trump’s later post", clocks.truth, truth],
+  ];
+  const markets = memo.markets.filter(({ id }) => early.markets.some((row) => row.id === id)
+    && ap.markets.some((row) => row.id === id));
+  const [field, contract] = autoSelect("Contract across publication clocks", markets.map(memoContractOption));
+  contract.value = "KXTRUMPACT-26DEC27-T8";
+  const clock = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/New_York",
+  });
+  const volume = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const price = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+  const comparison = el("div");
+  comparison.setAttribute("aria-live", "polite");
+  content.replaceChildren(el("p",
+    "Sophia Cai reported that the administration was considering use of the law the previous evening. The AP interview, the official memorandum and Trump’s later post supply three other public clocks."),
+    field, comparison,
+    el("p", "Each comparison covers ten minutes on either side. The bars share a volume scale for the selected contract. Kalshi counts items published on the White House site. Who saw the reports and why they traded remain open.", "ce-note"));
+  sourceLinks(content, [["Publication and coverage receipt", resource + "cuba-enforcement-clock-receipt.json"],
+    ["Earlier report and its source", clocks.cai.confirmation], ["AP interview", clocks.ap.source],
+    ["White House memorandum", clocks.memo.source], ["Archive of later post", clocks.truth.source]]);
+  const graph = el("a", "See the earlier report in the evidence network");
+  graph.href = "?case=cuba&entity=sophia-cai&item=cai-communist-control-act-report";
+  content.append(graph);
+
+  function draw() {
+    const selected = markets.find(({ id }) => id === contract.value);
+    const tapes = anchors.map(([, , tape]) => tape.markets.find(({ id }) => id === selected.id));
+    const max = Math.max(1, ...tapes.flatMap((market) => market?.windows.slice(-2).map((row) => row.contracts) ?? []));
+    const unit = selected.venue === "Kalshi" ? "contracts" : "shares";
+    const list = el("ol", null, "ce-memo-clock-list");
+    anchors.forEach(([title, source], index) => {
+      const item = el("li");
+      const release = el("time", `${clock.format(new Date(source.utc))} Eastern`);
+      release.dateTime = source.utc;
+      item.append(el("strong", title), release);
+      const market = tapes[index];
+      if (!market) {
+        item.append(el("p", "The verified international tape ends before this post. No execution count or price is available for this window.", "ce-note"));
+      } else {
+        const rows = el("dl");
+        market.windows.slice(-2).forEach((row, stage) => {
+          const line = el("div");
+          const track = el("span", null, "ce-venue-track");
+          track.setAttribute("aria-hidden", "true");
+          track.dataset.before = String(stage === 0);
+          const bar = el("span");
+          bar.style.width = `${row.contracts / max * 100}%`;
+          track.append(bar);
+          const descriptor = stage === 0 ? "Before" : "After";
+          const caption = el("dd", `${volume.format(row.contracts)} ${unit} · ${number.format(row.fills)} ${row.fills === 1 ? "fill" : "fills"}`);
+          if (row.last_yes_price !== null) caption.append(` · ${price.format(row.last_yes_price * 100)}¢ last Yes`);
+          line.append(el("dt", descriptor), caption, track);
+          rows.append(line);
+        });
+        item.append(rows);
+      }
+      if (index === 3) item.append(el("p", "Axios reported on the published memo three minutes and ten seconds before this post.", "ce-note"));
+      list.append(item);
+    });
+    comparison.replaceChildren(list);
+    if (selected.id === "invasion") {
+      const history = historical.markets[0];
+      const prior = history.windows.slice(0, history.baseline_days);
+      const high = Math.max(...prior.map((row) => row.contracts));
+      const fill = trade.largest_fill;
+      const proof = el("details", null, "ce-chart-table");
+      proof.append(el("summary", "What drove the volume after the earlier report"),
+        el("p", `The largest of ${prior.length} preceding windows at the same time of day was ${volume.format(high)} shares. The first ten minutes after the report traded ${volume.format(Number(trade.shares_after))} shares. One No sale accounted for ${volume.format(Number(fill.shares))} shares and about ${money.format(Number(fill.gross_usdc))} USDC gross, before fees and cost basis.`),
+        el("p", `Direct Yes buys totaled ${money.format(Number(trade.direct_yes_buys_gross_usdc))} USDC. Earlier direct Yes buying met or exceeded that amount in ${history.baseline_days_at_least_as_high} of ${prior.length} windows. The seven observed taker proxies had no exact matches among the 32 early Yes-buying proxies in the separate strike contract.`));
+      sourceLinks(proof, [["Same-clock data", resource + "cuba-enforcement-invasion-reference.json"],
+        ["Trade and proxy comparison", resource + "cuba-enforcement-invasion-fill.json"],
+        ["International Polymarket tape", trade.source]]);
+      comparison.append(proof);
+    }
+  }
+  contract.addEventListener("change", draw);
+  draw();
+}
+
+function attachMemoDisclosure(section, title, contentClass, files, render) {
+  const disclosure = el("details", null, "ce-chart-table");
+  const content = el("div", null, contentClass);
+  disclosure.append(el("summary", title), content);
+  section.append(disclosure);
+  let started = false;
+  disclosure.addEventListener("toggle", async () => {
+    if (!disclosure.open || started) return;
+    started = true;
+    showStatus(content, "Loading the publication comparison…");
+    try {
+      const records = await Promise.all(files.map(load));
+      if (disclosure.isConnected) render(content, records);
+    } catch {
+      started = false;
+      if (disclosure.isConnected) showStatus(content, "The comparison could not load. Close and reopen it to try again.");
+    }
+  });
+}
+
 function renderMemoTrading([study, shortTapes, longTapes, context, archive], through, container) {
   if (through < study.as_of) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
@@ -5093,23 +5203,12 @@ function renderMemoTrading([study, shortTapes, longTapes, context, archive], thr
   const older = study.comparisons.filter(({ tape }) => tape.date < context.subject_week);
   section.append(heading, el("p", "At 5:00:24 p.m. Eastern, the White House posted its seventh action of the week. Kalshi’s eight-action contract still needed one more qualifying item. Two automobile proclamations had appeared that afternoon."));
   container.append(section);
-  const dialogue = el("details", null, "ce-chart-table");
-  const dialogueContent = el("div", null, "ce-memo-dialogue");
-  dialogue.append(el("summary", "Compare trading around the earlier AP interview"), dialogueContent);
-  section.append(dialogue);
-  let dialogueStarted = false;
-  dialogue.addEventListener("toggle", async () => {
-    if (!dialogue.open || dialogueStarted) return;
-    dialogueStarted = true;
-    showStatus(dialogueContent, "Loading the AP interview and trading windows…");
-    try {
-      const files = await Promise.all(["cuba-ap-dialogue-memo.json", "cuba-ap-dialogue-10.json", "cuba-ap-dialogue-receipt.json"].map(load));
-      if (dialogue.isConnected) memoDialogueComparison(dialogueContent, files);
-    } catch {
-      dialogueStarted = false;
-      if (dialogue.isConnected) showStatus(dialogueContent, "The interview comparison could not load. Close and reopen it to try again.");
-    }
-  });
+  if (through >= "2027-01-01") attachMemoDisclosure(section, "Compare four public clocks", "ce-memo-public-clocks", [
+    "cuba-enforcement-early-report.json", "cuba-ap-dialogue-10.json", "cuba-enforcement-later-post.json",
+    "cuba-enforcement-clock-receipt.json", "cuba-enforcement-invasion-fill.json", "cuba-enforcement-invasion-reference.json",
+  ], (content, records) => memoClockComparison(content, records, shortTapes));
+  attachMemoDisclosure(section, "Compare trading around the earlier AP interview", "ce-memo-dialogue",
+    ["cuba-ap-dialogue-memo.json", "cuba-ap-dialogue-10.json", "cuba-ap-dialogue-receipt.json"], memoDialogueComparison);
 
   const controls = el("div", null, "ce-form4-controls");
   const windowLabel = el("label", "Window on each side");

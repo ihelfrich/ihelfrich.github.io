@@ -1118,6 +1118,30 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-venue-windows li > span { text-align: end; }
 .ce-venue-windows small { grid-column: 1 / -1; color: var(--ce-quiet); font-size: 0.77rem; }
 .ce-memo-dialogue .ce-venue-windows li + li { margin-block-start: 0.65rem; }
+.ce-memo-public-clocks > label { display: grid; gap: 0.35rem; max-inline-size: 27rem; font: 0.86rem/1.4 var(--font-sans); }
+.cuba-evidence .ce-memo-public-clocks select { block-size: 2.75rem; min-inline-size: 0; font-size: 1rem; }
+.ce-memo-clock-list { display: grid; gap: 0.25rem; max-inline-size: 38rem; padding: 0; list-style: none; }
+.ce-register .ce-memo-clock-list > li {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-block-start: 1px solid var(--ce-line);
+  border-block-end: 0;
+}
+.ce-memo-clock-list time { display: block; color: var(--ce-quiet); font: 0.8rem/1.4 var(--font-sans); }
+.ce-memo-clock-list dl { display: grid; gap: 0.45rem; margin: 0.65rem 0 0.1rem; }
+.ce-memo-clock-list dl div {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.15rem 0.45rem;
+  font: 0.84rem/1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.ce-memo-clock-list dd { margin: 0; text-align: end; }
+.ce-memo-clock-list .ce-venue-track[data-before="true"] > span {
+  background: var(--ce-selected);
+  border-block: 1px solid var(--ce-quiet);
+}
+.ce-memo-clock-list .ce-note { margin-block: 0.45rem 0; }
 .ce-venue-track { grid-column: 1 / -1; display: block; block-size: 0.46rem; background: color-mix(in srgb, var(--ink) 8%, var(--ce-paper)); }
 .ce-venue-track > span { display: block; block-size: 100%; background: var(--accent); }
 .ce-venue-windows [data-stage="0"] .ce-venue-track > span { background: var(--ce-selected); border-block: 1px solid var(--ce-quiet); }

@@ -1,0 +1,35 @@
+{
+  "as_of": "2027-01-01",
+  "cai": {
+    "utc": "2026-12-31T00:21:20.317+00:00",
+    "source": "https://x.com/SophiaCai99/status/2138430266557215016",
+    "source_id": "2138430266557215016",
+    "confirmation": "https://www.ibtimes.co.uk/trump-administration-communist-control-act-dsa-cuba-1842193",
+    "confirmation_spider": "0616a5ce71f68ae2817ea9f0a4996b919a091fee7a1a6b313cf7fd4b42cec839",
+    "confirmation_utc": "2026-12-31T13:52:32+00:00",
+    "observation": "The publisher’s archived article links the reporter’s X status and attributes to it a senior White House official’s account that the administration was considering using the Communist Control Act in light of the DSA's statements. The exact creation timestamp comes from the linked public status ID. The direct text fetch of X returned its standard JavaScript page.",
+    "qualification": "The report describes possible use of the law and supplies no adopted decision or publication schedule. Text and attribution are corroborated by the Newsweek syndication. Creation time does not establish first viewing or circulation."
+  },
+  "ap": {
+    "utc": "2026-12-31T21:35:36+00:00",
+    "source": "https://apnews.com/article/16aac6eb07ca531a96da00db1421c91e",
+    "qualification": "Indexed publication of an interview on Cuba's willingness to talk. The timestamp does not date the interview or first circulation."
+  },
+  "memo": {
+    "utc": "2026-12-31T22:00:24+00:00",
+    "source": "https://www.whitehouse.gov/presidential-actions/2026/12/investigation-and-enforcement-of-the-communist-control-act-against-persons-and-organizations-involved-with-the-communist-cuban-regime/"
+  },
+  "truth": {
+    "utc": "2026-12-31T23:47:42+00:00",
+    "source": "https://www.trumpstruth.org/statuses/44137",
+    "original": "https://truthsocial.com/@realDonaldTrump/117883591863130778",
+    "independent_archive": "https://trump-archive.com/item/741fe454-a02d-44bf-bd32-a0d595ea0e98",
+    "archive_sha256": "c342b5e1df546b66e3fd0fb3ed5179518d073d93421ec8011d42a780fbbe4cd3",
+    "qualification": "The archived post repeats that an order had been signed. The White House page was public earlier. The indexed Axios report appeared at 23:44:32 UTC, only 3 minutes and 10 seconds before the archived Truth Social post."
+  },
+  "axios": {
+    "utc": "2026-12-31T23:44:32+00:00",
+    "source": "https://www.axios.com/2026/12/31/trump-cuba-communist-control-act-red-scare",
+    "qualification": "Index publication time. The visible story records an update for outside comment."
+  }
+}

@@ -2103,6 +2103,47 @@ test("The Cuba memo loads the AP comparison on demand and preserves fill directi
   }
 });
 
+test("Four memo clocks compare equal windows and keep uncovered international trades distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-cuba-memo-trading");
+  const panel = page.getByRole("region", { name: "Trading around the December 31 Cuba memo" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    const files = () => page.evaluate(() => performance.getEntriesByType("resource")
+      .map(({ name }) => new URL(name).pathname).filter((path) => path.includes("/cuba-enforcement-")));
+    assert.deepEqual(await files(), []);
+    await panel.getByText("Compare four public clocks", { exact: true }).tap();
+    const contract = panel.getByLabel("Contract across publication clocks", { exact: true });
+    await contract.waitFor();
+    assert.equal((await files()).length, 5);
+    assert.ok((await contract.boundingBox()).height >= 44);
+    const rows = panel.locator(".ce-memo-clock-list > li");
+    assert.equal(await rows.count(), 4);
+    assert.match(await rows.first().innerText(), /Dec 30.*7:21:20 PM/);
+    assert.match(await rows.nth(2).innerText(), /1,657\.77 contracts · 29 fills/);
+    assert.equal((await rows.last().innerText()).match(/0 contracts · 0 fills/g).length, 2);
+    await contract.selectOption("invasion");
+    assert.match(await rows.first().innerText(), /20,030\.77 shares · 7 fills/);
+    assert.match(await rows.nth(1).innerText(), /19,560\.98 shares · 3 fills/);
+    assert.match(await rows.last().innerText(), /No execution count or price is available/);
+    assert.equal(await rows.last().locator("dd").count(), 0);
+    await panel.getByText("What drove the volume after the earlier report", { exact: true }).tap();
+    assert.match(await panel.locator(".ce-memo-public-clocks").innerText(), /2,042\.85 shares.*18,332\.55 shares.*18,067\.47 USDC/s);
+    assert.match(await panel.locator(".ce-memo-public-clocks").innerText(), /8\.40 USDC.*3 of 16 windows/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "See the earlier report in the evidence network" }).tap();
+    await page.waitForURL(/cai-communist-control-act-report/);
+    await page.locator("[data-ce-detail]").getByText(/21 hours and 39 minutes/).first().waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-cuba-memo-trading");
+    await panel.getByRole("heading").waitFor();
+    assert.equal(await panel.getByText("Compare four public clocks", { exact: true }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Market panels change their ranks and year-end tools preserve venue coverage on mobile", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

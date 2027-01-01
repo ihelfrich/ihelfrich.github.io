@@ -1,0 +1,40 @@
+{
+  "post_window": "First ten recorded minutes after the earlier report",
+  "shares_before": "10.71",
+  "shares_after": "20030.765295",
+  "fills_after": 7,
+  "post_counts": [
+    {
+      "outcome": "No",
+      "taker_side": "BUY",
+      "fills": 1
+    },
+    {
+      "outcome": "No",
+      "taker_side": "SELL",
+      "fills": 4
+    },
+    {
+      "outcome": "Yes",
+      "taker_side": "BUY",
+      "fills": 2
+    }
+  ],
+  "direct_yes_buys_gross_usdc": "8.3999999983305204",
+  "largest_fill": {
+    "timestamp_utc": "2026-12-31T00:23:25+00:00",
+    "side": "SELL",
+    "outcome": "No",
+    "shares": "18332.55",
+    "unit_price_usdc": "0.9855404475",
+    "gross_usdc": "18067.469530816125",
+    "fills_by_same_proxy_in_window": 1,
+    "matches_early_strike_yes_taker_cohort": false
+  },
+  "cohort_proxy_matches": 0,
+  "distinct_post_window_proxies": 7,
+  "strike_cohort_size": 32,
+  "source": "https://data-api.polymarket.com/v2/trades?condition=0x80ebf0a88a44bf737d4047b3accd7108285c69b84257e5c684bdc4c715c81139&limit=1000&taker_only=true",
+  "source_bytes_sha256": "b044a23bd683daf162cfa33a5bceef6b5c28d18f82caef23206b3a84216e6d64",
+  "qualification": "Gross sale amount is before fees and before subtracting any cost basis. Proxy equality tests for the same public identifier. It does not resolve account control, the maker side, linked accounts, who saw the report, or why a trade was placed."
+}
