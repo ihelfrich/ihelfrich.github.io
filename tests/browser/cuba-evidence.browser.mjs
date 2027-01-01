@@ -2133,17 +2133,56 @@ test("Market panels change their ranks and year-end tools preserve venue coverag
     await chooseCubaAnalysis(page, "ce-yearend-trades");
     const yearend = page.getByRole("region", { name: "Year-end prediction-market trades" });
     assert.match(await yearend.innerText(), /42,839\.08 contracts in 152 fills/);
+    assert.match(await yearend.innerText(), /230,840\.57 contracts/);
+    assert.match(await yearend.innerText(), /\+28,706\.82 contracts · \+14\.20%/);
+    assert.match(await yearend.innerText(), /3 of 16 earlier changes.*13 were at least as large/s);
+    await yearend.getByRole("img", { name: "U.S. Díaz-Canel contract open interest by session" }).waitFor();
     await yearend.getByLabel("U.S. exchange trading session").selectOption("2026-12-28");
     assert.match(await yearend.innerText(), /104,538\.11 contracts/);
+    assert.match(await yearend.innerText(), /165,580\.89 contracts/);
     await yearend.getByRole("button", { name: "Kalshi", exact: true }).tap();
     assert.match(await yearend.innerText(), /261 fills · 39,421\.37 contracts/);
+    const kalshiWindow = yearend.getByLabel("Kalshi observation window", { exact: true });
+    assert.ok((await kalshiWindow.boundingBox()).height >= 44);
+    await kalshiWindow.selectOption("late");
+    assert.match(await yearend.innerText(), /33 fills · 14,003\.85 contracts/);
+    assert.match(await yearend.innerText(), /direct Yes purchases across 31 fills/);
+    await yearend.getByRole("combobox", { name: "Contract", exact: true }).selectOption("KXTRUMPACT-26DEC27-T8");
+    assert.match(await yearend.innerText(), /19 fills · 631\.8 contracts/);
+    await kalshiWindow.selectOption("earlier");
+    assert.equal(await yearend.getByRole("combobox", { name: "Contract", exact: true }).inputValue(), "KXTRUMPACT-26DEC27-T8");
     await yearend.getByRole("button", { name: "International Polymarket", exact: true }).tap();
     assert.match(await yearend.innerText(), /Zero fills in this window/);
     await yearend.getByRole("combobox", { name: "Contract", exact: true }).selectOption("invasion");
     assert.match(await yearend.innerText(), /359 fills/);
+    assert.match(await yearend.innerText(), /coverage after 6:30 p\.m\. remains unverified/);
     await chooseCubaAnalysis(page, "ce-matched-contract-panels");
     assert.equal(await matched.getByLabel("Minimum prior nights per contract").inputValue(), "7");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Year-end report and evening tape respect the date when their coverage was verified", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-31#ce-yearend-trades");
+  const panel = page.getByRole("region", { name: "Year-end prediction-market trades" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    assert.match(await panel.innerText(), /42,839\.08 contracts in 152 fills/);
+    assert.match(await panel.innerText(), /outside the selected date cutoff/);
+    assert.doesNotMatch(await panel.innerText(), /230,840\.57/);
+    await panel.getByRole("button", { name: "Kalshi", exact: true }).tap();
+    assert.equal(await panel.getByLabel("Kalshi observation window").count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await panel.getByLabel("U.S. exchange trading session").waitFor();
+    assert.match(await panel.innerText(), /230,840\.57/);
+    await panel.getByRole("link", { name: "See this contract in the evidence network" }).tap();
+    await page.waitForURL(/polymarket-us-diaz-canel-yearend-interest/);
+    await page.locator("[data-ce-detail]").getByText(/Three of 16 prior day-to-day changes/).waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -375,6 +375,7 @@ function initialize(root, raw) {
         ["copper-fcx-march23", "ce-copper-tariff", "Review the Freeport filings and market comparison"],
         ["asx-cuba-yearend-closes", "ce-asx-reopening", "Compare the Australian closing prices and volume"],
         ["sherritt-toronto-dec31-forecast", "ce-toronto-benchmark", "Check the Toronto close and earlier matched windows"],
+        ["cuba-pmus-yearend-open-interest", "ce-yearend-trades", "Compare U.S. departure-contract volume and open interest"],
         ["copper-fcx-dec31-window", "ce-copper-tariff", "Compare the copper stocks with their prior sessions"],
         ["cuba-mesa-property-before-order", "ce-mesa-transactions", "Compare the acquisition dates with the fuel timeline"],
         ["cuba-mesa-property-before-magenta", "ce-mesa-transactions", "Compare the purchases and reported fuel sales"],

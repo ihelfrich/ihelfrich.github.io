@@ -646,7 +646,33 @@ function renderMatchedContractPanels(audit, activity, through, container) {
   container.append(section);
 }
 
-function renderPredictionYearend(audit, through, container) {
+function openInterestChart(sessions, selectedDate) {
+  const unit = 10_000;
+  const max = Math.ceil(Math.max(...sessions.map(({ open_interest }) => open_interest / unit)) / 50_000) * 50_000;
+  const y = (value) => 124 - value / Math.max(max, 1) * 98;
+  const pitch = 296 / sessions.length;
+  const selected = sessions.find(({ date }) => date === selectedDate);
+  const chart = svg("svg", { viewBox: "0 0 352 152", role: "img",
+    "aria-label": "U.S. Díaz-Canel contract open interest by session" });
+  if (selected) chart.append(svg("desc", {}, `${formatDay(selected.date)} closed with ${number.format(selected.open_interest / unit)} contracts outstanding.`));
+  for (const level of [0, max / 2, max]) {
+    chart.append(svg("line", { class: "ce-axis-rule", x1: 43, x2: 339, y1: y(level), y2: y(level) }),
+      svg("text", { x: 37, y: y(level) + 3, "text-anchor": "end" }, level ? `${level / 1_000}k` : "0"));
+  }
+  sessions.forEach((row, index) => {
+    const top = y(row.open_interest / unit);
+    const bar = svg("rect", { x: 43 + index * pitch + 2, y: top, width: pitch - 4, height: 124 - top,
+      "data-selected": String(row.date === selectedDate) });
+    chart.append(bar);
+  });
+  const first = sessions[0].date;
+  const last = sessions.at(-1).date;
+  chart.append(svg("text", { x: 43, y: 144 }, formatDay(first)),
+    svg("text", { x: 339, y: 144, "text-anchor": "end" }, formatDay(last)));
+  return chart;
+}
+
+function renderPredictionYearend([audit, interest, late], through, container) {
   if (through < audit.as_of) return;
   const section = el("section", null, "ce-venue-activity ce-yearend-trades");
   const heading = el("h3", "Year-end prediction-market trades");
@@ -664,6 +690,10 @@ function renderPredictionYearend(audit, through, container) {
   const time = (value) => shownTime.format(new Date(value.replace(/(\.\d{3})\d+/, "$1")));
   function drawUS() {
     const us = audit.us;
+    const official = us.daily_reconciliation;
+    const finalAvailable = official && through >= official.verified_on;
+    const sessions = finalAvailable ? interest.sessions : interest.sessions.filter((day) => day.date < us.date);
+    const rates = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const field = el("label", "U.S. exchange trading session");
     const session = el("select");
     session.setAttribute("aria-label", field.textContent);
@@ -671,28 +701,55 @@ function renderPredictionYearend(audit, through, container) {
     field.append(session);
     const status = el("p", null, "ce-venue-readout");
     status.setAttribute("aria-live", "polite");
+    const figure = el("figure", null, "ce-chart ce-interest-chart");
+    const view = el("div");
+    const readout = el("div");
+    readout.setAttribute("aria-live", "polite");
+    figure.append(el("figcaption", "Open contracts at each session close"), view);
     function showSession() {
       const row = session.value === us.date ? us : us.history.find(({ date }) => date === session.value);
       status.textContent = row === us
         ? `${quantity.format(us.contracts)} contracts in ${number.format(us.fills)} fills. The final fill priced Yes at ${Math.round(us.last_price * 100)}¢ on ${time(us.last)} Eastern.`
         : `${quantity.format(row.contracts)} contracts. The execution tape and daily market report agree.`;
+      const daily = sessions.find(({ date }) => date === row.date);
+      view.replaceChildren(openInterestChart(sessions, row.date));
+      readout.replaceChildren();
+      if (!daily) {
+        readout.append(el("p", "The final open-interest report falls outside the selected date cutoff.", "ce-note"));
+        return;
+      }
+      const change = interest.interest_changes.find(({ date }) => date === row.date);
+      const metrics = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(metrics, "Open interest", `${quantity.format(daily.open_interest / 10_000)} contracts`);
+      if (change) autoMeasure(metrics, "Change from previous session",
+        `${signedReturn.format(change.change_1e4 / 10_000)} contracts · ${rates.format(change.rate)}`);
+      readout.append(metrics);
+      if (change?.prior_changes) readout.append(el("p",
+        `${change.prior_at_least_as_large} of ${change.prior_changes} earlier changes were at least as large in contracts. ${change.prior_rates_at_least_as_large} were at least as large in percentage terms.`, "ce-note"));
+      if (row === us) readout.append(el("p", `The daily report and all ${number.format(us.fills)} execution rows agree on December 31 volume.`, "ce-note"));
+      sourceLinks(readout, [["Daily report for this session", daily.daily_url], ["Time-and-sales file", daily.tape_url]]);
     }
     session.addEventListener("change", showSession);
-    panel.append(el("p", "Miguel Díaz-Canel to leave office by December 31"), field, status,
-      el("p", "The December 31 execution file was available at capture. The exchange’s daily report was still pending, so year-end open interest remains unverified.", "ce-note"));
+    panel.append(el("p", "Díaz-Canel’s departure as First Secretary by December 31"), field, status,
+      figure, readout,
+      el("p", "The exchange reports open interest for the market as a whole. Which traders opened or closed positions remains unknown.", "ce-note"));
+    const graph = el("a", "See this contract in the evidence network");
+    graph.href = "?case=cuba&entity=polymarket-us&item=" +
+      (finalAvailable ? "polymarket-us-diaz-canel-yearend-interest" : "polymarket-us-diaz-canel-office");
+    panel.append(graph);
     sourceLinks(panel, [
       ["Díaz-Canel execution rows", resource + "pmus-diaz-canel-yearend-executions.csv"],
-      ["December 31 exchange tape", us.source],
-      ["December 31 daily market report", us.daily_report],
+      ...(finalAvailable ? [["Download the Blood session analysis", resource + "cuba-pmus-open-interest.json"]] : []),
     ]);
     showSession();
   }
-  function drawMarket(tape, international) {
+  function drawMarket(tape, international, target, selected) {
     const [start, end] = tape.interval;
     const field = el("label", "Contract");
     const contract = el("select");
     contract.setAttribute("aria-label", field.textContent);
     for (const market of tape.markets) contract.append(new Option(market.title, market.id));
+    if (tape.markets.some(({ id }) => id === selected)) contract.value = selected;
     field.append(contract);
     const status = el("div", null, "ce-venue-readout");
     status.setAttribute("aria-live", "polite");
@@ -706,14 +763,65 @@ function renderPredictionYearend(audit, through, container) {
         const yesValue = international ? quantity.format(market.direct_yes_dollars) : amount.format(market.direct_yes_dollars);
         status.append(el("p", `${yesValue}${unit} in direct Yes purchases across ${market.direct_yes_fills} fills.`));
       }
+      if (market.windows) {
+        const periods = el("ol", null, "ce-venue-windows");
+        const max = Math.max(1, ...market.windows.map((row) => row.contracts));
+        for (const row of market.windows) {
+          const item = el("li");
+          const track = el("span", null, "ce-venue-track");
+          track.setAttribute("aria-hidden", "true");
+          const bar = el("span");
+          bar.style.width = `${row.contracts / max * 100}%`;
+          track.append(bar);
+          item.append(el("strong", row.label), el("span", `${number.format(row.fills)} fills · ${quantity.format(row.contracts)} contracts`), track);
+          periods.append(item);
+        }
+        status.append(periods);
+      }
       sourceLinks(status, [["Trade feed for this contract", market.source]]);
     }
     contract.addEventListener("change", showContract);
-    panel.append(el("p", `${time(start)} to ${time(end)} Eastern · ${tape.markets.length} reviewed contracts`), field, status);
+    target.replaceChildren(el("p", `${time(start)} to ${time(end)} Eastern · ${tape.markets.length} reviewed contracts`), field, status);
     showContract();
   }
-  const views = [["Polymarket US", drawUS], ["Kalshi", () => drawMarket(audit.kalshi, false)],
-    ["International Polymarket", () => drawMarket(audit.international, true)]];
+  function drawKalshi() {
+    if (through < late.as_of) {
+      drawMarket(audit.kalshi, false, panel);
+      return;
+    }
+    const [field, windowSize] = autoSelect("Kalshi observation window", [
+      ["earlier", "Through 6:30 p.m. on December 31"],
+      ["late", "6:30 p.m. to midnight on December 31"],
+    ]);
+    const result = el("div");
+    const windows = late.markets[0].windows;
+    const evening = {
+      interval: [new Date(windows[0].start * 1000).toISOString(), new Date(windows.at(-1).end * 1000).toISOString()],
+      markets: late.markets.map((market) => ({
+        ...market,
+        fills: market.windows.reduce((sum, row) => sum + row.fills, 0),
+        contracts: market.windows.reduce((sum, row) => sum + row.contracts, 0),
+        direct_yes_fills: market.windows.reduce((sum, row) => sum + row.yes_buy_fills, 0),
+        direct_yes_dollars: market.windows.reduce((sum, row) => sum + row.yes_buy_notional, 0),
+      })),
+    };
+    const drawWindow = () => {
+      const selected = result.querySelector("select")?.value;
+      drawMarket(windowSize.value === "late" ? evening : audit.kalshi, false, result, selected);
+      if (windowSize.value === "late") sourceLinks(result, [
+        ["Download the evening windows", resource + "cuba-kalshi-yearend-late.json"],
+      ]);
+    };
+    windowSize.addEventListener("change", drawWindow);
+    panel.append(field, result);
+    drawWindow();
+  }
+  function drawInternational() {
+    drawMarket(audit.international, true, panel);
+    if (through >= late.as_of) panel.append(el("p",
+      "This verified international tape ends at 6:30 p.m. Eastern. The subsequent capture for the midnight window received HTTP 403, so execution coverage after 6:30 p.m. remains unverified.", "ce-note"));
+  }
+  const views = [["Polymarket US", drawUS], ["Kalshi", drawKalshi], ["International Polymarket", drawInternational]];
   const tabs = views.map(([label]) => el("button", label));
   function select(index) {
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
@@ -7875,7 +7983,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-cuba-memo-trading", "Trading around the December 31 Cuba memo", trading,
       ["cuba-memo-thresholds.json", "cuba-memo-venue-10.json", "cuba-memo-venue-60.json", "cuba-memo-publications.json", "cuba-memo-archived-thresholds.json"],
       (data, container) => renderMemoTrading(data, through, container)],
-    ["ce-yearend-trades", "Year-end prediction-market trades", trading, ...one("prediction-yearend-audit.json", renderPredictionYearend)],
+    ["ce-yearend-trades", "Year-end prediction-market trades", trading,
+      ["prediction-yearend-audit.json", "cuba-pmus-open-interest.json", "cuba-kalshi-yearend-late.json"],
+      (data, container) => renderPredictionYearend(data, through, container)],
     ["ce-early-buyer-cash", "Cash flows for the 32 early buyers", trading, ...one("polymarket-cohort.json", renderEarlyBuyerCash)],
     ["ce-us-equities-title", "U.S. shares around the strike", trading, [equityFile],
       ([data], container) => renderSecuritiesScreen(data, through, ledger, container)],

@@ -88,7 +88,23 @@
     "selection_sha256": "117f45af3ae3b2a56f9cff58c1d89b1bc5bca5e63eb43e5c631f5863d6579d2e",
     "daily_report": "https://www.polymarketexchange.com/files/daily-market-report/20261231-daily-market-report.csv",
     "daily_report_http_status_at_capture": 404,
-    "captured": "2026-12-31T23:36:12Z"
+    "captured": "2026-12-31T23:36:12Z",
+    "daily_reconciliation": {
+      "date": "2026-12-31",
+      "source": "https://www.polymarketexchange.com/files/daily-market-report/20261231-daily-market-report.csv?v=e70dcd1b9792d7c83ecdfaf0676556fb",
+      "source_sha256": "b04c8148e2e3c15dccd833581306973a621c3f0037a34a814c82895fb7f71993",
+      "source_last_modified": "2027-01-01T04:47:33+00:00",
+      "source_line": 4825,
+      "verified_on": "2027-01-01",
+      "contracts": 42839.08,
+      "open_interest": 230840.57,
+      "prior_open_interest": 202133.75,
+      "open_interest_change": 28706.82,
+      "open_interest_change_rate": 0.14201893548207561,
+      "prior_changes": 16,
+      "prior_changes_at_least_as_large": 3,
+      "prior_change_rates_at_least_as_large": 13
+    }
   },
   "kalshi": {
     "interval": [

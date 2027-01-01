@@ -1165,7 +1165,16 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-yearend-trades .ce-register-actions { margin-block: 0.65rem 0.85rem; }
 .ce-yearend-trades label { display: grid; gap: 0.35rem; max-inline-size: 33rem; font: 0.87rem/1.4 var(--font-sans); }
-.ce-yearend-trades select, .ce-matched-markets select { min-block-size: 2.75rem; font-size: 1rem; }
+.cuba-evidence .ce-yearend-trades .ce-register-actions button,
+.ce-matched-markets select { min-block-size: 2.75rem; }
+.cuba-evidence .ce-yearend-trades select { block-size: 2.75rem; }
+.ce-yearend-trades select, .ce-matched-markets select { font-size: 1rem; }
+.ce-interest-chart { max-inline-size: 36rem; margin: 0.7rem 0; }
+.ce-interest-chart figcaption { font: 0.82rem/1.35 var(--font-sans); color: var(--ce-quiet); }
+.ce-interest-chart svg { display: block; inline-size: 100%; }
+.ce-interest-chart text { font: 11px var(--font-sans); fill: var(--ce-quiet); }
+.ce-interest-chart rect { fill: var(--cuba-link); }
+.ce-interest-chart rect[data-selected="true"] { fill: var(--ce-selected); stroke: var(--cuba-ink); stroke-width: 1px; }
 @media (max-width: 34rem) {
   .ce-matched-night-chart { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
