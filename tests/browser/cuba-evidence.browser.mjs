@@ -45,7 +45,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 8);
+    assert.equal(await directory.getByRole("link").count(), 9);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -2589,6 +2589,50 @@ test("The copper tape locates the volume surge after the White House publication
     await panel.getByLabel("Prediction-market contract", { exact: true }).selectOption("562312");
     assert.match(await panel.innerText(), /11 a\.m.–2 p\.m\..*9 fills.*92\.49¢ for No/s);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Canada auto tools compare annex lines, content bases and nearby market rules on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=canada-auto&view=data#ce-canada-auto");
+  const panel = page.getByRole("region", { name: "Canadian auto tariffs and import exposure", exact: true });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { name: "Canadian auto tariffs and import exposure" }));
+    assert.match(await panel.innerText(), /\$23,471,261,023/);
+    await panel.getByLabel("Product lines").selectOption("core automobile parts");
+    await panel.getByLabel("Import period").selectOption("oct");
+    assert.match(await panel.innerText(), /\$487,575,004/);
+    await panel.getByText("Inspect the matching ten-digit codes", { exact: true }).tap();
+    await panel.getByLabel("Annex line", { exact: true }).selectOption("87060003");
+    assert.match(await panel.innerText(), /no matching commodity code/);
+    assert.match(await panel.innerText(), /Earlier 25% rate\s+\$6,000/);
+    assert.match(await panel.innerText(), /Announced 35% rate\s+\$8,400/);
+    assert.match(await panel.innerText(), /20% on non-U.S. content\s+\$4,800/);
+    await panel.getByLabel("Preferential USMCA treatment").selectOption("no");
+    assert.match(await panel.innerText(), /Announced 35% rate\s+\$14,000/);
+    assert.equal(await panel.getByText("If approved · 20% on non-U.S. content").count(), 0);
+    const market = panel.getByRole("region", { name: "Trading around the auto announcements", exact: true });
+    assert.match(await market.innerText(), /8,535 contracts · 24 fills/);
+    await market.getByText("Compare 15 previous days at the same clock time").tap();
+    await market.getByRole("button", { name: "2026-12-30 · 0 contracts · 0 fills" }).tap();
+    assert.match(await market.locator("[aria-live]").innerText(), /2026-12-30/);
+    await market.getByLabel("Contract", { exact: true }).selectOption("3840852");
+    assert.match(await market.innerText(), /3,812.99 contracts · 4 fills/);
+    assert.match(await market.innerText(), /accept a qualifying agreement/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const disclosures = panel.getByRole("region", { name: "Reported trades in exposed issuers", exact: true });
+    assert.match(await disclosures.innerText(), /20 reviewed rows in 7 reports/);
+    await disclosures.getByLabel("Issuer in OGE reports").selectOption("gm");
+    await disclosures.getByText("Read each disclosure row").tap();
+    assert.match(await disclosures.innerText(), /2026-03-24 · purchase · Debt · \$1,000,001–\$5,000,000/);
+    assert.match(await disclosures.getByRole("link", { name: "OGE 2026-04-25, page 6, row 146" }).getAttribute("href"), /#page=6$/);
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await market.waitFor({ state: "detached" });
+    assert.match(await disclosures.innerText(), /20 reviewed rows in 7 reports/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

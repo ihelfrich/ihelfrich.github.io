@@ -1,5 +1,5 @@
 export const cases = {
-  cuba: "Cuba", venezuela: "Venezuela", "south-korea": "South Korea",
+  cuba: "Cuba", "canada-auto": "Canadian auto tariffs", venezuela: "Venezuela", "south-korea": "South Korea",
   honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola",
   uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
@@ -8,6 +8,8 @@ export const cases = {
 };
 
 const displayNames = {
+  "us-department-of-commerce": "U.S. Department of Commerce",
+  "ford-motor-company": "Ford Motor Company",
   "1789-capital": "1789 Capital",
   "1789-capital-holdings": "1789 Capital Holdings LLC",
   "1789-pacific-special-situations": "1789 Pacific Alliance Special Situations Fund",

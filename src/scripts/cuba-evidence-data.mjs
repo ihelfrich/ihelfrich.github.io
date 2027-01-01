@@ -7040,7 +7040,304 @@ function renderCopperVenues(audit, through, container) {
   selectSeries();
 }
 
+const autoMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const autoCompactMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+
+function autoSelect(label, options) {
+  const field = el("label", label);
+  const select = el("select");
+  select.setAttribute("aria-label", label);
+  for (const [value, text] of options) {
+    const option = el("option", text);
+    option.value = value;
+    select.append(option);
+  }
+  field.append(select);
+  return [field, select];
+}
+
+function autoMeasure(parent, label, value) {
+  const row = el("div");
+  row.append(el("dt", label), el("dd", value));
+  parent.append(row);
+}
+
+function renderCanadaAuto(data, market, disclosures, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-canada-auto");
+  const heading = el("h3", "Canadian auto tariffs and import exposure");
+  heading.id = "ce-canada-auto";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < data.input.as_of) {
+    section.append(el("p", "The White House published these two actions on December 31, 2026."));
+    renderCanadaAutoDisclosures(disclosures, through, section);
+    return;
+  }
+  section.append(el("p", "The December 31 actions raised the announced Canadian passenger-vehicle rate from 25% to 35%, set a 35% rate on listed core parts, and created conditional relief for approved U.S. capacity expansions. Commerce is to set the entry-effective date."));
+
+  const exposure = el("section", null, "ce-auto-section");
+  exposure.append(el("h4", "What crossed the border"));
+  const controls = el("div", null, "ce-auto-controls");
+  const [categoryField, category] = autoSelect("Product lines", [
+    ["all", "All annex lines"], ["passenger vehicles", "Passenger vehicles"], ["core automobile parts", "Core automobile parts"],
+  ]);
+  const [periodField, period] = autoSelect("Import period", [["ytd", "January–October 2026"], ["oct", "October 2026"]]);
+  controls.append(categoryField, periodField);
+  const metrics = el("dl", null, "ce-audit-figures");
+  const bars = el("div", null, "ce-auto-bars");
+  const details = el("details");
+  details.append(el("summary", "Inspect the matching ten-digit codes"));
+  const [lineField, linePicker] = autoSelect("Annex line", [["", "All selected lines"]]);
+  const lineControls = el("div", null, "ce-auto-controls");
+  lineControls.append(lineField);
+  const list = el("ul", null, "ce-auto-codes");
+  details.append(lineControls, list);
+  exposure.append(controls, metrics, bars, details, el("p", "The values are imports for consumption under the listed classifications. Some codes also cover goods used outside the passenger-car supply chain. Census customs value does not provide the U.S.-only content deduction."));
+  sourceLinks(exposure, [["Official annex", data.input.annex_source], ["Census archive", data.input.census_source],
+    ["Download the Blood input", resource + "canada-auto-exposure-input.json"]]);
+  section.append(exposure);
+
+  function updateExposure() {
+    const lines = data.lines.filter((line) => category.value === "all" || category.value === line.category);
+    const prefixes = new Set(lines.map((line) => line.prefix));
+    const canada = "canada_" + period.value;
+    const world = "world_" + period.value;
+    const total = lines.reduce((sum, line) => sum + line[canada], 0);
+    const worldTotal = lines.reduce((sum, line) => sum + line[world], 0);
+    const pct = worldTotal ? (100 * total / worldTotal).toFixed(1) : "0.0";
+    metrics.replaceChildren();
+    autoMeasure(metrics, "From Canada", autoMoney.format(total));
+    autoMeasure(metrics, "From all origins", autoMoney.format(worldTotal));
+    autoMeasure(metrics, "Canadian share", pct + "%");
+    autoMeasure(metrics, "Annex lines", number.format(lines.length));
+    bars.replaceChildren();
+    const ranked = lines.slice().sort((a, b) => b[canada] - a[canada]);
+    const max = ranked[0]?.[canada] || 1;
+    const matching = data.input.records.filter((record) => prefixes.has(record.prefix));
+    linePicker.length = 1;
+    linePicker.value = "";
+    for (const line of lines) {
+      const option = el("option", `${line.prefix} · ${line.category}`);
+      option.value = line.prefix;
+      linePicker.append(option);
+    }
+    const filterLine = (prefix) => {
+      linePicker.value = prefix;
+      for (const button of bars.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.dataset.prefix === prefix));
+      }
+      list.replaceChildren();
+      const rows = prefix ? matching.filter((record) => record.prefix === prefix) : matching;
+      for (const record of rows.slice().sort((a, b) => b[canada] - a[canada])) {
+        const item = el("li");
+        item.append(el("strong", record.hts + " · " + autoMoney.format(record[canada])), el("span", record.description));
+        list.append(item);
+      }
+      if (!rows.length) list.append(el("li", "This annex line has no matching commodity code in the October file."));
+    };
+    for (const line of ranked.slice(0, 6)) {
+      const button = el("button");
+      button.type = "button";
+      button.dataset.prefix = line.prefix;
+      button.setAttribute("aria-pressed", "false");
+      button.style.setProperty("--ce-auto-share", (100 * line[canada] / max) + "%");
+      button.append(el("span", line.prefix), el("strong", autoCompactMoney.format(line[canada])));
+      button.addEventListener("click", () => {
+        const active = button.getAttribute("aria-pressed") === "true";
+        filterLine(active ? "" : line.prefix);
+        details.open = true;
+      });
+      bars.append(button);
+    }
+    linePicker.onchange = () => filterLine(linePicker.value);
+    filterLine("");
+  }
+  category.addEventListener("change", updateExposure);
+  period.addEventListener("change", updateExposure);
+  updateExposure();
+
+  const scenario = el("section", null, "ce-auto-section");
+  const scenarioTitle = el("h4", "Model a Canadian passenger-vehicle entry");
+  const scenarioInputs = el("div", null, "ce-auto-controls");
+  const valueField = el("label", "Customs value (USD)");
+  const value = el("input");
+  value.type = "number";
+  value.min = "0";
+  value.max = "1000000000";
+  value.step = "1";
+  value.value = "40000";
+  valueField.append(value);
+  const [eligibilityField, eligibility] = autoSelect("Preferential USMCA treatment", [["yes", "Qualifies"], ["no", "Does not qualify"]]);
+  const contentField = el("label", "Verified U.S. content (%)");
+  const content = el("input");
+  content.type = "number";
+  content.min = "0";
+  content.max = "100";
+  content.step = "1";
+  content.value = "40";
+  contentField.append(content);
+  scenarioInputs.append(valueField, eligibilityField, contentField);
+  const estimates = el("dl", null, "ce-audit-figures");
+  estimates.setAttribute("aria-live", "polite");
+  scenario.append(scenarioTitle, scenarioInputs, estimates,
+    el("p", "The first two values show Section 232 duty only. The approved 10% path includes applicable Column 1 duty. The separate 20% path applies to non-U.S. content on a qualifying automobile. Both relief paths require a Commerce-approved expansion plan, comparable imports and available approved quantities."));
+  sourceLinks(scenario, [["Canadian tariff proclamation", data.input.tariff_source], ["Capacity expansion proclamation", data.input.expansion_source]]);
+  section.append(scenario);
+
+  function updateScenario() {
+    const eligible = eligibility.value === "yes";
+    content.disabled = !eligible;
+    estimates.replaceChildren();
+    if (!value.validity.valid || value.value === "" || (eligible && (!content.validity.valid || content.value === ""))) {
+      autoMeasure(estimates, "Scenario", "Enter a valid customs value and a whole-number percentage from 0 to 100.");
+      return;
+    }
+    const rate = data.scenario[eligible ? Number(content.value) : 0];
+    const amount = (key) => autoMoney.format(Number(value.value) * rate[key] / 1_000_000);
+    autoMeasure(estimates, "Earlier 25% rate", amount("earlier_passenger_per_million"));
+    autoMeasure(estimates, "Announced 35% rate", amount("announced_per_million"));
+    autoMeasure(estimates, "If approved · 10% combined", amount("approved_combined_per_million"));
+    if (eligible) autoMeasure(estimates, "If approved · 20% on non-U.S. content", amount("approved_usmca_auto_per_million"));
+  }
+  scenarioInputs.addEventListener("input", updateScenario);
+  scenarioInputs.addEventListener("change", updateScenario);
+  updateScenario();
+
+  const stocks = el("details");
+  stocks.append(el("summary", "What the companies had already disclosed"),
+    el("p", "Ford reported about $500 million in earlier tariff-related receipts and expected about $2.2 billion across reimbursements and supplier offsets. GM described a $500 million favorable net tariff effect in a nine-month cost comparison. Stellantis reported €600 million in net tariff costs through September. Magna identified recoveries and lower tariffs as contributors to its adjusted EBIT change."),
+    el("p", "These reports predate the December program. The regular December 31 stock closes precede both White House page clocks, and neither a timestamped after-hours tape nor post-announcement holdings are included here."));
+  sourceLinks(stocks, [
+    ["Ford Form 10-Q", "https://web.archive.org/web/20261217154535id_/https://www.sec.gov/Archives/edgar/data/37996/000003799626000191/f-20260930.htm"],
+    ["General Motors Form 10-Q", "https://web.archive.org/web/20261217194016id_/https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm"],
+    ["Stellantis Q3 results", "https://www.stellantis.com/en/news/press-releases/2026/october/third-quarter-2026-financial-results"],
+    ["Magna Q3 review", "https://www.magna.com/docs/default-source/financial-disclosures/2026/q3/magna_q3-2026-report.pdf#page=2"],
+  ]);
+  section.append(stocks);
+  renderCanadaAutoDisclosures(disclosures, through, section);
+  renderCanadaAutoMarkets(market, section);
+}
+
+function renderCanadaAutoDisclosures(audit, through, parent) {
+  const section = el("section", null, "ce-auto-section");
+  const heading = el("h4", "Reported trades in exposed issuers");
+  heading.id = "ce-canada-auto-disclosures";
+  section.setAttribute("aria-labelledby", heading.id);
+  const visible = new Map(audit.reports.filter((row) => row.published <= through).map((row) => [row.id, row]));
+  const issuerNames = new Map(audit.assets.map((issuer) => [issuer.id, issuer.name]));
+  const [field, issuer] = autoSelect("Issuer in OGE reports", [["all", "All issuers"], ...issuerNames]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(field);
+  const count = el("p");
+  const details = el("details");
+  details.append(el("summary", "Read each disclosure row"));
+  const list = el("ul", null, "ce-auto-codes");
+  details.append(list);
+  section.append(heading, el("p", "The screen checks Ford, GM, Stellantis and Magna in archived periodic transaction reports for ten U.S. officials. The reviewed matches come from Trump’s reports. The date filter follows OGE publication, and the amount ranges are transactions. They cannot establish holdings at announcement or realized profit."), controls, count, details);
+  sourceLinks(section, [["OGE public index", audit.index], ["Download the reviewed disclosure rows", resource + "canada-auto-disclosures.json"]]);
+  parent.append(section);
+  const instruments = { bond: "Debt", equity: "Common stock", unspecified: "Security type unspecified" };
+
+  function update() {
+    list.replaceChildren();
+    const rows = audit.trades.filter((trade) => visible.has(trade.report) && (issuer.value === "all" || trade.asset === issuer.value));
+    const reportsMatched = new Set(rows.map((trade) => trade.report)).size;
+    const debt = rows.filter((trade) => trade.security === "bond").length;
+    count.textContent = `${rows.length} reviewed rows in ${reportsMatched} reports · ${visible.size} reports screened by this date · ${debt} debt transactions`;
+    for (const trade of rows.sort((a, b) => b.traded.localeCompare(a.traded) || a.row - b.row)) {
+      const report = visible.get(trade.report);
+      const item = el("li");
+      const row = el("span", `${trade.traded} · ${trade.action} · ${instruments[trade.security]} · ${autoMoney.format(trade.minimum)}–${autoMoney.format(trade.maximum)}`);
+      const receipt = el("span");
+      appendLink(receipt, `OGE ${report.published}, page ${trade.page}, row ${trade.row}`, report.source + "#page=" + trade.page);
+      item.append(el("strong", issuerNames.get(trade.asset)), row, receipt);
+      list.append(item);
+    }
+    if (!rows.length) list.append(el("li", "No verified matching rows in the archived reports available by this date."));
+  }
+  issuer.addEventListener("change", update);
+  update();
+}
+
+function renderCanadaAutoMarkets(study, parent) {
+  const section = el("section", null, "ce-auto-section");
+  const title = el("h4", "Trading around the auto announcements");
+  title.id = "ce-canada-auto-markets";
+  section.setAttribute("aria-labelledby", title.id);
+  const terms = {
+    "KXCANAUTOSTEEL50-27": "Kalshi requires an effective 50% tariff on Canadian cars, trucks, auto parts and steel.",
+    "2730834": "This Polymarket contract requires an effective increase in the general tariff on Canadian imports. The announced product-specific duty does not meet that criterion.",
+    "3840852": "This Polymarket contract requires both countries to publicly accept a qualifying agreement lowering U.S. tariffs on Canada.",
+    "7126246": "This Polymarket contract requires an agreement and a signed U.S. action reducing Section 338 tariffs. The December 31 auto proclamation uses Section 232.",
+  };
+  const [contractField, contract] = autoSelect("Contract", study.markets.map((row) => [row.id, row.venue + " · " + row.title]));
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(contractField);
+  const result = el("div");
+  section.append(title, el("p", "The archived pages record 4:22:31 p.m. Eastern for the capacity program and 4:30 p.m. for the Canada proclamation. The timing of first public circulation is unresolved. These contracts settle on related outcomes with different terms."), controls, result);
+  parent.append(section);
+  const price = (value) => (value === null ? "—" : number.format(Math.round(value * 10000) / 100) + "¢");
+
+  function update() {
+    const selected = study.markets.find((row) => row.id === contract.value);
+    const windows = selected.windows.slice(-3);
+    const prior = selected.windows.slice(0, -3);
+    const atLeast = prior.filter((window) => window.contracts >= windows[0].contracts).length;
+    const vol = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const rows = el("dl", null, "ce-auto-trade-windows");
+    for (const window of windows) {
+      const row = el("div");
+      row.append(el("dt", window.label), el("dd", vol.format(window.contracts) + " contracts · " + window.fills + " fills"),
+        el("dd", window.fills ? "First and last executed Yes prices · " + price(window.first_yes_price) + " → " + price(window.last_yes_price) : "No observed executions"));
+      rows.append(row);
+    }
+    const rank = windows[0].fills
+      ? `${atLeast} of ${prior.length} prior same-clock windows had as much or more volume before the first archived page clock.`
+      : `No execution before the first page clock. ${prior.filter((day) => day.fills).length} of ${prior.length} prior same-clock windows had trades.`;
+    const comparisons = el("details");
+    comparisons.append(el("summary", "Compare 15 previous days at the same clock time"));
+    const chart = el("div", null, "ce-auto-market-days");
+    const selectedDay = el("p", null, "ce-note");
+    selectedDay.setAttribute("aria-live", "polite");
+    const max = Math.max(1, ...prior.map((day) => day.contracts), windows[0].contracts);
+    for (const day of [...prior, windows[0]]) {
+      const button = el("button", day === windows[0] ? "31" : day.label.slice(-2));
+      button.type = "button";
+      button.style.setProperty("--ce-auto-share", (100 * day.contracts / max) + "%");
+      const label = (day === windows[0] ? "2026-12-31" : day.label)
+        + " · " + vol.format(day.contracts) + " contracts · " + day.fills + " fills";
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(day === windows[0]));
+      if (day === windows[0]) selectedDay.textContent = label;
+      button.addEventListener("click", () => {
+        for (const other of chart.querySelectorAll("button")) other.setAttribute("aria-pressed", String(other === button));
+        selectedDay.textContent = label;
+      });
+      chart.append(button);
+    }
+    comparisons.append(chart, selectedDay);
+    result.replaceChildren(el("p", terms[selected.id]), rows, el("p", rank), comparisons);
+    if (selected.id === "KXCANAUTOSTEEL50-27") result.append(el("p", "The 24 pre-page fills were all initiated on the No side from 4:16:27 to 4:18:07 p.m. Multiple fills may come from one order. The tape gives no beneficial account identifiers."));
+    if (selected.id === "3840852") result.append(el("p", "All four pre-page executions were No buys. The largest volume in a prior same-clock window was 45 contracts."));
+    sourceLinks(result, [["Contract rules", selected.url], ["Public execution endpoint", selected.source],
+      ["Download the trade-window results", resource + "canada-auto-market-windows.json"]]);
+  }
+  contract.addEventListener("change", update);
+  update();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container) {
+  if (caseId === "canada-auto") {
+    const [exposure, markets, disclosures] = await Promise.all([
+      load("canada-auto-exposure.json"), load("canada-auto-market-windows.json"), load("canada-auto-disclosures.json"),
+    ]);
+    if (container.isConnected) {
+      container.replaceChildren();
+      renderCanadaAuto(exposure, markets, disclosures, through, container);
+    }
+    return;
+  }
   if (caseId === "copper-tariff") {
     const [copper, positions, venues] = await Promise.all([
       load("copper-tariff-audit.json"),

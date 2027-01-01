@@ -4,7 +4,7 @@
   "root": "cuba-evidence-reproduction-2026-12-31",
   "blood_release": "https://github.com/anomalyco/blood/releases/tag/v0.0.28",
   "files": {
-    "README.txt": "bc629d4d43d41af3afe67a1b004aff8d8fdf457afa3e7ca500c925f1107c4a45",
+    "README.txt": "e19dcee07ff278521b7e4e7ff83c39cf86e1ca4859bdaccb7d0f5eac6376c7f2",
     "action_thresholds.blood": "875fcf74f5841783df01edee65db66faeb61ca26b68bbfeff630a20a5956449f",
     "adviser_register.blood": "6418e33b8b00c7bad2d5aa1d14eae182e3f913147955f21d8e0157cea5536e83",
     "antilles_holdings.blood": "d7f01ba8cb4e10ba244c61c3ff3cc7a09e727a9ab8f09452cf85ac2cef3019d0",
@@ -15,6 +15,7 @@
     "blocked_equity.blood": "c6d624cd1308892edb0db70bd819e591ef65a258bbec9b838caffd6668f3dc13",
     "brand_fee_audit.blood": "9f0f31d8764bc737cd1f66591d0a065fd39a16e2f85cb5bfc448e00317715a5e",
     "build": "2e642cc39121ccc0915999a2a18ba424c08e50973702850bbc0e79ecaa7202f4",
+    "canada_auto.blood": "026807c1282289cbf24a940adc1b6f71d3b06899ac42275d1deee00ea56c6399",
     "carrier_political.blood": "eff616c5195e048614a6e2bd2a73fa3718c0592a719408dfe166b5b2b56e94c4",
     "ceiba_capital.blood": "7133bec00dc73db980cbdf33c69cb556eb6089b14c640c71cfcad597178ff6e1",
     "citgo_economics.blood": "d46f769752a3bf3ed12adbec96b0664393a5c373bc1ae717bac1176e7e68469d",
@@ -32,6 +33,9 @@
     "event_returns.blood": "0c1729db307e0e1e1a8c961691ae71ce49466ea2584c0f69fadc7e6bdfbf4cae",
     "expected/adviser-register.json": "c0bd6eb410e16caa73d2fc35ec59ac99011b34626b09850e828dea695468219d",
     "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
+    "expected/canada-auto-disclosures.json": "c3dbfd546b8734a080898166c78ea999fab7580daf30452608e46179f13e55ed",
+    "expected/canada-auto-exposure.json": "e4200d637428f59d8671fb1f9e89ab78d38d591c327e16124180c07129277088",
+    "expected/canada-auto-market-windows.json": "4ec490e41819ca5bf1bdf79015eef29cf467a13f20bcb0930a606759621ad990",
     "expected/ceiba-capital-audit.json": "250a0377545cbfaf842a3ef2aeee1665fb8127b53b600048e05d6418f1fcaa15",
     "expected/citgo-economics.json": "411bbd52e250844b4be45ce915cd954d466326105f475a257f3974df24a059d8",
     "expected/copper-positions-audit.json": "ad26c012d762a6ee7b41b3bdf0bbaaf029eb5a6c7bb0e125a9913c78be1dc150",
@@ -81,6 +85,9 @@
     "house_ptr.blood": "c5472c511fa813d2d2b0d44d903b7c5776674613d1fb7edc12973d2d469b046f",
     "inputs/adviser-register.json": "cf3bd4ba38a8996bf77caaf45b3010997ceb0b98d96d02087e255889a87d7d2c",
     "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
+    "inputs/canada-auto-disclosures.json": "8d4ff7c022abadd3f7607845d0cdd3c51aa2f36dac90894ca1fe8fa189d9c04a",
+    "inputs/canada-auto-exposure.json": "bfd8863551dceca75069d0cbe0ec30c516e8cb7e12815df1c1c79b9e1a417cea",
+    "inputs/canada-auto-market-windows.json": "265bdf3834c22bad8139e46a4336e94489038b14c2931e8ef5bd7a8a8c40959e",
     "inputs/ceiba-capital-audit.json": "dca64cc4fc13f0484e325b34a6cbb7bdc0549e3c698f8ac876773a3d957ed3a8",
     "inputs/citgo-economics.json": "87c8c9ec48ffd2146b69977c524e583aaca815b80aad71d6f329b9adb270f6c5",
     "inputs/copper-positions-audit.json": "b30341e3f79a10d5ff1d35c2a90d2945e669fae39314489071f167f58b2dfd43",
@@ -125,12 +132,13 @@
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "6198e4cc3f1dd01eb5e94e728ad256bba2d001f30ce55454c390bffacc39cfbc",
-    "main.blood": "1a8db79c2361e3a6117544a71f67f6259c5cd63b192f02c4838d0dc3c0606861",
+    "main.blood": "67544249e4e701a3f8d461f52070f2b808a2576a2c39b0e91d81d57574a9186b",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
     "moa_market_milestones.blood": "272e640edd5cba77ddd3a315c21b82857aa11183f8b2b05b04afbe41a7d1c39a",
     "mortgage_benchmark.blood": "e9aba6715c6c1486881aabc41ce8e6b6279f1aaff2ddd639ca70ffc114c76d66",
+    "normalize_canada_auto.py": "49ebd14578f7ea8229f13b66b7b88a04b37da4d09e91a4fd17bbfb364c067205",
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
     "oge_ptr.blood": "eaf15149b71d0d9fe719ec625bc7550271e5b277bebe54af33bf6ed8a063500f",
     "order_sides.blood": "1227e98c140d9bcd971527a06d67b980fe821415b696132d1493a062495d47d1",
@@ -158,6 +166,10 @@
     "sherritt_german.blood": "c5e2b7c4c3d6b2bcc450b4c2cdcd2c5a750b228092b9b1a8c277f0f18027cd33",
     "sherritt_governance.blood": "501c0730dcf992d9740b99774dd299ded84e6321880e8308f846dd4922ed7f4e",
     "short_exposure.blood": "6a8048c99deb9f67a9d875d2c9ae2a1310dd955c6d9fe3b483a86f528791ea3e",
+    "source-records/canada-auto-dec31/annex-lines.csv": "b600b60b37dcc0a4edfa7587aae683a8c78c369bb2d4e06ee86d052634719fac",
+    "source-records/canada-auto-dec31/annex-receipt.json": "803a69438422d9fe65716892e54e87c892c096300ffed22d8c76df646ce29d53",
+    "source-records/canada-auto-dec31/receipts.json": "18f85d88ed885c09026c87ffc18da666883f3f76d9960d2db9d38b98dd157364",
+    "source-records/canada-auto-dec31/trade-receipts.json": "06b6ffa7a04c840a688af121f63aef195d9915f206e86256a3a68d286b9eb1f4",
     "source-records/copper-cftc/december-copper.json": "f09e6682cf6e3115845eddf2425d3dd4c84e368cc53fa0bc2bfba29d7699c108",
     "source-records/copper-cftc/july-copper.json": "bef5c059c3889cf69e7602b25e1668693fecde1fdae6a7ca7519d7208fb78417",
     "source-records/copper-cftc/receipts.json": "d863c61140bac99eaf22a8b2147ea83c0277c0c04b1250f13ccb71bb58fe5972",
@@ -277,6 +289,52 @@
       "view": "?case=cuba&view=data#ce-market-fees",
       "expected": "expected/polymarket-fee-audit.json",
       "published_asset": "polymarket-fee-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-exposure",
+      "title": "Canadian auto tariff classifications and historical import exposure",
+      "input": "inputs/canada-auto-exposure.json",
+      "args": [
+        "canada-auto"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto",
+      "attachments": [
+        "normalize_canada_auto.py",
+        "source-records/canada-auto-dec31/annex-lines.csv",
+        "source-records/canada-auto-dec31/annex-receipt.json",
+        "source-records/canada-auto-dec31/receipts.json"
+      ],
+      "expected": "expected/canada-auto-exposure.json",
+      "published_asset": "canada-auto-exposure.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-market-windows",
+      "title": "Prediction-market trades around the December 31 auto proclamations",
+      "input": "inputs/canada-auto-market-windows.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-markets",
+      "attachments": [
+        "source-records/canada-auto-dec31/trade-receipts.json"
+      ],
+      "expected": "expected/canada-auto-market-windows.json",
+      "published_asset": "canada-auto-market-windows.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-disclosures",
+      "title": "Ford, GM and Stellantis transactions in archived OGE reports",
+      "input": "inputs/canada-auto-disclosures.json",
+      "args": [
+        "oge-ptr",
+        "2026-12-31"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-disclosures",
+      "expected": "expected/canada-auto-disclosures.json",
+      "published_asset": "canada-auto-disclosures.json",
       "comparison": "bytes"
     },
     {

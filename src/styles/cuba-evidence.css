@@ -1926,3 +1926,30 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 @media (min-width: 45rem) {
   .cuba-evidence .ce-copper-minute-chart button { min-block-size: 5rem; }
 }
+
+.ce-auto-section { margin-block: 1.2rem; padding-block-start: 0.8rem; border-block-start: 1px solid var(--ce-line); }
+.ce-auto-section h4 { margin: 0 0 0.6rem; font-size: 1.08rem; }
+.ce-auto-controls { display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; margin-block: 0.7rem; }
+.ce-auto-controls label { display: grid; gap: 0.25rem; flex: 1 1 11rem; min-inline-size: 0; font-weight: 650; }
+.ce-auto-controls :is(select, input) { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; font-size: 1rem; }
+.ce-auto-bars { display: grid; gap: 0.35rem; margin-block: 0.8rem; }
+.ce-auto-bars button {
+  display: flex; justify-content: space-between; gap: 0.65rem; min-block-size: 44px;
+  padding-inline: 0.7rem; text-align: start; font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, #d7e7e3 var(--ce-auto-share), #f1f3ef var(--ce-auto-share));
+}
+.ce-auto-bars button[aria-pressed="true"] { outline: 2px solid var(--cuba-link); outline-offset: -2px; }
+.ce-auto-codes { list-style: none; padding-inline: 0; }
+.ce-auto-codes li { display: grid; gap: 0.2rem; padding: 0.45rem 0; border-block-end: 1px solid var(--ce-line); }
+.ce-auto-codes span { font-size: 0.85rem; }
+.ce-auto-trade-windows { display: grid; gap: 0.45rem; }
+.ce-auto-trade-windows div { padding: 0.45rem 0.65rem; border-inline-start: 3px solid #81a9a0; }
+.ce-auto-trade-windows dt { font-weight: 700; }
+.ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
+
+.ce-auto-market-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0.25rem; }
+.ce-auto-market-days button {
+  min-block-size: 44px; padding-inline: 0.1rem; font-variant-numeric: tabular-nums;
+  background: linear-gradient(0deg, #d7e7e3 var(--ce-auto-share), #f1f3ef var(--ce-auto-share));
+}
+.ce-auto-market-days button[aria-pressed="true"] { outline: 2px solid var(--cuba-link); outline-offset: -2px; }
