@@ -67,7 +67,11 @@
       "source": "https://www.investing.com/news/stock-market-news/exclusiveus-exportimport-bank-considers-120-million-loan-for-greenland-rare-earths-project-4096243",
       "context": "Reuters and the issuer described the same nonbinding EXIM letter. This is one information window.",
       "symbol": "CRML",
-      "sector": "LIT"
+      "sector": "LIT",
+      "files": {
+        "lit": "tanbreez-exim-first-report.json",
+        "remx": "tanbreez-exim-first-report-remx.json"
+      }
     },
     {
       "id": "tanbreez-exim-issuer-filing",
@@ -77,7 +81,11 @@
       "source": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025055643/0001213900-25-055643-index.htm",
       "context": "June 19 was an exchange holiday. June 20 is the first full session after the administrative filing of the already-public release.",
       "symbol": "CRML",
-      "sector": "LIT"
+      "sector": "LIT",
+      "files": {
+        "lit": "tanbreez-exim-issuer-filing.json",
+        "remx": "tanbreez-exim-issuer-filing-remx.json"
+      }
     },
     {
       "id": "tanbreez-federal-equity-talks",
@@ -85,9 +93,13 @@
       "first_event_session": "2025-10-06",
       "release": "October 3 at 6:47 p.m. Eastern, between Friday’s close and Monday’s open",
       "source": "https://ca.marketscreener.com/news/trump-administration-eyes-stake-in-company-developing-greenland-rare-earths-mine-ce7d5bdfdf8ff722",
-      "context": "Reuters reported discussions. The same weekend includes an accounting restatement and annual report, accepted by EDGAR at 9:11 and 9:14 p.m. Eastern on October 3.",
+      "context": "Reuters reported discussions. The same weekend includes an accounting restatement and annual report, accepted by EDGAR at 9:11 and 9:14 p.m. Eastern on October 3. EDGAR accepted a separate $35 million issuer placement at 9:22:23 a.m. Eastern on October 6. The agreement also named $35 million in separate purchases from European Lithium and Rimbal.",
       "symbol": "CRML",
-      "sector": "LIT"
+      "sector": "LIT",
+      "files": {
+        "lit": "tanbreez-federal-equity-talks.json",
+        "remx": "tanbreez-federal-equity-talks-remx.json"
+      }
     },
     {
       "id": "tanbreez-stage-two-closing",
@@ -97,7 +109,11 @@
       "source": "https://www.globenewswire.com/news-release/2026/04/30/3284849/0/en/Critical-Metals-Corp-Closes-Acquisition-of-Final-50-5-Interest-in-Tanbreez-Bringing-Current-Ownership-to-92-5.html",
       "context": "The issuer reported 92.5% ownership and 14.5 million shares issued. The 6-K reached EDGAR after the May 1 regular session.",
       "symbol": "CRML",
-      "sector": "LIT"
+      "sector": "LIT",
+      "files": {
+        "lit": "tanbreez-stage-two-closing.json",
+        "remx": "tanbreez-stage-two-closing-remx.json"
+      }
     },
     {
       "id": "tanbreez-pilot-disclosure",
@@ -107,7 +123,442 @@
       "source": "https://www.globenewswire.com/en/news-release/2026/12/04/3415520/0/en/critical-metals-corp-nasdaq-crml-completes-mechanical-construction-and-installation-of-tanbreez-pilot-plant-and-brings-laboratory-into-full-operation-in-greenland.html",
       "context": "The release reported mechanical completion, with pilot runs still subject to commissioning and Greenland approval. The seller’s 13D amendment became public the prior day.",
       "symbol": "CRML",
-      "sector": "LIT"
+      "sector": "LIT",
+      "files": {
+        "lit": "tanbreez-pilot-disclosure.json",
+        "remx": "tanbreez-pilot-disclosure-remx.json"
+      }
+    },
+    {
+      "id": "tanbreez-prior-2025-06-12",
+      "title": "June 12 regular session",
+      "first_event_session": "2025-06-12",
+      "release": "Nasdaq close on 2025-06-12",
+      "source": "https://www.financecharts.com/stocks/CRML/summary/price",
+      "source_label": "Cross-check CRML historical prices and volume",
+      "context": "Reuters dated the EXIM letter June 12 and published its report June 15. The finding concerns prices and volume before that report. Rare-earth licensing news from China was already public.",
+      "context_after": "2025-06-15",
+      "max_horizon": 1,
+      "files": {
+        "lit": "tanbreez-prior-2025-06-12-lit.json",
+        "remx": "tanbreez-prior-2025-06-12-remx.json"
+      }
+    },
+    {
+      "id": "tanbreez-prior-2025-06-13",
+      "title": "June 13 regular session",
+      "first_event_session": "2025-06-13",
+      "release": "Nasdaq close on 2025-06-13",
+      "source": "https://www.financecharts.com/stocks/CRML/summary/price",
+      "source_label": "Cross-check CRML historical prices and volume",
+      "context": "Reuters dated the EXIM letter June 12 and published its report June 15. The finding concerns prices and volume before that report. Rare-earth licensing news from China was already public.",
+      "context_after": "2025-06-15",
+      "max_horizon": 1,
+      "files": {
+        "lit": "tanbreez-prior-2025-06-13-lit.json",
+        "remx": "tanbreez-prior-2025-06-13-remx.json"
+      }
+    }
+  ],
+  "adjacent": [
+    {
+      "id": "tanbreez-exim-first-report",
+      "rows": [
+        {
+          "session": "2025-06-12",
+          "relative_session": -2,
+          "adjusted_return_pct": 14.184397163120565,
+          "share_volume": 2753600,
+          "rolling_raw_abs_return_at_least": 6,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-13",
+          "relative_session": -1,
+          "adjusted_return_pct": 26.086956521739136,
+          "share_volume": 12228400,
+          "rolling_raw_abs_return_at_least": 1,
+          "rolling_volume_at_least": 0,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-16",
+          "relative_session": 0,
+          "adjusted_return_pct": 49.26108374384237,
+          "share_volume": 41825500,
+          "rolling_raw_abs_return_at_least": 0,
+          "rolling_volume_at_least": 0,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-17",
+          "relative_session": 1,
+          "adjusted_return_pct": -10.561056105610556,
+          "share_volume": 8545200,
+          "rolling_raw_abs_return_at_least": 14,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-18",
+          "relative_session": 2,
+          "adjusted_return_pct": -19.55719557195572,
+          "share_volume": 11477000,
+          "rolling_raw_abs_return_at_least": 3,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-exim-issuer-filing",
+      "rows": [
+        {
+          "session": "2025-06-17",
+          "relative_session": -2,
+          "adjusted_return_pct": -10.561056105610556,
+          "share_volume": 8545200,
+          "rolling_raw_abs_return_at_least": 14,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-18",
+          "relative_session": -1,
+          "adjusted_return_pct": -19.55719557195572,
+          "share_volume": 11477000,
+          "rolling_raw_abs_return_at_least": 3,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-20",
+          "relative_session": 0,
+          "adjusted_return_pct": 14.220183486238525,
+          "share_volume": 7102100,
+          "rolling_raw_abs_return_at_least": 9,
+          "rolling_volume_at_least": 5,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-23",
+          "relative_session": 1,
+          "adjusted_return_pct": -2.8112449799196804,
+          "share_volume": 3944400,
+          "rolling_raw_abs_return_at_least": 46,
+          "rolling_volume_at_least": 12,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-24",
+          "relative_session": 2,
+          "adjusted_return_pct": 4.958677685950419,
+          "share_volume": 3134600,
+          "rolling_raw_abs_return_at_least": 32,
+          "rolling_volume_at_least": 18,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-federal-equity-talks",
+      "rows": [
+        {
+          "session": "2025-10-02",
+          "relative_session": -2,
+          "adjusted_return_pct": 14.245416078984485,
+          "share_volume": 7175100,
+          "rolling_raw_abs_return_at_least": 3,
+          "rolling_volume_at_least": 10,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-10-03",
+          "relative_session": -1,
+          "adjusted_return_pct": -1.4814814814814836,
+          "share_volume": 12806500,
+          "rolling_raw_abs_return_at_least": 48,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-10-06",
+          "relative_session": 0,
+          "adjusted_return_pct": 45.238095238095234,
+          "share_volume": 159297400,
+          "rolling_raw_abs_return_at_least": 0,
+          "rolling_volume_at_least": 0,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-10-07",
+          "relative_session": 1,
+          "adjusted_return_pct": -13.546160483175152,
+          "share_volume": 19161100,
+          "rolling_raw_abs_return_at_least": 6,
+          "rolling_volume_at_least": 2,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-10-08",
+          "relative_session": 2,
+          "adjusted_return_pct": 17.664670658682624,
+          "share_volume": 25339300,
+          "rolling_raw_abs_return_at_least": 2,
+          "rolling_volume_at_least": 1,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-stage-two-closing",
+      "rows": [
+        {
+          "session": "2026-04-28",
+          "relative_session": -2,
+          "adjusted_return_pct": -17.92387543252595,
+          "share_volume": 33891300,
+          "rolling_raw_abs_return_at_least": 5,
+          "rolling_volume_at_least": 2,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-04-29",
+          "relative_session": -1,
+          "adjusted_return_pct": -4.04721753794266,
+          "share_volume": 16841600,
+          "rolling_raw_abs_return_at_least": 33,
+          "rolling_volume_at_least": 10,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-04-30",
+          "relative_session": 0,
+          "adjusted_return_pct": 11.862917398945516,
+          "share_volume": 19987800,
+          "rolling_raw_abs_return_at_least": 11,
+          "rolling_volume_at_least": 6,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-05-01",
+          "relative_session": 1,
+          "adjusted_return_pct": -2.278083267871167,
+          "share_volume": 13878500,
+          "rolling_raw_abs_return_at_least": 45,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-05-04",
+          "relative_session": 2,
+          "adjusted_return_pct": 3.7781350482315013,
+          "share_volume": 24660500,
+          "rolling_raw_abs_return_at_least": 36,
+          "rolling_volume_at_least": 5,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-pilot-disclosure",
+      "rows": [
+        {
+          "session": "2026-12-02",
+          "relative_session": -2,
+          "adjusted_return_pct": 11.32075471698113,
+          "share_volume": 15950600,
+          "rolling_raw_abs_return_at_least": 6,
+          "rolling_volume_at_least": 3,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-12-03",
+          "relative_session": -1,
+          "adjusted_return_pct": -5.932203389830503,
+          "share_volume": 9271800,
+          "rolling_raw_abs_return_at_least": 19,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-12-04",
+          "relative_session": 0,
+          "adjusted_return_pct": -9.909909909909908,
+          "share_volume": 9459700,
+          "rolling_raw_abs_return_at_least": 9,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-12-07",
+          "relative_session": 1,
+          "adjusted_return_pct": -13.0,
+          "share_volume": 13534800,
+          "rolling_raw_abs_return_at_least": 4,
+          "rolling_volume_at_least": 6,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2026-12-08",
+          "relative_session": 2,
+          "adjusted_return_pct": -8.812260536398464,
+          "share_volume": 11932100,
+          "rolling_raw_abs_return_at_least": 13,
+          "rolling_volume_at_least": 7,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-prior-2025-06-12",
+      "rows": [
+        {
+          "session": "2025-06-12",
+          "relative_session": 0,
+          "adjusted_return_pct": 14.184397163120565,
+          "share_volume": 2753600,
+          "rolling_raw_abs_return_at_least": 6,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        }
+      ]
+    },
+    {
+      "id": "tanbreez-prior-2025-06-13",
+      "rows": [
+        {
+          "session": "2025-06-12",
+          "relative_session": -1,
+          "adjusted_return_pct": 14.184397163120565,
+          "share_volume": 2753600,
+          "rolling_raw_abs_return_at_least": 6,
+          "rolling_volume_at_least": 13,
+          "comparison_sessions": 60
+        },
+        {
+          "session": "2025-06-13",
+          "relative_session": 0,
+          "adjusted_return_pct": 26.086956521739136,
+          "share_volume": 12228400,
+          "rolling_raw_abs_return_at_least": 1,
+          "rolling_volume_at_least": 0,
+          "comparison_sessions": 60
+        }
+      ]
+    }
+  ],
+  "territory": {
+    "contracts": [
+      {
+        "venue": "polymarket",
+        "ident": "0xd595eb9b81885ff018738300c79047e3ec89e87294424f57a29a7fa9162bf116",
+        "rule": "Official announcement of U.S. sovereignty over most of Greenland, subject to the contract’s deadline and definition.",
+        "market_open": "2025-12-23T00:58:12.158Z",
+        "platform_close": "2027-01-01 09:02:34.777461+00",
+        "result": "No",
+        "catalog_url": "https://gamma-api.polymarket.com/events/slug/will-trump-acquire-greenland-before-2027",
+        "body_sha256": "4e5d1e6ff1c1958f5135daae48d0af47de3493c4456aa1178f676dff760a34a0"
+      },
+      {
+        "venue": "kalshi",
+        "ident": "KXGREENTERRITORY-29-27",
+        "rule": "Formal U.S. jurisdiction over any portion by the deadline. An agreement announcing qualifying future jurisdiction can count. A base lease alone is insufficient.",
+        "market_open": "2026-01-22T01:00:00Z",
+        "platform_close": "2027-01-01T05:09:56Z",
+        "result": "No",
+        "catalog_url": "https://external-api.kalshi.com/trade-api/v2/markets?event_ticker=KXGREENTERRITORY-29&limit=100",
+        "body_sha256": "01f1fba8c7b38e91ebf5e31122a9095db1a7c7a162ee433ba7f9c2e928287cc1"
+      }
+    ],
+    "events": [
+      {
+        "id": "greenland-september-22",
+        "date": "2026-09-22",
+        "title": "September 22 defense agreement",
+        "clock_note": "The 11:29 a.m. Eastern pool dispatch reports the signing event underway. The 11:47 dispatch describes the agreement already signed. The agreement preserves Danish sovereignty while expanding defense access.",
+        "sources": [
+          [
+            "Signed defense agreement",
+            "greenland-defense-agreement"
+          ],
+          [
+            "September 22 pool reports",
+            "greenland-september-pool"
+          ]
+        ]
+      },
+      {
+        "id": "greenland-december-24",
+        "date": "2026-12-24",
+        "title": "December 24 claim of U.S. control",
+        "clock_note": "The 5:25 and 6:01 p.m. Eastern pool dispatches bracket the relevant part of the call. In the recorded opening, the Greenland remark falls between 07:55 and 08:38. The bracket is based on press dispatches.",
+        "sources": [
+          [
+            "December 24 call transcript",
+            "greenland-december-transcript"
+          ],
+          [
+            "December 24 pool reports",
+            "greenland-december-pool"
+          ]
+        ]
+      }
+    ]
+  },
+  "secondary_sales": [
+    {
+      "id": "tanbreez-eur-june-25",
+      "public": "2025-06-26",
+      "label": "June 25 agreement",
+      "shares": 2000000,
+      "price_minor": 250,
+      "net": 5000000,
+      "note": "Five million dollars reported net to European Lithium in the June 26 ASX release.",
+      "source": "https://www.marketindex.com.au/asx/eur/announcements/eur-sells-2m-crml-shares-for-u-5m-a-7-8m-6A1270101",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025060378/xslSCHEDULE_13D_X01/primary_doc.xml",
+      "remaining": 63916641,
+      "filing_date": "2025-07-01"
+    },
+    {
+      "id": "tanbreez-eur-october-06",
+      "public": "2025-10-06",
+      "label": "October 5 agreement",
+      "shares": 3000000,
+      "price_minor": 700,
+      "net": 21000000,
+      "note": "The signed agreement identifies Alyeska Master Fund as the buyer and sets a separate $14 million amount for Rimbal’s shares.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025096318/ea026034901ex99-1_critical.htm",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025097559/xslSCHEDULE_13D_X01/primary_doc.xml",
+      "remaining": 59916641,
+      "filing_date": "2025-10-08"
+    },
+    {
+      "id": "tanbreez-eur-october-10",
+      "public": "2025-10-13",
+      "label": "October 10 agreement",
+      "shares": 3850000,
+      "price_minor": 1300,
+      "net": 50000000,
+      "note": "European Lithium reported about $50 million in net proceeds. The SEC filing gives a gross contract price of $50.05 million.",
+      "source": "https://www.marketindex.com.au/asx/eur/announcements/eur-sells-further-3-85million-crml-shares-for-us-50m-a-76m-6A1289614",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025098896/xslSCHEDULE_13D_X01/primary_doc.xml",
+      "remaining": 56066641,
+      "filing_date": "2025-10-14"
+    },
+    {
+      "id": "tanbreez-eur-october-16",
+      "public": "2025-10-17",
+      "label": "October 16 completed sale",
+      "shares": 3030303,
+      "price_minor": 1650,
+      "net": 50000000,
+      "note": "European Lithium cited $50 million net. Alyeska also signed a separate approximately $50 million primary financing agreement with the issuer. The sale report describes the secondary buyer as a third party.",
+      "source": "https://announcements.asx.com.au/asxpdf/20251017/pdf/06qp2p3ckkrcjx.pdf",
+      "sec": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025100558/xslSCHEDULE_13D_X01/primary_doc.xml",
+      "remaining": 53036338,
+      "filing_date": "2025-10-21"
     }
   ]
 }

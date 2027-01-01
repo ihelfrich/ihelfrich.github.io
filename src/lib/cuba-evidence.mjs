@@ -54,6 +54,8 @@ const displayNames = {
   "date-investment-management": "D.A.T.E. Investment Management",
   "velta-unidentified-resale-buyer": "Unnamed Velta resale buyer",
   "tanbreez-project": "Tanbreez project in Greenland",
+  "alyeska-master-fund": "Alyeska Master Fund",
+  "government-of-greenland": "Government of Greenland",
   "rimbal-pty-ltd": "Rimbal Pty Ltd",
   "gregory-bennett-barnes": "Gregory Bennett Barnes",
   "cantor-fitzgerald-and-co": "Cantor Fitzgerald & Co.",

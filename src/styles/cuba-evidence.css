@@ -2099,6 +2099,25 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
 .cuba-evidence .ce-ukraine-finance select, #ce-tanbreez select { block-size: 2.75rem; font: 400 1rem var(--font-sans); }
+#ce-tanbreez .ce-tanbreez-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.55rem;
+  margin-block: 0.8rem;
+}
+.ce-tanbreez-metrics div {
+  background: var(--ce-paper);
+  border-block-start: 2px solid var(--ce-line);
+  padding: 0.65rem 0.75rem;
+}
+.ce-tanbreez-metrics dt { font: 650 0.82rem/1.25 var(--font-sans); }
+.ce-tanbreez-metrics dd {
+  margin: 0.32rem 0 0;
+  font: 650 clamp(1.06rem, 5vw, 1.55rem)/1.15 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.ce-territory-windows button { align-items: center; }
+.ce-territory-windows strong { white-space: nowrap; }
 .ce-ukraine-finance .ce-auto-trade-windows .ce-vca-access-chart { margin-block: 0.43rem 0; padding: 0; border: 0; }
 .cuba-evidence :is(.ce-mine-review, .ce-glencore-market, .ce-analysis-picker) select { block-size: 2.75rem; }
 .ce-glencore-depth { margin-block: 1.35rem; padding-block-start: 1rem; border-block-start: 1px solid var(--ce-line); }

@@ -87,7 +87,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 27);
+    assert.equal(await directory.getByRole("link").count(), 28);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -4287,7 +4287,7 @@ test("Tanbreez traces the reported stake, distinguishes Cantor's filings from Ri
     await panel.getByText("+14.22%", { exact: true }).waitFor();
     assert.match(await panel.innerText(), /4:05:03 p\.m\..*June 19 was an exchange holiday/s);
     await panel.getByLabel("Market event").selectOption("tanbreez-federal-equity-talks");
-    await panel.getByText("159,297,400", { exact: true }).waitFor();
+    await panel.getByText("159,297,400 shares", { exact: true }).waitFor();
     await panel.getByLabel("Trading sessions from the announcement").selectOption("3");
     await panel.getByText("+47.74%", { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -4299,6 +4299,61 @@ test("Tanbreez traces the reported stake, distinguishes Cantor's filings from Ri
     await panel.getByLabel("Market event").selectOption("tanbreez-federal-equity-talks");
     await panel.getByText("+45.24%", { exact: true }).waitFor();
     assert.equal(await panel.getByLabel("Trading sessions from the announcement").locator("option").count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Greenland territory contracts have separately bounded market windows and no prices in empty windows", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
+    "?case=greenland&view=data#ce-greenland-territory");
+  try {
+    const panel = page.locator("#ce-greenland-territory");
+    const bars = panel.getByRole("group", { name: "Executed trades by window" });
+    await bars.getByRole("button", { name: /Between the pool dispatches No executions/ }).waitFor();
+    await panel.getByText("No trade price", { exact: true }).waitFor();
+    await panel.getByLabel("Time window").selectOption("daily");
+    await bars.getByRole("button", { name: /December 24 7 trades/ }).waitFor();
+    await panel.getByText("30.00 USDC", { exact: true }).waitFor();
+    await panel.getByLabel("Contract venue").selectOption("kalshi");
+    await bars.getByRole("button", { name: /December 24 No executions/ }).waitFor();
+    await panel.getByText("No trade price", { exact: true }).waitFor();
+    await panel.getByLabel("Territory event").selectOption("greenland-september-22");
+    await bars.getByRole("button", { name: /September 22 20 trades/ }).waitFor();
+    await panel.getByText("5.80¢ → 3.10¢", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(base + path + "?case=greenland&view=data&through=2026-12-24#ce-greenland-territory");
+    await panel.getByLabel("Time window").selectOption("daily");
+    await bars.getByRole("button", { name: /December 24 7 trades/ }).waitFor();
+    assert.equal(await bars.getByRole("button", { name: /December 25/ }).count(), 0);
+    assert.equal(await panel.getByText("The platform recorded a No resolution for this contract.").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Greenland compares a pre-report rare-earth benchmark and follows the named placement allocations", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
+    "?case=greenland&view=data#ce-tanbreez-trading");
+  try {
+    const market = page.locator("#ce-tanbreez-trading");
+    await market.getByLabel("Market event").selectOption("tanbreez-prior-2025-06-13");
+    await market.getByLabel("Sector benchmark").selectOption("remx");
+    await market.getByText("+25.88 pp", { exact: true }).waitFor();
+    assert.equal(await market.getByLabel("Trading sessions from the announcement").count(), 0);
+    await market.getByText("0 of 60 prior sessions matched or exceeded that volume.", { exact: false }).waitFor();
+    await market.getByText("See adjacent sessions and volume ranks").tap();
+    await market.getByText("Jun 12, 2025", { exact: true }).waitFor();
+    await page.getByLabel("Tanbreez analysis").selectOption("funding");
+    const funding = page.locator("#ce-greenland-funding");
+    await funding.getByText("About $121,000,000", { exact: true }).waitFor();
+    await funding.getByText("9,880,303", { exact: true }).waitFor();
+    await funding.getByLabel("Share sale").selectOption("tanbreez-eur-october-10");
+    await funding.getByText("Block value calculated from price and quantity: $50,050,000.00.", { exact: true }).waitFor();
+    assert.match(await funding.getByRole("link", { name: "Trace Alyeska’s purchases in the network" }).getAttribute("href"), /item=tanbreez-aly-pipe/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

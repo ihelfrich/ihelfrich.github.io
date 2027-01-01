@@ -12358,7 +12358,7 @@ function renderUkraineFinance(data, through, ledger, container, requested, onSel
   section.append(download);
 }
 
-function renderTanbreez(data, audit, through, ledger, container) {
+function renderTanbreez(data, audit, through, ledger, container, requested, onSelect) {
   const section = el("section", null, "ce-quantitative");
   section.id = "ce-tanbreez";
   section.setAttribute("aria-labelledby", "ce-tanbreez-title");
@@ -12367,8 +12367,10 @@ function renderTanbreez(data, audit, through, ledger, container) {
   const [viewField, view] = autoSelect("Tanbreez analysis", [
     ["control", "Project control and federal finance"],
     ["seller", "Rimbal’s share sales and transfers"],
+    ["funding", "Alyeska placements and European Lithium sales"],
     ["cantor", "Cantor’s reported shareholdings"],
     ["market", "Critical Metals market comparisons"],
+    ["territory", "Greenland sovereignty bets"],
   ]);
   const content = el("div");
   section.append(heading, viewField, content);
@@ -12548,63 +12550,272 @@ function renderTanbreez(data, audit, through, ledger, container) {
     cite(content, [["White House waiver", "grf-lutnick-waiver"], ["Lutnick’s transaction disclosure", "grf-lutnick-october-oge"]]);
   }
 
+  function funding() {
+    content.append(el("h4", "Which funds and shareholders received the placement cash?"));
+    if (original("tanbreez-october-pipe")) {
+      const split = el("dl", null, "ce-tanbreez-metrics");
+      autoMeasure(split, "To Critical Metals", "$35 million");
+      autoMeasure(split, "To European Lithium", "$21 million");
+      autoMeasure(split, "To Rimbal", "$14 million");
+      content.append(el("p", "The October 5 agreement identifies Alyeska Master Fund as the buyer in all three legs. It reached EDGAR at 9:22 a.m. Eastern on October 6, before the first regular session after the Reuters report."), split,
+        el("p", "The primary issuer leg comprised five million new ordinary shares and warrants for ten million more. European Lithium and Rimbal sold shares they already held."));
+      cite(content, [["Purchase agreement and allocation schedules", "tanbreez-october-pipe"]]);
+      graphLink(content, "Trace Alyeska’s purchases in the network", "alyeska-master-fund", "tanbreez-aly-pipe");
+    }
+    if (original("tanbreez-second-pipe")) {
+      content.append(el("p", "Alyeska separately agreed to a $50 million primary subscription on October 15 for 1,470,000 new shares and a pre-funded warrant covering 1,560,303 shares. A contemporaneous European Lithium share sale generated a separate reported $50 million for the selling shareholder."));
+      cite(content, [["Alyeska’s second primary agreement", "tanbreez-second-pipe"], ["Alyeska’s resale prospectus", "tanbreez-aly-resale"]]);
+    }
+    const sales = data.secondary_sales.filter((row) => row.public <= through);
+    if (!sales.length) {
+      content.append(el("p", "No European Lithium sale in this review was public by the selected date."));
+      return;
+    }
+    content.append(el("h4", "European Lithium’s disclosed block sales"));
+    const october = sales.filter((row) => row.public >= "2025-10-01");
+    if (october.length === 3) {
+      const amounts = el("dl", null, "ce-tanbreez-metrics");
+      autoMeasure(amounts, "Shares sold across three October blocks", number.format(october.reduce((sum, row) => sum + row.shares, 0)));
+      autoMeasure(amounts, "October proceeds reported by European Lithium", "About " + dollars.format(october.reduce((sum, row) => sum + row.net, 0)));
+      content.append(amounts);
+    }
+    const [field, selector] = autoSelect("Share sale", sales.map((row) => [row.id, row.label]));
+    const controls = el("div", null, "ce-auto-controls ce-auto-market-controls");
+    controls.append(field);
+    const receipt = el("div");
+    async function showSale() {
+      const row = sales.find((entry) => entry.id === selector.value);
+      const stats = el("dl", null, "ce-tanbreez-metrics");
+      autoMeasure(stats, "Block shares", number.format(row.shares));
+      autoMeasure(stats, "Price per share", dollarsPrecise.format(row.price_minor / 100));
+      autoMeasure(stats, "Reported proceeds to European Lithium", dollars.format(row.net));
+      if (row.filing_date <= through) autoMeasure(stats, "Shares retained in the SEC filing", number.format(row.remaining));
+      receipt.replaceChildren(stats, el("p", row.note));
+      sourceLinks(receipt, [["Block sale announcement or agreement", row.source],
+        ...(row.filing_date <= through ? [["Schedule 13D amendment", row.sec]] : [])]);
+      try {
+        const replay = await load(row.id + ".json");
+        if (!receipt.isConnected || selector.value !== row.id) return;
+        const gross = el("p", `Block value calculated from price and quantity: ${dollarsPrecise.format(replay.agreed_gross_minor / 100)}.`, "ce-note");
+        receipt.append(gross);
+        sourceLinks(receipt, [["Download the block calculation", resource + row.id + ".json"]]);
+      } catch {
+        if (receipt.isConnected && selector.value === row.id) {
+          receipt.append(el("p", "The archived block calculation is temporarily unavailable.", "ce-note"));
+        }
+      }
+    }
+    selector.value = sales.at(-1).id;
+    selector.addEventListener("change", showSale);
+    content.append(controls, receipt,
+      el("p", "Gross block price, issuer financing and net proceeds to a selling shareholder measure different cash flows. The records leave attribution to the federal equity talks open.", "ce-note"));
+    showSale();
+  }
+
   function market() {
-    content.append(el("h4", "Critical Metals after dated announcements"));
+    content.append(el("h4", "Critical Metals around the announcement dates"));
     const events = data.events.filter((entry) => entry.first_event_session <= through);
     if (!events.length) {
       content.append(el("p", "The first market window in this comparison is later than the selected date."));
       return;
     }
     const [eventField, eventSelect] = autoSelect("Market event", events.map((entry) => [entry.id, entry.title]));
+    const [factorField, factor] = autoSelect("Sector benchmark", [["lit", "Lithium and battery technology ETF (LIT)"],
+      ["remx", "Rare earth and strategic metals ETF (REMX)"]]);
+    const controls = el("div", null, "ce-auto-controls ce-auto-market-controls");
+    controls.append(eventField, factorField);
     const details = el("div");
     async function loadEvent() {
       const event = events.find((entry) => entry.id === eventSelect.value);
+      const model = factor.value;
+      const file = event.files[model];
+      const isCurrent = () => details.isConnected && event.id === eventSelect.value && model === factor.value;
       details.replaceChildren(el("p", "Loading daily returns…"));
       try {
-        const benchmark = await load(event.id + ".json");
-        if (!details.isConnected || event.id !== eventSelect.value) return;
-        const eligible = benchmark.rolling.filter((entry) => entry.event.end_session <= through);
+        const benchmark = await load(file);
+        if (!isCurrent()) return;
+        const eligible = benchmark.rolling.filter((entry) => entry.event.end_session <= through &&
+          (!event.max_horizon || entry.horizon_sessions <= event.max_horizon));
         const [horizonField, horizon] = autoSelect("Trading sessions from the announcement",
           eligible.map((entry) => [String(entry.horizon_sessions), String(entry.horizon_sessions)]));
         const result = el("div");
+        const volume = data.adjacent.find((entry) => entry.id === event.id)?.rows;
         const rank = audit.volume_ranks.find((entry) => entry.id === event.id);
+        const first = volume?.find((row) => row.relative_session === 0);
         function drawWindow() {
           const row = eligible.find((entry) => String(entry.horizon_sessions) === horizon.value);
-          const stats = el("dl", null, "ce-auto-trade-windows");
+          const stats = el("dl", null, "ce-tanbreez-metrics");
           autoMeasure(stats, "CRML adjusted return", signedReturn.format(row.event.actual_pct) + "%");
-          autoMeasure(stats, "Gap against the LIT/SPY forecast", signedReturn.format(row.event.gap_pp) + " percentage points");
-          autoMeasure(stats, "First-session CRML share volume", number.format(rank.event_shares));
-          result.replaceChildren(stats, rollingGap(row, "selected-window"),
-            el("p", `${rank.earlier_at_least} of ${rank.earlier_sessions} prior sessions traded at least as many CRML shares as the first session.`));
+          autoMeasure(stats, `Gap against the ${model.toUpperCase()}/SPY forecast`, signedReturn.format(row.event.gap_pp) + " pp");
+          result.replaceChildren(stats, rollingGap(row, "selected-window"));
+          if (rank || first) {
+            const shares = rank ? rank.event_shares : first.share_volume;
+            const earlierCount = rank ? rank.earlier_sessions : first.comparison_sessions;
+            const earlierAtLeast = rank ? rank.earlier_at_least : first.rolling_volume_at_least;
+            const term = el("strong", number.format(shares) + " shares");
+            const item = el("p");
+            item.append(term, ` traded in the first session. ${earlierAtLeast} of ${earlierCount} prior sessions matched or exceeded that volume.`);
+            result.append(item);
+          }
         }
         horizon.addEventListener("change", drawWindow);
-        details.replaceChildren(el("p", event.release), el("p", event.context), horizonField, result);
+        const horizonControls = el("div", null, "ce-auto-controls ce-auto-market-controls");
+        if (!event.max_horizon) horizonControls.append(horizonField);
+        details.replaceChildren(horizonControls, result, el("p", event.release));
+        if (!event.context_after || through >= event.context_after) details.append(el("p", event.context));
         drawWindow();
-        sourceLinks(details, [["Announcement or filing", event.source], ["Download the return benchmark", resource + event.id + ".json"]]);
+        if (volume) {
+          const observed = volume.filter((row) => row.session <= through &&
+            (!event.max_horizon || row.relative_session <= 0));
+          const table = el("details", null, "ce-chart-table");
+          table.append(el("summary", "See adjacent sessions and volume ranks"));
+          const list = el("ul", null, "ce-record-list");
+          for (const row of observed) {
+            const item = el("li");
+            item.append(el("strong", labelDate(row.session)),
+              el("p", `${signedReturn.format(row.adjusted_return_pct)}% · ${number.format(row.share_volume)} shares`),
+              el("p", `${row.rolling_volume_at_least} of ${row.comparison_sessions} previous sessions matched or exceeded that volume.`, "ce-note"));
+            list.append(item);
+          }
+          table.append(list);
+          details.append(table);
+        }
+        sourceLinks(details, [[event.source_label || "Announcement or filing", event.source],
+          ["Download the return benchmark", resource + file]]);
+        if (event.id.startsWith("tanbreez-prior-")) {
+          cite(details, [["Reuters on the June 12 letter", "tanbreez-june-reuters"],
+            ["June 12 rare-earth licensing news", "tanbreez-june-china"],
+            ["ASX trading halt in European Lithium", "tanbreez-june-eur-halt"]]);
+        }
       } catch {
-        if (!details.isConnected || event.id !== eventSelect.value) return;
+        if (!isCurrent()) return;
         const retry = el("button", "Retry daily returns");
         retry.type = "button";
         retry.addEventListener("click", loadEvent);
         details.replaceChildren(el("p", "The return benchmark could not be loaded."), retry);
       }
     }
-    content.append(eventField, details,
-      el("p", "Daily prices can combine reactions to several announcements. The benchmark measures an unusual return under the stated model. Daily volume does not identify traders or when they learned the news."));
-    if (original("tanbreez-kalshi-territory")) {
-      content.append(el("p", "The reviewed Kalshi and Polymarket contracts price U.S. territorial jurisdiction or sovereignty. The outcome rules do not settle on ownership of a mine or investment in its operator."));
-      cite(content, [["Kalshi territory rules", "tanbreez-kalshi-territory"], ["Polymarket sovereignty rules", "tanbreez-polymarket-territory"]]);
-    }
+    content.append(controls, details,
+      el("p", "Daily prices can combine reactions to several announcements. The rolling comparisons measure unusual returns under the selected model. Trader identity and information access require separate records.", "ce-note"));
     eventSelect.addEventListener("change", loadEvent);
+    factor.addEventListener("change", loadEvent);
     loadEvent();
   }
 
-  const draw = { control, seller, cantor, market };
+  function territory() {
+    const h = el("h4", "What did Greenland sovereignty markets trade?");
+    content.append(h);
+    const cases = data.territory.events.filter((entry) => entry.date <= through);
+    if (!cases.length) {
+      content.append(el("p", "Neither event in this comparison had occurred by the selected date."));
+      return;
+    }
+    const [eventField, eventSelect] = autoSelect("Territory event", cases.map((entry) => [entry.id, entry.title]));
+    const [venueField, venue] = autoSelect("Contract venue", [["polymarket", "Polymarket International"], ["kalshi", "Kalshi"]]);
+    const [clockField, clock] = autoSelect("Time window", [["compact", "Around the press reports"], ["daily", "Full Eastern calendar days"]]);
+    const controls = el("div", null, "ce-auto-controls ce-auto-market-controls");
+    controls.append(eventField, venueField, clockField);
+    const target = el("div");
+    const etDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+    const etTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+    const cash = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const price = (value) => cash.format(value * 100) + "¢";
+    const untilDay = (timestamp) => {
+      const fields = Object.fromEntries(etDay.formatToParts(new Date(timestamp * 1000 - 1)).map(({type, value}) => [type, value]));
+      return `${fields.year}-${fields.month}-${fields.day}`;
+    };
+    eventSelect.value = cases.at(-1).id;
+    content.append(controls, target);
+    function resultText(row) {
+      return row.fills ? `${number.format(row.fills)} ${row.fills === 1 ? "trade" : "trades"}` : "No executions";
+    }
+    async function loadWindows() {
+      const key = eventSelect.value;
+      const marketId = venue.value;
+      const period = clock.value;
+      const event = cases.find((row) => row.id === key);
+      const contract = data.territory.contracts.find((row) => row.venue === marketId);
+      const file = event.id + "-" + period + ".json";
+      const isCurrent = () => target.isConnected && eventSelect.value === key &&
+        venue.value === marketId && clock.value === period;
+      target.replaceChildren(el("p", "Loading exchange records…"));
+      try {
+        const result = await load(file);
+        if (!isCurrent()) return;
+        const tape = result.markets.find((row) => row.id === marketId);
+        const windows = tape.windows.slice(-3).filter((row) => untilDay(row.end) <= through);
+        const largest = Math.max(1, ...windows.map((row) => row.fills));
+        const bars = el("div", null, "ce-auto-bars ce-territory-windows");
+        bars.setAttribute("role", "group");
+        bars.setAttribute("aria-label", "Executed trades by window");
+        const buttons = windows.map((row) => {
+          const button = el("button");
+          button.type = "button";
+          button.append(el("span", row.label), el("strong", resultText(row)));
+          button.style.setProperty("--ce-auto-share", (100 * row.fills / largest) + "%");
+          bars.append(button);
+          return button;
+        });
+        const stats = el("dl", null, "ce-tanbreez-metrics");
+        const focus = el("p", null, "ce-note");
+        function drawWindow(index) {
+          const row = windows[index];
+          buttons.forEach((button, position) => button.setAttribute("aria-pressed", String(position === index)));
+          stats.replaceChildren();
+          autoMeasure(stats, "Direct Yes purchase notional", cash.format(row.yes_buy_notional) + " " + tape.currency);
+          autoMeasure(stats, "First and last Yes-equivalent trade prices",
+            row.first_yes_price === null ? "No trade price" : `${price(row.first_yes_price)} → ${price(row.last_yes_price)}`);
+          autoMeasure(stats, "Direct Yes purchases", number.format(row.yes_buy_fills) + " of " + number.format(row.fills) + " trades");
+          if (period === "compact") {
+            focus.textContent = `${etTime.format(new Date(row.start * 1000))} to ${etTime.format(new Date(row.end * 1000))} Eastern · ${number.format(row.contracts)} contracts traded`;
+          } else {
+            focus.textContent = `${row.label} (Eastern) · ${number.format(row.contracts)} contracts traded`;
+          }
+        }
+        buttons.forEach((button, index) => button.addEventListener("click", () => drawWindow(index)));
+        target.replaceChildren(el("p", contract.rule), bars, stats, focus);
+        drawWindow(Math.min(windows.length - 1, 1));
+        const earlier = tape.windows.slice(0, -3);
+        const history = el("details", null, "ce-chart-table");
+        history.append(el("summary", period === "compact" ? "See seven earlier windows at the same clock time" : "See seven earlier calendar days"));
+        const rows = el("ul");
+        for (const row of earlier) {
+          rows.append(el("li", `${row.label} · ${resultText(row)} · ${cash.format(row.yes_buy_notional)} ${tape.currency} in direct Yes purchases`));
+        }
+        history.append(rows);
+        target.append(history, el("p", event.clock_note));
+        if (event.id === "greenland-december-24" && marketId === "polymarket" && period === "daily") {
+          target.append(el("p", "The one December 24 direct Yes purchase in this feed was 10,000 contracts at 0.30¢ at 9:37:32 p.m. Eastern."));
+        }
+        if (through >= data.as_of) target.append(el("p", "The platform recorded a No resolution for this contract."));
+        cite(target, event.sources.map(([label, id]) => [label, id]));
+        sourceLinks(target, [["Contract rules and outcome", tape.url],
+          ["Download the Blood analysis", resource + file],
+          ["Download contract and clock metadata", resource + "tanbreez-records.json"]]);
+      } catch {
+        if (!isCurrent()) return;
+        const retry = el("button", "Retry exchange records");
+        retry.type = "button";
+        retry.addEventListener("click", loadWindows);
+        target.replaceChildren(el("p", "The exchange records could not be loaded."), retry);
+      }
+    }
+    for (const select of [eventSelect, venue, clock]) select.addEventListener("change", loadWindows);
+    loadWindows();
+  }
+
+  const draw = { control, seller, funding, cantor, market, territory };
+  const subviews = { market: "ce-tanbreez-trading", territory: "ce-greenland-territory", funding: "ce-greenland-funding" };
+  view.value = Object.keys(subviews).find((key) => subviews[key] === requested) ?? "control";
   function select() {
     content.replaceChildren();
+    content.id = subviews[view.value] ?? "";
     draw[view.value]();
   }
-  view.addEventListener("change", select);
+  view.addEventListener("change", () => {
+    select();
+    onSelect(subviews[view.value] ?? section.id);
+  });
   select();
   if (through >= data.as_of) sourceLinks(section, [
     ["Download the share reconciliation and volume ranks", resource + "tanbreez-audit.json"],
@@ -12617,7 +12828,7 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     const [records, audit] = await Promise.all([load("tanbreez-records.json"), load("tanbreez-audit.json")]);
     if (!container.isConnected) return;
     container.replaceChildren();
-    renderTanbreez(records, audit, through, ledger, container);
+    renderTanbreez(records, audit, through, ledger, container, requested, onSelect);
     return;
   }
   if (caseId === "ukraine") {
