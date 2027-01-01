@@ -2192,6 +2192,30 @@ test("Numisma separates custody debits, the LLC offer and dated Fed decisions on
   }
 });
 
+test("The banknote vendor comparison keeps Gibraltar access and the U.S. request separate", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-banknote-providers");
+  const panel = page.getByRole("region", { name: "Compare the banknote vendors" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    assert.match(await panel.innerText(), /\$2,400,000\.00.*\$200,000,000\.00.*1\.200%/s);
+    assert.match(await panel.innerText(), /November 13, 2019.*July 7, 2023.*pending on November 30, 2026/s);
+    const selector = panel.getByLabel("Banknote provider");
+    assert.ok((await selector.boundingBox()).height >= 44);
+    await selector.selectOption("Numisma");
+    assert.match(await panel.innerText(), /\$2,766,916\.00.*\$349,760,000\.00.*0\.791%/s);
+    assert.match(await panel.innerText(), /Custody total less Moneycorp’s reported amount/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace Moneycorp’s ownership in the network" }).tap();
+    await page.waitForURL(/moneycorp-group-gib-bank/);
+    await page.locator("[data-ce-detail]").getByText(/100% of ownership and voting power/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Four memo clocks compare equal windows and keep uncovered international trades distinct", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

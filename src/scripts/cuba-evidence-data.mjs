@@ -8225,6 +8225,10 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
     ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3))],
     ["Banknotes", () => {
       custodyBanknotes(panel, custody.banknotes, audit.banknotes);
+      if (through >= "2027-01-01") {
+        sourceLinks(panel, [["Compare Moneycorp and Numisma",
+          `?case=venezuela&view=data&through=${through}#ce-banknote-providers`]]);
+      }
       if (through >= "2026-12-18") {
         sourceLinks(panel, [["Trace Numisma’s debits and Fed access",
           `?case=venezuela&view=data&through=${through}#ce-numisma-access`]]);
@@ -8251,6 +8255,49 @@ function renderVenezuelaCustody([custody, audit, award], through, container) {
     ...(award ? [["Blood funding reconciliation", resource + "kpmg-award-funding.json"]] : [])]);
   custodyGraphLink(section, through, "venezuela-custody-account", "vca-kpmg-debit", "Trace the custody debit in the network");
   select(0);
+  container.append(section);
+}
+
+function renderBanknoteProviders(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
+  const heading = el("h3", "Compare the banknote vendors");
+  heading.id = "ce-banknote-providers";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "The custody report names Moneycorp Bank Limited and Numisma Bank in the wholesale banknote agreements. Use the provider selector to compare the listed gross debits against the amount of currency each bank reportedly handled."));
+  const [field, provider] = autoSelect("Banknote provider", data.burdens.map((row) => [row.name, row.name]));
+  const amounts = el("dl", null, "ce-auto-trade-windows");
+  amounts.setAttribute("aria-live", "polite");
+  const debits = el("ol", null, "ce-venue-windows");
+  const explanation = el("p", null, "ce-note");
+  function draw() {
+    const row = data.burdens.find((record) => record.name === provider.value);
+    const ratio = (row.burden_hundredths_of_basis_point / 10_000).toFixed(3);
+    amounts.replaceChildren();
+    autoMeasure(amounts, "Gross custody debits", vcaMoney(row.gross_debits_cents));
+    autoMeasure(amounts, "Attributed shipment principal", vcaMoney(row.principal_cents));
+    autoMeasure(amounts, "Gross debits per dollar of principal", `${ratio}%`);
+    explanation.textContent = `${row.principal_basis}. The numerator comes from the dated vendor rows. The ratio is descriptive. Invoices and delivery contracts would establish what each bank charged for different services, and costs would establish its margin.`;
+    debits.replaceChildren(...row.debits.map((debit) => {
+      const item = el("li");
+      item.append(el("strong", filingDate(debit.date)),
+        el("span", vcaMoney(debit.amount_cents) + (debit.returned ? " · reported returned" : "")));
+      return item;
+    }));
+  }
+  provider.addEventListener("change", draw);
+  draw();
+  section.append(field, amounts, explanation, debits);
+  sourceLinks(section, [["Custody report, figures 15 and 25", data.sources.custody_source],
+    ["Amounts attributed by provider", data.sources.provider_source]]);
+  const ownership = el("section");
+  ownership.append(el("h4", "Moneycorp’s Gibraltar bank and U.S. applicant"),
+    el("p", "Moneycorp’s audited accounts identify the Gibraltar bank as wholly owned by Moneycorp Group Limited at year-end 2025. Moneta Bidco was the immediate parent of Moneycorp Group. Moneta Topco was its group holding company. Bridgepoint Europe IV (Nominees) Limited controlled Moneta Topco. The filings leave any distributions from the Venezuela work unresolved."),
+    el("p", "The Fed lists the Gibraltar bank’s services access from November 13, 2019. Moneycorp describes a limited-purpose foreign-bank cash-services account for that business. The separate Moneycorp Bank US request, filed July 7, 2023, was still pending on November 30, 2026. Connecticut extended the U.S. applicant’s temporary certificate to organize through October 25, 2027."));
+  sourceLinks(ownership, [["Audited accounts, note 36", data.sources.accounts_source + "#page=92"],
+    ["Fed existing access", data.sources.access_source], ["Fed access requests", data.sources.requests_source],
+    ["Connecticut extension", data.sources.charter_source], ["Blood provider comparison", resource + "banknote-provider-comparison.json"]]);
+  custodyGraphLink(ownership, through, "moneycorp-bank-limited", "moneycorp-group-gib-bank", "Trace Moneycorp’s ownership in the network");
+  section.append(ownership);
   container.append(section);
 }
 
@@ -8447,6 +8494,10 @@ function venezuelaAnalyses(through, ledger) {
       ([data], container) => renderLicensingClock(data, through, container, "venezuela")],
     ["ce-venezuela-custody", "Venezuela custody account", "", custodyFiles,
       (data, container) => renderVenezuelaCustody(data, through, container)],
+    ...(through >= "2027-01-01" ? [
+      ["ce-banknote-providers", "Compare the banknote vendors", "", ["banknote-provider-comparison.json"],
+        ([data], container) => renderBanknoteProviders(data, through, container)],
+    ] : []),
     ...(through >= "2026-12-18" ? [
       ["ce-numisma-access", "Numisma’s banknote debits and Fed access", "", ["numisma-access-audit.json"],
         ([data], container) => renderNumismaAccess(data, through, container)],

@@ -14,6 +14,7 @@
     "auto_capacity.blood": "d86ceb9f59fa0498c4f4f6a9f4d2c4a591a48e6f825bae62b0983ea58168cb3d",
     "awards.blood": "bfb10ce26548aad1d2d2b518b8f67c90f4e90700712e75d91af8e8703e10eb8e",
     "bank_access.blood": "1871334c577c273bcdce2dbc47edfa5ab8fffc8cb3b7ed1b3641d109fde0229f",
+    "banknote_providers.blood": "cd3b5f2bb959dd9e984b87f60cc9728a6366f93ad064a21475c96d3b2235d042",
     "bare_block.blood": "f41527f464b2955799b6258a33592bc56b95a7bbcd0234599e4782f48a757072",
     "blocked_equity.blood": "c6d624cd1308892edb0db70bd819e591ef65a258bbec9b838caffd6668f3dc13",
     "brand_fee_audit.blood": "9f0f31d8764bc737cd1f66591d0a065fd39a16e2f85cb5bfc448e00317715a5e",
@@ -35,6 +36,7 @@
     "equity_mark.blood": "cedae39ce8106f0a3d9aba8f73de4491a966d4e1cfe05640db3e106e822f8454",
     "event_returns.blood": "0c1729db307e0e1e1a8c961691ae71ce49466ea2584c0f69fadc7e6bdfbf4cae",
     "expected/adviser-register.json": "c0bd6eb410e16caa73d2fc35ec59ac99011b34626b09850e828dea695468219d",
+    "expected/banknote-provider-comparison.json": "680abc75a9c905d742ac31b91838dd44b2fe99bd538b3b15cdb0d89b7a916abb",
     "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
     "expected/canada-auto-capacity.json": "3c2b27c01f04c839226d7666627f0770bec838be583f76b545a25ffbb42ec9d9",
     "expected/canada-auto-disclosures.json": "b49191d8f5a9d93e305dab51f43748f574e71882d385d60008b1d140d76527a3",
@@ -101,6 +103,7 @@
     "herz_holdings.blood": "b4e50bea30b7a2c168ee022fe2fa9f2f580d08beaa82644ba720f8e616473195",
     "house_ptr.blood": "c5472c511fa813d2d2b0d44d903b7c5776674613d1fb7edc12973d2d469b046f",
     "inputs/adviser-register.json": "cf3bd4ba38a8996bf77caaf45b3010997ceb0b98d96d02087e255889a87d7d2c",
+    "inputs/banknote-provider-comparison.json": "6d09161df55584d001bf5c929eb6651abf2304500b7a819118b61f270870455b",
     "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
     "inputs/canada-auto-capacity.json": "b18033618609af5ebc8ac210446bc86d1cdadea943825f3e96772336a2ea39ed",
     "inputs/canada-auto-disclosures.json": "789c9f72fc61a87c374533184620b2484d8d1edafd59873ef653825490294cc1",
@@ -163,13 +166,14 @@
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "8d92548d333082bc0a1f87b428d3d1f63c5b5022228355c39cb4675e916ad96b",
+    "main.blood": "0aa44ae87be62896be8de9fe37379291ed6bc85c3178bb9719944144695b4aad",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
     "moa_market_milestones.blood": "272e640edd5cba77ddd3a315c21b82857aa11183f8b2b05b04afbe41a7d1c39a",
     "mortgage_benchmark.blood": "e9aba6715c6c1486881aabc41ce8e6b6279f1aaff2ddd639ca70ffc114c76d66",
     "normalize_auto_lobbying.py": "e3fed5298af1d10ca9ba60a95e54acb97e1620428e27a43f1acef3aa74d7eee6",
+    "normalize_banknote_providers.py": "a13cb63442372f580bb3c30e6df95d33df669e9b1ad40920f3b3b3a6d397431b",
     "normalize_canada_auto.py": "49ebd14578f7ea8229f13b66b7b88a04b37da4d09e91a4fd17bbfb364c067205",
     "normalize_canada_markets.py": "6bc71c8cfcf09a26405e24fca2e9ef7739faf5d76bb4be25cd6163e3a6c53651",
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
@@ -238,6 +242,7 @@
     "source-records/vca-kpmg-award/2027-01-01/funding.json": "846eb36e3cade755756db43c3b29788c1c1b5bb32df777a5c844f54c77fdaef9",
     "source-records/vca-kpmg-award/2027-01-01/transactions-request.json": "4235751c9135aa2350bb6494aab743dc8bb56b15e2d57c4ca3d37175bb0c9607",
     "source-records/vca-kpmg-award/2027-01-01/transactions.json": "7a88286808e06a42e11537c1057241c434b9b57aefb6f729f29d12e0191fbb7d",
+    "source-records/vca-moneycorp/2027-01-01/verified-source-records.json": "1803d33417b9c37f61f02195f41b8e8c93b936ccad0be3715026b1e36310d445",
     "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
     "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
     "trade_review.blood": "b2ce996260bdc8c83818a434d0f2a45b11c51ec56f6e41957506cd580a17326d",
@@ -269,6 +274,25 @@
       ],
       "expected": "expected/numisma-access-audit.json",
       "published_asset": "numisma-access-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "banknote-provider-comparison",
+      "title": "Gross custody debits and attributed principal by banknote vendor",
+      "input": "inputs/banknote-provider-comparison.json",
+      "args": [
+        "banknote-providers"
+      ],
+      "normalize": [
+        "normalize_banknote_providers.py"
+      ],
+      "view": "?case=venezuela&view=data#ce-banknote-providers",
+      "attachments": [
+        "venezuela-custody.json",
+        "source-records/vca-moneycorp/2027-01-01/verified-source-records.json"
+      ],
+      "expected": "expected/banknote-provider-comparison.json",
+      "published_asset": "banknote-provider-comparison.json",
       "comparison": "bytes"
     },
     {
