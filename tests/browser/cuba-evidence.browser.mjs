@@ -87,7 +87,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 22);
+    assert.equal(await directory.getByRole("link").count(), 23);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -4110,6 +4110,30 @@ test("The Moa bibliography keeps original citations, related records and archive
     const copy = reader.getByRole("link", { name: /Download archived PDF/ });
     assert.match(await copy.getAttribute("href"), /fcsc-cuba-2014-claimant-summary\.pdf$/);
     assert.equal(new URL(page.url()).searchParams.get("document"), "fcsc-cuba-2014-claimant-summary");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Moa restart cash changes with exercise terms and gross bridge treatment on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-moa-restart-funding");
+  try {
+    const panel = page.getByRole("region", { name: "How much of the Moa restart could warrant proceeds cover?" });
+    await panel.getByRole("status").getByText("C$174.83 million against a C$500.00 million floor").waitFor();
+    assert.match(await panel.innerText(), /Uncovered against the floor\s+C\$325\.17 million/);
+    assert.match(await panel.innerText(), /at least C\$0\.402 per share/);
+    await panel.getByLabel("Share base").selectOption("basic");
+    await panel.getByLabel("Buyer exercise price per share").selectOption("75");
+    await panel.getByLabel("Count gross bridge proceeds").selectOption("exclude");
+    await panel.getByRole("status").getByText("C$64.53 million against a C$500.00 million floor").waitFor();
+    assert.match(await panel.innerText(), /Uncovered against the floor\s+C\$435\.47 million/);
+    assert.match(await panel.innerText(), /at least C\$0\.582 per share/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-20");
+    await panel.getByText("This comparison was unavailable by the selected date.").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

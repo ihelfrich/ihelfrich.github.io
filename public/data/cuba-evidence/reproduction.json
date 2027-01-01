@@ -35,7 +35,7 @@
     "dfc_awards.blood": "e248901605e931d0cc2a562feeffc75d9830504bb8e6aa70ad5f7e47b128c99a",
     "dfc_mine_review.blood": "2238bb2c29c42aced442d00aa9506d84bc05f2ec1c3f3bd1ca48ffdb9183bca4",
     "dfc_pipeline.blood": "616524e976eef5512656dc9a3dff3458975c445d13122371368e94faf90d7d94",
-    "dilution.blood": "6c6cdb582fa646aca56ebcfa1dd11bd32d9dc40656caa2333d929ed6b5a16d5e",
+    "dilution.blood": "f4ae3c65a274bd7c578b2b49b75d5e17eb0642f7880ab775b8b6a96a3362a9c0",
     "dmp_nickel.blood": "152fc9ffac3260141f0154531b91345b96e8531f53c7c84785d7613be0a11150",
     "domh_capital.blood": "f5656f604daf5961999ca55aa2e8749701ed31affdfb87ca1ff1deb84287d3d3",
     "donor_receipts.blood": "593b61ad5266e9c67c81b83b10d017427b39e330e5b0b5bc552a9b8a3f6337e7",
@@ -90,6 +90,7 @@
     "expected/mateen-abtc-ownership.json": "e545c81af53ad02e405ae83a0d560e47ad08fd2e1d704c031597e3dd25de8df8",
     "expected/moa-market-milestones.json": "9912e354e0aa954c7397039a43dc52ba89e836619729315d3e22749b70bddaca",
     "expected/moa-nickel-financing.json": "86995a0cfded6a9d73a37d62e530de8fce14080e532be4ff34f57e5df0a46abc",
+    "expected/moa-restart-funding.json": "73c484c6c423fb315155d98fb3a48be9e34a4c818ddbd96072ae9a22ee2c9378",
     "expected/moa-source-crosswalk.json": "5064a524a4edb896f49b05652137907bcc1ff7bae02b2486af597bd79181eaec",
     "expected/numisma-access-audit.json": "a357a882f06534d04baeb227c5e194f12b7c1ffea8f9e75fa6c4d12c5d8762dd",
     "expected/numisma-contact-audit.json": "ccf171e7654ce29ce399ac5907cd3e896defc6c8003faefaa8cef8987905b9fd",
@@ -182,6 +183,7 @@
     "inputs/mateen-abtc-ownership.json": "e32155d5e1a860360f0eb9d199b4856c7486a50a14e600f49f9896f839dfe79b",
     "inputs/moa-market-milestones.json": "130e12096d5567d16e391078d287fce65ea46c3c038adc6ad9bab086b575655f",
     "inputs/moa-nickel-financing.json": "7857e3f7a60be3426daf0f7879d2aeadf24a58c4d0cbfdfc112b23740f80dee4",
+    "inputs/moa-restart-funding.json": "17088c11408b13befafd290f72e1877b409bb0c0fb440bb233287a3500c81ea6",
     "inputs/moa-source-crosswalk.json": "a6ef12a793ada232842add5098c16a603bd49ffeb76009d5f58f24defded5b72",
     "inputs/numisma-access-audit.json": "9e3b85e868c8b269a638e1d74b436e3e8e19e1710cb06430341609ce2fa8d4f2",
     "inputs/numisma-contact-audit.json": "6b00bcc8bd0182fc1d648d82c23b9b74a34c981c05eb7e529463eec3ce64d329",
@@ -220,7 +222,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "85a4f6397a308f62fe300f2e1091e35a434ed4efb48373418008bdc6ad95fba1",
+    "main.blood": "a24810035f002bd7cc1377106f5e037d90d3e31dfacfe661f93f9fe69e9a4111",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -491,6 +493,18 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "moa-restart-funding",
+      "title": "Moa warrant proceeds and restart estimate",
+      "input": "inputs/moa-restart-funding.json",
+      "args": [
+        "restart-capital"
+      ],
+      "view": "?case=cuba&view=data#ce-moa-restart-funding",
+      "expected": "expected/moa-restart-funding.json",
+      "published_asset": "moa-restart-funding.json",
+      "comparison": "bytes"
+    },
     {
       "id": "moa-source-crosswalk",
       "title": "Audit of the original Moa bibliography",

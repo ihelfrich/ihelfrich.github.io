@@ -10387,6 +10387,98 @@ function renderMoaCrosswalk(data, through, ledger, container) {
   render();
 }
 
+function renderMoaRestartFunding(data, through, container) {
+  const panel = el("section", null, "ce-quantitative ce-moa-capital");
+  panel.id = "ce-moa-restart-funding";
+  panel.setAttribute("aria-labelledby", "ce-moa-restart-funding-title");
+  const heading = el("h3", "How much of the Moa restart could warrant proceeds cover?");
+  heading.id = "ce-moa-restart-funding-title";
+  panel.append(heading);
+  container.append(panel);
+  if (!data || through < data.known_by) {
+    panel.append(el("p", "This comparison was unavailable by the selected date."));
+    return;
+  }
+
+  const money = (mills) => `C$${(mills / 1e9).toFixed(2)} million`;
+  const priceText = (mills) => `C$${(mills / 1000).toFixed(3)}`;
+  const sourceFloor = data.restart_floor_mills;
+  const shareNames = {
+    basic: "Existing common shares only",
+    concurrent: "December creditor top-up and options",
+  };
+  panel.append(el("p", "Sherritt estimated that Moa would require more than C$500 million to restart. Its May term sheet contemplated a 55% Gillon stake at an exercise price expected below the C$0.11 May 15 close. The final price and amount raised remain open."));
+  const selects = el("div", null, "ce-auto-controls");
+  const fields = [
+    ["Share base", data.scenarios.map(({ id }) => [id, shareNames[id]])],
+    ["Buyer exercise price per share", data.scenarios[0].prices.map(({ exercise_price_mills: strike }) =>
+      [String(strike), strike === data.price_reference_mills ? `${priceText(strike)} · May 15 reference` : priceText(strike)])],
+    ["Count gross bridge proceeds", [["full", "Count the full C$50 million"], ["exclude", "Exclude the bridge"]]],
+  ];
+  const [share, price, bridge] = fields.map(([text, options]) => {
+    const label = el("label", text);
+    const select = el("select");
+    for (const [value, name] of options) select.add(new Option(name, value));
+    label.append(select);
+    selects.append(label);
+    return select;
+  });
+  share.value = "concurrent";
+  price.value = String(data.price_reference_mills);
+  const headline = el("p", null, "ce-restart-funding-headline");
+  headline.setAttribute("role", "status");
+  const chart = el("div", null, "ce-moa-slices");
+  chart.setAttribute("aria-hidden", "true");
+  const rows = el("dl", null, "ce-moa-allocation");
+  const sensitivity = el("p");
+  panel.append(selects, headline, chart, rows, sensitivity,
+    el("p", "The second share base assumes both warrants are exercised, including the modeled creditor top-up, and includes existing options in the share count. Proceeds exclude any cash from option exercises, a warrant purchase payment or other financing. The bridge toggle counts gross proceeds as an optimistic comparison. Cash already spent, restrictions on its use, and any later financing affect the actual funding gap.", "ce-note"));
+  function update() {
+    const scenario = data.scenarios.find(({ id }) => id === share.value);
+    const quote = scenario.prices.find(({ exercise_price_mills: strike }) => strike === Number(price.value));
+    const countBridge = bridge.value === "full";
+    const remainder = countBridge ? quote.remainder_with_full_bridge_mills : quote.remainder_exercise_only_mills;
+    const total = countBridge ? quote.total_with_full_bridge_mills : quote.exercise_gross_mills;
+    headline.textContent = `${money(total)} against a ${money(sourceFloor)} floor`;
+    const scale = Math.max(sourceFloor, total);
+    const values = [
+      ["Buyer warrant exercise", quote.buyer_gross_mills, "buyer"],
+      ["Creditor warrant exercise", quote.creditor_gross_mills, "creditor"],
+      ["Gross interim bridge counted", countBridge ? data.bridge_gross_mills : 0, "other"],
+      ["Uncovered against the floor", remainder, "existing"],
+    ];
+    const marks = [];
+    const items = values.map(([label, amount, category]) => {
+      if (amount > 0) {
+        const mark = el("span");
+        mark.dataset.slice = category;
+        mark.style.setProperty("--ce-share", `${amount / scale * 100}%`);
+        marks.push(mark);
+      }
+      const row = el("div");
+      row.dataset.slice = category;
+      row.append(el("dt", label), el("dd", money(amount)));
+      return row;
+    });
+    chart.replaceChildren(...marks);
+    rows.replaceChildren(...items);
+    const needed = countBridge ? scenario.buyer_price_to_cover_after_bridge_mills : scenario.buyer_price_to_cover_floor_mills;
+    sensitivity.textContent = `At ${number.format(scenario.buyer_shares)} buyer shares, the buyer would need to pay at least ${priceText(needed)} per share for these sources to reach the C$500 million floor. The price rounds up to the nearest C$0.001.`;
+  }
+  for (const select of [share, price, bridge]) select.addEventListener("change", update);
+  update();
+  const financing = el("p", "Eligible U.S. backstoppers could elect to use a segregated account that excludes specified Cuba-related transactions. The signed agreement’s public copy redacts Exhibit B, which governs those restrictions. ");
+  const bridgeLink = el("a", "Read the signed financing terms");
+  bridgeLink.href = "?" + new URLSearchParams({ case: "cuba", view: "data", through }) + "#ce-sherritt-bridge";
+  financing.append(bridgeLink);
+  panel.append(financing);
+  sourceLinks(panel, data.sources.map(({ label, url }) => [label, url]));
+  const download = el("a", "Download the Blood calculation");
+  download.href = resource + "moa-restart-funding.json";
+  download.download = "";
+  panel.append(download);
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -10406,6 +10498,9 @@ function cubaAnalyses(through, ledger) {
       ([audit, benchmark], container) => renderMesaProperty(audit, benchmark, through, container)],
     ["ce-fuel-trade", "Fuel exports to Cuba", publicServices, ["fuel-trade-audit.json", "cuba-us-fuel.json"],
       ([audit, eia], container) => renderFuelTrade(audit, eia, through, container)],
+    ["ce-moa-restart-funding", "Moa warrant proceeds and restart costs", companies,
+      through >= "2026-12-21" ? ["moa-restart-funding.json"] : [],
+      ([data], container) => renderMoaRestartFunding(data, through, container)],
     ["ce-moa-capital-title", "Sherritt ownership and warrants", companies, ...one("moa-capital-structure.json", renderMoaCapital)],
     ["ce-gillon-ownership", "Gillon ownership and supply links", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json"],
       (data, container) => renderGillonRecords(data, through, container)],
