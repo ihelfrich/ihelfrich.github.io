@@ -10308,6 +10308,85 @@ function renderCubaFollowup(data, ledger, container) {
   sourceLinks(section, [["Download the Blood results", resource + "cuba-followup-strikes.json"]]);
 }
 
+const moaCitationStatuses = {
+  "same-locator": "Same citation",
+  "same-file": "Different locator in the same document",
+  "identical-copy": "Identical copy",
+  "alternate-edition": "Alternate edition",
+  "added-source": "Added source",
+  "related": "Related record only",
+  "unresolved": "Unresolved",
+};
+
+function renderMoaCrosswalk(data, through, ledger, container) {
+  const section = el("section", null, "ce-quantitative ce-citation-audit");
+  section.id = "ce-moa-source-crosswalk";
+  section.setAttribute("aria-labelledby", "ce-moa-source-crosswalk-title");
+  const heading = el("h3", "Audit of the original Moa bibliography");
+  heading.id = "ce-moa-source-crosswalk-title";
+  section.append(heading);
+  container.append(section);
+  if (!data || data.reviewed > through) {
+    section.append(el("p", "This analysis was unavailable by the selected date."));
+    return;
+  }
+
+  section.append(el("p", "Find any of the 60 citations from the original Moa paper. Alternate editions are versions of the same reporting or document. The notes show where a later record covers only part of the earlier citation."));
+  const query = el("input");
+  query.type = "search";
+  query.autocomplete = "off";
+  query.placeholder = "Person, source, or citation number";
+  const queryLabel = el("label", "Search the original bibliography");
+  queryLabel.append(query);
+  const filter = el("select");
+  filter.add(new Option("All results", "all"));
+  for (const { status, count } of data.counts) {
+    filter.add(new Option(`${moaCitationStatuses[status]} (${count})`, status));
+  }
+  const filterLabel = el("label", "Citation status");
+  filterLabel.append(filter);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(queryLabel, filterLabel);
+  const total = el("p");
+  total.setAttribute("role", "status");
+  const rows = el("ul", null, "ce-citation-rows");
+  section.append(controls, total, rows);
+  const download = el("a", "Download the complete citation audit as JSON");
+  download.href = resource + "moa-source-crosswalk.json";
+  download.download = "";
+  section.append(download);
+
+  function render() {
+    const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const visible = data.rows.filter((row) => {
+      if (filter.value !== "all" && row.status !== filter.value) return false;
+      const searchable = [row.original_number, row.original_label, row.note, row.original_url,
+        ...row.catalog_ids.map((id) => ledger.sourceById.get(id)?.title)].join(" ").toLowerCase();
+      return terms.every((term) => searchable.includes(term));
+    });
+    total.textContent = `${visible.length} of ${data.rows.length} citations`;
+    rows.replaceChildren(...visible.map((row) => {
+      const item = el("li");
+      item.append(el("h4", `${row.original_number}. ${row.original_label}`),
+        el("p", moaCitationStatuses[row.status], "ce-note"), el("p", row.note));
+      const links = el("div", null, "ce-audit-sources");
+      appendLink(links, "Original citation", row.original_url);
+      for (const id of row.catalog_ids) {
+        const source = ledger.sourceById.get(id);
+        if (!source) continue;
+        const catalog = el("a", source.title);
+        catalog.href = "?" + new URLSearchParams({ case: "all", view: "documents", document: id, through });
+        links.append(catalog);
+      }
+      item.append(links);
+      return item;
+    }));
+  }
+  query.addEventListener("input", render);
+  filter.addEventListener("change", render);
+  render();
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -10345,6 +10424,9 @@ function cubaAnalyses(through, ledger) {
       (data, container) => renderWashburneEnergy(data, through, container)],
     ["ce-moa-financing", "Moa’s federal and lender nickel purchase rights", companies, ["moa-nickel-financing.json"],
       ([data], container) => renderMoaFinancing(data, through, ledger, container)],
+    ["ce-moa-source-crosswalk", "Original Moa bibliography", disclosures,
+      through >= "2027-01-01" ? ["moa-source-crosswalk.json"] : [],
+      ([data], container) => renderMoaCrosswalk(data, through, ledger, container)],
     ["ce-fcsc-register", "Certified property claims", publicServices, ...one("fcsc-decision-audit.json", renderClaimRegister)],
     ["ce-washburne-fec", "Washburne’s political contributions", disclosures, ...one("washburne-fec-audit.json", renderDonorReceipts)],
     ["ce-toronto-benchmark", "Sherritt and the Toronto benchmarks", trading, ...one(marketFile, renderMarketBenchmark)],

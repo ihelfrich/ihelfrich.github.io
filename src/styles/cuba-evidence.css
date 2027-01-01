@@ -2426,3 +2426,9 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-profile-undated {
   background: repeating-linear-gradient(120deg, var(--cuba-action) 0 1px, var(--ce-paper) 1px 4px);
 }
+
+.ce-citation-rows { list-style: none; margin: 0 0 1rem; padding: 0; }
+.ce-citation-rows li { padding-block: 0.8rem; border-block-start: 1px solid var(--ce-line); }
+.ce-citation-rows h4 { margin: 0 0 0.2rem; font-size: 1rem; }
+.ce-citation-rows p { margin: 0.3rem 0; }
+.ce-citation-rows .ce-audit-sources { margin-block-end: 0; }

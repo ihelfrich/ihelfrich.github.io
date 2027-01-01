@@ -4079,3 +4079,37 @@ test("The sanctions paper connects its searchable reprint, license and journal c
     await context.close();
   }
 });
+
+test("The Moa bibliography keeps original citations, related records and archived text distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-moa-source-crosswalk");
+  try {
+    const audit = page.getByRole("region", { name: "Audit of the original Moa bibliography" });
+    await audit.getByRole("status").getByText("60 of 60 citations").waitFor();
+    const filter = audit.getByLabel("Citation status");
+    const query = audit.getByRole("searchbox", { name: "Search the original bibliography" });
+    await filter.selectOption("unresolved");
+    await audit.getByRole("status").getByText("3 of 60 citations").waitFor();
+    assert.match(await audit.innerText(), /Financial Times/);
+    await filter.selectOption("related");
+    await query.fill("032421");
+    await audit.getByRole("status").getByText("1 of 60 citations").waitFor();
+    assert.match(await audit.innerText(), /separate accession ending in 052880/);
+    await filter.selectOption("added-source");
+    await query.fill("6049");
+    await audit.getByRole("status").getByText("1 of 60 citations").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const row = audit.getByRole("listitem").filter({ hasText: "CU-2619" });
+    assert.match(await row.getByRole("link", { name: "Original citation" }).getAttribute("href"), /cuban_basic_claimant_info_value\.pdf#page=1$/);
+    await row.getByRole("link", { name: /claimant and award table/ }).tap();
+    const reader = page.locator(".ce-document-reader");
+    await reader.getByRole("heading", { name: /FCSC Cuban claims claimant and award table/ }).waitFor();
+    const copy = reader.getByRole("link", { name: /Download archived PDF/ });
+    assert.match(await copy.getAttribute("href"), /fcsc-cuba-2014-claimant-summary\.pdf$/);
+    assert.equal(new URL(page.url()).searchParams.get("document"), "fcsc-cuba-2014-claimant-summary");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
