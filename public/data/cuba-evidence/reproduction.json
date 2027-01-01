@@ -110,6 +110,12 @@
     "expected/sherritt-october-benchmark.json": "f39151795fae2f5c0ae6e4af58ede6de354a28e2bd6fda56d8d01e677bb8a88d",
     "expected/sherritt-october-sessions.json": "4863c6e1b575a029374ea840454e3a60950a9aaf4e877ccca12189766c6ac7c4",
     "expected/sherritt-october-shorts.json": "5aaf9f968e91b8903a32da407f9bf045efb39500502138c723020f8d916f68fe",
+    "expected/tanbreez-audit.json": "d51e7daf5e24e5199c856f0b5d761a4fdfa1ad8b79f1a1989988e18066496627",
+    "expected/tanbreez-exim-first-report.json": "c4e0682ff95c322f4a5e62939e46cccbad1cddaae8e9ede24ec0f94d4e93804c",
+    "expected/tanbreez-exim-issuer-filing.json": "dd7033585671bb7dcc49928c7a04c2752c378a18f4972a4780b8742668f4add4",
+    "expected/tanbreez-federal-equity-talks.json": "07c8fd582c022bb7a3992349ee7bb3404cbcb93465080ceae5fc4a83f00b0c4b",
+    "expected/tanbreez-pilot-disclosure.json": "2a1c601fbe60d73f380af36e8d4544b304a482d97b97a437f59750b600200958",
+    "expected/tanbreez-stage-two-closing.json": "88ab8d2435c66d8e088a0faebd8d15d214cb8a589a7b1b2802e08190f84ec7cc",
     "expected/techmet-finance.json": "477ebe09568673780bcc88fe1bb59887c3228cff3243c1fe9ff478d385e7b8c3",
     "expected/tsx-return-benchmark.json": "49bc7e3bb0f9e588d18ed5e4d692288b5480f37d0ef1279d0000c5e7fd03f861",
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
@@ -210,6 +216,12 @@
     "inputs/sherritt-october-benchmark.json": "667dbc93aac18544685d3331ecb9a25fd2de735c5dd0f1e37d506abdea70b54d",
     "inputs/sherritt-october-sessions.json": "ce671bc3c9884345de3ba8d4e34156f319505ff75d1e4ef402db2de01cd4c802",
     "inputs/sherritt-october-shorts.json": "828fb590a865c673a3630cc2cc8ec7289b745c0018efce9d2d678f1416a5e0f3",
+    "inputs/tanbreez-audit.json": "d4a034fbd181960a30b52237b1c5a247c16bbb23649165bbc06bbff7096191f2",
+    "inputs/tanbreez-exim-first-report.json": "96989c0771bc03a01cdb83821afc1ef54d764608f47d3540a7e79119685b78ee",
+    "inputs/tanbreez-exim-issuer-filing.json": "57ab955af472e180ff570eed4e21e440fb306ffdc3bc09b2f33429b653f063a3",
+    "inputs/tanbreez-federal-equity-talks.json": "927167d6be4e815304f68a7e906de7814f63ac41b2a24877076113e60d864c29",
+    "inputs/tanbreez-pilot-disclosure.json": "f19167ec3196bc6dafab3590eb5c79b134ee96993fe9fe275829f20835f074e0",
+    "inputs/tanbreez-stage-two-closing.json": "4468bf961a6d2e3f41f42fd59b744861b66d9f039544335a89489b914cad7927",
     "inputs/techmet-finance.json": "de3aeb84a3647d4334faeb63ed55f814d2c0c7aa3a1753716f6d5be7f50234bb",
     "inputs/tsx-return-benchmark.json": "f52848e7b144668f487f38d17d92d47b91f4ec406706583e6d9be60335c028a1",
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
@@ -236,7 +248,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "bdf3c19381ee21852131653113b341f01bd3e03e694abc5cdd3ebce6c319c4af",
+    "main.blood": "e0ef0d0e598521a9444176c4694da481832a47774f930544eb5c82a8d388fad5",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -494,6 +506,7 @@
     "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-grants-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
     "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-loans-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
     "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
+    "tanbreez_audit.blood": "5be93805d651feae9deef4f0817f971eae3a8603a3e777689b7cf8fc0ba6f496",
     "techmet_finance.blood": "5fdf9231891299aa6d577e5793f2448924ccebb64df8b0f6909940cd54ba10b2",
     "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
     "trade_review.blood": "b2ce996260bdc8c83818a434d0f2a45b11c51ec56f6e41957506cd580a17326d",
@@ -1914,6 +1927,78 @@
       "view": "?case=cuba&view=data#ce-washburne-energy",
       "expected": "expected/washburne-public-market-sessions.json",
       "published_asset": "washburne-public-market-sessions.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-exim-first-report",
+      "title": "Reuters reports EXIM interest in Tanbreez — CRML market benchmark",
+      "input": "inputs/tanbreez-exim-first-report.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-exim-first-report.json",
+      "published_asset": "tanbreez-exim-first-report.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-exim-issuer-filing",
+      "title": "Critical Metals files its EXIM letter announcement — CRML market benchmark",
+      "input": "inputs/tanbreez-exim-issuer-filing.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-exim-issuer-filing.json",
+      "published_asset": "tanbreez-exim-issuer-filing.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-federal-equity-talks",
+      "title": "Reuters reports U.S. equity discussions — CRML market benchmark",
+      "input": "inputs/tanbreez-federal-equity-talks.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-federal-equity-talks.json",
+      "published_asset": "tanbreez-federal-equity-talks.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-stage-two-closing",
+      "title": "Critical Metals discloses Greenland mine stake closing — CRML market benchmark",
+      "input": "inputs/tanbreez-stage-two-closing.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-stage-two-closing.json",
+      "published_asset": "tanbreez-stage-two-closing.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-pilot-disclosure",
+      "title": "Pilot-plant construction update — CRML market benchmark",
+      "input": "inputs/tanbreez-pilot-disclosure.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-pilot-disclosure.json",
+      "published_asset": "tanbreez-pilot-disclosure.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "tanbreez-audit",
+      "title": "Tanbreez seller share reconciliation and CRML volume ranks",
+      "input": "inputs/tanbreez-audit.json",
+      "args": [
+        "tanbreez-audit"
+      ],
+      "view": "?case=greenland&view=data#ce-tanbreez",
+      "expected": "expected/tanbreez-audit.json",
+      "published_asset": "tanbreez-audit.json",
       "comparison": "bytes"
     }
   ]

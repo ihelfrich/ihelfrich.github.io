@@ -1,5 +1,5 @@
 export const cases = {
-  cuba: "Cuba", ukraine: "Ukraine", "canada-auto": "Canadian auto tariffs", venezuela: "Venezuela", "south-korea": "South Korea",
+  cuba: "Cuba", ukraine: "Ukraine", greenland: "Greenland", "canada-auto": "Canadian auto tariffs", venezuela: "Venezuela", "south-korea": "South Korea",
   honduras: "Honduras", qatar: "Qatar", haiti: "Haiti", drc: "DR Congo and Angola", techmet: "Brazil and South Africa",
   kazakhstan: "Kazakhstan", uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
@@ -54,6 +54,9 @@ const displayNames = {
   "date-investment-management": "D.A.T.E. Investment Management",
   "velta-unidentified-resale-buyer": "Unnamed Velta resale buyer",
   "tanbreez-project": "Tanbreez project in Greenland",
+  "rimbal-pty-ltd": "Rimbal Pty Ltd",
+  "gregory-bennett-barnes": "Gregory Bennett Barnes",
+  "cantor-fitzgerald-and-co": "Cantor Fitzgerald & Co.",
   "techmet-mercuria": "TechMet–Mercuria S.A.",
   "brazilian-nickel": "Brazilian Nickel Ltd.",
   "piaui-nickel-metais": "Piauí Níquel Metais",

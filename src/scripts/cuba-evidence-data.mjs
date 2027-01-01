@@ -12238,6 +12238,9 @@ function renderUkraineFinance(data, through, ledger, container, requested, onSel
     record("Form 6-K and terms of the resale letter", "ukraine-velta-crml-acquisition");
     record("Share agreement clauses 3, 4 and 8", "ukraine-velta-crml-exhibit");
     graphLink("Trace the proposed use of cash in Greenland", "critical-metals-corp", "velta-resale-to-greenland");
+    const tanbreez = el("a", "Explore ownership and funding at Tanbreez");
+    tanbreez.href = "?" + new URLSearchParams({case: "greenland", view: "data", through}) + "#ce-tanbreez";
+    panel.append(tanbreez);
 
     const priceLabel = (cents) => "US$" + amount.format(cents / 100);
     const controls = el("div", null, "ce-auto-controls");
@@ -12355,7 +12358,268 @@ function renderUkraineFinance(data, through, ledger, container, requested, onSel
   section.append(download);
 }
 
+function renderTanbreez(data, audit, through, ledger, container) {
+  const section = el("section", null, "ce-quantitative");
+  section.id = "ce-tanbreez";
+  section.setAttribute("aria-labelledby", "ce-tanbreez-title");
+  const heading = el("h3", "Who controls Greenland’s Tanbreez project?");
+  heading.id = "ce-tanbreez-title";
+  const [viewField, view] = autoSelect("Tanbreez analysis", [
+    ["control", "Project control and federal finance"],
+    ["seller", "Rimbal’s share sales and transfers"],
+    ["cantor", "Cantor’s reported shareholdings"],
+    ["market", "Critical Metals market comparisons"],
+  ]);
+  const content = el("div");
+  section.append(heading, viewField, content);
+  container.append(section);
+
+  const day = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  const labelDate = (date) => day.format(new Date(date + "T00:00:00Z"));
+  const dollars = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0,
+  });
+  const dollarsPrecise = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const pct = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  const original = (id) => ledger.sourceById.get(id)?.published <= through;
+  function cite(target, pairs) {
+    const visible = pairs.filter(([, id]) => original(id))
+      .map(([label, id]) => [label, ledger.sourceById.get(id).url]);
+    if (visible.length) sourceLinks(target, visible);
+  }
+  function graphLink(target, label, entity, edge) {
+    const link = el("a", label);
+    link.href = "?" + new URLSearchParams({ case: "greenland", entity, item: edge, through });
+    const links = el("div", null, "ce-audit-sources");
+    links.append(link);
+    target.append(links);
+  }
+
+  function control() {
+    const records = [
+      { id: "tanbreez-first-stake", title: "July 2024 share exchange", share: 42, edge: "tanbreez-pre-control",
+        detail: "Critical Metals increased its interest to approximately 42%. It issued about 8.4 million shares to Rimbal in this stage." },
+      { id: "tanbreez-control-release", title: "April 2026 control acquisition", share: 92.5, edge: "tanbreez-control",
+        detail: "Rimbal transferred 50.5 percentage points of the project. Critical Metals issued 14,500,000 ordinary shares at closing on April 29." },
+      { id: "tanbreez-merger", title: "November 2026 European Lithium merger", share: 100, edge: "tanbreez-closed",
+        detail: "Critical Metals obtained the remaining 7.5% through European Lithium. The 90,539,994 shares issued in the schemes and associated rights covered the whole company." },
+    ].filter((entry) => original(entry.id));
+    content.append(el("h4", "Project ownership"));
+    if (records.length) {
+      const [field, stage] = autoSelect("Ownership milestone", records.map((entry) => [entry.id, entry.title]));
+      const detail = el("div");
+      function drawStage() {
+        const entry = records.find((record) => record.id === stage.value);
+        const values = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(values, "Critical Metals’ reported project interest", pct.format(entry.share) + "%");
+        detail.replaceChildren(values, shareBar(entry.share, 100), el("p", entry.detail));
+        cite(detail, [["Ownership announcement or filing", entry.id], ["Stage 2 Form 6-K", "tanbreez-control-filing"]]
+          .filter(([label]) => label !== "Stage 2 Form 6-K" || entry.share === 92.5));
+        if (entry.share !== 92.5 || original("tanbreez-control-filing")) {
+          graphLink(detail, "Trace this stake in the network", "critical-metals-corp", entry.edge);
+        }
+      }
+      stage.value = records.at(-1).id;
+      stage.addEventListener("change", drawStage);
+      content.append(field, detail);
+      drawStage();
+    } else {
+      content.append(el("p", "No ownership milestone in this review was public by the selected date."));
+    }
+
+    if (original("tanbreez-exim-letter")) {
+      content.append(el("h4", "U.S. financing and reported equity talks"),
+        el("p", "The company disclosed a nonbinding U.S. EXIM letter for up to $120 million with a proposed 15-year term, subject to review and definitive financing documents."));
+      cite(content, [["June 16 letter announcement", "tanbreez-exim-letter"]]);
+      if (original("tanbreez-exim-expiry")) {
+        content.append(el("p", "European Lithium reported that the letter expired June 14, 2026. The September report said an application to renew it was in progress."));
+        cite(content, [["European Lithium’s September report", "tanbreez-exim-expiry"]]);
+      }
+      if (original("tanbreez-post-merger")) {
+        content.append(el("p", "In November the issuer was still seeking renewal and possible expansion. It reported $264.5 million in company-wide cash immediately after the November 5 merger."));
+        cite(content, [["November issuer update", "tanbreez-post-merger"]]);
+      }
+      if (original("tanbreez-exim-register")) {
+        content.append(el("p", "The public EXIM extract through June 2026 had no match for Tanbreez, Critical Metals, Rimbal or European Lithium across 53,068 records. The screen covers those names and that reporting period."));
+        cite(content, [["EXIM authorization data", "tanbreez-exim-register"]]);
+      }
+    }
+    if (original("tanbreez-reuters-equity")) {
+      content.append(el("p", "Reuters reported talks about a U.S. stake in October 2025. An executed purchase or federal disbursement remains undocumented in the records reviewed here."));
+      cite(content, [["October 3 Reuters report", "tanbreez-reuters-equity"]]);
+    }
+    if (original("ukraine-velta-crml-acquisition")) {
+      const link = el("a", "Follow the proposed Velta resale in Ukraine");
+      link.href = "?" + new URLSearchParams({case: "ukraine", view: "data", through}) + "#ce-velta-financing";
+      content.append(el("h4", "The proposed Velta cash"),
+        el("p", "Critical Metals said it would apply net proceeds from a proposed titanium asset resale to Tanbreez if both Velta transactions close."), link);
+    }
+  }
+
+  function seller() {
+    content.append(el("h4", "Shares issued to Rimbal and later dispositions"));
+    if (through < audit.initial_filing) {
+      content.append(el("p", "Rimbal’s initial ownership filing was unavailable by the selected date."));
+      return;
+    }
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(measures, "Shares issued to Rimbal at closing", number.format(audit.issued_at_closing));
+    autoMeasure(measures, "Beneficial shares in May filing", number.format(audit.initial_balance));
+    if (original("tanbreez-annual-value")) {
+      autoMeasure(measures, "Audited issue fair value", dollars.format(audit.issue_fair_value_usd));
+      autoMeasure(measures, "Accounting fair value per share issued", dollarsPrecise.format(audit.issue_fair_value_per_share));
+    }
+    content.append(measures,
+      el("p", "Gregory Bennett Barnes is Rimbal’s sole owner. The percentage in the initial filing used the issuer’s pre-issuance March share count."));
+    cite(content, [["Rimbal’s May Schedule 13D", "tanbreez-rimbal-initial"], ["Acquisition accounting, Note 30", "tanbreez-annual-value"]]);
+    if (through < audit.amended_filing) return;
+    const [field, filter] = autoSelect("Reported share movements", [
+      ["all", "All movements"], ["open-market sale", "Open-market sales"], ["consultant compensation", "Consultant compensation"],
+    ]);
+    const detail = el("div");
+    function drawTransactions() {
+      const sale = el("dl", null, "ce-auto-trade-windows");
+      if (filter.value !== "consultant compensation") {
+        autoMeasure(sale, "Shares sold", number.format(audit.sold_shares));
+        autoMeasure(sale, "Disclosed gross proceeds", dollars.format(audit.disclosed_proceeds_usd));
+      }
+      if (filter.value !== "open-market sale") {
+        autoMeasure(sale, "Shares transferred as compensation", number.format(audit.compensation_shares));
+      }
+      const list = el("ul", null, "ce-record-list");
+      for (const { movement, balance } of audit.movements) {
+        if (filter.value !== "all" && filter.value !== movement.kind) continue;
+        const line = el("li");
+        const cash = movement.disclosed_proceeds_usd == null ? "" : " · " + dollars.format(movement.disclosed_proceeds_usd);
+        line.append(el("strong", labelDate(movement.date)), el("p", `${number.format(movement.shares)} shares · ${movement.kind}${cash}`));
+        if (filter.value === "all") line.append(el("p", `${number.format(balance)} shares after movement`));
+        list.append(line);
+      }
+      detail.replaceChildren(sale, list);
+    }
+    filter.addEventListener("change", drawTransactions);
+    content.append(field, detail, el("p", `Rimbal retained ${number.format(audit.reported_balance)} shares, or ${pct.format(audit.retained_pct)}% of the November share count. The denominator excludes subsidiary-held shares whose voting and dividend rights are suspended.`),
+      el("p", "The filings leave the consultants unnamed and do not connect them to the proposed Velta buyer."));
+    drawTransactions();
+    cite(content, [["December Schedule 13D amendment", "tanbreez-rimbal-amendment"], ["Issuer’s outstanding share count", "tanbreez-post-merger"]]);
+    graphLink(content, "Trace Rimbal’s December position", "rimbal-pty-ltd", "tanbreez-rimbal-retained");
+  }
+
+  function cantor() {
+    content.append(el("h4", "Cantor’s reported Critical Metals position"));
+    if (original("tanbreez-cantor-origination")) {
+      content.append(el("p", "The prospectus records 1.2 million shares issued to Cantor Fitzgerald & Co. for deferred underwriting fees and 47,250 shares exchanged from the private Sizzle placement."));
+      cite(content, [["Issuer prospectus", "tanbreez-cantor-origination"]]);
+    }
+    const filed = data.cantor.filter((row) => row.filed <= through);
+    if (filed.length) {
+      const options = filed.map((row) => [row.source, `${labelDate(row.period)} · filed ${labelDate(row.filed)} (${row.form})`]);
+      const [field, quarter] = autoSelect("Cantor holdings filing", options);
+      const result = el("div");
+      quarter.value = filed.at(-1).source;
+      function drawQuarter() {
+        const row = filed.find((entry) => entry.source === quarter.value);
+        const stats = el("dl", null, "ce-auto-trade-windows");
+        if (row.shares === null) {
+          result.replaceChildren(el("p", "The reviewed table has no row for either the Critical Metals ordinary-share or warrant CUSIP."));
+        } else {
+          autoMeasure(stats, "Reported ordinary shares", number.format(row.shares));
+          autoMeasure(stats, "Reported quarter-end value", dollars.format(row.reported_value_usd));
+          result.replaceChildren(stats);
+        }
+        cite(result, [["Read the original SEC information table", row.source]]);
+      }
+      quarter.addEventListener("change", drawQuarter);
+      content.append(field, result);
+      drawQuarter();
+      content.append(el("p", "Form 13F reports an institutional holding on a quarter-end date. It supplies no transaction dates, realized gains or personal allocation."));
+    } else {
+      content.append(el("p", "No Cantor quarter in this screen was public by the selected date."));
+    }
+    if (original("tanbreez-cantor-004287")) {
+      content.append(el("p", "The September 2025 quarter closed three days before Reuters reported the equity talks. Cantor reported 190,405 shares in November, under its CF Secured manager number."));
+    }
+    if (original("grf-lutnick-waiver")) {
+      content.append(el("p", "The White House waiver says gains and losses on the interests covered by the May 16 fixed-price agreements went to the buyers from signing."));
+    }
+    if (original("grf-lutnick-october-oge")) {
+      content.append(el("p", "Lutnick’s November ethics filing dates his reported Cantor and CF Group Management sales to October 6 and gives May 16 as the contract date."));
+    }
+    cite(content, [["White House waiver", "grf-lutnick-waiver"], ["Lutnick’s transaction disclosure", "grf-lutnick-october-oge"]]);
+  }
+
+  function market() {
+    content.append(el("h4", "Critical Metals after dated announcements"));
+    const events = data.events.filter((entry) => entry.first_event_session <= through);
+    if (!events.length) {
+      content.append(el("p", "The first market window in this comparison is later than the selected date."));
+      return;
+    }
+    const [eventField, eventSelect] = autoSelect("Market event", events.map((entry) => [entry.id, entry.title]));
+    const details = el("div");
+    async function loadEvent() {
+      const event = events.find((entry) => entry.id === eventSelect.value);
+      details.replaceChildren(el("p", "Loading daily returns…"));
+      try {
+        const benchmark = await load(event.id + ".json");
+        if (!details.isConnected || event.id !== eventSelect.value) return;
+        const eligible = benchmark.rolling.filter((entry) => entry.event.end_session <= through);
+        const [horizonField, horizon] = autoSelect("Trading sessions from the announcement",
+          eligible.map((entry) => [String(entry.horizon_sessions), String(entry.horizon_sessions)]));
+        const result = el("div");
+        const rank = audit.volume_ranks.find((entry) => entry.id === event.id);
+        function drawWindow() {
+          const row = eligible.find((entry) => String(entry.horizon_sessions) === horizon.value);
+          const stats = el("dl", null, "ce-auto-trade-windows");
+          autoMeasure(stats, "CRML adjusted return", signedReturn.format(row.event.actual_pct) + "%");
+          autoMeasure(stats, "Gap against the LIT/SPY forecast", signedReturn.format(row.event.gap_pp) + " percentage points");
+          autoMeasure(stats, "First-session CRML share volume", number.format(rank.event_shares));
+          result.replaceChildren(stats, rollingGap(row, "selected-window"),
+            el("p", `${rank.earlier_at_least} of ${rank.earlier_sessions} prior sessions traded at least as many CRML shares as the first session.`));
+        }
+        horizon.addEventListener("change", drawWindow);
+        details.replaceChildren(el("p", event.release), el("p", event.context), horizonField, result);
+        drawWindow();
+        sourceLinks(details, [["Announcement or filing", event.source], ["Download the return benchmark", resource + event.id + ".json"]]);
+      } catch {
+        if (!details.isConnected || event.id !== eventSelect.value) return;
+        const retry = el("button", "Retry daily returns");
+        retry.type = "button";
+        retry.addEventListener("click", loadEvent);
+        details.replaceChildren(el("p", "The return benchmark could not be loaded."), retry);
+      }
+    }
+    content.append(eventField, details,
+      el("p", "Daily prices can combine reactions to several announcements. The benchmark measures an unusual return under the stated model. Daily volume does not identify traders or when they learned the news."));
+    if (original("tanbreez-kalshi-territory")) {
+      content.append(el("p", "The reviewed Kalshi and Polymarket contracts price U.S. territorial jurisdiction or sovereignty. The outcome rules do not settle on ownership of a mine or investment in its operator."));
+      cite(content, [["Kalshi territory rules", "tanbreez-kalshi-territory"], ["Polymarket sovereignty rules", "tanbreez-polymarket-territory"]]);
+    }
+    eventSelect.addEventListener("change", loadEvent);
+    loadEvent();
+  }
+
+  const draw = { control, seller, cantor, market };
+  function select() {
+    content.replaceChildren();
+    draw[view.value]();
+  }
+  view.addEventListener("change", select);
+  select();
+  if (through >= data.as_of) sourceLinks(section, [
+    ["Download the share reconciliation and volume ranks", resource + "tanbreez-audit.json"],
+    ["Download the filing and publication clocks", resource + "tanbreez-records.json"],
+  ]);
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
+  if (caseId === "greenland") {
+    const [records, audit] = await Promise.all([load("tanbreez-records.json"), load("tanbreez-audit.json")]);
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderTanbreez(records, audit, through, ledger, container);
+    return;
+  }
   if (caseId === "ukraine") {
     const result = await load("ukraine-finance.json");
     if (!container.isConnected) return;

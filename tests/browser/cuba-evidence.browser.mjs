@@ -87,7 +87,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 26);
+    assert.equal(await directory.getByRole("link").count(), 27);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -4252,6 +4252,53 @@ test("February minerals contracts preserve separate outcomes, currencies and poo
     await chart.getByRole("button", { name: /8,602\.39 USDC/ }).tap();
     assert.match(await panel.innerText(), /96\.30¢ to 60\.06¢/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Tanbreez traces the reported stake, distinguishes Cantor's filings from Rimbal's sales, and compares market clocks", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=greenland&view=data#ce-tanbreez");
+  try {
+    const panel = page.locator("#ce-tanbreez");
+    const analysis = panel.getByLabel("Tanbreez analysis");
+    await panel.getByText("100.0%", { exact: true }).waitFor();
+    assert.ok((await analysis.boundingBox()).height >= 44);
+    await panel.getByLabel("Ownership milestone").selectOption("tanbreez-control-release");
+    await panel.getByText("92.5%", { exact: true }).waitFor();
+    const graphLink = panel.getByRole("link", { name: "Trace this stake in the network" });
+    assert.match(await graphLink.getAttribute("href"), /item=tanbreez-control/);
+    await analysis.selectOption("seller");
+    await panel.getByText("$2,136,997", { exact: true }).waitFor();
+    await panel.getByLabel("Reported share movements").selectOption("consultant compensation");
+    assert.equal(await panel.getByText("$2,136,997", { exact: true }).count(), 0);
+    assert.match(await panel.innerText(), /1,622,500.*12,386,949/s);
+    await analysis.selectOption("cantor");
+    await panel.getByLabel("Cantor holdings filing").selectOption("tanbreez-cantor-004287");
+    await panel.getByText("190,405", { exact: true }).waitFor();
+    await panel.getByLabel("Cantor holdings filing").selectOption("tanbreez-cantor-000656");
+    await panel.getByText("The reviewed table has no row", { exact: false }).waitFor();
+    await analysis.selectOption("market");
+    await panel.getByText("+49.26%", { exact: true }).waitFor();
+    await panel.getByLabel("Market event").selectOption("tanbreez-exim-issuer-filing");
+    await panel.getByText("+14.22%", { exact: true }).waitFor();
+    assert.match(await panel.innerText(), /4:05:03 p\.m\..*June 19 was an exchange holiday/s);
+    await panel.getByLabel("Market event").selectOption("tanbreez-federal-equity-talks");
+    await panel.getByText("159,297,400", { exact: true }).waitFor();
+    await panel.getByLabel("Trading sessions from the announcement").selectOption("3");
+    await panel.getByText("+47.74%", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(base + path + "?case=greenland&view=data&through=2025-10-06#ce-tanbreez");
+    await analysis.selectOption("cantor");
+    assert.equal(await panel.getByLabel("Cantor holdings filing").locator('option[value="tanbreez-cantor-004287"]').count(), 0);
+    await analysis.selectOption("market");
+    await panel.getByLabel("Market event").selectOption("tanbreez-federal-equity-talks");
+    await panel.getByText("+45.24%", { exact: true }).waitFor();
+    assert.equal(await panel.getByLabel("Trading sessions from the announcement").locator("option").count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

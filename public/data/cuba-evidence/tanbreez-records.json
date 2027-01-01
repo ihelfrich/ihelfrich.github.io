@@ -1,0 +1,113 @@
+{
+  "as_of": "2027-01-01",
+  "cantor": [
+    {
+      "period": "2024-12-31",
+      "filed": "2025-02-14",
+      "source": "tanbreez-cantor-000760",
+      "form": "13F-HR",
+      "shares": 1247250,
+      "reported_value_usd": 8506245
+    },
+    {
+      "period": "2025-03-31",
+      "filed": "2025-05-15",
+      "source": "tanbreez-cantor-001913",
+      "form": "13F-HR",
+      "shares": 161128,
+      "reported_value_usd": 223968
+    },
+    {
+      "period": "2025-06-30",
+      "filed": "2025-08-14",
+      "source": "tanbreez-cantor-003031",
+      "form": "13F-HR",
+      "shares": 248796,
+      "reported_value_usd": 890690
+    },
+    {
+      "period": "2025-09-30",
+      "filed": "2025-11-14",
+      "source": "tanbreez-cantor-004287",
+      "form": "13F-HR",
+      "shares": 190405,
+      "reported_value_usd": 1184319
+    },
+    {
+      "period": "2025-09-30",
+      "filed": "2026-02-17",
+      "source": "tanbreez-cantor-000651",
+      "form": "13F-HR/A",
+      "shares": 190405,
+      "reported_value_usd": 1184319
+    },
+    {
+      "period": "2025-12-31",
+      "filed": "2026-02-17",
+      "source": "tanbreez-cantor-000656",
+      "form": "13F-HR",
+      "shares": null,
+      "reported_value_usd": null
+    },
+    {
+      "period": "2026-06-30",
+      "filed": "2026-08-19",
+      "source": "tanbreez-cantor-003170",
+      "form": "13F-HR/A",
+      "shares": null,
+      "reported_value_usd": null
+    }
+  ],
+  "events": [
+    {
+      "id": "tanbreez-exim-first-report",
+      "title": "Reuters reports EXIM interest in Tanbreez",
+      "first_event_session": "2025-06-16",
+      "release": "June 15 Reuters report and June 16 issuer release, before the June 16 regular session",
+      "source": "https://www.investing.com/news/stock-market-news/exclusiveus-exportimport-bank-considers-120-million-loan-for-greenland-rare-earths-project-4096243",
+      "context": "Reuters and the issuer described the same nonbinding EXIM letter. This is one information window.",
+      "symbol": "CRML",
+      "sector": "LIT"
+    },
+    {
+      "id": "tanbreez-exim-issuer-filing",
+      "title": "Critical Metals files its EXIM letter announcement",
+      "first_event_session": "2025-06-20",
+      "release": "The June 16 release reached EDGAR at 4:05:03 p.m. Eastern on June 18, after the regular session",
+      "source": "https://www.sec.gov/Archives/edgar/data/1951089/000121390025055643/0001213900-25-055643-index.htm",
+      "context": "June 19 was an exchange holiday. June 20 is the first full session after the administrative filing of the already-public release.",
+      "symbol": "CRML",
+      "sector": "LIT"
+    },
+    {
+      "id": "tanbreez-federal-equity-talks",
+      "title": "Reuters reports U.S. equity discussions",
+      "first_event_session": "2025-10-06",
+      "release": "October 3 at 6:47 p.m. Eastern, between Friday’s close and Monday’s open",
+      "source": "https://ca.marketscreener.com/news/trump-administration-eyes-stake-in-company-developing-greenland-rare-earths-mine-ce7d5bdfdf8ff722",
+      "context": "Reuters reported discussions. The same weekend includes an accounting restatement and annual report, accepted by EDGAR at 9:11 and 9:14 p.m. Eastern on October 3.",
+      "symbol": "CRML",
+      "sector": "LIT"
+    },
+    {
+      "id": "tanbreez-stage-two-closing",
+      "title": "Critical Metals discloses Greenland mine stake closing",
+      "first_event_session": "2026-04-30",
+      "release": "April 30 at 8:30 a.m. Eastern, after the April 29 contractual closing",
+      "source": "https://www.globenewswire.com/news-release/2026/04/30/3284849/0/en/Critical-Metals-Corp-Closes-Acquisition-of-Final-50-5-Interest-in-Tanbreez-Bringing-Current-Ownership-to-92-5.html",
+      "context": "The issuer reported 92.5% ownership and 14.5 million shares issued. The 6-K reached EDGAR after the May 1 regular session.",
+      "symbol": "CRML",
+      "sector": "LIT"
+    },
+    {
+      "id": "tanbreez-pilot-disclosure",
+      "title": "Pilot-plant construction update",
+      "first_event_session": "2026-12-04",
+      "release": "December 4 at 8:50 a.m. Eastern, before the regular session",
+      "source": "https://www.globenewswire.com/en/news-release/2026/12/04/3415520/0/en/critical-metals-corp-nasdaq-crml-completes-mechanical-construction-and-installation-of-tanbreez-pilot-plant-and-brings-laboratory-into-full-operation-in-greenland.html",
+      "context": "The release reported mechanical completion, with pilot runs still subject to commissioning and Greenland approval. The seller’s 13D amendment became public the prior day.",
+      "symbol": "CRML",
+      "sector": "LIT"
+    }
+  ]
+}
