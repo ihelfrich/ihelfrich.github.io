@@ -87,7 +87,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 24);
+    assert.equal(await directory.getByRole("link").count(), 26);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -4194,6 +4194,65 @@ test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence
     await panel.getByLabel("Trading event").selectOption("dobra-selection");
     assert.equal(await panel.getByRole("link", {name: /November change of ownership/}).count(), 0);
     assert.equal(await panel.getByText("Reported net proceeds").count(), 0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Velta separates the auction price, conditional shares and prospective resale", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=ukraine&view=data#ce-velta-financing");
+  try {
+    const panel = page.locator("#ce-velta-financing");
+    await panel.getByText("9,731,250 shares in total", { exact: false }).waitFor();
+    assert.equal(await page.getByLabel("Ukraine analysis").inputValue(), "velta");
+    assert.match(await panel.innerText(), /UAH 8,948,616,692\.80.*UAH 894,861,669\.28.*10\.00%/s);
+    assert.match(await panel.innerText(), /US\$21 million.*US\$211 million.*US\$11 million.*US\$13 million.*US\$31\.5 million.*About 33%/s);
+    assert.match(await panel.innerText(), /Hadouken Limited.*1,595,925 price-adjustment shares.*D\.A\.T\.E\..*350,325 price-adjustment shares/s);
+    const price = panel.getByLabel("Contractual 20-session VWAP");
+    assert.ok((await price.boundingBox()).height >= 44);
+    await price.selectOption("330");
+    await panel.getByText("11,795,453 shares in total", { exact: false }).waitFor();
+    await price.selectOption("500");
+    await panel.getByText("7,785,000 shares in total", { exact: false }).waitFor();
+    await panel.getByLabel("Trading sessions from the announcement").selectOption("3");
+    assert.match(await panel.innerText(), /\+15\.20%.*\+15\.28 percentage points.*11 of 58 earlier 3-session windows/s);
+    await panel.getByRole("link", { name: "Trace the proposed use of cash in Greenland" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(base + path + "?case=ukraine&view=data&through=2026-03-03#ce-velta-financing");
+    await panel.getByText("Winning bid", { exact: true }).waitFor();
+    assert.equal(await panel.getByRole("link", { name: "Signed auction entry" }).count(), 0);
+    assert.equal(await panel.getByLabel("Contractual 20-session VWAP").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("February minerals contracts preserve separate outcomes, currencies and pool clocks", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=ukraine&view=data#ce-minerals-february");
+  try {
+    const panel = page.locator("#ce-minerals-february");
+    const chart = panel.getByRole("group", { name: "Direct Yes purchases by window" });
+    assert.equal(await page.getByLabel("Ukraine analysis").inputValue(), "february");
+    await chart.getByRole("button", { name: "Pool exit to confirmation of no signing 4,812.04 USD" }).tap();
+    assert.match(await panel.innerText(), /Taker trade records\s+372.*88\.00¢ to 5\.00¢/s);
+    assert.equal(await panel.getByText("Proxy addresses buying Yes").count(), 0);
+    await panel.getByLabel("No-signature reporting time").selectOption("foreign");
+    await chart.getByRole("button", { name: /4,431\.04 USD/ }).tap();
+    assert.match(await panel.innerText(), /88\.00¢ to 23\.00¢/);
+    await panel.getByLabel("Contract and venue").selectOption("polymarket-march-agreement");
+    await chart.getByRole("button", { name: /4,386\.17 USDC/ }).waitFor();
+    assert.match(await panel.innerText(), /3 of 24 earlier same-clock windows/);
+    await panel.getByLabel("No-signature reporting time").selectOption("town");
+    await chart.getByRole("button", { name: /8,602\.39 USDC/ }).tap();
+    assert.match(await panel.innerText(), /96\.30¢ to 60\.06¢/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }

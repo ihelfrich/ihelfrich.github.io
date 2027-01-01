@@ -115,7 +115,11 @@
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
     "expected/ukraine-finance.json": "e6f3fce1d3eb129e69bf75a566a05ffc29157cfc58a69b844ef77a53294ef639",
     "expected/ukraine-minerals-draft-to-bulletin.json": "bbcfda674e02435223e370d20bca57db41078e53dae69a5bb6da6ab75368151d",
+    "expected/ukraine-minerals-february-foreign.json": "f8d3035ed28cd11cbec3629fa0425eab0f456fc5216a1711f4447eedee7affcb",
+    "expected/ukraine-minerals-february-pool.json": "d756ad8242c600abaf885066c040500b0e0df0bd2f0cf759d0f06f4f88d59f22",
     "expected/ukraine-minerals-quarter-hours.json": "fac918c9748c8e7325ee90940712eb1e9e7dfa2eed3a8cb14e36967285db1ba9",
+    "expected/ukraine-velta-consideration.json": "07d2b1932c2edf3a62e93f234cae704dbc7dcc5146a2bb03eaaccb6711ea2cea",
+    "expected/ukraine-velta-crml-benchmark.json": "4f240b6c7b4489057dc36c14c999aab63e15adb89ec0001a1670fabbbd8a0e5c",
     "expected/vault-credit.json": "001eb91c7c9ea5cc749e68809d559f130a1b1eb942db51645c944d5791c4dfd4",
     "expected/venezuela-custody-audit.json": "2170d5fda176096ca77b4e5da29b3df6def87f259c153b4331a210b39e15e3c1",
     "expected/venezuela-legal-vendor-audit.json": "015480ccb7a84b2dc03d7a0b8c20cb22510d57702ec3dea60c1f54b205b419c2",
@@ -211,7 +215,11 @@
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
     "inputs/ukraine-finance.json": "fc016932ec9e84b8ba4d48b295a677deeb938ab030c5daaa05fab4a9cbb1b673",
     "inputs/ukraine-minerals-draft-to-bulletin.json": "40cd7e8ff4b2c730a6b75dbff86e18503614e69710161443fbf7171ab37d63f1",
+    "inputs/ukraine-minerals-february-foreign.json": "bf6aa19b6bb11bc975456dbf978adca5b0bf1137ddbf02e4e3ceae024c89ecfa",
+    "inputs/ukraine-minerals-february-pool.json": "6c7fa1ff91a932e569cae64add4a91a697560b694722e35c1eac604ecb30ab58",
     "inputs/ukraine-minerals-quarter-hours.json": "4a284b0226707741f733606ede2f45414db95f7e2e9864a5d2d3d4ce9eed7e14",
+    "inputs/ukraine-velta-consideration.json": "bc48b326040cef8307dcbf04182758cb68e3c3d401d2003d25e59c29b1557e31",
+    "inputs/ukraine-velta-crml-benchmark.json": "c7a53dd804dbade7969c94f39b07961dcbea5ada609d0e24f1bc63cd6afc0dd5",
     "inputs/vault-credit.json": "8351c5f32912a9827c92d1e7855d40fb004e9458eaaf277c54ac99b7a6cf8e5a",
     "inputs/venezuela-custody-audit.json": "4eece300522316b455ba3abf72e5a2615ed758298b20a49b1076381b94a3e20f",
     "inputs/venezuela-legal-vendor-audit.json": "33abf67cf5c5509b2146d1dd68e2a2d43be72180e6b3153f89558d572228a5ba",
@@ -228,7 +236,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "3ea3dbb7e63f381be4a683ff45601fd9980b868f4e21545779210425c2fb3809",
+    "main.blood": "bdf3c19381ee21852131653113b341f01bd3e03e694abc5cdd3ebce6c319c4af",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -493,6 +501,7 @@
     "us_execution_tape.blood": "7859d19c9f089fafe6d8de58eb8b4e55fd214b5488b7a4eb551aa454b0090338",
     "valuation.blood": "96192d5c965cebb786c87a7a3bd822c9c9d24c3fcf91c3f81fcb630df6415f8b",
     "vault_credit.blood": "1a7dfedac4b01b5a8bd5707bb142fed0000ea2665a1f0167d9227846f896b223",
+    "velta_consideration.blood": "659c154985d0ce53e9b67f28006f0509ee9c0ef9506c9bb9e2986a7a588c7d3e",
     "venezuela-custody.json": "4eece300522316b455ba3abf72e5a2615ed758298b20a49b1076381b94a3e20f",
     "venue_activity.blood": "1eb7dbdcb3db1146e52718b49fcfe3f598e85ede05ecb2fec9b54f5222849cfd",
     "venue_timing.blood": "4c26b7cb988865b66dceda78c2626c602fd31fc97ff9622bc96cbfaf38a08aa8",
@@ -1833,6 +1842,54 @@
       "view": "?case=ukraine&view=data#ce-ukraine-finance",
       "expected": "expected/ukraine-minerals-draft-to-bulletin.json",
       "published_asset": "ukraine-minerals-draft-to-bulletin.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-velta-consideration",
+      "title": "Velta debt auction and contingent share consideration",
+      "input": "inputs/ukraine-velta-consideration.json",
+      "args": [
+        "velta-consideration"
+      ],
+      "view": "?case=ukraine&view=data#ce-velta-financing",
+      "expected": "expected/ukraine-velta-consideration.json",
+      "published_asset": "ukraine-velta-consideration.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-velta-crml-benchmark",
+      "title": "Critical Metals prices after the simultaneous Velta acquisition and resale release",
+      "input": "inputs/ukraine-velta-crml-benchmark.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=ukraine&view=data#ce-velta-financing",
+      "expected": "expected/ukraine-velta-crml-benchmark.json",
+      "published_asset": "ukraine-velta-crml-benchmark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-minerals-february-pool",
+      "title": "February 28 minerals contracts at the in-town pool reporting times",
+      "input": "inputs/ukraine-minerals-february-pool.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=ukraine&view=data#ce-minerals-february",
+      "expected": "expected/ukraine-minerals-february-pool.json",
+      "published_asset": "ukraine-minerals-february-pool.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "ukraine-minerals-february-foreign",
+      "title": "February 28 minerals contracts with the foreign pool’s published-time sensitivity",
+      "input": "inputs/ukraine-minerals-february-foreign.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=ukraine&view=data#ce-minerals-february",
+      "expected": "expected/ukraine-minerals-february-foreign.json",
+      "published_asset": "ukraine-minerals-february-foreign.json",
       "comparison": "bytes"
     },
     {

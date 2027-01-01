@@ -11878,7 +11878,7 @@ function renderKazakhstanTungsten(data, through, ledger, container) {
   if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit", resource + "kazakhstan-tungsten.json"]]);
 }
 
-function renderUkraineFinance(data, through, ledger, container) {
+function renderUkraineFinance(data, through, ledger, container, requested, onSelect) {
   const section = el("section", null, "ce-quantitative ce-ukraine-finance");
   section.id = "ce-ukraine-finance";
   section.setAttribute("aria-labelledby", "ce-ukraine-finance-title");
@@ -11887,6 +11887,7 @@ function renderUkraineFinance(data, through, ledger, container) {
   const [viewField, view] = autoSelect("Ukraine analysis", [
     ["fund", "Fund and projects"], ["tender", "Dobra tender"], ["trading", "Equity trading and filings"],
     ["prediction", "Minerals-deal bets"],
+    ["velta", "Velta’s titanium deal"], ["february", "February 28 market comparison"],
   ]);
   const output = el("div");
   function source(id) {
@@ -12062,6 +12063,56 @@ function renderUkraineFinance(data, through, ledger, container) {
     }
   }
 
+  function drawPredictionWindows(comparison, tape, file) {
+    const amount = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const cents = (value) => value === null ? "No reported trades" : amount.format(value * 100) + "¢";
+    const windows = tape.windows.slice(-3);
+    const windowChart = el("div", null, "ce-auto-bars");
+    windowChart.setAttribute("role", "group");
+    windowChart.setAttribute("aria-label", "Direct Yes purchases by window");
+    const maxNotional = Math.max(1, ...windows.map((row) => row.yes_buy_notional));
+    const windowButtons = windows.map((row) => {
+      const button = el("button");
+      button.type = "button";
+      button.append(el("span", row.label), el("strong", amount.format(row.yes_buy_notional) + " " + tape.currency));
+      button.style.setProperty("--ce-auto-share", percent(100 * row.yes_buy_notional / maxNotional));
+      windowChart.append(button);
+      return button;
+    });
+    const stats = el("dl", null, "ce-auto-trade-windows");
+    const detail = el("details", null, "ce-chart-table");
+    const prior = tape.windows.slice(0, -3);
+    const priorLabel = prior.length === 1 ? "window" : "windows";
+    detail.append(el("summary", `See ${prior.length} previous ${priorLabel} at the same clock time`));
+    const history = el("ul");
+    for (const row of [...prior].reverse()) {
+      history.append(el("li", `${row.label} · ${amount.format(row.yes_buy_notional)} ${tape.currency} in ${row.yes_buy_fills} Yes purchases`));
+    }
+    detail.append(history);
+    comparison.replaceChildren(windowChart, stats, el("p", prior.length
+      ? `${tape.baseline_days_at_least_as_high} of ${prior.length} earlier same-clock ${priorLabel} reached the first window’s Yes buy notional.`
+      : "The contract opened too recently to construct an earlier same-clock comparison."));
+    if (prior.length) comparison.append(detail);
+    sourceLinks(comparison, [["Contract rules", tape.url], ["Read the venue’s trade feed", tape.source],
+      ["Download the Blood analysis", resource + file]]);
+    comparison.append(el("p", "Yes buy notional is the sum of price times size for direct taker Yes purchases. The displayed prices convert No executions to their Yes equivalents. The tapes leave beneficial ownership and access to information unresolved.", "ce-note"));
+    function drawWindow(index) {
+      const row = windows[index];
+      windowButtons.forEach((button, position) => button.setAttribute("aria-pressed", String(position === index)));
+      stats.replaceChildren();
+      autoMeasure(stats, "Taker trade records", number.format(row.fills));
+      autoMeasure(stats, "Direct Yes purchases", number.format(row.yes_buy_fills));
+      autoMeasure(stats, "Direct Yes purchase notional", `${amount.format(row.yes_buy_notional)} ${tape.currency}`);
+      autoMeasure(stats, "First and last Yes-equivalent trade prices", `${cents(row.first_yes_price)} to ${cents(row.last_yes_price)}`);
+      if (row.wallets) autoMeasure(stats, "Proxy addresses buying Yes", number.format(row.wallets.yes_buying_proxies));
+      if (row.wallets?.top_five_share != null) {
+        autoMeasure(stats, "Share of Yes purchase notional at the five largest addresses", percent(100 * row.wallets.top_five_share));
+      }
+    }
+    windowButtons.forEach((button, index) => button.addEventListener("click", () => drawWindow(index)));
+    drawWindow(0);
+  }
+
   async function predictionView() {
     const panel = el("div");
     output.append(panel);
@@ -12090,8 +12141,6 @@ function renderUkraineFinance(data, through, ledger, container) {
       ["Reporting on the dispute", source("ukraine-minerals-march-dispute")]]);
 
     const files = { quarter: "ukraine-minerals-quarter-hours.json", draft: "ukraine-minerals-draft-to-bulletin.json" };
-    const amount = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const cents = (value) => value === null ? "No reported trades" : amount.format(value * 100) + "¢";
     async function drawMarket() {
       const chosenClock = clock.value;
       const chosenContract = contract.value;
@@ -12110,63 +12159,195 @@ function renderUkraineFinance(data, through, ledger, container) {
       }
       if (!panel.isConnected || chosenClock !== clock.value || chosenContract !== contract.value) return;
       const tape = study.markets.find((market) => market.id === chosenContract);
-      const windows = tape.windows.slice(-3);
-      const windowChart = el("div", null, "ce-auto-bars");
-      windowChart.setAttribute("role", "group");
-      windowChart.setAttribute("aria-label", "Direct Yes purchases by window");
-      const maxNotional = Math.max(1, ...windows.map((row) => row.yes_buy_notional));
-      const windowButtons = windows.map((row) => {
-        const button = el("button");
-        button.type = "button";
-        button.append(el("span", row.label), el("strong", amount.format(row.yes_buy_notional) + " USDC"));
-        button.style.setProperty("--ce-auto-share", percent(100 * row.yes_buy_notional / maxNotional));
-        windowChart.append(button);
-        return button;
-      });
-      const stats = el("dl", null, "ce-auto-trade-windows");
-      const detail = el("details", null, "ce-chart-table");
-      const prior = tape.windows.slice(0, -3);
-      const priorLabel = prior.length === 1 ? "window" : "windows";
-      detail.append(el("summary", `See ${prior.length} previous ${priorLabel} at the same clock time`));
-      const history = el("ul");
-      for (const row of [...prior].reverse()) {
-        history.append(el("li", `${row.label} · ${amount.format(row.yes_buy_notional)} USDC in ${row.yes_buy_fills} Yes purchases`));
-      }
-      detail.append(history);
-      comparison.replaceChildren(windowChart, stats, el("p", prior.length
-        ? `${tape.baseline_days_at_least_as_high} of ${prior.length} earlier same-clock ${priorLabel} reached the first window’s Yes buy notional.`
-        : "The contract opened too recently to construct an earlier same-clock comparison."));
-      if (prior.length) comparison.append(detail);
-      sourceLinks(comparison, [["Contract rules", tape.url], ["Read the Polymarket trade feed", tape.source],
-        ["Download the Blood analysis", resource + file]]);
-      comparison.append(el("p", "Yes buy notional is the sum of price times size for direct taker Yes purchases. The displayed prices convert No executions to their Yes equivalents. The feed reports proxy addresses. Beneficial ownership and access to information remain open.", "ce-note"));
-      function drawWindow(index) {
-        const row = windows[index];
-        windowButtons.forEach((button, position) => button.setAttribute("aria-pressed", String(position === index)));
-        stats.replaceChildren();
-        autoMeasure(stats, "Taker trade records", number.format(row.fills));
-        autoMeasure(stats, "Direct Yes purchases", number.format(row.yes_buy_fills));
-        autoMeasure(stats, "Direct Yes purchase notional", `${amount.format(row.yes_buy_notional)} USDC`);
-        autoMeasure(stats, "First and last Yes-equivalent trade prices", `${cents(row.first_yes_price)} to ${cents(row.last_yes_price)}`);
-        autoMeasure(stats, "Proxy addresses buying Yes", number.format(row.wallets.yes_buying_proxies));
-        if (row.wallets.top_five_share !== null) {
-          autoMeasure(stats, "Share of Yes purchase notional at the five largest addresses", percent(100 * row.wallets.top_five_share));
-        }
-      }
-      windowButtons.forEach((button, index) => button.addEventListener("click", () => drawWindow(index)));
-      drawWindow(0);
+      drawPredictionWindows(comparison, tape, file);
     }
     clock.addEventListener("change", drawMarket);
     contract.addEventListener("change", drawMarket);
     await drawMarket();
   }
 
-  const views = { fund: fundView, tender: tenderView, trading: tradeView, prediction: predictionView };
+
+  async function veltaView() {
+    const panel = el("div");
+    const loading = el("p", "Loading the Velta records…");
+    output.append(panel);
+    panel.append(el("h4", "Velta’s debt auction and proposed sale"), loading);
+    let study;
+    let benchmark;
+    try {
+      [study, benchmark] = await Promise.all([
+        load("ukraine-velta-consideration.json"), load("ukraine-velta-crml-benchmark.json"),
+      ]);
+    } catch {
+      loading.textContent = "The Velta analysis could not load. The source records are available in the evidence view.";
+      return;
+    }
+    if (!panel.isConnected) return;
+    loading.remove();
+    const terms = study.financing;
+    const amount = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const hryvnia = (kopiykas) => "UAH " + amount.format(kopiykas / 100);
+    const record = (label, id) => {
+      const url = source(id);
+      if (url) sourceLinks(panel, [[label, url]]);
+    };
+    const graphLink = (label, entity, item) => {
+      const link = el("a", label);
+      link.href = "?" + new URLSearchParams({case: "ukraine", entity, item, through});
+      panel.append(link);
+    };
+    if (through >= "2024-11-26") {
+      panel.append(el("p", "In November 2024 Velta reported a nonbinding US$60 million EXIM letter of interest for a U.S. plant."));
+      record("Velta’s November 2024 announcement", "ukraine-velta-exim-interest");
+      if (source("vault-exim-register")) {
+        panel.append(el("p", "A name and asset search of the public register through June 2026 returned no matching authorization."));
+        record("EXIM public authorization register", "vault-exim-register");
+      }
+    }
+    if (through < terms.auction_date) return;
+    const debt = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(debt, "Opening price for the loan claims", hryvnia(terms.opening_price_kopiykas));
+    autoMeasure(debt, through >= terms.auction_contract_date ? "Signed debt purchase price" : "Winning bid",
+      hryvnia(terms.sale_price_kopiykas));
+    autoMeasure(debt, "Price as a share of the opening amount", percent(study.auction_price_pct_of_opening));
+    if (through >= terms.annual_accounts_known_by) {
+      autoMeasure(debt, "Approximate purchase cost in issuer accounts", millions(terms.debt_cost_usd_approx));
+      autoMeasure(debt, "Approximate debt face amount, with interest and penalties", millions(terms.debt_face_usd_approx));
+    }
+    panel.append(el("h4", "What European Lithium bought in March"), debt);
+    record("Official auction protocol", "ukraine-velta-debt-auction");
+    if (through >= terms.auction_contract_date) {
+      panel.append(el("p", "The official listing records European Lithium Ukraine’s March 11 signed contract for the loan claims."));
+      if (through >= terms.annual_accounts_known_by) {
+        panel.append(el("p", "The annual accounts record the assignment of the secured loan claims to the parent on August 21."));
+      }
+      record("Signed auction entry", "ukraine-velta-debt-contract");
+      record("European Lithium annual accounts, Note 9", "ukraine-velta-eur-annual");
+      graphLink("Trace the auction purchase in the network", "european-lithium-ukraine", "velta-debt-auction-winner");
+    }
+    if (through < terms.agreement_known_by) return;
+
+    const capital = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(capital, "Earlier Velta group advance reported by Critical Metals", millions(terms.advanced_usd));
+    autoMeasure(capital, "New financing required before closing", millions(terms.required_financing_usd));
+    autoMeasure(capital, "Proposed resale gross cash", millions(terms.proposed_resale_cash_usd));
+    autoMeasure(capital, "Proposed interest in the resale buyer", "About " + terms.proposed_buyer_equity_pct + "%");
+    panel.append(el("h4", "What the December agreements would transfer"), capital,
+      el("p", "The share purchase agreement requires a transfer of Velta PCC out of the holding company before closing. The agreement calls for a later transfer of pledged mine property. The resale letter is nonbinding. Critical Metals describes the unnamed buyer as an affiliate of a consultant and two members of its advisory board."),
+      el("p", "Critical Metals proposes using net resale proceeds for the Tanbreez project in Greenland. That cash depends on completing both transactions."));
+    record("Form 6-K and terms of the resale letter", "ukraine-velta-crml-acquisition");
+    record("Share agreement clauses 3, 4 and 8", "ukraine-velta-crml-exhibit");
+    graphLink("Trace the proposed use of cash in Greenland", "critical-metals-corp", "velta-resale-to-greenland");
+
+    const priceLabel = (cents) => "US$" + amount.format(cents / 100);
+    const controls = el("div", null, "ce-auto-controls");
+    const [field, price] = autoSelect("Contractual 20-session VWAP", study.scenarios.map((row) =>
+      [String(row.measurement_price_cents), priceLabel(row.measurement_price_cents)]));
+    price.value = "400";
+    controls.append(field);
+    const outcome = el("div");
+    outcome.setAttribute("aria-live", "polite");
+    function drawShares() {
+      const scenario = study.scenarios.find((row) => String(row.measurement_price_cents) === price.value);
+      const shares = el("dl", null, "ce-auto-trade-windows");
+      outcome.replaceChildren(el("p", number.format(scenario.total_shares_if_all_issued) +
+        " shares in total if both tranches and the price adjustment are issued.", "ce-note"), shares);
+      for (const holder of scenario.holders) {
+        autoMeasure(shares, holder.name, [
+          number.format(holder.closing_shares) + " at closing",
+          number.format(holder.conditional_shares) + " conditional later",
+          number.format(holder.make_whole_shares) + " price-adjustment shares",
+        ].join(" · "));
+      }
+    }
+    price.addEventListener("change", drawShares);
+    panel.append(el("h4", "How share consideration changes below US$5"), controls, outcome,
+      el("p", "The exercise holds the original share terms fixed, rounds at the recipient level and excludes any claim withholding. The actual shares depend on closing and the later conditions in the agreement.", "ce-note"));
+    drawShares();
+    sourceLinks(panel, [["Download the debt and share calculations", resource + "ukraine-velta-consideration.json"]]);
+
+    const eventWindows = benchmark.rolling.filter((row) => row.event.end_session <= through);
+    if (!eventWindows.length) return;
+    const market = el("div");
+    const [windowField, count] = autoSelect("Trading sessions from the announcement", eventWindows.map((row) =>
+      [String(row.horizon_sessions), String(row.horizon_sessions)]));
+    const marketControls = el("div", null, "ce-auto-controls");
+    marketControls.append(windowField);
+    panel.append(el("h4", "Critical Metals after the joint announcement"), marketControls, market,
+      el("p", "The company announced the acquisition and the possible resale together at 8:30 a.m. Eastern. The daily benchmark uses LIT and SPY. The two proposals share the same event clock.", "ce-note"));
+    function drawReturns() {
+      const row = eventWindows.find((entry) => String(entry.horizon_sessions) === count.value);
+      const stats = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(stats, "Critical Metals adjusted return", signedReturn.format(row.event.actual_pct) + "%");
+      autoMeasure(stats, "Gap against the forecast", signedReturn.format(row.event.gap_pp) + " percentage points");
+      market.replaceChildren(stats, rollingGap(row, "selected-window"));
+    }
+    count.addEventListener("change", drawReturns);
+    drawReturns();
+    record("The 8:30 a.m. issuer release", "ukraine-velta-public-clock");
+    sourceLinks(panel, [["Download the return benchmark", resource + "ukraine-velta-crml-benchmark.json"]]);
+  }
+
+  function februaryView() {
+    const panel = el("div");
+    output.append(panel);
+    panel.append(el("h4", "Trading as the February 28 White House meeting broke down"));
+    if (through < data.as_of) {
+      panel.append(el("p", "The historical trade tapes were verified after the selected cutoff."));
+      return;
+    }
+    const [venueField, venue] = autoSelect("Contract and venue", [
+      ["kalshi-mineral-mention", "Kalshi · Mineral at the scheduled press conference"],
+      ["polymarket-march-agreement", "Polymarket · minerals deal before April"],
+    ]);
+    const [clockField, clock] = autoSelect("No-signature reporting time", [
+      ["town", "1:49 p.m. Eastern · in-town pool"],
+      ["foreign", "1:27 p.m. Eastern · foreign pool listing"],
+    ]);
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(venueField, clockField);
+    const results = el("div");
+    results.setAttribute("aria-live", "polite");
+    panel.append(controls, results,
+      el("p", "The pool reported leaving the Oval Office at 12:23 p.m. Eastern. The in-town pool confirmed no signing at 1:49. The foreign pool page lists 1:27, but nearby entries share that time despite describing later events. The alternate cutoff tests how the results depend on that record."),
+      el("p", "Kalshi priced a word at the scheduled press conference. Polymarket priced an agreement by the end of March. Each chart tracks the price of its own outcome."));
+    sourceLinks(panel, [["February 28 press pool reports", source("ukraine-february-pool")]]);
+    const files = {town: "ukraine-minerals-february-pool.json", foreign: "ukraine-minerals-february-foreign.json"};
+    async function loadWindows() {
+      const file = files[clock.value];
+      const chosen = venue.value;
+      results.replaceChildren(el("p", "Loading the archived tape…"));
+      try {
+        const study = await load(file);
+        if (!panel.isConnected || files[clock.value] !== file || venue.value !== chosen) return;
+        const tape = study.markets.find((row) => row.id === chosen);
+        drawPredictionWindows(results, tape, file);
+      } catch {
+        if (!panel.isConnected || files[clock.value] !== file || venue.value !== chosen) return;
+        const retry = el("button", "Retry the archived tape");
+        retry.type = "button";
+        retry.addEventListener("click", loadWindows);
+        results.replaceChildren(el("p", "The archived tape could not be loaded."), retry);
+      }
+    }
+    clock.addEventListener("change", loadWindows);
+    venue.addEventListener("change", loadWindows);
+    loadWindows();
+  }
+
+  const views = { fund: fundView, tender: tenderView, trading: tradeView, prediction: predictionView,
+    velta: veltaView, february: februaryView };
+  const subviews = { velta: "ce-velta-financing", february: "ce-minerals-february" };
+  view.value = Object.keys(subviews).find((key) => subviews[key] === requested) ?? "fund";
   function draw() {
     output.replaceChildren();
+    output.id = subviews[view.value] ?? "";
     views[view.value]();
   }
-  view.addEventListener("change", draw);
+  view.addEventListener("change", () => {
+    draw();
+    onSelect(subviews[view.value] ?? section.id);
+  });
   draw();
   const download = el("a", "Download the Blood audit");
   download.href = resource + "ukraine-finance.json";
@@ -12179,7 +12360,7 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     const result = await load("ukraine-finance.json");
     if (!container.isConnected) return;
     container.replaceChildren();
-    renderUkraineFinance(result, through, ledger, container);
+    renderUkraineFinance(result, through, ledger, container, requested, onSelect);
     return;
   }
   if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
