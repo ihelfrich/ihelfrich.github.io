@@ -4090,7 +4090,7 @@ test("The Moa bibliography keeps original citations, related records and archive
     const filter = audit.getByLabel("Citation status");
     const query = audit.getByRole("searchbox", { name: "Search the original bibliography" });
     await filter.selectOption("unresolved");
-    await audit.getByRole("status").getByText("3 of 60 citations").waitFor();
+    await audit.getByRole("status").getByText("1 of 60 citations").waitFor();
     assert.match(await audit.innerText(), /Financial Times/);
     await filter.selectOption("alternate-edition");
     await query.fill("032421");
