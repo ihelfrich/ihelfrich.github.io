@@ -7279,7 +7279,7 @@ function renderCanadaAutoMarkets(study, parent) {
   const controls = el("div", null, "ce-auto-controls");
   controls.append(contractField);
   const result = el("div");
-  section.append(title, el("p", "The archived pages record 4:22:31 p.m. Eastern for the capacity program and 4:30 p.m. for the Canada proclamation. The timing of first public circulation is unresolved. These contracts settle on related outcomes with different terms."), controls, result);
+  section.append(title, el("p", "A FinancialJuice report on the 35% tariff carries a 4:17:20 p.m. Eastern publication timestamp. The archived White House pages show 4:22:31 for the capacity program and 4:30 for the Canada proclamation. The surviving headline was updated at 4:18:55. These clocks date the records we found. Earlier circulation and the initial headline wording remain open."), controls, result);
   parent.append(section);
   const price = (value) => (value === null ? "—" : number.format(Math.round(value * 10000) / 100) + "¢");
 
@@ -7297,8 +7297,8 @@ function renderCanadaAutoMarkets(study, parent) {
       rows.append(row);
     }
     const rank = windows[0].fills
-      ? `${atLeast} of ${prior.length} prior same-clock windows had as much or more volume before the first archived page clock.`
-      : `No execution before the first page clock. ${prior.filter((day) => day.fills).length} of ${prior.length} prior same-clock windows had trades.`;
+      ? `${atLeast} of ${prior.length} prior same-clock windows had as much or more volume before the first verified wire clock.`
+      : `No execution before the first verified wire clock. ${prior.filter((day) => day.fills).length} of ${prior.length} prior same-clock windows had trades.`;
     const comparisons = el("details");
     comparisons.append(el("summary", "Compare 15 previous days at the same clock time"));
     const chart = el("div", null, "ce-auto-market-days");
@@ -7322,9 +7322,10 @@ function renderCanadaAutoMarkets(study, parent) {
     }
     comparisons.append(chart, selectedDay);
     result.replaceChildren(el("p", terms[selected.id]), rows, el("p", rank), comparisons);
-    if (selected.id === "KXCANAUTOSTEEL50-27") result.append(el("p", "The 24 pre-page fills were all initiated on the No side from 4:16:27 to 4:18:07 p.m. Multiple fills may come from one order. The tape gives no beneficial account identifiers."));
-    if (selected.id === "3840852") result.append(el("p", "All four pre-page executions were No buys. The largest volume in a prior same-clock window was 45 contracts."));
+    if (selected.id === "KXCANAUTOSTEEL50-27") result.append(el("p", "Two No-initiated fills totaling 180 contracts preceded the wire clock by about 52 seconds. The remaining 22 fills in that burst totaled 8,355 contracts and started about four seconds after the wire timestamp. Multiple fills may come from one order. The tape gives no beneficial account identifiers."));
+    if (selected.id === "3840852") result.append(el("p", "All four pre-wire executions were No buys. The largest volume in a prior same-clock window was 45 contracts."));
     sourceLinks(result, [["Contract rules", selected.url], ["Public execution endpoint", selected.source],
+      ["First verified wire headline", "https://beta.financialjuice.com/news/11z8NB/white-house-strengthening-actions-taken-to-adjust-imports-of-automobiles-and"],
       ["Download the trade-window results", resource + "canada-auto-market-windows.json"]]);
   }
   contract.addEventListener("change", update);

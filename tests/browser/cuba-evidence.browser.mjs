@@ -2616,7 +2616,9 @@ test("The Canada auto tools compare annex lines, content bases and nearby market
     assert.match(await panel.innerText(), /Announced 35% rate\s+\$14,000/);
     assert.equal(await panel.getByText("If approved · 20% on non-U.S. content").count(), 0);
     const market = panel.getByRole("region", { name: "Trading around the auto announcements", exact: true });
-    assert.match(await market.innerText(), /8,535 contracts · 24 fills/);
+    assert.match(await market.innerText(), /180 contracts · 2 fills/);
+    assert.match(await market.innerText(), /8,355 contracts · 22 fills/);
+    assert.match(await market.innerText(), /4:17:20 p\.m\./);
     await market.getByText("Compare 15 previous days at the same clock time").tap();
     await market.getByRole("button", { name: "2026-12-30 · 0 contracts · 0 fills" }).tap();
     assert.match(await market.locator("[aria-live]").innerText(), /2026-12-30/);
