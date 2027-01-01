@@ -5085,7 +5085,7 @@ function renderOrderSides(audit, through, container) {
 
 function renderCubaSettlement(audit, clock, container) {
   const box = el("section", null, "ce-settlement");
-  const heading = el("h4", "When did the settlement price cross 50¢?");
+  const heading = el("h4", "When did the settlement price cross the selected threshold?");
   heading.id = "ce-settlement-crossing";
   box.setAttribute("aria-labelledby", heading.id);
   const units = [
@@ -5154,7 +5154,7 @@ function renderCubaSettlement(audit, clock, container) {
 
   unit.addEventListener("change", draw);
   cutoff.addEventListener("change", draw);
-  box.append(heading, el("p", "One transaction averaged 65.71¢ at 2:08:10 a.m. Eastern. That order settled in four transactions in the block, averaging 39.27¢ per share. The first whole block above 50¢ settled three seconds later."),
+  box.append(heading, el("p", "The first taker transaction above 50¢ averaged 65.71¢ at 2:08:10 a.m. Eastern. That order settled in four transactions in the block, averaging 39.27¢ per share. The first whole block above 50¢ settled three seconds later."),
     controls, result, figure, references,
     el("p", "The source scan covers the reported impact minute through the first minute after the archived statement. Block timestamps record on-chain settlement. Off-chain execution and trader receipt times are unknown.", "ce-note"));
   sourceLinks(box, [["Download the Blood results", resource + "cuba-settlement-audit.json"],

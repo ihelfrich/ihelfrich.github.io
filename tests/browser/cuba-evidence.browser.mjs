@@ -3127,7 +3127,7 @@ test("The Cuban strike chart separates the earlier images from the written state
 test("Cuba's first settlement above a price threshold depends on the aggregation", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true },
     "?case=cuba&view=data#ce-cuba-announcement");
-  const region = page.getByRole("region", { name: "When did the settlement price cross 50¢?" });
+  const region = page.getByRole("region", { name: "When did the settlement price cross the selected threshold?" });
   const result = region.locator("[aria-live]");
   const aggregation = region.getByLabel("Price aggregation");
   const threshold = region.getByLabel("Price threshold");
@@ -3145,6 +3145,12 @@ test("Cuba's first settlement above a price threshold depends on the aggregation
     await threshold.selectOption("700");
     assert.match(await result.innerText(), /2:08:14 AM.*75¢/);
     assert.equal(await region.getByRole("img", { name: /70¢ threshold/ }).count(), 1);
+    assert.equal(await region.getByRole("heading", { name: /selected threshold/ }).count(), 1);
+    await threshold.selectOption("500");
+    assert.equal(await region.getByRole("img", { name: /50¢ threshold/ }).count(), 1);
+    assert.match(await result.innerText(), /2:08:10 AM.*54\.8¢.*7 exactly/);
+    await aggregation.selectOption("taker_transactions");
+    assert.match(await result.innerText(), /2:08:10 AM.*65\.71¢/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     const delayed = [];
     page.on("request", (request) => { if (request.url().includes("cuba-settlement-audit.json")) delayed.push(request.url()); });
