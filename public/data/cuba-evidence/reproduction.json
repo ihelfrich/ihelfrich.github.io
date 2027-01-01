@@ -5,6 +5,7 @@
   "blood_release": "https://github.com/anomalyco/blood/releases/tag/v0.0.28",
   "files": {
     "README.txt": "bc629d4d43d41af3afe67a1b004aff8d8fdf457afa3e7ca500c925f1107c4a45",
+    "action_thresholds.blood": "875fcf74f5841783df01edee65db66faeb61ca26b68bbfeff630a20a5956449f",
     "adviser_register.blood": "6418e33b8b00c7bad2d5aa1d14eae182e3f913147955f21d8e0157cea5536e83",
     "antilles_holdings.blood": "d7f01ba8cb4e10ba244c61c3ff3cc7a09e727a9ab8f09452cf85ac2cef3019d0",
     "assistance_audit.blood": "c394546224e02c4787702aefc5535c197c14a773ede0b181ba62d3516f541d7a",
@@ -37,6 +38,9 @@
     "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
     "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
     "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
+    "expected/cuba-memo-thresholds.json": "b8d15039a27ccdd4b4e1ad9aa37c3290f608755155efb4cb6b6739633be8d259",
+    "expected/cuba-memo-venue-10.json": "4476108cf8e334da865fb637b7c27858f6726cdbbf5d65f2aa733e69e2932df8",
+    "expected/cuba-memo-venue-60.json": "eba3c4500ed8608613ea85473e7e255808b67d14b0c7dfae19f275f4a44be572",
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
@@ -82,6 +86,9 @@
     "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
     "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
     "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
+    "inputs/cuba-memo-thresholds.json": "fa52001614ab557901cc60b3fa119aa1f5f19a8c4c9b6019fb17edbc5a0f48d5",
+    "inputs/cuba-memo-venue-10.json": "aebc1b1264e506ed33aa7faa54c7aed84b762c1337282f085e1bb518f5fa863f",
+    "inputs/cuba-memo-venue-60.json": "6570188541d30cee6fee2676b8bfaf6f7fff95fb5ca89c08964efd870baedd4e",
     "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
@@ -116,7 +123,7 @@
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "6198e4cc3f1dd01eb5e94e728ad256bba2d001f30ce55454c390bffacc39cfbc",
-    "main.blood": "00fb875550d84156b6975b09d121c4760bc1bdcfe2d4be9ff7e898d5537b1349",
+    "main.blood": "1a8db79c2361e3a6117544a71f67f6259c5cd63b192f02c4838d0dc3c0606861",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -196,6 +203,42 @@
       "view": "?case=cuba&view=data#ce-venue-activity-title",
       "expected": "expected/venue-activity.json",
       "published_asset": "venue-activity.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-memo-thresholds",
+      "title": "Kalshi publication comparisons around the December 31 Cuba memo",
+      "input": "inputs/cuba-memo-thresholds.json",
+      "args": [
+        "action-thresholds"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-memo-trading",
+      "expected": "expected/cuba-memo-thresholds.json",
+      "published_asset": "cuba-memo-thresholds.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-memo-venue-10",
+      "title": "Prediction-market executions ten minutes on each side of the Cuba memo",
+      "input": "inputs/cuba-memo-venue-10.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-memo-trading",
+      "expected": "expected/cuba-memo-venue-10.json",
+      "published_asset": "cuba-memo-venue-10.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "cuba-memo-venue-60",
+      "title": "Prediction-market executions one hour on each side of the Cuba memo",
+      "input": "inputs/cuba-memo-venue-60.json",
+      "args": [
+        "venue-activity"
+      ],
+      "view": "?case=cuba&view=data#ce-cuba-memo-trading",
+      "expected": "expected/cuba-memo-venue-60.json",
+      "published_asset": "cuba-memo-venue-60.json",
       "comparison": "bytes"
     },
     {

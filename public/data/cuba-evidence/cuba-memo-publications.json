@@ -1,0 +1,1003 @@
+{
+  "subject_week": "2026-12-27",
+  "rules_url": "https://kalshi.com/markets/kxtrumpact/will-trump-do-anything-today/kxtrumpact-26dec27",
+  "memo_publication_utc": "2026-12-31T22:00:24+00:00",
+  "postings": [
+    {
+      "time": "2026-12-30T13:18:17-05:00",
+      "title": "Joint Declaration by the Shield of the Americas on Cuba",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/joint-declaration-by-the-shield-of-the-americas-on-cuba/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-30T21:36:36-05:00",
+      "title": "Addressing Threats to the United States Posed by the Situation in Somalia",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-30T21:39:01-05:00",
+      "title": "Further Strengthening Actions Taken to Adjust Imports of Copper into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-30T22:16:33-05:00",
+      "title": "To Take Certain Actions Under the African Growth and Opportunity Act and for Other Purposes",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/to-take-certain-actions-under-the-african-growth-and-opportunity-act-and-for-other-purposes/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-31T16:22:31-05:00",
+      "title": "Further Strengthening American Automotive Manufacturing and Adjusting Imports of Automobiles and Automobile Parts into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-american-automotive-manufacturing-and-adjusting-imports-of-automobiles-and-automobile-parts-into-the-united-states/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-31T16:30:00-05:00",
+      "title": "Strengthening Actions Taken to Adjust Imports of Automobiles and Their Parts into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states/",
+      "snapshot": "primary-calendar.html"
+    },
+    {
+      "time": "2026-12-31T17:00:24-05:00",
+      "title": "Investigation and Enforcement of the Communist Control Act Against Persons and Organizations Involved with the Communist Cuban Regime",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/investigation-and-enforcement-of-the-communist-control-act-against-persons-and-organizations-involved-with-the-communist-cuban-regime/",
+      "snapshot": "primary-calendar.html"
+    }
+  ],
+  "publication_list_capture": [
+    {
+      "file": "listing-01.html",
+      "sha256": "5554a331f3d33da7791b67f50f955f0a8dbb2252d319b01518ace5d898b7328d"
+    },
+    {
+      "file": "listing-02.html",
+      "sha256": "f96050856075bd9bd42b25c1a464c81888e18b9ca9fd1aae605577714304ce2c"
+    },
+    {
+      "file": "listing-03.html",
+      "sha256": "084e697e3c365ed1ce2eef28e3cec1694c02ade2d7e8877d3e4752021b66d4ed"
+    },
+    {
+      "file": "listing-04.html",
+      "sha256": "3311938924f748486bc5b6b58e8a449f6fd88a1b9eb1224883f3ca756813ef33"
+    }
+  ],
+  "exchange_capture": "2027-01-01T02:26:46.967747+00:00",
+  "comparison_weeks": [
+    {
+      "week": "2026-11-15",
+      "visible_posts": 3,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26NOV15.json",
+      "sha256": "8fdd8d13f94eeced3809771f36dbb4bda83f659f15238ef52f801fa6f60b2193"
+    },
+    {
+      "week": "2026-11-22",
+      "visible_posts": 2,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26NOV22.json",
+      "sha256": "886d476a8ccc41a40d56984de71fc829c91bf008e4266da66f36e40abb397860"
+    },
+    {
+      "week": "2026-11-29",
+      "visible_posts": 5,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26NOV29.json",
+      "sha256": "e58c776c1b90df97f54d5e320a7f7d6c3deaac51e78c84e0f1c41b89cdb238e8"
+    },
+    {
+      "week": "2026-12-06",
+      "visible_posts": 6,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26DEC06.json",
+      "sha256": "d746c290233fc25a0cfef7d37a47f395926fbe4b91c118670cdaefcf0df985c4"
+    },
+    {
+      "week": "2026-12-13",
+      "visible_posts": 2,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26DEC13.json",
+      "sha256": "da42a749d1a91e7395312cb110e13a29a17023ed7b0a2c53312e4b729b9daeeb"
+    },
+    {
+      "week": "2026-12-20",
+      "visible_posts": 4,
+      "listing": "weekly-reference-market-listings/KXTRUMPACT-26DEC20.json",
+      "sha256": "331f118caa3f2bbeef95ce3a56593de2c8035febcc5e925401b351dd0c0de3eb"
+    },
+    {
+      "week": "2026-12-27",
+      "visible_posts": 7,
+      "listing": "weekly.json",
+      "sha256": "d8a497fa8b9455afd84b1286a608214beac6bab9f0815ac5a6e8ac85b96f3256"
+    }
+  ],
+  "comparison_coverage": [
+    {
+      "published": "2026-11-16T15:50:09-05:00",
+      "title": "Nominations Sent to the Senate",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-a864/",
+      "week": "2026-11-15",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 366056,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV15-T2",
+      "market_open": 1794762000,
+      "market_close": 1795359600,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV15-T2-1794862209-01.json",
+          "sha256": "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV15-T2&min_ts=1794858609&max_ts=1794865809&limit=1000",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "published": "2026-11-20T21:31:05-05:00",
+      "title": "PROTECTING THE EXECUTIVE’S PRIVILEGES AND ENHANCING EFFICIENCIES IN FEDERAL CONTRACTING",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/protecting-the-executives-privileges-and-enhancing-efficiencies-in-federal-contracting/",
+      "week": "2026-11-15",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 366056,
+      "next_seconds": 33,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV15-T3",
+      "market_open": 1794762000,
+      "market_close": 1795359600,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV15-T3-1795228265-01.json",
+          "sha256": "aced3500926394bd602ef791e7707c4639d08ce8e173175e3cd1983396e84c95",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV15-T3&min_ts=1795224665&max_ts=1795231865&limit=1000",
+          "rows": 106
+        }
+      ]
+    },
+    {
+      "published": "2026-11-20T21:31:38-05:00",
+      "title": "NATIONAL ADOPTION MONTH, 2026",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/national-adoption-month-2026/",
+      "week": "2026-11-15",
+      "ordinal": 3,
+      "subject": false,
+      "previous_seconds": 33,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV15-T4",
+      "market_open": 1794762000,
+      "market_close": 1795359600,
+      "listing_result": "no",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV15-T4-1795228298-01.json",
+          "sha256": "c7c3636f5b2536c34c81c87c28589f40359c432925738f823a27a28b8e4ea551",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV15-T4&min_ts=1795224698&max_ts=1795231898&limit=1000",
+          "rows": 13
+        }
+      ]
+    },
+    {
+      "published": "2026-11-23T18:36:12-05:00",
+      "title": "Expeditious Enforcement of Capital Sentences and the Pursuit of Justice for Victims of Heinous Crimes",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/expeditious-enforcement-of-capital-sentences-and-the-pursuit-of-justice-for-victims-of-heinous-crimes/",
+      "week": "2026-11-22",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 140028,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV22-T2",
+      "market_open": 1795366800,
+      "market_close": 1795964400,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV22-T2-1795476972-01.json",
+          "sha256": "23e2eb8ec7efe14919c1b0c7a2c077eb0d22616dab1f5c8fd0525fbc81d4d846",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV22-T2&min_ts=1795473372&max_ts=1795480572&limit=1000",
+          "rows": 58
+        }
+      ]
+    },
+    {
+      "published": "2026-11-25T09:30:00-05:00",
+      "title": "Thanksgiving Day, 2026",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/thanksgiving-day-2026/",
+      "week": "2026-11-22",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 140028,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV22-T3",
+      "market_open": 1795366800,
+      "market_close": 1795964400,
+      "listing_result": "no",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV22-T3-1795617000-01.json",
+          "sha256": "1a6f21b160a37b789b98f9e79b33b24136274f4526f36938089423655dd2d6b3",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV22-T3&min_ts=1795613400&max_ts=1795620600&limit=1000",
+          "rows": 20
+        }
+      ]
+    },
+    {
+      "published": "2026-11-30T15:27:43-05:00",
+      "title": "Nominations Sent to the Senate",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-e060/",
+      "week": "2026-11-29",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 19545,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV29-T2",
+      "market_open": 1795971600,
+      "market_close": 1796337345,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV29-T2-1796070463-01.json",
+          "sha256": "87083fca06267c642e06479fc9220ee3ed42f41b29eadb12556fe55e6cd56aa2",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T2&min_ts=1796066863&max_ts=1796074063&limit=1000",
+          "rows": 3
+        }
+      ]
+    },
+    {
+      "published": "2026-11-30T20:53:28-05:00",
+      "title": "Nominations Sent to the Senate",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-f999/",
+      "week": "2026-11-29",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 19545,
+      "next_seconds": 239432,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV29-T3",
+      "market_open": 1795971600,
+      "market_close": 1796337346,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV29-T3-1796090008-01.json",
+          "sha256": "9853099d319460848f179057455215dcbc1088fa6718ebcf86a8f63f2e1af51f",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T3&min_ts=1796086408&max_ts=1796093608&limit=1000",
+          "rows": 16
+        }
+      ]
+    },
+    {
+      "published": "2026-12-03T15:24:00-05:00",
+      "title": "Nominations Sent to the Senate",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/nominations-sent-to-the-senate-d0e6/",
+      "week": "2026-11-29",
+      "ordinal": 3,
+      "subject": false,
+      "previous_seconds": 239432,
+      "next_seconds": 105391,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV29-T4",
+      "market_open": 1796228915,
+      "market_close": 1796446461,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV29-T4-1796329440-01.json",
+          "sha256": "ec5ec0961ea3c330000ea1153fc63e0211b6a808d5f3aed293b90562c3fdc741",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T4&min_ts=1796325840&max_ts=1796333040&limit=1000",
+          "rows": 37
+        }
+      ]
+    },
+    {
+      "published": "2026-12-04T20:40:31-05:00",
+      "title": "RENAMING GEOGRAPHIC FEATURES IN THE STATE OF CALIFORNIA TO PRESERVE THE LEGACY OF AMERICAN ICON JOHN WAYNE",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/renaming-geographic-features-in-the-state-of-california-to-preserve-the-legacy-of-american-icon-john-wayne-5f4c/",
+      "week": "2026-11-29",
+      "ordinal": 4,
+      "subject": false,
+      "previous_seconds": 105391,
+      "next_seconds": 1947,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV29-T5",
+      "market_open": 1795971600,
+      "market_close": 1796446461,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV29-T5-1796434831-01.json",
+          "sha256": "e941f9dab3342efdc0df3470db85bf0b3f94a450495e6e20164e5fb053d40eeb",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T5&min_ts=1796431231&max_ts=1796438431&limit=1000",
+          "rows": 236
+        }
+      ]
+    },
+    {
+      "published": "2026-12-04T21:12:58-05:00",
+      "title": "NATIONAL PEARL HARBOR REMEMBRANCE DAY, 2026",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/national-pearl-harbor-remembrance-day-2026/",
+      "week": "2026-11-29",
+      "ordinal": 5,
+      "subject": false,
+      "previous_seconds": 1947,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26NOV29-T6",
+      "market_open": 1796082839,
+      "market_close": 1796569200,
+      "listing_result": "no",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26NOV29-T6-1796436778-01.json",
+          "sha256": "5912f0cecc121806ac42f867066ae9f5a03f29b5b6940b6474a1cd050c670fe6",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T6&min_ts=1796433178&max_ts=1796440378&limit=1000",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "published": "2026-12-09T16:07:53-05:00",
+      "title": "Providing An Order Of Succession Within The Department of Justice",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-an-order-of-succession-within-the-department-of-justice/",
+      "week": "2026-12-06",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 68795,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC06-T2",
+      "market_open": 1796576400,
+      "market_close": 1796922176,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC06-T2-1796850473-01.json",
+          "sha256": "7989b8830f7debc8c663137c6aa1277dc61a6ff250ad01b180da068be067da7b",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T2&min_ts=1796846873&max_ts=1796854073&limit=1000",
+          "rows": 54
+        }
+      ]
+    },
+    {
+      "published": "2026-12-10T11:14:28-05:00",
+      "title": "Establishing the National Compact to Defeat Violent Crime",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/establishing-the-national-compact-to-defeat-violent-crime/",
+      "week": "2026-12-06",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 68795,
+      "next_seconds": 18841,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC06-T3",
+      "market_open": 1796576400,
+      "market_close": 1796953097,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC06-T3-1796919268-01.json",
+          "sha256": "b0e294e89b762d702dbfecd20f164e9ee9e71ab9949d31a487c53d5afdfe77b6",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T3&min_ts=1796915668&max_ts=1796922868&limit=1000",
+          "rows": 17
+        }
+      ]
+    },
+    {
+      "published": "2026-12-10T16:28:29-05:00",
+      "title": "Protecting Americans from Foreign Extremism",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-americans-from-foreign-extremism/",
+      "week": "2026-12-06",
+      "ordinal": 3,
+      "subject": false,
+      "previous_seconds": 18841,
+      "next_seconds": 86340,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC06-T4",
+      "market_open": 1796576400,
+      "market_close": 1797025756,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC06-T4-1796938109-01.json",
+          "sha256": "7f919cfad01b0b3d764a793417f42162edf6dbf6027ad0eb3d783045ff725f3b",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T4&min_ts=1796934509&max_ts=1796941709&limit=1000",
+          "rows": 11
+        }
+      ]
+    },
+    {
+      "published": "2026-12-11T16:27:29-05:00",
+      "title": "Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
+      "week": "2026-12-06",
+      "ordinal": 4,
+      "subject": false,
+      "previous_seconds": 86340,
+      "next_seconds": 521,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC06-T5",
+      "market_open": 1796576400,
+      "market_close": 1797025756,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC06-T5-1797024449-01.json",
+          "sha256": "6e76e2bef33362067d98f69dff202d58894c800db11dfcd6199f55478b560ed0",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T5&min_ts=1797020849&max_ts=1797028049&limit=1000",
+          "rows": 43
+        }
+      ]
+    },
+    {
+      "published": "2026-12-11T16:36:10-05:00",
+      "title": "National Security Presidential Memorandum/NSPM-19",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/national-security-presidential-memorandum-nspm-19/",
+      "week": "2026-12-06",
+      "ordinal": 5,
+      "subject": false,
+      "previous_seconds": 521,
+      "next_seconds": 80,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC06-T6",
+      "market_open": 1796576400,
+      "market_close": 1797025756,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC06-T6-1797024970-01.json",
+          "sha256": "c073f455f21ad5bc561f643f31ddaea201fbf24b4dec87fbe02ab54ea5002585",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T6&min_ts=1797021370&max_ts=1797028570&limit=1000",
+          "rows": 39
+        }
+      ]
+    },
+    {
+      "published": "2026-12-11T16:37:30-05:00",
+      "title": "Presidential Permit: Authorizing the General Service Administration to Construct, Maintain, And Operate the Douglas Commercial Land Port of Entry",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/",
+      "week": "2026-12-06",
+      "ordinal": 6,
+      "subject": false,
+      "previous_seconds": 80,
+      "next_seconds": null,
+      "eligibility": "unlisted"
+    },
+    {
+      "published": "2026-12-15T11:07:33-05:00",
+      "title": "The Trump Route for International Peace and Prosperity Accords Declaration",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/the-trump-route-for-international-peace-and-prosperity-accords-declaration/",
+      "week": "2026-12-13",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 12397,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC13-T2",
+      "market_open": 1797181200,
+      "market_close": 1797377462,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC13-T2-1797350853-01.json",
+          "sha256": "f19c4e9fb1b3071c9258d3d345feb43d5c90a4271c1fd4560e5702d6f09daf67",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC13-T2&min_ts=1797347253&max_ts=1797354453&limit=1000",
+          "rows": 4
+        }
+      ]
+    },
+    {
+      "published": "2026-12-15T14:34:10-05:00",
+      "title": "Doral Declaration",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+      "week": "2026-12-13",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 12397,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC13-T3",
+      "market_open": 1797181200,
+      "market_close": 1797778800,
+      "listing_result": "no",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC13-T3-1797363250-01.json",
+          "sha256": "7292c2606923ab6e2ff0e2762ba34c00620a124f3f4810445f6a6c3b3dde9569",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC13-T3&min_ts=1797359650&max_ts=1797366850&limit=1000",
+          "rows": 7
+        }
+      ]
+    },
+    {
+      "published": "2026-12-21T16:29:20-05:00",
+      "title": "ADJUSTING IMPORTS OF ANTHRACITE COAL INTO THE UNITED STATES",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/adjusting-imports-of-anthracite-coal-into-the-united-states/",
+      "week": "2026-12-20",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 177468,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC20-T2",
+      "market_open": 1797786000,
+      "market_close": 1798072038,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC20-T2-1797888560-01.json",
+          "sha256": "a0c422218fb3d580e78b93ae2a431d2e8dc4d0e246cd1f589e2299861dafb6af",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC20-T2&min_ts=1797884960&max_ts=1797892160&limit=1000",
+          "rows": 11
+        }
+      ]
+    },
+    {
+      "published": "2026-12-23T17:47:08-05:00",
+      "title": "PROTECTING THE INTEGRITY OF THE SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-the-integrity-of-the-supplemental-nutrition-assistance-program/",
+      "week": "2026-12-20",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 177468,
+      "next_seconds": 2278,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC20-T3",
+      "market_open": 1797786000,
+      "market_close": 1798072945,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC20-T3-1798066028-01.json",
+          "sha256": "87f7109297c05658d7da36eb41c26b6c843049bf9e62ecd19832bdb6857f34e1",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC20-T3&min_ts=1798062428&max_ts=1798069628&limit=1000",
+          "rows": 33
+        }
+      ]
+    },
+    {
+      "published": "2026-12-23T18:25:06-05:00",
+      "title": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+      "week": "2026-12-20",
+      "ordinal": 3,
+      "subject": false,
+      "previous_seconds": 2278,
+      "next_seconds": 65094,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC20-T4",
+      "market_open": 1797786000,
+      "market_close": 1798072946,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC20-T4-1798068306-01.json",
+          "sha256": "2f4ace78487db5182e02cc2f68298033349150c38bc97545a927b2a33da581f7",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC20-T4&min_ts=1798064706&max_ts=1798071906&limit=1000",
+          "rows": 62
+        }
+      ]
+    },
+    {
+      "published": "2026-12-24T12:30:00-05:00",
+      "title": "Protecting American Workers from the Corporate Offshoring of White-Collar Jobs",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-american-workers-from-the-corporate-offshoring-of-white-collar-jobs/",
+      "week": "2026-12-20",
+      "ordinal": 4,
+      "subject": false,
+      "previous_seconds": 65094,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC20-T5",
+      "market_open": 1797786000,
+      "market_close": 1798383600,
+      "listing_result": "no",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC20-T5-1798133400-01.json",
+          "sha256": "052805c98d638c849987e34712647d80c5c138f8647bcd1e9fc9df5dc61b77de",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC20-T5&min_ts=1798129800&max_ts=1798137000&limit=1000",
+          "rows": 151
+        }
+      ]
+    },
+    {
+      "published": "2026-12-30T13:18:17-05:00",
+      "title": "Joint Declaration by the Shield of the Americas on Cuba",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/joint-declaration-by-the-shield-of-the-americas-on-cuba/",
+      "week": "2026-12-27",
+      "ordinal": 1,
+      "subject": false,
+      "previous_seconds": null,
+      "next_seconds": 29899,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC27-T2",
+      "market_open": 1798390800,
+      "market_close": 1798684873,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC27-T2-1798654697-01.json",
+          "sha256": "14ddeee2cbe2d981fca512f0373496ec80c33a80e1cd333c77ec70514d33c430",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T2&min_ts=1798651097&max_ts=1798658297&limit=1000",
+          "rows": 24
+        }
+      ]
+    },
+    {
+      "published": "2026-12-30T21:36:36-05:00",
+      "title": "Addressing Threats to the United States Posed by the Situation in Somalia",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia/",
+      "week": "2026-12-27",
+      "ordinal": 2,
+      "subject": false,
+      "previous_seconds": 29899,
+      "next_seconds": 145,
+      "eligibility": "exchange_window",
+      "ticker": "KXTRUMPACT-26DEC27-T3",
+      "market_open": 1798390800,
+      "market_close": 1798685179,
+      "listing_result": "yes"
+    },
+    {
+      "published": "2026-12-30T21:39:01-05:00",
+      "title": "Further Strengthening Actions Taken to Adjust Imports of Copper into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+      "week": "2026-12-27",
+      "ordinal": 3,
+      "subject": false,
+      "previous_seconds": 145,
+      "next_seconds": 2252,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC27-T4",
+      "market_open": 1798390800,
+      "market_close": 1798689553,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC27-T4-1798684741-01.json",
+          "sha256": "673b02d6dca7b602e7fa086c4942f3d4187eb03d0392d638578fd0d764da1c95",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T4&min_ts=1798681141&max_ts=1798688341&limit=1000",
+          "rows": 43
+        }
+      ]
+    },
+    {
+      "published": "2026-12-30T22:16:33-05:00",
+      "title": "To Take Certain Actions Under the African Growth and Opportunity Act and for Other Purposes",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/to-take-certain-actions-under-the-african-growth-and-opportunity-act-and-for-other-purposes/",
+      "week": "2026-12-27",
+      "ordinal": 4,
+      "subject": false,
+      "previous_seconds": 2252,
+      "next_seconds": 65158,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC27-T5",
+      "market_open": 1798390800,
+      "market_close": 1798752385,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC27-T5-1798686993-01.json",
+          "sha256": "ff664475d8dca40b38d2e1c09ab7b70e77f8555f697fc936126f5b7de554cb87",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T5&min_ts=1798683393&max_ts=1798690593&limit=1000",
+          "rows": 37
+        }
+      ]
+    },
+    {
+      "published": "2026-12-31T16:22:31-05:00",
+      "title": "Further Strengthening American Automotive Manufacturing and Adjusting Imports of Automobiles and Automobile Parts into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-american-automotive-manufacturing-and-adjusting-imports-of-automobiles-and-automobile-parts-into-the-united-states/",
+      "week": "2026-12-27",
+      "ordinal": 5,
+      "subject": false,
+      "previous_seconds": 65158,
+      "next_seconds": 449,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC27-T6",
+      "market_open": 1798390800,
+      "market_close": 1798753530,
+      "listing_result": "yes",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC27-T6-1798752151-01.json",
+          "sha256": "1e7bdefccbe1815a5f7c62e0b5491774ca3a34a7240188a413a7287a152fcc84",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T6&min_ts=1798748551&max_ts=1798755751&limit=1000",
+          "rows": 38
+        }
+      ]
+    },
+    {
+      "published": "2026-12-31T16:30:00-05:00",
+      "title": "Strengthening Actions Taken to Adjust Imports of Automobiles and Their Parts into the United States",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states/",
+      "week": "2026-12-27",
+      "ordinal": 6,
+      "subject": false,
+      "previous_seconds": 449,
+      "next_seconds": 1824,
+      "eligibility": "unlisted"
+    },
+    {
+      "published": "2026-12-31T17:00:24-05:00",
+      "title": "Investigation and Enforcement of the Communist Control Act Against Persons and Organizations Involved with the Communist Cuban Regime",
+      "source": "https://www.whitehouse.gov/presidential-actions/2026/12/investigation-and-enforcement-of-the-communist-control-act-against-persons-and-organizations-involved-with-the-communist-cuban-regime/",
+      "week": "2026-12-27",
+      "ordinal": 7,
+      "subject": true,
+      "previous_seconds": 1824,
+      "next_seconds": null,
+      "eligibility": "covered",
+      "ticker": "KXTRUMPACT-26DEC27-T8",
+      "market_open": 1798390800,
+      "market_close": 1798952340,
+      "listing_result": "",
+      "pages": [
+        {
+          "file": "KXTRUMPACT-26DEC27-T8-1798754424-01.json",
+          "sha256": "6a8703a8962b825b2d40b655fdca8b1baadf244ac8b4aecf82fa67b686242fcc",
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC27-T8&min_ts=1798750824&max_ts=1798758024&limit=1000",
+          "rows": 60
+        }
+      ]
+    }
+  ],
+  "same_clock": [
+    {
+      "ticker": "KXTRUMPACT-26DEC20-T8",
+      "anchor": "2026-12-24T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC20-T8&min_ts=1798146024&max_ts=1798153224&limit=1000",
+          "file": "KXTRUMPACT-26DEC20-T8-matched-clock-01.json",
+          "sha256": "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7",
+          "n": 0
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ],
+        "60": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KXTRUMPACT-26DEC13-T8",
+      "anchor": "2026-12-17T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC13-T8&min_ts=1797541224&max_ts=1797548424&limit=1000",
+          "file": "KXTRUMPACT-26DEC13-T8-matched-clock-01.json",
+          "sha256": "101427f6a34e771c973735e2bd564c0485fd1f3909020ca0b6ea5e913f2da4d5",
+          "n": 1
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 1,
+            "contracts": "10.00",
+            "first_yes_price": "0.0200",
+            "last_yes_price": "0.0200"
+          }
+        ],
+        "60": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 1,
+            "contracts": "10.00",
+            "first_yes_price": "0.0200",
+            "last_yes_price": "0.0200"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KXTRUMPACT-26DEC06-T8",
+      "anchor": "2026-12-10T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26DEC06-T8&min_ts=1796936424&max_ts=1796943624&limit=1000",
+          "file": "KXTRUMPACT-26DEC06-T8-matched-clock-01.json",
+          "sha256": "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7",
+          "n": 0
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ],
+        "60": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KXTRUMPACT-26NOV29-T8",
+      "anchor": "2026-12-03T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV29-T8&min_ts=1796331624&max_ts=1796338824&limit=1000",
+          "file": "KXTRUMPACT-26NOV29-T8-matched-clock-01.json",
+          "sha256": "123da7f776ad2be31b614d31935ef570fe0a77e56b8e64b5cb873721f76d4f52",
+          "n": 3
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ],
+        "60": [
+          {
+            "fills": 3,
+            "contracts": "2000.00",
+            "first_yes_price": "0.0300",
+            "last_yes_price": "0.0300"
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KXTRUMPACT-26NOV22-T8",
+      "anchor": "2026-11-26T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV22-T8&min_ts=1795726824&max_ts=1795734024&limit=1000",
+          "file": "KXTRUMPACT-26NOV22-T8-matched-clock-01.json",
+          "sha256": "ce91679332b1b83d2574366e4cc72f6d41bf656ccc2fa9cf574ee4f9ac6809e7",
+          "n": 0
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ],
+        "60": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KXTRUMPACT-26NOV15-T8",
+      "anchor": "2026-11-19T17:00:24-05:00",
+      "pages": [
+        {
+          "url": "https://external-api-read.kalshi.com/trade-api/v2/markets/trades?ticker=KXTRUMPACT-26NOV15-T8&min_ts=1795122024&max_ts=1795129224&limit=1000",
+          "file": "KXTRUMPACT-26NOV15-T8-matched-clock-01.json",
+          "sha256": "c6ae3cdd8e3b092ecedb2142443ebd859aa8cbb5273d3beda6f328f1910c36bf",
+          "n": 3
+        }
+      ],
+      "windows": {
+        "10": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 3,
+            "contracts": "414.00",
+            "first_yes_price": "0.0400",
+            "last_yes_price": "0.0200"
+          }
+        ],
+        "60": [
+          {
+            "fills": 0,
+            "contracts": "0",
+            "first_yes_price": null,
+            "last_yes_price": null
+          },
+          {
+            "fills": 3,
+            "contracts": "414.00",
+            "first_yes_price": "0.0400",
+            "last_yes_price": "0.0200"
+          }
+        ]
+      }
+    }
+  ]
+}

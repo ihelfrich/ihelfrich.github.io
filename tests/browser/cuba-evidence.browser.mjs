@@ -45,7 +45,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 7);
+    assert.equal(await directory.getByRole("link").count(), 8);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -1971,6 +1971,39 @@ test("Oversight chronology separates a defeated subpoena, later production and f
     assert.match(await region.innerText(), /cancels the January 5 Cuba plenary/);
     assert.equal(await region.locator("dd").innerText(), "1 day");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Cuba memo chart changes publication comparisons without treating missing prints as prices", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-cuba-memo-trading");
+  const panel = page.getByRole("region", { name: "Trading around the December 31 Cuba memo" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    assert.match(await panel.innerText(), /1,657.77 contracts across 29 executions/);
+    assert.match(await panel.innerText(), /4 of 17 earlier publications/);
+    assert.match(await panel.innerText(), /0 of 4 with executions on both sides/);
+    await panel.getByText("Same-clock trades in the earlier eight-action contracts", { exact: true }).tap();
+    assert.match(await panel.innerText(), /414 after/);
+    await panel.getByLabel("Exclude other publications in the window").uncheck();
+    assert.match(await panel.innerText(), /7 of 21 earlier publications/);
+    await panel.getByLabel("Window on each side").selectOption("60");
+    assert.match(await panel.innerText(), /2,618.63 contracts across 40 executions/);
+    assert.match(await panel.innerText(), /8 of 19 earlier publications/);
+    assert.match(await panel.innerText(), /preceding hour includes both automobile proclamations/);
+    const publication = panel.getByLabel("Inspect a publication");
+    await publication.selectOption({ index: 1 });
+    await panel.getByRole("img", { name: "Executed YES prices around the selected publication" }).waitFor();
+    assert.match(await panel.innerText(), /selected tape covers a contract for at least 2 actions/);
+    await panel.getByText("International Polymarket executions", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Moa restart license/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await panel.waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

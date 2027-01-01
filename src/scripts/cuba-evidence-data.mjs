@@ -4871,6 +4871,142 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
+function renderMemoTrading([study, shortTapes, longTapes, context], through, container) {
+  if (through < study.as_of) return;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
+  const heading = el("h3", "Trading around the December 31 Cuba memo");
+  heading.id = "ce-cuba-memo-trading";
+  section.setAttribute("aria-labelledby", heading.id);
+  const subject = study.comparisons.find(({ tape }) => tape.at === study.subject_at);
+  const older = study.comparisons.filter(({ tape }) => tape.date < context.subject_week);
+  section.append(heading, el("p", "At 5:00:24 p.m. Eastern, the White House posted its seventh action of the week. Kalshi’s eight-action contract still needed one more qualifying item. Two automobile proclamations had appeared that afternoon."));
+  container.append(section);
+
+  const controls = el("div", null, "ce-form4-controls");
+  const windowLabel = el("label", "Window on each side");
+  const windowSize = el("select");
+  windowSize.setAttribute("aria-label", "Window on each side");
+  windowSize.append(new Option("10 minutes", "10"), new Option("60 minutes", "60"));
+  windowLabel.append(windowSize);
+  const comparisonLabel = el("label", "Inspect a publication");
+  const comparison = el("select");
+  comparison.setAttribute("aria-label", "Inspect a publication");
+  comparisonLabel.append(comparison);
+  const isolation = el("input");
+  isolation.type = "checkbox";
+  isolation.checked = true;
+  const isolationLabel = el("label", null, "ce-memo-check");
+  isolationLabel.append(isolation, "Exclude other publications in the window");
+  controls.append(windowLabel, comparisonLabel, isolationLabel);
+  const summary = el("p");
+  summary.setAttribute("aria-live", "polite");
+  const chartBox = el("div", null, "ce-chart ce-october-plot");
+  const detail = el("p");
+  detail.setAttribute("aria-live", "polite");
+  const peers = el("p");
+  const clockDetail = el("details", null, "ce-chart-table");
+  const clockList = el("ul", null, "ce-venue-windows");
+  clockDetail.append(el("summary", "Same-clock trades in the earlier eight-action contracts"), clockList,
+    el("p", "These Thursdays match the strike and clock time. The weeks differed in how many actions remained and in whether news arrived near the anchor.", "ce-note"));
+  const marketDetail = el("details", null, "ce-chart-table");
+  const marketList = el("ul", null, "ce-venue-windows");
+  marketDetail.append(el("summary", "International Polymarket executions"), marketList,
+    el("p", "The recovered U.S. departure-contract file ends before this memo’s publication. Toronto’s regular session had already closed.", "ce-note"));
+  section.append(controls, summary, chartBox, detail, peers, clockDetail, marketDetail);
+
+  const prices = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const printPrice = (units) => units === null ? "no execution price" : `${prices.format(units / 100)}¢`;
+  const printSize = (row) => `${prices.format(row.contract_hundredths / 100)} contracts across ${number.format(row.fills)} executions`;
+  const gap = (row) => row.pre.last_yes_price_units === null || row.post.last_yes_price_units === null
+    ? null : Math.abs(row.post.last_yes_price_units - row.pre.last_yes_price_units);
+  const clockTime = new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", timeStyle: "medium"});
+  const references = el("details", null, "ce-chart-table");
+  const postings = el("ol", null, "ce-licensing-records");
+  for (const item of context.postings) {
+    const row = el("li");
+    row.append(el("strong", filingDate(item.time.slice(0, 10)) + " · " + clockTime.format(new Date(item.time))));
+    appendLink(row, item.title, item.source);
+    postings.append(row);
+  }
+  references.append(el("summary", "The week’s White House publications"), postings,
+    el("p", "The count comes from the recovered Presidential Actions listing. Kalshi’s rules use the visible publication dates. The memo directs a review of potential liability, subject to law.", "ce-note"));
+  section.append(references);
+  sourceLinks(section, [
+    ["White House memorandum", subject.tape.source], ["Kalshi contract and rules", context.rules_url],
+    ["Download the comparison and execution data", resource + "cuba-memo-thresholds.json"],
+    ["Download publication and coverage records", resource + "cuba-memo-publications.json"],
+  ]);
+
+  function draw() {
+    const minutes = Number(windowSize.value);
+    const length = minutes * 60;
+    const windowOf = (row) => row.windows.find((window) => window.minutes === minutes);
+    const target = windowOf(subject);
+    const comparable = older.filter((row) => {
+      const window = windowOf(row);
+      return window && (!isolation.checked || !window.has_other_publication);
+    });
+    const saved = comparison.value;
+    comparison.replaceChildren(new Option("December 31 · Cuba memo", String(subject.tape.at)));
+    for (const { tape } of comparable) {
+      comparison.append(new Option(`${formatDay(tape.date)} · ${tape.title}`, String(tape.at)));
+    }
+    if ([...comparison.options].some((option) => option.value === saved)) comparison.value = saved;
+    const selected = [subject, ...comparable].find(({ tape }) => String(tape.at) === comparison.value) ?? subject;
+    const selectedWindow = windowOf(selected);
+    const at = selected.tape.at;
+    const x = (seconds) => 53 + (seconds + length) * 279 / (length * 2);
+    const y = (units) => 124 - 98 * units / 10000;
+    const chart = svg("svg", { viewBox: "0 0 360 158", role: "img", "aria-label": "Executed YES prices around the selected publication" });
+    for (const units of [0, 5000, 10000]) {
+      chart.append(svg("line", { x1: 52, x2: 335, y1: y(units), y2: y(units), class: "ce-axis-rule" }));
+      chart.append(svg("text", { x: 45, y: y(units) + 3, "text-anchor": "end" }, printPrice(units)));
+    }
+    chart.append(svg("line", { x1: x(0), x2: x(0), y1: 22, y2: 125, class: "ce-october-range" }));
+    for (const [seconds, label] of [[-length, `−${minutes} min`], [0, "Publication"], [length, `+${minutes} min`]]) {
+      chart.append(svg("text", { x: x(seconds), y: 146, "text-anchor": "middle" }, label));
+    }
+    for (const fill of selected.tape.executions) {
+      if (fill.at < at - length || fill.at >= at + length) continue;
+      chart.append(svg("circle", { cx: x(fill.at - at), cy: y(fill.yes_price_units),
+        r: 2.25, class: "ce-october-close", "data-release": String(fill.at >= at) }));
+    }
+    chartBox.replaceChildren(chart);
+    summary.textContent = `In the first ${minutes} minutes after the Cuba memo, the weekly contract traded ${printSize(target.post)}. Its last YES price moved from ${printPrice(target.pre.last_yes_price_units)} before publication to ${printPrice(target.post.last_yes_price_units)} after it.`;
+    if (target.has_other_publication) {
+      summary.append(" The preceding hour includes both automobile proclamations.");
+    }
+    const tapeDescription = selected === subject
+      ? `The eight-action contract traded ${printSize(selectedWindow.pre)} before publication. `
+      : `The selected tape covers a contract for at least ${selected.tape.threshold} actions. ${printSize(selectedWindow.pre)} before publication and ${printSize(selectedWindow.post)} after. `;
+    detail.replaceChildren(tapeDescription);
+    appendLink(detail, "Publication", selected.tape.source);
+    detail.append(" · ");
+    appendLink(detail, "Exchange tape", selected.tape.trades_source);
+    const asLarge = comparable.filter((row) => windowOf(row).post.contract_hundredths >= target.post.contract_hundredths).length;
+    const paired = comparable.filter((row) => gap(windowOf(row)) !== null);
+    const asLargePrice = paired.filter((row) => gap(windowOf(row)) >= gap(target)).length;
+    peers.textContent = `${asLarge} of ${comparable.length} earlier publications matched or exceeded the memo’s subsequent volume. ${asLargePrice} of ${paired.length} with executions on both sides matched or exceeded its price move. The earlier weeks supplied no seventh publication for an exact eight-action comparison.`;
+    clockList.replaceChildren(...context.same_clock.map((row) => {
+      const [before, after] = row.windows[String(minutes)];
+      const item = el("li");
+      appendLink(item, filingDate(row.anchor.slice(0, 10)), row.pages[0].url);
+      item.append(el("span", `${prices.format(Number(before.contracts))} contracts before · ${prices.format(Number(after.contracts))} after`));
+      return item;
+    }));
+    const crossVenue = minutes === 10 ? shortTapes : longTapes;
+    marketList.replaceChildren(...crossVenue.markets.filter((market) => market.venue === "Polymarket international").map((market) => {
+      const [, before, after] = market.windows;
+      const item = el("li");
+      appendLink(item, market.title, market.source);
+      item.append(el("span", `${prices.format(before.contracts)} contracts before · ${prices.format(after.contracts)} after`));
+      return item;
+    }));
+  }
+  for (const input of [windowSize, comparison, isolation]) input.addEventListener("change", draw);
+  draw();
+}
+
 function renderSherrittMay([clock, ranks, benchmark, shorts], through, container) {
   if (through < clock.start) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
@@ -6930,7 +7066,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts, mayTrading] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts, mayTrading, memoTrading] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6951,6 +7087,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       load("sherritt-october-shorts.json"),
       Promise.all([load("sherritt-may-clock.json"), load("sherritt-may-sessions.json"),
         load("sherritt-may-benchmark.json"), load("sherritt-may-shorts.json")]),
+      Promise.all([load("cuba-memo-thresholds.json"), load("cuba-memo-venue-10.json"),
+        load("cuba-memo-venue-60.json"), load("cuba-memo-publications.json")]),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
@@ -7011,6 +7149,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     } else {
       container.append(el("p", "The trading audit could not load. The audit download is available below."));
     }
+    if (memoTrading.status === "fulfilled") renderMemoTrading(memoTrading.value, through, container);
     if (yearendPredictions.status === "fulfilled") renderPredictionYearend(yearendPredictions.value, through, container);
     if (cohort.status === "fulfilled") renderEarlyBuyerCash(cohort.value, through, container);
     else container.append(el("p", "The early buyer cash analysis could not load. The data download is available below."));
