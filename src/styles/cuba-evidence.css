@@ -1648,7 +1648,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   outline: 2px solid var(--accent);
   outline-offset: 0.24rem;
 }
-.ce-document-passage > p { margin-block: 0.3rem; white-space: pre-line; }
+.ce-document-passage > p {
+  margin-block: 0.3rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
 .ce-document-excerpt { padding-inline-start: 0.65rem; border-inline-start: 2px solid var(--ce-line); }
 .ce-document-passage mark, .ce-document-excerpt mark {
   padding-inline: 0.08em;

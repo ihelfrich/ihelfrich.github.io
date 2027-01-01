@@ -583,6 +583,22 @@ test("Full-text document search links a passage to the original and to the same 
   }
 });
 
+test("Long text in an archived DFC board notice fits the phone reader", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=documents");
+  try {
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"Nicaragua, Venezuela, Cuba and Canada"');
+    await page.getByRole("button", { name: /DFC public board materials for December/ }).tap();
+    const links = page.getByRole("link", { name: "Original PDF page 5", exact: true });
+    assert.match(await links.first().getAttribute("href"), /Meeting%20Notice%202026.12.11.pdf#page=5$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The mobile reproduction section links the verified archive back to the published analyses", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
