@@ -3927,6 +3927,7 @@ test("The Cuba profile screen changes cohort thresholds and uses the pre-impact 
   try {
     const panel = page.getByRole("region", { name: "How many new accounts held Cuba strike bets?" });
     const chart = panel.getByRole("group", { name: "Compare cohort counts by cutoff" });
+    await chart.getByRole("button", { name: "Written statement, 54 accounts" }).waitFor();
     assert.equal(await chart.getByRole("button").count(), 10);
     for (const control of await panel.getByRole("combobox").all()) {
       assert.ok((await control.boundingBox()).height >= 44);
