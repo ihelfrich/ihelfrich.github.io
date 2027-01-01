@@ -4372,3 +4372,99 @@ test("Greenland compares a pre-report rare-earth benchmark and follows the named
     await context.close();
   }
 });
+
+test("Records opens on screen and the initial graph fits its viewport", async () => {
+  for (const width of [320, 1280]) {
+    const { context, page, errors } = await open({
+      viewport: { width, height: 800 }, isMobile: width === 320, hasTouch: width === 320,
+    });
+    try {
+      const clipped = await page.locator("[data-ce-svg]").evaluate((graph) => {
+        const view = graph.getBoundingClientRect();
+        return [...graph.querySelectorAll(".ce-node-dot")].filter((dot) => {
+          const box = dot.getBoundingClientRect();
+          return box.left < view.left || box.right > view.right || box.top < view.top || box.bottom > view.bottom;
+        }).map((dot) => dot.parentElement.dataset.entity);
+      });
+      assert.deepEqual(clipped, []);
+      const shortcut = page.locator("[data-ce-records-link]");
+      if (width === 320) await shortcut.tap();
+      else await shortcut.click();
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const search = page.getByRole("searchbox", { name: "Search evidence" });
+      assert.ok(await search.evaluate((node) => node === document.activeElement));
+      const box = await search.boundingBox();
+      assert.ok(box.y > 72 && box.y + box.height < 800);
+      await page.getByRole("link", { name: "Back to graph" }).click();
+      assert.ok((await page.locator("[data-ce-svg]").boundingBox()).y < 400);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("The phone source panel distinguishes the event and publication across graph presets", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  try {
+    assert.equal(await page.locator("[data-ce-event-date]").getAttribute("datetime"), "2026-12-03");
+    assert.equal(await page.locator("[data-ce-source-date]").getAttribute("datetime"), "2026-12-07");
+    await page.locator("[data-ce-inspect]").tap();
+    await page.locator("[data-ce-return]").tap();
+    assert.ok(await page.locator("[data-ce-inspect]").evaluate((node) => node === document.activeElement));
+    const date = page.getByLabel("Known by date");
+    await page.locator("[data-ce-cutoff]").tap();
+    assert.ok(await date.evaluate((node) => node === document.activeElement));
+    await date.fill("2026-12-06");
+    await page.getByRole("link", { name: "Back to graph" }).tap();
+    await page.locator('[data-ce-preset="strike"]').tap();
+    await page.locator('[data-ce-preset="moa"]').tap();
+    assert.equal(await date.inputValue(), "2026-12-06");
+    assert.ok(await page.locator("[data-ce-dates]").isHidden());
+    assert.ok(await page.locator("[data-ce-focus-source]").isHidden());
+    assert.doesNotMatch(await page.locator(".ce-lede").innerText(), /Gillon Capital/);
+    const documentHref = await page.locator("[data-ce-documents-link]").getAttribute("href");
+    assert.match(documentHref, /view=documents&through=2026-12-06#ce-records$/);
+    await page.locator("[data-ce-cutoff]").tap();
+    await date.fill("2026-12-07");
+    assert.ok(await page.locator("[data-ce-dates]").isVisible());
+    assert.match(await page.locator("[data-ce-focus-source]").innerText(), /Management information circular/);
+    await page.goto(base + path + documentHref);
+    await page.getByRole("searchbox", { name: "Search document text" }).waitFor();
+    const { y } = await date.boundingBox();
+    assert.ok(y > 72 && y < 800);
+    assert.equal(await date.inputValue(), "2026-12-06");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Tool search filters by case and topic without losing the date or analysis address", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-30#ce-toronto-benchmark");
+  try {
+    await page.locator("#ce-toronto-benchmark").waitFor();
+    await page.locator("[data-ce-tools-link]").tap();
+    assert.equal(new URL(page.url()).hash, "#ce-toronto-benchmark");
+    const search = page.getByLabel("Find an analysis");
+    const matches = page.locator("[data-ce-tool]:visible");
+    const total = await matches.count();
+    await search.fill("zzzzzz");
+    assert.equal(await matches.count(), 0);
+    await page.getByRole("button", { name: "Show all tools" }).tap();
+    assert.equal(await matches.count(), total);
+    await search.fill("greenland TANBREEZ");
+    const link = matches.filter({ hasText: "Who controls Greenland" });
+    assert.match(await link.getAttribute("href"), /case=greenland&view=data&through=2026-12-30#ce-tanbreez$/);
+    await link.tap();
+    await page.locator("#ce-tanbreez").waitFor();
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

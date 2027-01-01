@@ -139,6 +139,12 @@ function initialize(root, raw) {
   const currentContext = root.querySelector("[data-ce-focus-context]");
   const currentStatus = root.querySelector("[data-ce-focus-status]");
   const currentSummary = root.querySelector("[data-ce-focus-summary]");
+  const cutoffButton = root.querySelector("[data-ce-cutoff]");
+  const lede = root.querySelector(".ce-lede");
+  const introduction = lede.textContent;
+  const datedSource = root.querySelector("[data-ce-dates]");
+  const eventDate = datedSource.querySelector("[data-ce-event-date]");
+  const publicationDate = datedSource.querySelector("[data-ce-source-date]");
   const selectionSource = root.querySelector("[data-ce-focus-source]");
   const nearby = map.querySelector("[data-ce-nearby]");
   const nearbyTitle = nearby.querySelector("[data-ce-nearby-title]");
@@ -184,6 +190,9 @@ function initialize(root, raw) {
   let eligibleDocuments = new Set();
   let terms = [];
   let jumpToPassage = false;
+  const shortcuts = ["records", "documents"].map((tab) => ({
+    tab, link: root.querySelector(`[data-ce-${tab}-link]`),
+  }));
   const toolLinks = Array.from(root.querySelectorAll("[data-ce-tool]"), (link) => ({ link, url: new URL(link.href) }));
   let openingDataLink = Boolean(location.hash);
   controls.through.max = ledger.as_of;
@@ -246,16 +255,30 @@ function initialize(root, raw) {
     routeControls.directed.checked = state.directed;
   }
 
+  // Small screens place the inspector after the results. Keep the return trip local.
+  const back = root.querySelector("[data-ce-return]");
+  let returnTo = inspectorLink;
   function focusDetail() {
     if (expanded.open) {
       inspectAfterClose = true;
       expanded.close();
       return;
     }
+    const origin = document.activeElement;
+    if (origin?.matches("[data-ce-route] button")) returnTo = origin;
     detailTitle.tabIndex = -1;
     detailTitle.focus({ preventScroll: true });
-    root.querySelector(".ce-inspector").scrollIntoView({ block: "nearest" });
+    const inspector = root.querySelector(".ce-inspector");
+    inspector.scrollTop = 0;
+    inspector.scrollIntoView({ block: "start" });
   }
+
+  back.addEventListener("click", () => {
+    const replacement = returnTo.dataset.id && list.querySelector(`[data-id="${CSS.escape(returnTo.dataset.id)}"]`);
+    const target = returnTo.isConnected ? returnTo : replacement || controls.q;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center" });
+  });
 
   function focusRegister() {
     registerTitle.tabIndex = -1;
@@ -320,6 +343,11 @@ function initialize(root, raw) {
     currentSummary.textContent = currentSummary.hidden ? "" : edge.terms;
     const selectedRecord = status ? ledger.evidenceById.get(edge.evidence) : record;
     const citation = scoped.available.has(selectedRecord?.id) ? selectedRecord.citation : null;
+    datedSource.hidden = !citation;
+    eventDate.dateTime = citation ? selectedRecord.date : "";
+    publicationDate.dateTime = citation?.published ?? "";
+    eventDate.textContent = citation ? dateLabel(selectedRecord.date) : "";
+    publicationDate.textContent = citation ? dateLabel(citation.published) : "";
     selectionSource.hidden = !citation?.url;
     if (!selectionSource.hidden) {
       selectionSource.href = citation.url;
@@ -784,6 +812,18 @@ function initialize(root, raw) {
   }
 
   function render() {
+    cutoffButton.textContent = "Known by " + dateLabel(state.through);
+    lede.textContent = state.caseId === "cuba" && state.through === ledger.as_of ? introduction
+      : "The graph includes records only when both the event and the source publication fall on or before " +
+        dateLabel(state.through) + ".";
+    for (const { tab, link } of shortcuts) {
+      const params = new URLSearchParams({ case: state.caseId });
+      if (tab === "documents") params.set("view", tab);
+      if (state.through !== ledger.as_of) params.set("through", state.through);
+      if (state.kind !== "all") params.set("kind", state.kind);
+      if (state.query) params.set("q", state.query);
+      link.href = "?" + params + "#ce-records";
+    }
     for (const { link, url } of toolLinks) {
       if (state.through === ledger.as_of) url.searchParams.delete("through");
       else url.searchParams.set("through", state.through);
@@ -913,13 +953,61 @@ function initialize(root, raw) {
     graph.resize();
     expand.focus({ preventScroll: true });
   });
-  root.querySelector("[data-ce-documents-link]").addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    Object.assign(state, { tab: "documents", documentId: "", passage: "", visible: pageSize });
-    render();
-    controls.q.focus();
+  cutoffButton.addEventListener("click", () => {
+    controls.through.focus({ preventScroll: true });
+    form.closest(".ce-controls").scrollIntoView({ block: "start" });
   });
+  const toolSearch = root.querySelector("[data-ce-find-tool]");
+  const toolCount = root.querySelector("[data-ce-tool-count]");
+  const resetTools = root.querySelector("[data-ce-reset-tools]");
+  const directory = toolLinks.map(({ link }) => {
+    const row = link.closest("li");
+    return { row, text: [formatCase(row.dataset.case), ...Array.from(link.children, (part) => part.textContent)]
+      .join(" ").toLowerCase() };
+  });
+  function filterTools() {
+    const words = toolSearch.value.toLowerCase().trim().split(/\s+/);
+    let count = 0;
+    for (const { row, text } of directory) {
+      row.hidden = !words.every((word) => text.includes(word));
+      if (!row.hidden) count++;
+    }
+    toolCount.textContent = count ? count + (count === 1 ? " match" : " matches") : "No matching tools";
+    resetTools.hidden = !toolSearch.value;
+    if (resetTools.hidden) toolCount.textContent = directory.length + " tools";
+  }
+  filterTools();
+  toolSearch.addEventListener("input", filterTools);
+  resetTools.addEventListener("click", () => {
+    toolSearch.value = "";
+    filterTools();
+    toolSearch.focus();
+  });
+
+  // Keep the active analysis hash and its controls intact during local jumps.
+  for (const link of root.querySelectorAll('[data-ce-tools-link], a[href="#ce-explorer"], a[href="#ce-reproduce"]')) {
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const target = root.querySelector(link.hash);
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    });
+  }
+  for (const { tab, link } of shortcuts) {
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Lenis also handles fragment clicks on window, even after preventDefault.
+      event.stopPropagation();
+      Object.assign(state, { tab, documentId: "", passage: "", visible: pageSize });
+      render();
+      controls.q.focus({ preventScroll: true });
+      form.closest(".ce-controls").scrollIntoView({ block: "start" });
+    });
+  }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (state.tab !== "documents" && state.tab !== "sources") return;
@@ -958,7 +1046,7 @@ function initialize(root, raw) {
     const trigger = event.target.closest("button");
     if (!trigger) return;
     if (trigger.dataset.cePreset) {
-      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, visible: pageSize, destination: "", directed: false });
+      Object.assign(state, presets[trigger.dataset.cePreset], { query: "", kind: "all", coverage: "all", documentId: "", visible: pageSize, destination: "", directed: false });
       syncForm();
       render();
     } else if (trigger.dataset.ceAction === "catalog-read") {
@@ -1004,8 +1092,10 @@ function initialize(root, raw) {
       render();
       focusRegister();
     } else if (trigger.dataset.ceAction) {
+      if (list.contains(trigger)) returnTo = trigger;
       choose(trigger.dataset.ceAction, trigger.dataset.id, list.contains(trigger));
     } else if (trigger === inspectorLink) {
+      returnTo = inspectorLink;
       focusDetail();
     } else if (trigger.matches("[data-ce-clear]")) {
       Object.assign(state, { ...presets.moa, query: "", kind: "all", coverage: "all", documentId: "", through: ledger.as_of, tab: "records", visible: pageSize, destination: "", directed: false });
@@ -1067,6 +1157,8 @@ function initialize(root, raw) {
   root.querySelector("[data-ce-loading]").hidden = true;
   map.inert = false;
   mapSlot.removeAttribute("data-ce-map-pending");
+  // Fragment navigation may have run before the ledger revealed these controls.
+  if (location.hash === "#ce-records") form.closest(".ce-controls").scrollIntoView({ block: "start" });
 }
 
 const app = document.querySelector("[data-evidence-app]");

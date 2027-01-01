@@ -41,20 +41,27 @@ const researchTools = [
   <div class="cuba-evidence route-shell" data-evidence-app data-ledger={files + "ledger.json"}>
     <section class="ce-field" aria-label="Explore the evidence">
       <header class="ce-intro">
-        <h1>{title}</h1>
-      </header>
-
-      <div class="ce-intro-summary">
+        <h1 id="ce-explorer" tabindex="-1">{title}</h1>
         <p class="ce-lede">Gillon Capital gained a conditional right to nominate a Sherritt director if Treasury licenses a restart at Cuba’s Moa mine. Whether private interests shaped the U.S. strike remains open.</p>
-        <nav aria-label="Research files">
-          <a href={"?case=cuba&view=documents"} data-ce-documents-link>
-            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4"/></svg>
-            Search documents
-          </a>
-          <a href="#ce-tools" data-ce-tools-link>Research tools</a>
-          <a href={files + "research.pdf"} aria-label="Read the report">Report</a>
-        </nav>
-      </div>
+      </header>
+      <nav class="ce-shortcuts" aria-label="Research files">
+        <a href="#ce-records" data-ce-records-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          Records
+        </a>
+        <a href="?case=cuba&view=documents#ce-records" data-ce-documents-link aria-label="Search documents">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h9l5 5v14H5z M14 3v5h5M9 12h6m-6 4h6"/></svg>
+          Documents
+        </a>
+        <a href="#ce-tools" data-ce-tools-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16V9m6 7V3m6 13v-6" /></svg>
+          Research tools
+        </a>
+        <a href={files + "research.pdf"} aria-label="Read the report">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          Report
+        </a>
+      </nav>
 
       <div class="ce-map-slot" data-ce-map-slot data-ce-map-pending>
         <section class="ce-map" aria-labelledby="ce-map-title" inert>
@@ -86,11 +93,18 @@ const researchTools = [
           </div>
           <div class="ce-focus-strip">
             <div class="ce-focus-key" aria-live="polite" aria-atomic="true">
-              <p class="ce-focus-status" data-ce-focus-status hidden></p>
+              <div class="ce-focus-heading">
+                <p class="ce-focus-status" data-ce-focus-status hidden></p>
+                <button type="button" data-ce-cutoff aria-controls="ce-records"></button>
+              </div>
               <p data-ce-focus></p>
               <p data-ce-focus-context></p>
             </div>
             <p class="ce-focus-summary" data-ce-focus-summary hidden></p>
+            <dl class="ce-dates" data-ce-dates hidden>
+              <div><dt>Event</dt><dd><time data-ce-event-date></time></dd></div>
+              <div><dt>Source published</dt><dd><time data-ce-source-date></time></dd></div>
+            </dl>
             <div class="ce-focus-actions">
               <a data-ce-focus-source hidden></a>
               <button type="button" data-ce-inspect>Read selection</button>
@@ -130,26 +144,16 @@ const researchTools = [
         <p class="ce-field-loading" data-ce-loading role="status">Loading the public evidence ledger…</p>
       </div>
 
-      <noscript><p class="ce-no-map">The report and data below are available without JavaScript. The searchable ledger, research tools and relationship map use JavaScript.</p><style>[data-ce-map-slot], [data-ce-documents-link], [data-ce-tools-link], .ce-tools{display:none!important}</style></noscript>
+      <noscript><p class="ce-no-map">The report and data below are available without JavaScript. The searchable ledger, research tools and relationship map use JavaScript.</p><style>[data-ce-map-slot], [data-ce-records-link], [data-ce-documents-link], [data-ce-tools-link], .ce-tools{display:none!important}</style></noscript>
     </section>
     <dialog class="ce-expanded" aria-labelledby="ce-map-title" data-ce-expanded></dialog>
 
-    <section class="ce-tools" id="ce-tools" aria-labelledby="ce-tools-title" tabindex="-1">
-      <h2 id="ce-tools-title">Research tools</h2>
-      <ul>
-        {researchTools.map((tool) => (
-          <li>
-            <a href={`?case=${tool.caseId}&view=data#${tool.anchor}`} data-ce-tool>
-              <strong>{tool.title}</strong>
-              <span>{tool.detail}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <div class="ce-controls" data-ce-interactive hidden>
-      <h2>Search the records</h2>
+    <div id="ce-records" tabindex="-1" class="ce-controls" data-ce-interactive hidden>
+      <div class="ce-record-heading">
+        <h2>Search the records</h2>
+        <a href="#ce-explorer">Back to graph</a>
+        <a href="#ce-reproduce">Reproduce the analyses</a>
+      </div>
       <p class="ce-scope" data-ce-scope></p>
       <form class="ce-filters" data-ce-filters role="search" aria-label="Filter the evidence">
         <label class="ce-search"><span data-ce-search-label>Search evidence</span>
@@ -175,12 +179,21 @@ const researchTools = [
         </label>
         <button type="button" data-ce-clear>Clear filters</button>
       </form>
+      <div class="ce-register-actions" role="group" aria-label="Record views">
+        <button type="button" data-ce-tab="records" aria-pressed="true">Evidence</button>
+        <button type="button" data-ce-tab="documents" aria-pressed="false">Documents</button>
+        <button type="button" data-ce-tab="sources" aria-pressed="false">Sources</button>
+        <button type="button" data-ce-tab="questions" aria-pressed="false">Questions</button>
+        <button type="button" data-ce-tab="data" aria-pressed="false" hidden>Data</button>
+        <button type="button" data-ce-csv>Download matching evidence</button>
+      </div>
     </div>
 
     <section class="ce-workspace" aria-label="Evidence and open questions" data-ce-interactive hidden>
       <section class="ce-inspector" aria-labelledby="ce-detail-title">
         <div class="ce-inspector-head">
           <h2 id="ce-detail-title">Examine a connection</h2>
+          <button type="button" data-ce-return>Back</button>
           <button data-ce-share type="button">Copy link</button>
         </div>
         <div data-ce-detail></div>
@@ -193,19 +206,32 @@ const researchTools = [
             <h2 id="ce-register-title">Evidence and open questions</h2>
             <p class="ce-result" data-ce-results role="status"></p>
           </div>
-          <div class="ce-register-actions">
-            <button type="button" data-ce-tab="records" aria-pressed="true">Evidence</button>
-            <button type="button" data-ce-tab="documents" aria-pressed="false">Documents</button>
-            <button type="button" data-ce-tab="sources" aria-pressed="false">Sources</button>
-            <button type="button" data-ce-tab="questions" aria-pressed="false">Questions</button>
-            <button type="button" data-ce-tab="data" aria-pressed="false" hidden>Data</button>
-            <button type="button" data-ce-csv>Download matching evidence</button>
-          </div>
         </div>
         <div class="ce-document" data-ce-document hidden></div>
         <div data-ce-list></div>
         <button type="button" data-ce-more hidden>Show more</button>
       </section>
+    </section>
+
+    <section class="ce-tools" id="ce-tools" aria-labelledby="ce-tools-title" tabindex="-1">
+      <div class="ce-tools-head">
+        <h2 id="ce-tools-title">Research tools</h2>
+        <label>Find an analysis
+          <input type="search" data-ce-find-tool placeholder="Country, company, or topic" autocomplete="off" />
+        </label>
+        <span role="status" data-ce-tool-count></span>
+        <button type="button" data-ce-reset-tools hidden>Show all tools</button>
+      </div>
+      <ul>
+        {researchTools.map((tool) => (
+          <li data-case={tool.caseId}>
+            <a href={`?case=${tool.caseId}&view=data#${tool.anchor}`} data-ce-tool>
+              <strong>{tool.title}</strong>
+              <span>{tool.detail}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="ce-data" aria-labelledby="ce-data-title">
@@ -236,8 +262,8 @@ const researchTools = [
         <details class="ce-method" id="ce-design-notes">
           <summary>Why the map looks this way</summary>
           <p>Follow the bright line to both entities, then find its color and pattern beside the source. The surrounding links fade so you can trace the selected connection through the network. Line patterns and labels identify each evidence category in grayscale. <a href="https://pubmed.ncbi.nlm.nih.gov/18217832/">Rosenholtz, Li and Nakano on visual clutter</a>. <a href="https://doi.org/10.1109/TVCG.2017.2744359">Szafir on color discrimination in data visualization</a>.</p>
-          <p>The blue-green field makes the warm line at Moa easy to pick out and follow to the pale panel that gives its terms. The palette draws on research on color harmony and on how a background changes its foreground. We have yet to measure how visitors respond to this palette. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color pairs</a>. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
-          <p>Turn the map to separate nodes that overlap from one angle. Their relative motion and changing size show depth. The map stays at the angle you leave it, and <em>Above</em> gives you a direct view of the rings. <a href="https://scholars.unh.edu/ccom/355/">Ware and Mitchell on motion and depth in graph displays</a>.</p>
+          <p>At Moa, the gold dashes against dark blue identify a conditional right. The same gold marks the edge of the white panel where the contract terms appear. We drew on studies of color and contrast in choosing these colors. We have yet to measure how visitors respond to them. <a href="https://doi.org/10.1207/S15327957PSPR0804_3">Reber, Schwarz and Winkielman on figure-ground contrast</a>. <a href="https://doi.org/10.3758/s13414-010-0027-0">Schloss and Palmer on color pairs</a>. <a href="https://www.sciencedirect.com/science/article/abs/pii/S1364661314000758">Chatterjee and Vartanian on neuroaesthetics</a>.</p>
+          <p>Turn the map to separate nodes that overlap from one angle. Their relative motion and changing size show depth. With reduced motion enabled, the nodes settle before the map appears. You can still rotate the graph or choose <em>Above</em> for a direct view of the rings. <a href="https://vislab-ccom.unh.edu/pdfs/TOGGraph_Net.pdf">Ware and Franck on viewing networks in three dimensions</a>. <a href="https://scholars.unh.edu/ccom/355/">Ware and Mitchell on motion and depth in graph displays</a>.</p>
         </details>
       </div>
       <dl>

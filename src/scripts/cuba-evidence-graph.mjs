@@ -22,6 +22,7 @@ function arc(link) {
 
 export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   const root = select(svg).classed("ce-spotlight", true);
+  const coarse = matchMedia("(pointer: coarse)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const camera = new PerspectiveCamera(36, 1, 5, 4000);
   const homeAngle = new Vector3(0.46, 0.62, 1).normalize();
@@ -271,7 +272,7 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       .attr("data-depth", (node) => node.depth.toFixed(2));
     nodeMarks.select(".ce-node-dot").attr("r", (node) => node.screenRadius);
     nodeMarks.select(".ce-node-halo").attr("r", (node) => node.screenRadius + 7);
-    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(15, node.screenRadius + 5));
+    nodeMarks.select(".ce-node-target").attr("r", (node) => Math.max(coarse.matches ? 22 : 15, node.screenRadius + 5));
     nodeMarks.select(".ce-node-key").attr("d", ({ screenRadius }) => {
       const a = screenRadius + 9;
       const b = screenRadius + 5;
@@ -344,13 +345,23 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
 
   function frameView(viewAngle) {
     const center = nodes[0]?.position ?? new Vector3();
-    const size = Math.max(spacing * 1.2, ...nodes.map((node) => node.position.distanceTo(center)));
-    const halfY = camera.fov * Math.PI / 360;
-    const halfX = Math.atan(Math.tan(halfY) * camera.aspect);
     const direction = viewAngle ?? camera.position.clone().sub(orbit.target).normalize();
     orbit.target.copy(center);
-    const margin = width >= 750 ? 0.84 : 1;
-    placeCamera(size * margin / Math.sin(Math.min(halfX, halfY)), direction);
+    // Fit the projected positions, including each dot's pixel radius. A sphere
+    // around the layout wastes the sides of wide screens and can clip near dots.
+    const right = new Vector3().crossVectors(camera.up, direction).normalize();
+    const up = new Vector3().crossVectors(direction, right);
+    const focalLength = height / (2 * Math.tan(camera.fov * Math.PI / 360));
+    let distance = spacing * 1.2 / Math.sin(camera.fov * Math.PI / 360);
+    for (const node of nodes) {
+      const relative = scratch.subVectors(node.position, center);
+      const pad = node.radius * 1.72 + 5;
+      distance = Math.max(distance, relative.dot(direction) + focalLength * Math.max(
+        Math.abs(relative.dot(right)) / (width / 2 - pad),
+        Math.abs(relative.dot(up)) / (height / 2 - pad),
+      ));
+    }
+    placeCamera(distance, direction);
   }
 
   function setSavedView(view) {
