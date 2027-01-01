@@ -11985,6 +11985,7 @@ function renderUkraineFinance(data, through, ledger, container) {
       for (const control of [cost, recovery, price]) control.addEventListener("change", drawShares);
       drawShares();
       output.append(el("h4", "The commission’s scoring"), score, method,
+        el("p", "TechMet and Lauder’s side each held 50% at the tender, according to the commission. It also recorded TechMet’s parent-company guarantee of Dobra’s proposed obligations. Later ownership and any payouts would require separate records."),
         el("h4", "Compare the proposed production shares"), controls, returns,
         el("p", "The two bars use the same scale, from 0% to 35% of gross output.", "ce-note"),
         el("p", "The bid summaries use different cost caps and thresholds for the state’s share of profit production. Here both bids start with the same claimed costs. The ratio and price drive different schedules. The calculation excludes deferred costs, tax and bonuses. Actual production and the signed fiscal terms remain open.", "ce-note"));

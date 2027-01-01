@@ -4152,6 +4152,7 @@ test("Ukraine separates fund cash, Dobra fiscal terms and the confounded Fluence
     assert.match(await panel.innerText(), /US\$185 million.*€85 million.*US\$77 million/s);
     await analysis.selectOption("tender");
     assert.match(await panel.innerText(), /93 of 100 points.*37 of 100 points/s);
+    assert.match(await panel.innerText(), /each held 50% at the tender.*parent-company guarantee/s);
     await panel.getByText("Read all nine scores").tap();
     assert.equal(await panel.getByRole("listitem").count(), 9);
     assert.match(await panel.innerText(), /15\.40%.*7\.00%/s);
