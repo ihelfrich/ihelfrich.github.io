@@ -1,0 +1,487 @@
+{
+  "as_of": "2026-09-30",
+  "source": "State Department with KPMG, prepared October 29, 2026 and publicly available November 12, 2026, figs. 3, 16, 22–25; syndicated saved copy at https://thecatchengine.com/records/pins/state-custody-report-2026-11-12/",
+  "active_account_id": "active-custody",
+  "interim_account_id": "interim-qatar",
+  "accounts": [
+    {
+      "id": "interim-qatar",
+      "opening_cents": 0
+    },
+    {
+      "id": "active-custody",
+      "opening_cents": 0
+    }
+  ],
+  "months": [
+    {
+      "period": "2026-01",
+      "account": "interim-qatar",
+      "deposits_cents": 50000000000,
+      "outflows_cents": 49995000000,
+      "interest_cents": 0,
+      "reported_ending_cents": 5000000
+    },
+    {
+      "period": "2026-02",
+      "account": "active-custody",
+      "deposits_cents": 100000003328,
+      "outflows_cents": 96461674346,
+      "interest_cents": 2,
+      "reported_ending_cents": 3538328984
+    },
+    {
+      "period": "2026-03",
+      "account": "active-custody",
+      "deposits_cents": 145299767179,
+      "outflows_cents": 120212443114,
+      "interest_cents": 44200172,
+      "reported_ending_cents": 28669853221
+    },
+    {
+      "period": "2026-04",
+      "account": "active-custody",
+      "deposits_cents": 207520082557,
+      "outflows_cents": 201817570700,
+      "interest_cents": 201779120,
+      "reported_ending_cents": 34574144198
+    },
+    {
+      "period": "2026-05",
+      "account": "active-custody",
+      "deposits_cents": 243734670569,
+      "outflows_cents": 171084029942,
+      "interest_cents": 273325216,
+      "reported_ending_cents": 107498110041
+    },
+    {
+      "period": "2026-06",
+      "account": "active-custody",
+      "deposits_cents": 150181588694,
+      "outflows_cents": 186369101824,
+      "interest_cents": 461091466,
+      "reported_ending_cents": 71771688377
+    },
+    {
+      "period": "2026-07",
+      "account": "active-custody",
+      "deposits_cents": 92098810072,
+      "outflows_cents": 150629841600,
+      "interest_cents": 155827400,
+      "reported_ending_cents": 13396484249
+    },
+    {
+      "period": "2026-08",
+      "account": "active-custody",
+      "deposits_cents": 101859876318,
+      "outflows_cents": 87062727515,
+      "interest_cents": 59422229,
+      "reported_ending_cents": 28253055281
+    },
+    {
+      "period": "2026-09",
+      "account": "active-custody",
+      "deposits_cents": 135676732119,
+      "outflows_cents": 147129830914,
+      "interest_cents": 55890939,
+      "reported_ending_cents": 16855847425
+    }
+  ],
+  "summary": {
+    "deposits_cents": 1226371530836,
+    "outflows_cents": 1210762219955,
+    "interest_cents": 1251536544,
+    "reported_active_cents": 16855847425,
+    "reported_interim_cents": 5000000
+  },
+  "channels": [
+    {
+      "label": "Legacy auctions",
+      "amount_cents": 208774762512
+    },
+    {
+      "label": "Electronic FX interventions",
+      "amount_cents": 932200000000
+    },
+    {
+      "label": "Banknote FX interventions",
+      "amount_cents": 54976000000
+    },
+    {
+      "label": "Vendor payments",
+      "amount_cents": 13311404823
+    }
+  ],
+  "reported_bcvo_residual_cents": 1500052620,
+  "vendor_channel_label": "Vendor payments",
+  "reported_vendor_cents": 13311404823,
+  "vendors": [
+    {
+      "date": "2026-03-06",
+      "vendor": "Banco Central de la Republica Argentina",
+      "sector": "Financial Institutions",
+      "amount_cents": 3171887,
+      "returned": false
+    },
+    {
+      "date": "2026-03-06",
+      "vendor": "Banco Central de Reserva del Peru",
+      "sector": "Financial Institutions",
+      "amount_cents": 6973827,
+      "returned": false
+    },
+    {
+      "date": "2026-03-06",
+      "vendor": "Central Bank of Trinidad and Tobago",
+      "sector": "Financial Institutions",
+      "amount_cents": 22500000,
+      "returned": false
+    },
+    {
+      "date": "2026-03-06",
+      "vendor": "Centro de Estudios Monetarios",
+      "sector": "Financial Institutions",
+      "amount_cents": 42158700,
+      "returned": false
+    },
+    {
+      "date": "2026-03-06",
+      "vendor": "SWIFT",
+      "sector": "Technology & Professional Services",
+      "amount_cents": 169205,
+      "returned": true
+    },
+    {
+      "date": "2026-03-06",
+      "vendor": "Veridos",
+      "sector": "Technology & Professional Services",
+      "amount_cents": 263299584,
+      "returned": true
+    },
+    {
+      "date": "2026-03-23",
+      "vendor": "Argus Media",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 6090000,
+      "returned": true
+    },
+    {
+      "date": "2026-03-23",
+      "vendor": "Landsteiner Scientific",
+      "sector": "Healthcare & Pharmaceutical",
+      "amount_cents": 2614093190,
+      "returned": false
+    },
+    {
+      "date": "2026-03-23",
+      "vendor": "Landsteiner Scientific",
+      "sector": "Healthcare & Pharmaceutical",
+      "amount_cents": 17600000,
+      "returned": false
+    },
+    {
+      "date": "2026-03-23",
+      "vendor": "Northpoint Drilling Systems",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 158634000,
+      "returned": false
+    },
+    {
+      "date": "2026-03-23",
+      "vendor": "Servicios Petroleros Del Sur",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 840852500,
+      "returned": false
+    },
+    {
+      "date": "2026-04-07",
+      "vendor": "Seijiro Yazawa Iwai Ind.",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 1218759435,
+      "returned": false
+    },
+    {
+      "date": "2026-04-10",
+      "vendor": "KPMG LLP",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 1817570700,
+      "returned": false
+    },
+    {
+      "date": "2026-05-21",
+      "vendor": "Singularity Tech Pharma, Corp. (SINTEC)",
+      "sector": "Healthcare & Pharmaceutical",
+      "amount_cents": 1084029942,
+      "returned": false
+    },
+    {
+      "date": "2026-06-01",
+      "vendor": "Energy Solutions CA",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 496841272,
+      "returned": false
+    },
+    {
+      "date": "2026-06-12",
+      "vendor": "Pan American Health Organization (PAHO)",
+      "sector": "Healthcare & Pharmaceutical",
+      "amount_cents": 872260552,
+      "returned": false
+    },
+    {
+      "date": "2026-07-01",
+      "vendor": "Moneycorp",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 120000000,
+      "returned": false
+    },
+    {
+      "date": "2026-07-08",
+      "vendor": "Numisma",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 94850000,
+      "returned": false
+    },
+    {
+      "date": "2026-07-09",
+      "vendor": "One Street Commercial Properties",
+      "sector": "Construction & Real Estate",
+      "amount_cents": 120000000,
+      "returned": false
+    },
+    {
+      "date": "2026-07-20",
+      "vendor": "BCG Finance Systems",
+      "sector": "Technology & Professional Services",
+      "amount_cents": 20150000,
+      "returned": false
+    },
+    {
+      "date": "2026-07-24",
+      "vendor": "Numisma",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 98841600,
+      "returned": false
+    },
+    {
+      "date": "2026-07-31",
+      "vendor": "Greenberg Traurig LLP",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 200000000,
+      "returned": false
+    },
+    {
+      "date": "2026-08-07",
+      "vendor": "Glencore",
+      "sector": "Industrial / Manufacturing",
+      "amount_cents": 96000000,
+      "returned": false
+    },
+    {
+      "date": "2026-08-18",
+      "vendor": "Energy Solutions CA",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 331227515,
+      "returned": false
+    },
+    {
+      "date": "2026-08-20",
+      "vendor": "Moneycorp",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 120000000,
+      "returned": false
+    },
+    {
+      "date": "2026-08-25",
+      "vendor": "BDO",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 15500000,
+      "returned": false
+    },
+    {
+      "date": "2026-09-02",
+      "vendor": "Circle",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 10000,
+      "returned": false
+    },
+    {
+      "date": "2026-09-03",
+      "vendor": "Greenberg Traurig LLP",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 300000000,
+      "returned": false
+    },
+    {
+      "date": "2026-09-03",
+      "vendor": "Misión Permanente de Venezuela en la ONU",
+      "sector": "Construction & Real Estate",
+      "amount_cents": 16643520,
+      "returned": false
+    },
+    {
+      "date": "2026-09-04",
+      "vendor": "Argus Media",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 129647184,
+      "returned": false
+    },
+    {
+      "date": "2026-09-09",
+      "vendor": "Center for Latin American Monetary Studies (CEMLA)",
+      "sector": "Financial Institutions",
+      "amount_cents": 84317400,
+      "returned": false
+    },
+    {
+      "date": "2026-09-09",
+      "vendor": "Veridos",
+      "sector": "Technology & Professional Services",
+      "amount_cents": 258641888,
+      "returned": false
+    },
+    {
+      "date": "2026-09-14",
+      "vendor": "Grupo de Acción Financiera del Caribe (GAFIC) / Caribbean Financial Action Task Force (CFATF)",
+      "sector": "Financial Institutions",
+      "amount_cents": 10500000,
+      "returned": false
+    },
+    {
+      "date": "2026-09-16",
+      "vendor": "Numisma",
+      "sector": "Business & Administrative Services",
+      "amount_cents": 83000000,
+      "returned": false
+    },
+    {
+      "date": "2026-09-17",
+      "vendor": "XO Aviation",
+      "sector": "Transportation & Logistics",
+      "amount_cents": 12331995,
+      "returned": false
+    },
+    {
+      "date": "2026-09-18",
+      "vendor": "Topsoe, Inc.",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 517186430,
+      "returned": false
+    },
+    {
+      "date": "2026-09-21",
+      "vendor": "Allbe Enterprises",
+      "sector": "Healthcare & Pharmaceutical",
+      "amount_cents": 1155441489,
+      "returned": false
+    },
+    {
+      "date": "2026-09-25",
+      "vendor": "INEO Energy & Systems",
+      "sector": "Energy, Mining & Utilities",
+      "amount_cents": 62111008,
+      "returned": false
+    }
+  ],
+  "banknotes": {
+    "channel_label": "Banknote FX interventions",
+    "distributed_cents": 35690480000,
+    "pending_cents": 19285520000,
+    "distributions": [
+      {
+        "month": "2026-07",
+        "bank": "Banesco",
+        "cents": 2692200000
+      },
+      {
+        "month": "2026-07",
+        "bank": "BBVA Provincial",
+        "cents": 2987030000
+      },
+      {
+        "month": "2026-07",
+        "bank": "Mercantil",
+        "cents": 1161110000
+      },
+      {
+        "month": "2026-07",
+        "bank": "Banco Nacional de Crédito",
+        "cents": 3162930000
+      },
+      {
+        "month": "2026-07",
+        "bank": "Banco de Venezuela",
+        "cents": 0
+      },
+      {
+        "month": "2026-08",
+        "bank": "Banesco",
+        "cents": 4359850000
+      },
+      {
+        "month": "2026-08",
+        "bank": "BBVA Provincial",
+        "cents": 2371750000
+      },
+      {
+        "month": "2026-08",
+        "bank": "Mercantil",
+        "cents": 4270130000
+      },
+      {
+        "month": "2026-08",
+        "bank": "Banco Nacional de Crédito",
+        "cents": 1585250000
+      },
+      {
+        "month": "2026-08",
+        "bank": "Banco de Venezuela",
+        "cents": 912170000
+      },
+      {
+        "month": "2026-09",
+        "bank": "Banesco",
+        "cents": 2889830000
+      },
+      {
+        "month": "2026-09",
+        "bank": "BBVA Provincial",
+        "cents": 2658780000
+      },
+      {
+        "month": "2026-09",
+        "bank": "Mercantil",
+        "cents": 2502920000
+      },
+      {
+        "month": "2026-09",
+        "bank": "Banco Nacional de Crédito",
+        "cents": 1675410000
+      },
+      {
+        "month": "2026-09",
+        "bank": "Banco de Venezuela",
+        "cents": 2461120000
+      }
+    ],
+    "monthly_totals": [
+      {
+        "month": "2026-07",
+        "distributed_cents": 10003270000
+      },
+      {
+        "month": "2026-08",
+        "distributed_cents": 13499150000
+      },
+      {
+        "month": "2026-09",
+        "distributed_cents": 12188060000
+      }
+    ],
+    "service_vendors": [
+      "Moneycorp",
+      "Numisma",
+      "XO Aviation"
+    ]
+  }
+}

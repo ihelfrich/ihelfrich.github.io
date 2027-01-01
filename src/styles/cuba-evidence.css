@@ -1199,6 +1199,49 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-interest-chart text { font: 11px var(--font-sans); fill: var(--ce-quiet); }
 .ce-interest-chart rect { fill: var(--cuba-link); }
 .ce-interest-chart rect[data-selected="true"] { fill: var(--ce-selected); stroke: var(--cuba-ink); stroke-width: 1px; }
+.ce-vca-tabs { margin-block: 0.8rem; }
+.cuba-evidence .ce-vca :is(select, input[type="search"], .ce-vca-tabs button) { block-size: 2.75rem; }
+.ce-vca label {
+  display: grid;
+  gap: 0.35rem;
+  max-inline-size: 30rem;
+  font: 0.86rem/1.45 var(--font-sans);
+}
+.ce-vca :is(select, input[type="search"]) { min-inline-size: 0; inline-size: 100%; font-size: 1rem; }
+.ce-vca-month-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--months), minmax(0, 1fr));
+  gap: 0.2rem;
+  max-inline-size: 43rem;
+  margin-block: 0.8rem 0.2rem;
+}
+.cuba-evidence .ce-vca-month-bars button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-inline-size: 0;
+  block-size: clamp(4rem, 20vw, 8rem);
+  gap: 0.15rem;
+  padding: 0.3rem 0.2rem 1.35rem;
+  border: 1px solid transparent;
+  border-block-end-color: var(--ce-line);
+  border-radius: 0;
+  background: none;
+}
+.cuba-evidence .ce-vca-month-bars button[aria-pressed="true"] {
+  border-color: var(--cuba-link);
+  background: var(--ce-paper);
+}
+.ce-vca-month-bar { flex: 1; background: var(--cuba-link); }
+.ce-vca-month-bar[data-flow="debit"] { background: var(--ce-selected); border: 1px solid var(--ce-quiet); }
+.ce-vca-month-tick {
+  position: absolute;
+  inset-block-end: 0.2rem;
+  inset-inline: 0;
+  color: var(--cuba-ink);
+  text-align: center;
+  font: 0.68rem/1.1 var(--font-sans);
+}
 @media (max-width: 34rem) {
   .ce-matched-night-chart { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

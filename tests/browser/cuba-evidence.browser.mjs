@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 9);
+    assert.equal(await directory.getByRole("link").count(), 10);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -97,6 +97,8 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     assert.match(await panel.innerText(), /2 of 12 contracts hit a strict high/);
 
     await page.getByLabel("Known by date").fill("2026-12-30");
+    assert.match(await directory.getByRole("link", { name: /Where did Venezuela’s custody funds go/ }).getAttribute("href"),
+      /case=venezuela&view=data&through=2026-12-30#ce-venezuela-custody$/);
     const citgo = directory.getByRole("link", { name: /How do the CITGO bids compare/ });
     assert.match(await citgo.getAttribute("href"), /case=venezuela&view=data&through=2026-12-30#ce-citgo-economics$/);
     await citgo.tap();
@@ -2097,6 +2099,58 @@ test("The Cuba memo loads the AP comparison on demand and preserves fill directi
     await panel.getByRole("link", { name: "See the AP interview in the network" }).tap();
     await page.waitForURL(/associated-press-cossio-dialogue/);
     await page.locator("[data-ce-detail]").getByText(/Carlos Fernández de Cossío said structured dialogue/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Venezuela custody explorer traces reported cash and the federal award on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-venezuela-custody");
+  const panel = page.getByRole("region", { name: "Venezuela custody account" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    assert.match(await panel.innerText(), /\$168,608,474\.25/);
+    const files = await page.evaluate(() => performance.getEntriesByType("resource")
+      .map(({ name }) => new URL(name).pathname).filter((path) => path.startsWith("/data/cuba-evidence/")).sort());
+    assert.deepEqual(files, [
+      "/data/cuba-evidence/kpmg-award-funding.json", "/data/cuba-evidence/ledger.json",
+      "/data/cuba-evidence/venezuela-custody-audit.json", "/data/cuba-evidence/venezuela-custody-input.json",
+    ]);
+    await panel.getByLabel("Statement month", { exact: true }).selectOption("2026-01");
+    assert.match(await panel.innerText(), /Interim account in Qatar.*\$50,000\.00/s);
+    await panel.getByRole("button", { name: "September 2026", exact: true }).tap();
+    assert.match(await panel.innerText(), /Active Treasury-administered account.*\$168,558,474\.25/s);
+    await panel.getByRole("button", { name: "Banknotes", exact: true }).tap();
+    assert.match(await panel.innerText(), /\$356,904,800\.00.*\$192,855,200\.00/s);
+    await panel.getByLabel("Banknote distribution month").selectOption("2026-07");
+    assert.match(await panel.innerText(), /\$100,032,700\.00/);
+    await panel.getByRole("button", { name: "Vendor debits", exact: true }).tap();
+    await panel.getByLabel("Debit status").selectOption("returned");
+    assert.match(await panel.getByRole("status").innerText(), /3 debits · \$2,695,587\.89 gross/);
+    await panel.getByLabel("Debit status").selectOption("all");
+    await panel.getByRole("searchbox", { name: "Vendor name" }).fill("KPMG");
+    assert.match(await panel.getByRole("status").innerText(), /1 debit · \$18,175,707\.00 gross/);
+    await panel.getByRole("button", { name: "Trace KPMG’s federal award" }).tap();
+    const period = panel.getByLabel("Federal reporting period", { exact: true });
+    assert.ok((await period.boundingBox()).height >= 44);
+    assert.match(await panel.innerText(), /\$14,943,857\.00.*\$3,231,850\.00/s);
+    assert.match(await panel.innerText(), /072-1037.*\$9,943,857\.00.*Gross outlay\s+Unreported/s);
+    await period.selectOption({ label: "April 2026" });
+    assert.match(await panel.innerText(), /\$5,000,000\.00.*Gross outlay\s+Unreported/s);
+    await panel.getByText("Read the five award actions", { exact: true }).tap();
+    assert.match(await panel.innerText(), /P00004/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the federal obligations in the network" }).tap();
+    await page.waitForURL(/kpmg-federal-funding-account/);
+    await page.locator("[data-ce-detail]").getByText(/Both funding rows leave gross outlays unreported/).waitFor();
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-12-31#ce-venezuela-custody");
+    await panel.getByRole("button", { name: "KPMG award", exact: true }).tap();
+    assert.match(await panel.innerText(), /\$18,175,707\.00/);
+    assert.doesNotMatch(await panel.innerText(), /14,943,857/);
+    assert.equal(await panel.getByLabel("Federal reporting period").count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

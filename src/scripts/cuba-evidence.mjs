@@ -399,6 +399,7 @@ function initialize(root, raw) {
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],
         ["vca-chevron-license-change", "ce-chevron-timing", "Compare Chevron’s licenses, filings and share prices"],
+        ["vca-staged", "ce-venezuela-custody", "Explore the custody balances and payments"],
         ["pcec-operating-disclosure", "ce-pacific-coast", "Trace Pacific Coast’s oil-field transfers and finances"],
         ["bare-gilinski-control", "ce-bare-block", "Compare the GeoPark share issuance, tax clause and trading"],
         ["oge-trump-chevron-signing-buy", "ce-executive-trades", "Search the executive branch trade filings"],

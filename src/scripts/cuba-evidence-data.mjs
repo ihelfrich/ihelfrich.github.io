@@ -8015,6 +8015,239 @@ function renderCanadaAutoMarkets(study, parent) {
   update();
 }
 
+const vcaDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const vcaMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const vcaShortMonth = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const vcaMoney = (cents) => vcaDollars.format(cents / 100);
+const vcaPeriod = (period) => vcaMonth.format(new Date(period + "-01T00:00:00Z"));
+
+function custodyGraphLink(parent, through, entity, item, label) {
+  const link = el("a", label);
+  link.href = "?" + new URLSearchParams({ case: "venezuela", entity, item, through });
+  parent.append(link);
+}
+
+function custodyBalances(container, custody, audit) {
+  const [field, month] = autoSelect("Statement month", custody.months.map((entry) => [entry.period, vcaPeriod(entry.period)]));
+  month.value = custody.months.at(-1).period;
+  const plot = el("div", null, "ce-vca-month-bars");
+  plot.setAttribute("role", "group");
+  plot.setAttribute("aria-label", "Monthly deposits and debits");
+  plot.style.setProperty("--months", custody.months.length);
+  const max = Math.max(...custody.months.flatMap((entry) => [entry.deposits_cents, entry.outflows_cents]));
+  const marks = new Map();
+  for (const entry of custody.months) {
+    const mark = el("button");
+    mark.type = "button";
+    mark.value = entry.period;
+    mark.setAttribute("aria-label", vcaPeriod(entry.period));
+    mark.title = `Deposits ${vcaMoney(entry.deposits_cents)} · Debits ${vcaMoney(entry.outflows_cents)}`;
+    for (const [kind, value] of [["deposit", entry.deposits_cents], ["debit", entry.outflows_cents]]) {
+      const bar = el("span", null, "ce-vca-month-bar");
+      bar.dataset.flow = kind;
+      bar.style.height = `${value / max * 100}%`;
+      bar.setAttribute("aria-hidden", "true");
+      mark.append(bar);
+    }
+    const tick = el("span", vcaShortMonth.format(new Date(entry.period + "-01T00:00:00Z")), "ce-vca-month-tick");
+    tick.setAttribute("aria-hidden", "true");
+    mark.append(tick);
+    mark.addEventListener("click", () => {
+      month.value = entry.period;
+      draw();
+    });
+    plot.append(mark);
+    marks.set(entry.period, mark);
+  }
+  const details = el("dl", null, "ce-audit-figures");
+  details.setAttribute("aria-live", "polite");
+  const checks = el("details", null, "ce-chart-table");
+  const match = el("p", null, "ce-note");
+  checks.append(el("summary", "Trace how closing balances reconcile"), match);
+  const totals = el("dl", null, "ce-audit-figures");
+  for (const [label, amount] of [
+    ["Deposits across both accounts", custody.summary.deposits_cents],
+    ["Debits across both accounts", audit.reported_outflow_cents],
+    ["Combined closing balance", audit.combined_closing_cents],
+  ]) autoMeasure(totals, label, vcaMoney(amount));
+  const channels = el("details", null, "ce-chart-table");
+  const allocations = el("dl", null, "ce-auto-trade-windows");
+  for (const row of custody.channels) autoMeasure(allocations, row.label, vcaMoney(row.amount_cents));
+  autoMeasure(allocations, "Venezuelan central bank operating balance", vcaMoney(custody.reported_bcvo_residual_cents));
+  channels.append(el("summary", "See where the report allocates the debits"), allocations);
+  container.append(totals, field, plot, el("p", "Teal bars show deposits. Outlined bars show debits.", "ce-note"),
+    details, checks, channels);
+  const accounts = { [custody.interim_account_id]: "Interim account in Qatar", [custody.active_account_id]: "Active Treasury-administered account" };
+  function draw() {
+    for (const [id, mark] of marks) mark.setAttribute("aria-pressed", String(id === month.value));
+    const row = custody.months.find(({ period }) => period === month.value);
+    const check = audit.checks.find(({ item }) => item === `${row.account} ${row.period}`);
+    details.replaceChildren();
+    for (const [label, value] of [
+      ["Account", accounts[row.account]], ["Deposits", vcaMoney(row.deposits_cents)],
+      ["Debits", vcaMoney(row.outflows_cents)], ["Interest", vcaMoney(row.interest_cents)],
+      ["Reported closing balance", vcaMoney(row.reported_ending_cents)],
+    ]) autoMeasure(details, label, value);
+    match.textContent = `For ${vcaPeriod(row.period)}, the opening balance plus deposits and interest less debits gives ${vcaMoney(check.calculated_cents)}. The difference from the reported close is ${vcaMoney(check.difference_cents)}.`;
+  }
+  month.addEventListener("change", draw);
+  draw();
+}
+
+function custodyVendors(container, vendors, showAward) {
+  const name = el("label", "Vendor name");
+  const query = el("input");
+  query.type = "search";
+  name.append(query);
+  const [statusField, status] = autoSelect("Debit status", [["all", "All reported debits"], ["returned", "Marked returned"]]);
+  const fields = el("div", null, "ce-form4-controls");
+  fields.append(name, statusField);
+  const total = el("p", null, "ce-venue-readout");
+  total.setAttribute("role", "status");
+  const list = el("ul", null, "ce-venue-windows");
+  const awardLink = el("button", "Trace KPMG’s federal award");
+  awardLink.type = "button";
+  awardLink.addEventListener("click", showAward);
+  container.append(fields, total, awardLink, list,
+    el("p", "Figure 25 includes original debits marked returned. Later rows for the same vendor remain separate entries.", "ce-note"));
+  function draw() {
+    const term = query.value.trim().toLowerCase();
+    const rows = vendors.filter((row) => row.vendor.toLowerCase().includes(term) && (status.value !== "returned" || row.returned));
+    const gross = rows.reduce((sum, row) => sum + row.amount_cents, 0);
+    const returned = rows.reduce((sum, row) => sum + (row.returned ? row.amount_cents : 0), 0);
+    total.textContent = `${rows.length} ${rows.length === 1 ? "debit" : "debits"} · ${vcaMoney(gross)} gross · ${vcaMoney(returned)} marked returned`;
+    awardLink.hidden = !rows.some(({ vendor }) => vendor === "KPMG LLP");
+    list.replaceChildren(...rows.map((row) => {
+      const li = el("li");
+      li.append(el("strong", row.vendor), el("span", vcaMoney(row.amount_cents)),
+        el("small", filingDate(row.date) + (row.returned ? " · Marked returned" : "") + " · " + row.sector));
+      return li;
+    }));
+  }
+  query.addEventListener("input", draw);
+  status.addEventListener("change", draw);
+  draw();
+}
+
+function custodyBanknotes(container, data, audit) {
+  const [field, month] = autoSelect("Banknote distribution month", [
+    ["all", "All reported months"], ...data.monthly_totals.map((row) => [row.month, vcaPeriod(row.month)]),
+  ]);
+  const summary = el("dl", null, "ce-audit-figures");
+  const lines = el("ul", null, "ce-venue-windows");
+  const services = el("details", null, "ce-chart-table");
+  const fees = el("dl", null, "ce-auto-trade-windows");
+  for (const row of audit.service_vendors) autoMeasure(fees, row.vendor, vcaMoney(row.gross_debits_cents));
+  services.append(el("summary", "See banknote service debits"), fees,
+    el("p", "These service debits are included in the report’s gross vendor debits.", "ce-note"));
+  container.append(field, summary, lines, services,
+    el("p", "The distribution rows end at Venezuelan commercial banks. Receipts of their customers remain open.", "ce-note"));
+  function draw() {
+    summary.replaceChildren();
+    const entire = month.value === "all";
+    if (entire) {
+      autoMeasure(summary, "Banknote allocations", vcaMoney(audit.delivered_cents));
+      autoMeasure(summary, "Reported distributed", vcaMoney(audit.distributed_cents));
+      autoMeasure(summary, "Awaiting authorization", vcaMoney(audit.pending_cents));
+    } else {
+      const selected = data.monthly_totals.find((row) => row.month === month.value);
+      autoMeasure(summary, "Reported distributed this month", vcaMoney(selected.distributed_cents));
+    }
+    const selectedRows = entire ? audit.by_bank : data.distributions.filter((row) => row.month === month.value)
+      .map((row) => ({ bank: row.bank, distributed_cents: row.cents }));
+    lines.replaceChildren(...selectedRows.slice().sort((a, b) => b.distributed_cents - a.distributed_cents).map((row) => {
+      const item = el("li");
+      item.append(el("strong", row.bank), el("span", vcaMoney(row.distributed_cents)));
+      return item;
+    }));
+  }
+  month.addEventListener("change", draw);
+  draw();
+}
+
+function custodyKpmg(container, through, debit, award) {
+  const amounts = el("dl", null, "ce-audit-figures");
+  autoMeasure(amounts, "Custody debit to KPMG", vcaMoney(debit.amount_cents));
+  container.append(amounts);
+  if (!award) {
+    container.append(el("p", "The federal account extracts were verified on January 1, 2027 and fall outside this view.", "ce-note"));
+    custodyGraphLink(container, through, "venezuela-custody-account", "vca-kpmg-debit", "Read the custody debit’s evidence");
+    return;
+  }
+  const records = award.records;
+  autoMeasure(amounts, "State Department obligations", vcaMoney(award.action_obligations_cents));
+  autoMeasure(amounts, "Funding rows with reported outlays", `${award.funding_rows_with_outlays} of ${records.funding.length}`);
+  container.append(el("p",
+    `Order ${records.piid} reconciles across the five federal actions and two account funding rows. The custody debit and the federal obligations differ by ${vcaMoney(award.custody_debit_minus_obligations_cents)}. The payment agreement, invoices and remittances would show how those amounts relate.`));
+  const date = (row) => new Date(Date.UTC(row.fiscal_year - 1, 8 + row.fiscal_month)).toISOString().slice(0, 7);
+  const [field, period] = autoSelect("Federal reporting period", records.funding.map((row) => [row.key, vcaPeriod(date(row))]));
+  period.value = records.funding.at(-1).key;
+  const funding = el("dl", null, "ce-auto-trade-windows");
+  funding.setAttribute("aria-live", "polite");
+  function drawFunding() {
+    const row = records.funding.find(({ key }) => key === period.value);
+    funding.replaceChildren();
+    autoMeasure(funding, "Federal account", `${row.account} · ${row.account_title}`);
+    autoMeasure(funding, "Object class", `${row.object_class} · ${row.object_title}`);
+    autoMeasure(funding, "Reported obligation", vcaMoney(row.obligation_cents));
+    autoMeasure(funding, "Gross outlay", row.gross_outlay_cents === null ? "Unreported" : vcaMoney(row.gross_outlay_cents));
+  }
+  period.addEventListener("change", drawFunding);
+  drawFunding();
+  const actions = el("details", null, "ce-chart-table");
+  const list = el("ol", null, "ce-venue-windows");
+  for (const row of records.actions) {
+    const item = el("li");
+    item.append(el("strong", `${filingDate(row.action_on)} · ${row.modification === "0" ? "Initial order" : row.modification}`),
+      el("span", vcaMoney(row.obligation_cents)));
+    list.append(item);
+  }
+  actions.append(el("summary", "Read the five award actions"), list,
+    el("p", `${vcaMoney(records.potential_value_cents)} is the potential value including options. Both detailed federal funding rows leave gross outlays blank.`, "ce-note"));
+  container.append(field, funding, actions);
+  sourceLinks(container, [["USAspending award", records.award_source], ["Federal funding fields", records.funding_method_source],
+    ["Senate request for payment records", records.oversight_source]]);
+  custodyGraphLink(container, through, "kpmg-llp", "kpmg-federal-funding-account", "Trace the federal obligations in the network");
+}
+
+function renderVenezuelaCustody([custody, audit, award], through, container) {
+  if (!custody) return;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
+  const heading = el("h3", "Venezuela custody account");
+  heading.id = "ce-venezuela-custody";
+  section.setAttribute("aria-labelledby", heading.id);
+  const tabs = el("div", null, "ce-register-actions ce-vca-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Custody account view");
+  const panel = el("div");
+  const views = [
+    ["Monthly balances", () => custodyBalances(panel, custody, audit)],
+    ["Vendor debits", () => custodyVendors(panel, custody.vendors, () => select(3))],
+    ["Banknotes", () => custodyBanknotes(panel, custody.banknotes, audit.banknotes)],
+    ["KPMG award", () => custodyKpmg(panel, through, custody.vendors.find((row) => row.vendor === "KPMG LLP"), award)],
+  ];
+  const buttons = views.map(([title], index) => {
+    const button = el("button", title);
+    button.type = "button";
+    button.addEventListener("click", () => select(index));
+    return button;
+  });
+  function select(index) {
+    buttons.forEach((button, position) => button.setAttribute("aria-pressed", String(position === index)));
+    panel.replaceChildren();
+    views[index][1]();
+  }
+  tabs.append(...buttons);
+  section.append(heading, el("p", "The State Department released the first nine months of custody-account records on November 12. The report tracks transfers through the custody accounts, the Venezuelan central bank and commercial banks."),
+    tabs, panel);
+  sourceLinks(section, [["Custody report, figures 3 and 16–25", "https://thecatchengine.com/records/pins/state-custody-report-2026-11-12/"],
+    ["Documented cash rows", resource + "venezuela-custody-input.json"], ["Blood custody reconciliation", resource + "venezuela-custody-audit.json"],
+    ...(award ? [["Blood funding reconciliation", resource + "kpmg-award-funding.json"]] : [])]);
+  custodyGraphLink(section, through, "venezuela-custody-account", "vca-kpmg-debit", "Trace the custody debit in the network");
+  select(0);
+  container.append(section);
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -8107,7 +8340,30 @@ function cubaAnalyses(through, ledger) {
   ];
 }
 
-async function drawCubaAnalysis([id, title, , files, draw], target) {
+function venezuelaAnalyses(through, ledger) {
+  const custodyFiles = through < "2026-11-12" ? [] : ["venezuela-custody-input.json", "venezuela-custody-audit.json"];
+  if (through >= "2027-01-01") custodyFiles.push("kpmg-award-funding.json");
+  return [
+    ["ce-oversight-production", "Oversight requests and responses", "", ["oversight-production.json"],
+      ([data], container) => renderLicensingClock(data, through, container, "venezuela")],
+    ["ce-venezuela-custody", "Venezuela custody account", "", custodyFiles,
+      (data, container) => renderVenezuelaCustody(data, through, container)],
+    ["ce-citgo-economics", "CITGO bids and funding", "", ["citgo-economics.json"],
+      ([data], container) => renderCitgoEconomics(data, through, container)],
+    ["ce-bare-block", "GeoPark’s Bare Block acquisition", "", ["bare-block-audit.json"],
+      ([data], container) => renderBareBlock(data, through, container)],
+    ["ce-pacific-coast", "Pacific Coast fields and contracts", "", ["pacific-coast-audit.json"],
+      ([data], container) => renderPacificCoast(data, through, container)],
+    ["ce-chevron-timing", "Chevron licenses and trading", "", ["chevron-timing.json"],
+      ([data], container) => renderChevronTiming(data, through, container)],
+    ["ce-executive-trades", "Executive trade disclosures", "", ["oge-ptr-audit.json"],
+      ([data], container) => renderExecutiveTrades(data, null, through, "venezuela", ledger, container)],
+    ["ce-house-trades", "House trade disclosures", "", ["house-ptr-audit.json"],
+      ([data], container) => renderHouseTrades(data, through, container, "cvx")],
+  ];
+}
+
+async function drawAnalysis([id, title, , files, draw], target) {
   const status = el("p", "Loading figures…");
   status.setAttribute("role", "status");
   target.replaceChildren(status);
@@ -8130,22 +8386,25 @@ async function drawCubaAnalysis([id, title, , files, draw], target) {
     status.textContent = "The figures could not load.";
     const retry = el("button", "Retry");
     retry.type = "button";
-    retry.addEventListener("click", () => drawCubaAnalysis([id, title, null, files, draw], target));
+    retry.addEventListener("click", () => drawAnalysis([id, title, null, files, draw], target));
     target.replaceChildren(heading, status, retry);
     sourceLinks(target, files.map((file) => ["Download " + file, resource + file]));
   }
 }
 
-async function renderCubaAnalyses(through, ledger, container, requested, onSelect) {
-  const analyses = cubaAnalyses(through, ledger);
+async function renderAnalysisPicker(analyses, labelText, initial, container, requested, onSelect) {
   const panels = new Map(analyses.map((entry) => [entry[0], entry]));
   const all = "ce-all-analyses";
-  const label = el("label", "Cuba analysis");
+  const label = el("label", labelText);
   const select = el("select");
   select.setAttribute("aria-label", label.textContent);
   select.add(new Option("All analyses", all));
   const groups = new Map();
   for (const [id, title, group] of analyses) {
+    if (!group) {
+      select.append(new Option(title, id));
+      continue;
+    }
     if (!groups.has(group)) {
       const section = el("optgroup");
       section.label = group;
@@ -8154,8 +8413,7 @@ async function renderCubaAnalyses(through, ledger, container, requested, onSelec
     }
     groups.get(group).append(new Option(title, id));
   }
-  const selected = requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested;
-  select.value = panels.has(selected) || selected === all ? selected : "ce-electricity-grid";
+  select.value = panels.has(requested) || requested === all ? requested : initial;
   label.append(select);
   const controls = el("div", null, "ce-auto-controls ce-analysis-picker");
   controls.append(label);
@@ -8171,7 +8429,7 @@ async function renderCubaAnalyses(through, ledger, container, requested, onSelec
     const view = el("div");
     results.replaceChildren(view);
     if (panels.has(id)) {
-      await drawCubaAnalysis(panels.get(id), view);
+      await drawAnalysis(panels.get(id), view);
       if (view.isConnected) drawn.set(id, view);
       return;
     }
@@ -8182,7 +8440,7 @@ async function renderCubaAnalyses(through, ledger, container, requested, onSelec
     async function loadNext() {
       while (view.isConnected && next < entries.length) {
         const [entry, slot] = entries[next++];
-        await drawCubaAnalysis(entry, slot);
+        await drawAnalysis(entry, slot);
       }
     }
     await Promise.all([loadNext(), loadNext(), loadNext()]);
@@ -8197,7 +8455,8 @@ async function renderCubaAnalyses(through, ledger, container, requested, onSelec
 }
 
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
-  if (caseId === "cuba") return renderCubaAnalyses(through, ledger, container, requested, onSelect);
+  if (caseId === "cuba") return renderAnalysisPicker(cubaAnalyses(through, ledger), "Cuba analysis", "ce-electricity-grid",
+    container, requested === "tsx-benchmark-title" ? "ce-toronto-benchmark" : requested, onSelect);
   if (caseId === "canada-auto") {
     const [exposure, markets, disclosures, capacity, lobbying] = await Promise.all([
       load("canada-auto-exposure.json"), load("canada-auto-market-windows.json"), load("canada-auto-disclosures.json"),
@@ -8224,22 +8483,8 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     }
     return;
   }
-  if (caseId === "venezuela") {
-    const [chevron, house, executive, pacificCoast, bareBlock, citgo, oversight] = await Promise.all([
-      load("chevron-timing.json"), load("house-ptr-audit.json"), load("oge-ptr-audit.json"), load("pacific-coast-audit.json"), load("bare-block-audit.json"), load("citgo-economics.json").catch(() => null),
-      load("oversight-production.json").catch(() => null),
-    ]);
-    if (!container.isConnected) return;
-    container.replaceChildren();
-    if (oversight) renderLicensingClock(oversight, through, container, caseId);
-    if (citgo) renderCitgoEconomics(citgo, through, container);
-    renderBareBlock(bareBlock, through, container);
-    renderPacificCoast(pacificCoast, through, container);
-    renderChevronTiming(chevron, through, container);
-    renderExecutiveTrades(executive, null, through, caseId, ledger, container);
-    renderHouseTrades(house, through, container, "cvx");
-    return;
-  }
+  if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
+    container, requested, onSelect);
   const result = await load("korea-aluminium-review.json");
   if (!container.isConnected) return;
   container.replaceChildren();
