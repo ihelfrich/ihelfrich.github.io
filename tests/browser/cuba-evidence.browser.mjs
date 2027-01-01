@@ -2192,6 +2192,46 @@ test("Numisma separates custody debits, the LLC offer and dated Fed decisions on
   }
 });
 
+test("Numisma’s contact timeline gates the July debits by their November release", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-numisma-access");
+  try {
+    await page.getByRole("link", { name: "Compare the debits with the reported State Department contact" }).tap();
+    const panel = page.getByRole("region", { name: "Numisma’s banknote work and U.S. contacts" });
+    await panel.waitFor();
+    const totals = panel.locator("dl");
+    assert.match(await totals.innerText(), /1,936,916\.00.*0\.00.*830,000\.00/s);
+    const rows = panel.getByRole("list", { name: "Dated Numisma records" });
+    assert.match(await rows.innerText(), /43 days before the report.*agreement takes effect/s);
+    assert.match(await rows.innerText(), /14 days before the report.*149\.8 million/s);
+    assert.match(await rows.innerText(), /Jonathan Greenstein and Jonathan Burke.*Attendance at the separate meeting with Numisma remains unverified/s);
+
+    const cutoff = panel.getByLabel("Read records available by");
+    assert.ok((await cutoff.boundingBox()).height >= 44);
+    await cutoff.selectOption("2026-08-13");
+    await totals.waitFor({ state: "hidden" });
+    assert.equal(await rows.getByText("BCV’s Numisma agreement takes effect").count(), 0);
+    await rows.getByRole("heading", { name: "Reports place State officials at BCV’s meeting with Numisma" }).waitFor();
+    const filter = panel.getByLabel("Show timeline records");
+    await filter.selectOption("debit");
+    await panel.getByRole("status").getByText(/0 records/).waitFor();
+    await cutoff.selectOption("2026-11-12");
+    await panel.getByRole("status").getByText(/3 records/).waitFor();
+    assert.match(await rows.innerText(), /948,500\.00.*988,416\.00.*830,000\.00/s);
+
+    await filter.selectOption("contact");
+    await rows.getByRole("link", { name: "Trace the reported contact in 3D" }).tap();
+    await page.waitForURL(/state-numisma-bcv-contact/);
+    await page.locator("[data-ce-detail]").getByText(/August 13 dates the public account/).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("through"), "2026-11-12");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Liberty Numisma compares filing intervals and gates later adviser ownership by publication date", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

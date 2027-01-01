@@ -8382,6 +8382,68 @@ function renderLibertyFiling(data, through, container) {
   container.append(section);
 }
 
+function renderNumismaContacts(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-numisma-contacts");
+  const heading = el("h3", "Numisma’s banknote work and U.S. contacts");
+  heading.id = "ce-numisma-contacts";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "The clock starts at the August 13 public account of a BCV meeting with Numisma and U.S. State Department officials. The exact meeting date and any earlier contacts remain open."));
+
+  const [cutoffField, cutoff] = autoSelect("Read records available by",
+    [...new Set([data.reference_day, data.debit_publication, through])]
+      .filter((date) => date <= through).map((date) => [date, filingDate(date)]));
+  cutoff.value = through;
+  const [filterField, filter] = autoSelect("Show timeline records", [
+    ["all", "All records"], ["contact", "Reported meetings"], ["operations", "Agreements, deliveries and review"],
+    ["debit", "Custody debits"], ["policy", "Regulatory statements"],
+  ]);
+  const controls = el("div", null, "ce-contact-controls");
+  controls.append(cutoffField, filterField);
+
+  const totals = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(totals, "Debited before the report", vcaMoney(data.gross_before_cents));
+  autoMeasure(totals, "Debited on the report date", vcaMoney(data.gross_same_day_cents));
+  autoMeasure(totals, "Debited after the report", vcaMoney(data.gross_after_cents));
+  const status = el("p", null, "ce-note");
+  status.setAttribute("role", "status");
+  const rows = el("ol", null, "ce-contact-timeline");
+  rows.setAttribute("aria-label", "Dated Numisma records");
+
+  function draw() {
+    const debitsVisible = cutoff.value >= data.debit_publication;
+    totals.hidden = !debitsVisible;
+    const visible = data.rows.filter(({entry}) =>
+      entry.published <= cutoff.value && (filter.value === "all" || filter.value === entry.kind));
+    status.textContent = debitsVisible
+      ? `${visible.length} ${visible.length === 1 ? "record" : "records"}. Custody amounts are gross account debits.`
+      : `${visible.length} ${visible.length === 1 ? "record" : "records"}. The custody report became public on ${filingDate(data.debit_publication)}.`;
+    rows.replaceChildren();
+    for (const { entry, days_from_report: days } of visible) {
+      const item = el("li");
+      item.dataset.contactReference = String(days === 0 && entry.kind === "contact");
+      const date = el("time", filingDate(entry.date));
+      date.dateTime = entry.date;
+      const relative = days === 0 ? "Public report date"
+        : `${Math.abs(days)} days ${days < 0 ? "before" : "after"} the report`;
+      const title = entry.amount_cents ? `${entry.title} · ${vcaMoney(entry.amount_cents)}` : entry.title;
+      item.append(date, el("small", relative), el("h4", title), el("p", entry.note));
+      sourceLinks(item, [[entry.locator, entry.source]]);
+      if (entry.id === "numisma-bcv-public-contact") {
+        custodyGraphLink(item, cutoff.value, "numisma-bank", "state-numisma-bcv-contact", "Trace the reported contact in 3D");
+      }
+      rows.append(item);
+    }
+  }
+  cutoff.addEventListener("change", draw);
+  filter.addEventListener("change", draw);
+  section.append(controls, totals, status, rows);
+  if (through >= data.debit_publication) {
+    sourceLinks(section, [["Download the Blood chronology", resource + "numisma-contact-audit.json"]]);
+  }
+  draw();
+  container.append(section);
+}
+
 function renderNumismaAccess(data, through, container) {
   if (!data) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
@@ -8408,6 +8470,7 @@ function renderNumismaAccess(data, through, container) {
   sourceLinks(payments, [["Custody report, figure 25", data.custody_source]]);
   custodyGraphLink(payments, through, "venezuela-custody-account", "vca-numisma-debits", "Trace the custody debits in the network");
   section.append(payments);
+  auditLink(section, "Compare the debits with the reported State Department contact", "venezuela", "ce-numisma-contacts", through);
 
   const [dateField, date] = autoSelect("Reconstruct Fed decisions through", data.windows.map((window) => [
     window.through, filingDate(window.through),
@@ -8583,6 +8646,10 @@ function venezuelaAnalyses(through, ledger) {
     ...(through >= "2027-01-01" ? [
       ["ce-banknote-providers", "Compare the banknote vendors", "", ["banknote-provider-comparison.json"],
         ([data], container) => renderBanknoteProviders(data, through, container)],
+    ] : []),
+    ...(through >= "2026-08-13" ? [
+      ["ce-numisma-contacts", "Numisma’s banknote work and U.S. contacts", "", ["numisma-contact-audit.json"],
+        ([data], container) => renderNumismaContacts(data, through, container)],
     ] : []),
     ...(through >= "2026-12-18" ? [
       ["ce-numisma-access", "Numisma’s banknote debits and Fed access", "", ["numisma-access-audit.json"],

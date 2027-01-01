@@ -2079,3 +2079,24 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: linear-gradient(0deg, color-mix(in srgb, var(--cuba-link) 16%, var(--ce-paper)) var(--ce-auto-share), color-mix(in srgb, var(--ce-line) 25%, var(--ce-paper)) var(--ce-auto-share));
 }
 .ce-auto-market-days button[aria-pressed="true"] { outline: 2px solid var(--cuba-link); outline-offset: -2px; }
+
+.ce-contact-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+  max-inline-size: 35rem;
+}
+.ce-contact-timeline {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  padding: 0;
+}
+.ce-contact-timeline li {
+  border-inline-start: 2px solid var(--ce-line);
+  padding: 0.45rem 0.8rem;
+}
+.ce-contact-timeline [data-contact-reference="true"] { border-inline-start-color: var(--cuba-ink-conditional); }
+.ce-contact-timeline :is(time, small) { display: inline-block; margin-inline-end: 0.7rem; }
+.ce-contact-timeline h4 { margin-block: 0.25rem; }
+.ce-contact-timeline p { margin-block: 0.25rem; }
