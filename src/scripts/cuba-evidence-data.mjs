@@ -8,12 +8,26 @@ const formatDay = (value) => day.format(new Date(value + "T00:00:00Z"));
 const resource = "/data/cuba-evidence/";
 const cache = new Map();
 
+async function fetchData(name) {
+  const url = resource + name;
+  let response = await fetch(url);
+  if (response.status === 429 || response.status === 503) {
+    const retryAfter = response.headers.get("Retry-After");
+    const delay = retryAfter === null || /^\d+$/.test(retryAfter)
+      ? Number(retryAfter) * 1_000
+      : Date.parse(retryAfter) - Date.now();
+    if (Number.isFinite(delay) && delay <= 5_000) {
+      await new Promise((resolve) => setTimeout(resolve, Math.max(750, delay)));
+      response = await fetch(url, { cache: "reload" });
+    }
+  }
+  if (!response.ok) throw new Error(`Data returned ${response.status}`);
+  return response.json();
+}
+
 async function load(name) {
   if (!cache.has(name)) {
-    cache.set(name, fetch(resource + name).then((response) => {
-      if (!response.ok) throw new Error(`Data returned ${response.status}`);
-      return response.json();
-    }).catch((error) => {
+    cache.set(name, fetchData(name).catch((error) => {
       cache.delete(name);
       throw error;
     }));
@@ -7062,7 +7076,126 @@ function autoMeasure(parent, label, value) {
   parent.append(row);
 }
 
-function renderCanadaAuto(data, market, disclosures, through, container) {
+function renderCanadaAutoCapacity(data, parent) {
+  const section = el("section", null, "ce-auto-section");
+  const heading = el("h4", "Model the capacity expansion allowance");
+  heading.id = "ce-canada-auto-capacity";
+  section.setAttribute("aria-labelledby", heading.id);
+  const [projectField, project] = autoSelect("Company project", data.projects.map((row) => [row.id, row.company]));
+  project.value = "honda-ohio";
+  const projectControls = el("div", null, "ce-auto-controls");
+  projectControls.append(projectField);
+  const projectNote = el("div");
+  function showProject() {
+    const row = data.projects.find((item) => item.id === project.value);
+    const figures = el("dl", null, "ce-audit-figures");
+    autoMeasure(figures, "Proposed annual plant capacity", row.proposed_plant_capacity == null
+      ? "Undisclosed in this source" : number.format(row.proposed_plant_capacity));
+    autoMeasure(figures, "Projected annual U.S. capacity", row.aggregate_us_capacity == null
+      ? "Undisclosed in this source" : number.format(row.aggregate_us_capacity));
+    autoMeasure(figures, "Commerce approval and eligible volume", "Unverified");
+    projectNote.replaceChildren(el("p", row.plant + " · " + row.announced), figures, el("p", row.observation));
+    sourceLinks(projectNote, [["Company announcement", row.source]]);
+  }
+
+  const [presetField, preset] = autoSelect("Illustrative scenario",
+    data.results.map(({ scenario }, index) => [String(index), scenario.name]));
+  const custom = new Option("Custom inputs", "custom");
+  custom.disabled = true;
+  preset.add(custom);
+  const [rateField, rate] = autoSelect("Passenger-vehicle baseline",
+    [["announced", "Announced 35% rate"], ["prior_passenger", "Earlier 25% rate"]]);
+  const [routeField, route] = autoSelect("Hypothetical approval route", [
+    ["usmca", "20% on non-U.S. content"],
+    ["combined-usmca", "10% combined · USMCA-qualified"],
+    ["combined", "10% combined · nonpreferential"],
+  ]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(presetField, rateField, routeField);
+  function addInput(label, max, step, min = 0) {
+    const field = el("label", label);
+    const input = el("input");
+    input.type = "number";
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    field.append(input);
+    controls.append(field);
+    return input;
+  }
+  const capacity = addInput("Hypothetical net U.S. capacity per year", 1_000_000, 1);
+  const entries = addInput("Comparable imports per year", 1_000_000, 1);
+  const value = addInput("Customs value per entry (USD)", 250_000, 0.01);
+  const content = addInput("Verified U.S. content share (%)", 100, 1);
+  const ordinary = addInput("Ordinary Column 1 duty (%)", 50, 0.01);
+  const years = addInput("Years at these volumes", 5, 1, 1);
+  const cap = addInput("Optional total cap (USD)", 1_000_000_000_000, 0.01);
+  const estimates = el("dl", null, "ce-audit-figures");
+  estimates.setAttribute("aria-live", "polite");
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+  function update() {
+    const usmca = route.value !== "combined";
+    content.disabled = !usmca;
+    ordinary.disabled = usmca;
+    estimates.replaceChildren();
+    const required = [capacity, entries, value, years, usmca ? content : ordinary];
+    if (required.some((input) => !input.validity.valid || input.value === "") || !cap.validity.valid) {
+      autoMeasure(estimates, "Scenario", "Enter values within the allowed field ranges.");
+      return;
+    }
+    const rates = data.rates_bps;
+    const nonUSPercent = 100 - (usmca ? content.valueAsNumber : 0);
+    const ordinaryBps = usmca ? 0 : Math.round(ordinary.valueAsNumber * 100);
+    const valueCents = Math.round(value.valueAsNumber * 100);
+    const dutyCents = (perMillion) => Math.round(valueCents * perMillion / 1_000_000);
+    const baseline = dutyCents(nonUSPercent * rates[rate.value] + 100 * ordinaryBps);
+    const relief = dutyCents(route.value === "usmca"
+      ? nonUSPercent * rates.approved_usmca_auto : 100 * rates.approved_combined);
+    const eligible = Math.min(capacity.valueAsNumber, entries.valueAsNumber);
+    const annual = (baseline - relief) * eligible;
+    const period = annual * years.valueAsNumber;
+    const capped = cap.value === "" ? period : Math.min(period, Math.round(cap.valueAsNumber * 100));
+    autoMeasure(estimates, "Modeled eligible entries per year", number.format(eligible));
+    autoMeasure(estimates, "Baseline duty per entry", dollars.format(baseline / 100));
+    autoMeasure(estimates, "Duty per entry with hypothetical approval", dollars.format(relief / 100));
+    autoMeasure(estimates, "Annual duty reduction", dollars.format(annual / 100));
+    autoMeasure(estimates, "Total duty reduction", dollars.format(period / 100));
+    if (cap.value !== "") autoMeasure(estimates, "Total reduction after modeled cap", dollars.format(capped / 100));
+  }
+
+  function loadPreset() {
+    const { scenario } = data.results[Number(preset.value)];
+    rate.value = scenario.apply_announced_rate ? "announced" : "prior_passenger";
+    route.value = scenario.relief_route === "usmca" ? "usmca" : scenario.usmca ? "combined-usmca" : "combined";
+    capacity.value = scenario.prospective_net_capacity;
+    entries.value = scenario.comparable_entries_per_year;
+    value.value = scenario.customs_value_cents / 100;
+    content.value = scenario.us_content_percent;
+    ordinary.value = scenario.ordinary_duty_bps / 100;
+    years.value = scenario.years;
+    cap.value = scenario.cumulative_cap_cents == null ? "" : scenario.cumulative_cap_cents / 100;
+    update();
+  }
+
+  project.addEventListener("change", showProject);
+  controls.addEventListener("input", (event) => {
+    if (event.target === preset) return;
+    preset.value = "custom";
+    update();
+  });
+  preset.addEventListener("change", loadPreset);
+  section.append(heading, el("p", "Commerce can grant an annual allowance up to the approved net increase in U.S. capacity for comparable imports. It can limit the duration and value, tie relief to milestones, and recover duties if conditions fail."),
+    projectControls, projectNote, controls, estimates, el("p", "The scenario uses the smaller of hypothetical net capacity and comparable imports and holds annual volumes constant. A negative reduction means higher modeled duty. Companies’ announced capacity figures stay separate from the scenario inputs."));
+  sourceLinks(section, [["Capacity expansion proclamation", data.policy_url],
+    ["Download the Blood input", resource + "canada-auto-capacity-input.json"],
+    ["Download the Blood results", resource + "canada-auto-capacity.json"]]);
+  parent.append(section);
+  showProject();
+  loadPreset();
+}
+
+function renderCanadaAuto(data, market, disclosures, capacity, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-canada-auto");
   const heading = el("h3", "Canadian auto tariffs and import exposure");
   heading.id = "ce-canada-auto";
@@ -7203,6 +7336,7 @@ function renderCanadaAuto(data, market, disclosures, through, container) {
   scenarioInputs.addEventListener("input", updateScenario);
   scenarioInputs.addEventListener("change", updateScenario);
   updateScenario();
+  if (capacity) renderCanadaAutoCapacity(capacity, section);
 
   const stocks = el("details");
   stocks.append(el("summary", "What the companies had already disclosed"),
@@ -7334,12 +7468,13 @@ function renderCanadaAutoMarkets(study, parent) {
 
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "canada-auto") {
-    const [exposure, markets, disclosures] = await Promise.all([
+    const [exposure, markets, disclosures, capacity] = await Promise.all([
       load("canada-auto-exposure.json"), load("canada-auto-market-windows.json"), load("canada-auto-disclosures.json"),
+      through >= "2026-12-31" ? load("canada-auto-capacity.json").catch(() => null) : null,
     ]);
     if (container.isConnected) {
       container.replaceChildren();
-      renderCanadaAuto(exposure, markets, disclosures, through, container);
+      renderCanadaAuto(exposure, markets, disclosures, capacity, through, container);
     }
     return;
   }
@@ -7456,6 +7591,15 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (moaMarketMilestones.status === "fulfilled") renderMoaMarketMilestones(moaMarketMilestones.value, through, container);
     if (polymarketFollowup.status === "fulfilled") renderPolymarketFollowup(polymarketFollowup.value, through, container);
     if (cubaOfficeMarkets.status === "fulfilled") renderCubaOfficeMarkets(cubaOfficeMarkets.value, through, container);
+    else {
+      const section = el("section", null, "ce-market-benchmark ce-field-audit ce-office-market");
+      const heading = el("h3", "Díaz-Canel departure trades around the strike");
+      heading.id = "ce-cuba-office";
+      section.setAttribute("aria-labelledby", heading.id);
+      section.append(heading, el("p", "The trading comparison could not load. Reload the page to try again."));
+      sourceLinks(section, [["Download the trading audit", resource + "cuba-office-audit.json"]]);
+      container.append(section);
+    }
     if (activity.status === "fulfilled") {
       renderVenueActivity(activity.value, through, container);
       if (matchedPanels.status === "fulfilled") renderMatchedContractPanels(matchedPanels.value, activity.value, through, container);

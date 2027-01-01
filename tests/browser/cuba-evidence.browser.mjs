@@ -2208,6 +2208,25 @@ test("Díaz-Canel’s U.S. tape keeps the event clock and same-clock comparison 
   }
 });
 
+test("The Díaz-Canel trading panel recovers when the host briefly rate-limits its data", async () => {
+  const { context, page, errors } = await open();
+  let requests = 0;
+  try {
+    await page.route("**/data/cuba-evidence/cuba-office-audit.json", (route) => {
+      requests += 1;
+      return requests === 1 ? route.fulfill({ status: 429, headers: { "Retry-After": "0" } }) : route.continue();
+    });
+    await page.goto(base + path + "?case=cuba&view=data#ce-cuba-office", { waitUntil: "domcontentloaded" });
+    const panel = page.getByRole("region", { name: "Díaz-Canel departure trades around the strike" });
+    await panel.getByLabel("Polymarket US trading date").waitFor();
+    assert.equal(requests, 2);
+    assert.match(await panel.innerText(), /5,706\.74 contracts · 48 prints/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The mobile stage stays in place while the evidence ledger loads", async () => {
   const context = await browser.newContext({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
@@ -2637,6 +2656,55 @@ test("The Canada auto tools compare annex lines, content bases and nearby market
     await page.getByLabel("Known by date").fill("2026-12-30");
     await market.waitFor({ state: "detached" });
     assert.match(await disclosures.innerText(), /20 reviewed rows in 7 reports/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Canada capacity tool reproduces Blood scenarios and accepts independent mobile inputs", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=canada-auto&view=data#ce-canada-auto-capacity");
+  try {
+    const panel = page.getByRole("region", { name: "Model the capacity expansion allowance", exact: true });
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    assert.match(await panel.innerText(), /240,000/);
+    assert.match(await panel.innerText(), /1,300,000/);
+    await panel.getByLabel("Company project").selectOption("toyota-san-antonio");
+    assert.match(await panel.innerText(), /Baja California/);
+    const response = await context.request.get(base + "/data/cuba-evidence/canada-auto-capacity.json");
+    const { results } = await response.json();
+    const format = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const metric = (label) => panel.locator("dt").getByText(label, { exact: true }).locator("xpath=following-sibling::dd");
+    const preset = panel.getByLabel("Illustrative scenario");
+    const fields = {
+      "Baseline duty per entry": "baseline_duty_per_entry_cents",
+      "Duty per entry with hypothetical approval": "relief_duty_per_entry_cents",
+      "Annual duty reduction": "annual_gross_change_cents",
+      "Total duty reduction": "period_gross_change_cents",
+    };
+    for (const [index, result] of results.entries()) {
+      await preset.selectOption(String(index));
+      assert.equal(await metric("Modeled eligible entries per year").innerText(),
+        result.modeled_eligible_entries.toLocaleString("en-US"));
+      for (const [label, key] of Object.entries(fields)) {
+        assert.equal(await metric(label).innerText(), format.format(result[key] / 100));
+      }
+      if (result.scenario.cumulative_cap_cents != null) {
+        assert.equal(await metric("Total reduction after modeled cap").innerText(),
+          format.format(result.period_after_cap_change_cents / 100));
+      }
+    }
+    await preset.selectOption("0");
+    await panel.getByLabel("Hypothetical net U.S. capacity per year").fill("17750");
+    assert.equal(await preset.inputValue(), "custom");
+    assert.equal(await metric("Annual duty reduction").innerText(), "$63,900,000.00");
+    await panel.getByLabel("Optional total cap (USD)").fill("100000000");
+    assert.equal(await metric("Total reduction after modeled cap").innerText(), "$100,000,000.00");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await panel.waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

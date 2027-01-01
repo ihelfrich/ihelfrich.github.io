@@ -10,6 +10,7 @@
     "antilles_holdings.blood": "d7f01ba8cb4e10ba244c61c3ff3cc7a09e727a9ab8f09452cf85ac2cef3019d0",
     "assistance_audit.blood": "c394546224e02c4787702aefc5535c197c14a773ede0b181ba62d3516f541d7a",
     "atlas_exposure.blood": "48fc3be27c930b2542e80c9fb25f29e3b595a5e0b155c6be1ef3f92ebb5e1172",
+    "auto_capacity.blood": "d86ceb9f59fa0498c4f4f6a9f4d2c4a591a48e6f825bae62b0983ea58168cb3d",
     "awards.blood": "cc3ab061e63946eac52ee95a7f0e02bd0ff2b3c5c21d3c6e706d43ae79ffe2b4",
     "bare_block.blood": "f41527f464b2955799b6258a33592bc56b95a7bbcd0234599e4782f48a757072",
     "blocked_equity.blood": "c6d624cd1308892edb0db70bd819e591ef65a258bbec9b838caffd6668f3dc13",
@@ -33,6 +34,7 @@
     "event_returns.blood": "0c1729db307e0e1e1a8c961691ae71ce49466ea2584c0f69fadc7e6bdfbf4cae",
     "expected/adviser-register.json": "c0bd6eb410e16caa73d2fc35ec59ac99011b34626b09850e828dea695468219d",
     "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
+    "expected/canada-auto-capacity.json": "3c2b27c01f04c839226d7666627f0770bec838be583f76b545a25ffbb42ec9d9",
     "expected/canada-auto-disclosures.json": "c3dbfd546b8734a080898166c78ea999fab7580daf30452608e46179f13e55ed",
     "expected/canada-auto-exposure.json": "7eda6fb8ad70cd50a04dab453940011c7cd48a003a56641e662c2702105d3813",
     "expected/canada-auto-market-windows.json": "429d87ca504216af2f6b2e64dd72a6928b128f4121725fa1b43956b77b3ab5df",
@@ -85,6 +87,7 @@
     "house_ptr.blood": "c5472c511fa813d2d2b0d44d903b7c5776674613d1fb7edc12973d2d469b046f",
     "inputs/adviser-register.json": "cf3bd4ba38a8996bf77caaf45b3010997ceb0b98d96d02087e255889a87d7d2c",
     "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
+    "inputs/canada-auto-capacity.json": "b18033618609af5ebc8ac210446bc86d1cdadea943825f3e96772336a2ea39ed",
     "inputs/canada-auto-disclosures.json": "8d4ff7c022abadd3f7607845d0cdd3c51aa2f36dac90894ca1fe8fa189d9c04a",
     "inputs/canada-auto-exposure.json": "97e1cd141110d9c4053523a9d1724612ec4daf9988a415faac3ab4895ab4ef8e",
     "inputs/canada-auto-market-windows.json": "ccb6b35b6414506305ef8f5f9314d3e0627be436354889544a17d4a4c1220b36",
@@ -131,8 +134,8 @@
     "inputs/washburne-sun-holdings-mark.json": "11c61ba62ed92b78d434a444f1bf6919d4eece7ecd2480e1ec29c6e3a6eba0be",
     "kyma_exposure.blood": "93a81c9e420153b515770edcd9118ba51f158af7af44239212e34db2eae08650",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
-    "lobbying_audit.blood": "6198e4cc3f1dd01eb5e94e728ad256bba2d001f30ce55454c390bffacc39cfbc",
-    "main.blood": "67544249e4e701a3f8d461f52070f2b808a2576a2c39b0e91d81d57574a9186b",
+    "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
+    "main.blood": "10e1c7cdda10d1b98e2c54c913f9f6d2bdf44862d945648e81f10f6cb9bfeca9",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -328,6 +331,18 @@
       ],
       "expected": "expected/canada-auto-market-windows.json",
       "published_asset": "canada-auto-market-windows.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-capacity",
+      "title": "Canada auto capacity allowance scenarios",
+      "input": "inputs/canada-auto-capacity.json",
+      "args": [
+        "auto-capacity"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-capacity",
+      "expected": "expected/canada-auto-capacity.json",
+      "published_asset": "canada-auto-capacity.json",
       "comparison": "bytes"
     },
     {
