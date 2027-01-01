@@ -113,6 +113,7 @@
     "expected/venezuela-legal-vendor-audit.json": "015480ccb7a84b2dc03d7a0b8c20cb22510d57702ec3dea60c1f54b205b419c2",
     "expected/venue-activity.json": "5a6349c2e78149e07760389184bf0bc84cbdd8b5bcd1f01dfa43b6bfc83d6c5a",
     "expected/venue-timing.json": "7427f759e4c6b700ba3cdc859ee7dca376baad1293ab6bea81972eec93064b39",
+    "expected/vulcan-financing.json": "a35fa9672bba72a93f1095350981a337da6a012836865b1caadf37e7048845dc",
     "expected/washburne-et-holdings-mark.json": "f11203282c763e00dfcd53cc2df324e7628a7843c9712bf317da5e32796de5e8",
     "expected/washburne-fec-audit.json": "d805b12614df2ce02832b2c8bf13fda06cbf315b5b6d926f3b212be36bcce096",
     "expected/washburne-public-market-sessions.json": "c6c982574f47d060831167cadf82fcf0e2bd24c006fcb202a36f7deaa0380a6d",
@@ -198,6 +199,7 @@
     "inputs/venezuela-legal-vendor-audit.json": "33abf67cf5c5509b2146d1dd68e2a2d43be72180e6b3153f89558d572228a5ba",
     "inputs/venue-activity.json": "e6a067bbc073744b16f9b5bdf804996d1946c012633a9d4a1c8323922c0215ee",
     "inputs/venue-timing.json": "8cb34d7b9c649e697153f619816178dcab53aa267c9ce959cea329816bb306e6",
+    "inputs/vulcan-financing.json": "18ababda67a91ddc280023091b91ebd983292f564f1b77b4ccf6ed92cfa83628",
     "inputs/washburne-et-holdings-mark.json": "1e60a650be1a665ac52a2c8d90bf3b8af8d3b0d185fffa39a4edda0a974c42f3",
     "inputs/washburne-fec-audit.json": "24df92b3d9a420a24a3da09420198d98fdb9357c56139851f649a52c0568e945",
     "inputs/washburne-public-market-sessions.json": "b5765a3e66bbe6366361ab3ef138473df040fb4aaac31fe9b648a1eeb93041ae",
@@ -208,7 +210,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "790675e4f7b3ee38c374bc301d5f8b3f7902ad47835b8f8be4c84277b3f7020d",
+    "main.blood": "7dc02e8d0bb60103f9c09595fdd830571ac6ec96ab6b991befa38f050bcb9e27",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -235,6 +237,7 @@
     "normalize_numisma_contacts.py": "5d89cba8d1f1c7a126cba7151c1fdf61b978bddaaf2132a9acfc851f56584821",
     "normalize_pmus_cuba.py": "5809b1c2be00dfca058d8c7a57ff031b92157e1e1d1e8ea7e5a178983d2994c5",
     "normalize_vca_award_funding.py": "1dbfbc8410042b80f4a962ca15754c3e352fd00681c48ed0c5f56743a3c1618d",
+    "normalize_vulcan_financing.py": "d4452c730d9b2ce5677aa73037dd708d43da3a959dd7e5ac56c923fe12b32531",
     "numisma_contacts.blood": "0df92863a737a4ced2c19a0bf514b3047a4fd8e627e485761296449e1d6c2dc3",
     "oge_ptr.blood": "eaf15149b71d0d9fe719ec625bc7550271e5b277bebe54af33bf6ed8a063500f",
     "order_sides.blood": "1227e98c140d9bcd971527a06d67b980fe821415b696132d1493a062495d47d1",
@@ -435,6 +438,16 @@
     "source-records/vca-kpmg-award/2027-01-01/transactions-request.json": "4235751c9135aa2350bb6494aab743dc8bb56b15e2d57c4ca3d37175bb0c9607",
     "source-records/vca-kpmg-award/2027-01-01/transactions.json": "7a88286808e06a42e11537c1057241c434b9b57aefb6f729f29d12e0191fbb7d",
     "source-records/vca-moneycorp/2027-01-01/verified-source-records.json": "1803d33417b9c37f61f02195f41b8e8c93b936ccad0be3715026b1e36310d445",
+    "source-records/vulcan-reelement-2027-01-01/arec-daily.csv": "5a0832c7517fd54dc5586778540b2fa09f6124ce1a24379e7ba1cf2f2ffff7d1",
+    "source-records/vulcan-reelement-2027-01-01/golden-form4-rows.json": "29647d9370d3e69abf11de1e1828908e9b36ebcbc820287bd56ee732cccb99f3",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-receipt-corrected.json": "a86725355e9d6811bad522f1a9d45c7db2ffaf04a7ac33e038284cc08f993b4b",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-receipt.json": "312275402fb930dc04044d1c53e1607382a57a49e9771cefa55f83684410a19f",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-contracts.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-grants-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-loans-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-contracts.json": "6b0ac09152460cd68efee0fbe803f2de78f52aee15bcab7d83c3be64727fa320",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-grants-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
+    "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-loans-corrected.json": "fc757405485bafe627208795a5010df673f1db91aef27d86e0699fc9879b142a",
     "stake_audit.blood": "938305924ffb2b8f2687be9c437173f391ed1e13d34bdcad3fee567a58d268bc",
     "techmet_finance.blood": "5fdf9231891299aa6d577e5793f2448924ccebb64df8b0f6909940cd54ba10b2",
     "trade.blood": "f9b6d86e1b2a0d2aae3841c64b4eda5cf99e58efadc64a1d1484ca7615275bc8",
@@ -445,9 +458,37 @@
     "venezuela-custody.json": "4eece300522316b455ba3abf72e5a2615ed758298b20a49b1076381b94a3e20f",
     "venue_activity.blood": "1eb7dbdcb3db1146e52718b49fcfe3f598e85ede05ecb2fec9b54f5222849cfd",
     "venue_timing.blood": "4c26b7cb988865b66dceda78c2626c602fd31fc97ff9622bc96cbfaf38a08aa8",
+    "vulcan_financing.blood": "b2b7cb1f770a4d1a2c5a4237b489e2eb89562a2467b81400f3adfb30c292fd02",
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "vulcan-financing",
+      "title": "Vulcan and ReElement financing, AREC trading and shareholder sales",
+      "input": "inputs/vulcan-financing.json",
+      "args": [
+        "vulcan-financing"
+      ],
+      "view": "?case=vulcan&view=data#ce-vulcan-financing",
+      "normalize": [
+        "normalize_vulcan_financing.py"
+      ],
+      "attachments": [
+        "source-records/vulcan-reelement-2027-01-01/arec-daily.csv",
+        "source-records/vulcan-reelement-2027-01-01/golden-form4-rows.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-receipt.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-receipt-corrected.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-contracts.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-contracts.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-grants-corrected.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-reelement-technologies-loans-corrected.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-grants-corrected.json",
+        "source-records/vulcan-reelement-2027-01-01/usaspending-vulcan-elements-loans-corrected.json"
+      ],
+      "expected": "expected/vulcan-financing.json",
+      "published_asset": "vulcan-financing.json",
+      "comparison": "bytes"
+    },
     {
       "id": "cuba-followup-strikes",
       "title": "Cuba further-strike, Pemex shipment and Moa license tapes",

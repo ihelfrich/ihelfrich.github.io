@@ -10666,6 +10666,227 @@ function renderVaultCredit(data, through, container) {
   container.append(section);
 }
 
+function renderVulcanFinancing(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vulcan-financing");
+  const heading = el("h3", "What did Vulcan and ReElement receive?");
+  heading.id = "ce-vulcan-financing";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (!data) {
+    section.append(el("p", "This analysis was unavailable by the selected date."));
+    return;
+  }
+  const { input } = data;
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const exact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+  const funding = input.funding.filter((row) => row.known <= through);
+  const accounts = input.accounts.map((row, index) => ({ ...row, difference: data.accounts_due_difference[index] }))
+    .filter((row) => row.known <= through);
+  const forms = input.forms.map((row, index) => ({ ...row, ...data.golden[index] }))
+    .filter((row) => row.accepted_et.slice(0, 10) <= through);
+  const events = input.events.filter((row) => row.known <= through);
+  const options = [
+    ...(through >= "2025-11-03" ? [["funding", "Federal and private financing"]] : []),
+    ...(accounts.length ? [["accounts", "AREC’s stake and related balances"]] : []),
+    ["market", "AREC trading around public events"],
+    ...(input.notice.date <= through ? [["sales", "Golden Properties’ reported sales"]] : []),
+  ];
+  const [viewField, view] = autoSelect("Vulcan research view", options);
+  const output = el("div");
+  section.append(viewField, output);
+  const graph = el("a", "Trace ReElement’s offtake with Vulcan");
+  graph.href = "?" + new URLSearchParams({ case: "vulcan", entity: "reelement-technologies", to: "vulcan-elements", through });
+  if (through >= "2025-08-19") {
+    const path = el("p");
+    path.append(graph);
+    section.append(path);
+  }
+  if (through >= input.as_of) sourceLinks(section, [["Download Blood audit JSON", resource + "vulcan-financing.json"]]);
+
+  function showFunding() {
+    const [recipientField, recipient] = autoSelect("Financing recipient", [
+      ["all", "Both companies"], ...[...new Set(funding.map((row) => row.recipient))].map((name) => [name, name]),
+    ]);
+    const list = el("dl", null, "ce-auto-trade-windows");
+    const context = el("div");
+    function draw() {
+      list.replaceChildren();
+      context.replaceChildren();
+      if (through < "2025-11-21") {
+        context.append(el("p", "On November 3 the issuers announced a US$1.4 billion package including proposed OSC loans of US$620 million for Vulcan and US$80 million for ReElement."));
+        sourceLinks(context, [["AREC’s November 3 Form 8-K", events.find((row) => row.date === "2025-11-03").url]]);
+      }
+      for (const row of funding.filter((row) => recipient.value === "all" || row.recipient === recipient.value)) {
+        const item = el("div");
+        const dd = el("dd");
+        dd.append(el("strong", `${short.format(row.dollars)} · ${row.stage}`), el("p", row.detail));
+        sourceLinks(dd, [[`Record dated ${filingDate(row.known)}`, row.url]]);
+        item.append(el("dt", `${row.recipient} · ${row.label}`), dd);
+        list.append(item);
+      }
+      if (through >= "2026-07-10" && recipient.value !== "Vulcan") {
+        context.append(el("p", "Reuters reported on July 10 that ReElement had dropped its $80 million loan request. Its CEO had said the company was relying on private capital. The $25 million Industrial Base Fund investment was announced three days later."));
+        sourceLinks(context, [["Reuters on ReElement’s financing decision", input.sources.loan_exit]]);
+      }
+      if (through >= "2026-12-04" && recipient.value !== "ReElement") {
+        context.append(el("p", `ProPublica reported about ${short.format(input.equipment_reported)} of equipment spending against a ${short.format(input.equipment_condition)} condition, a ${short.format(data.equipment_shortfall)} gap. Its reported payment represents ${data.chips_paid_percent}% of the listed award. Trump Jr. and 1789 Capital denied involvement through counsel.`));
+        if (through >= "2026-12-15") sourceLinks(context, [["Rep. Gabe Amo’s request for the waiver records", input.sources.letter]]);
+      }
+      if (through >= input.as_of && recipient.value !== "ReElement") {
+        context.append(el("p", `A January 1 prime-recipient search returned ${input.contracts.length} Vulcan contracts totaling ${exact.format(data.contract_cents / 100)} at their listed award amounts. The exact-name grant and loan searches returned no rows for either company. The agency’s award announcement and reported Commerce payment come from their own records.`));
+        sourceLinks(context, [["USAspending award search endpoint", input.sources.narrow_recipient_search]]);
+      }
+    }
+    recipient.addEventListener("change", draw);
+    draw();
+    output.append(recipientField, list, context);
+  }
+
+  function showAccounts() {
+    const [dateField, date] = autoSelect("Accounts through", accounts.map((row) => [row.date, filingDate(row.date)]));
+    date.value = accounts.at(-1).date;
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    measures.setAttribute("aria-live", "polite");
+    function draw() {
+      const row = accounts.find((entry) => entry.date === date.value);
+      measures.replaceChildren();
+      autoMeasure(measures, "ReElement equity position", `About ${row.percent}% · ${usd.format(row.carrying)} carrying value`);
+      autoMeasure(measures, "AREC amounts due from and to ReElement",
+        `${usd.format(row.due_from)} due from · ${usd.format(row.due_to)} due to`);
+      autoMeasure(measures, "Difference between the two balances", usd.format(row.difference));
+    }
+    date.addEventListener("change", draw);
+    draw();
+    output.append(dateField, measures,
+      el("p", "AREC applied the equity method with a one-quarter lag. The carrying value comes from its accounts. The difference between the two balances makes no assumption about legal setoff."));
+    sourceLinks(output, [["AREC’s September 10-Q, Notes 6 and 7", accounts[0].url]]);
+  }
+
+  function showMarket() {
+    const [eventField, event] = autoSelect("Public event", events.map((row) => [row.date, `${filingDate(row.date)} · ${row.label}`]));
+    if (events.some((row) => row.date === "2025-11-03")) event.value = "2025-11-03";
+    const [sessionField, session] = autoSelect("Trading session", []);
+    const [baselineField, baseline] = autoSelect("Earlier full sessions", [["0", "20 sessions"], ["1", "60 sessions"], ["2", "All observed sessions"]]);
+    baseline.value = "1";
+    const [benchmarkField, benchmark] = autoSelect("Return comparison", [
+      ["small_cap_pp", "IWM · U.S. small caps"], ["rare_earth_pp", "REMX · rare earth and strategic metals"],
+    ]);
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(sessionField, baselineField, benchmarkField);
+    const measures = el("dl", null, "ce-auto-trade-windows ce-vulcan-market-measures");
+    measures.setAttribute("aria-live", "polite");
+    const bars = el("div", null, "ce-glencore-spark ce-vulcan-volume");
+    bars.setAttribute("role", "group");
+    bars.setAttribute("aria-label", "AREC daily share volume");
+    const eventSource = el("div");
+    let visible;
+    function draw() {
+      const row = visible.find((point) => point.date === session.value);
+      const rank = row.ranks[Number(baseline.value)];
+      measures.replaceChildren();
+      autoMeasure(measures, "Open and close", `${exact.format(row.open / 10000)} → ${exact.format(row.close / 10000)}`);
+      autoMeasure(measures, "Opening gap and close-to-close return", `${signed.format(row.gap_at_open)}% at open · ${signed.format(row.close_return)}% at close`);
+      autoMeasure(measures, "Close-to-close return less ETF", `${signed.format(row[benchmark.value])} percentage points`);
+      autoMeasure(measures, "Volume and rank",
+        `${number.format(row.volume)} shares · rank ${rank.higher + 1} of ${rank.observations + 1}${rank.tied ? ` · ${rank.tied} earlier ties` : ""}`);
+      for (const mark of bars.children) {
+        mark.setAttribute("aria-pressed", String(mark.value === row.date));
+      }
+    }
+    function selectEvent() {
+      const center = data.market.findIndex((row) => row.date === event.value);
+      visible = data.market.slice(Math.max(0, center - 3), center + 4).filter((row) => row.date <= through);
+      const max = Math.max(...visible.map((row) => row.volume));
+      session.replaceChildren(...visible.map((row) => new Option(filingDate(row.date), row.date)));
+      session.value = event.value;
+      bars.style.gridTemplateColumns = `repeat(${visible.length}, minmax(0, 1fr))`;
+      bars.replaceChildren(...visible.map((row) => {
+        const bar = el("button");
+        bar.type = "button";
+        bar.value = row.date;
+        bar.setAttribute("aria-label", `${filingDate(row.date)}, ${number.format(row.volume)} shares`);
+        const mark = el("span");
+        mark.style.blockSize = `${Math.max(4, 100 * row.volume / max)}%`;
+        const day = el("small", row.date.slice(8));
+        bar.append(mark, day);
+        bar.addEventListener("click", () => { session.value = row.date; draw(); });
+        return bar;
+      }));
+      eventSource.replaceChildren();
+      const chosen = events.find((row) => row.date === event.value);
+      sourceLinks(eventSource, [[chosen.label, chosen.url]]);
+      if (chosen.date === "2026-12-28") {
+        eventSource.append(el("p", "The previous U.S. session on December 24 was shortened. The known ReElement offtake has no verified Cuban source."));
+        const next = events.find((row) => row.date === "2026-12-29");
+        if (next) sourceLinks(eventSource, [["AREC’s December 29 Nasdaq compliance release", next.url]]);
+      }
+      draw();
+    }
+    event.addEventListener("change", selectEvent);
+    for (const picker of [session, baseline, benchmark]) picker.addEventListener("change", draw);
+    selectEvent();
+    output.append(eventField, bars, measures, controls, eventSource,
+      el("p", "Each rank compares share volume with earlier full sessions on the shared AREC, IWM and REMX calendar. Price returns use unadjusted closes. The window can include other issuer disclosures, and daily turnover leaves individual order times and identities unresolved."));
+    sourceLinks(output, [["AREC daily tape", input.sources.arec], ["IWM closes", input.sources.iwm], ["REMX closes", input.sources.remx]]);
+  }
+
+  function showSales() {
+    const notice = input.notice;
+    const prior = el("p", `The November 4 Form 144 lists ${number.format(data.prior_shares)} shares sold on October 17 and 20 for ${exact.format(data.prior_gross_cents / 100)}. It gives notice of a proposed ${number.format(notice.planned_shares)}-share sale.`);
+    output.append(prior);
+    sourceLinks(output, [["November 4 Form 144", notice.url]]);
+    if (!forms.length) {
+      output.append(el("p", "The reviewed Form 4s had yet to appear by the selected date."));
+      return;
+    }
+    const dates = [...new Set(forms.map((row) => row.date))];
+    const [dateField, date] = autoSelect("Form 4 transaction date", [["all", "All reviewed dates"],
+      ...dates.map((day) => [day, filingDate(day)])]);
+    const details = el("div");
+    function draw() {
+      const visible = forms.filter((form) => date.value === "all" || form.date === date.value);
+      const total = (key) => visible.reduce((sum, row) => sum + row[key], 0);
+      const measures = el("dl", null, "ce-auto-trade-windows");
+      measures.setAttribute("aria-live", "polite");
+      autoMeasure(measures, "Sale codes supported by running balances",
+        `${number.format(total("coded_sales"))} shares · ${exact.format(total("coded_cents") / 100)} gross`);
+      autoMeasure(measures, "Rows explicitly marked as disposals",
+        `${number.format(total("literal_shares"))} shares · ${exact.format(total("literal_cents") / 100)} gross`);
+      autoMeasure(measures, "Conflicting acquisition flags", number.format(total("conflicting_flags")));
+      const filings = el("details", null, "ce-chart-table");
+      const rows = el("ul");
+      for (const form of visible) {
+        const link = el("a", `${filingDate(form.date)} trades · ${form.accession}`);
+        link.href = form.url;
+        const item = el("li");
+        item.append(link, el("p", `Accepted ${form.accepted_et.replace("T", " ")} ET. Balance ${number.format(form.opening_balance)} → ${number.format(form.ending_balance)} shares.`));
+        if (form.conflicting_flags) {
+          const conflicts = form.rows.filter((row) => row.flag === "A");
+          item.append(el("p", conflicts.map((row) => `${number.format(row.shares)} shares at ${exact.format(row.price_cents / 100)} marked A while the balance fell`).join(". ") + "."));
+        }
+        rows.append(item);
+      }
+      filings.append(el("summary", "Inspect filing balances and conflicting fields"), rows);
+      details.replaceChildren(measures, filings,
+        el("p", "The filings identify Golden Properties as a 10% owner of AREC. Where the filing prints both a sale code and an acquisition flag, the running balance falls by the number of shares listed. The October sales predate the financing announcement."));
+    }
+    date.addEventListener("change", draw);
+    draw();
+    output.append(dateField, details);
+  }
+
+  const views = { funding: showFunding, accounts: showAccounts, market: showMarket, sales: showSales };
+  function show() {
+    output.replaceChildren();
+    views[view.value]();
+  }
+  view.addEventListener("change", show);
+  show();
+}
+
 function renderKazakhstanTungsten(data, through, ledger, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-kazakhstan-tungsten");
   const heading = el("h3", "Who financed Kazakhstan’s tungsten deal?");
@@ -10945,6 +11166,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "vulcan") {
+    const result = through >= "2025-08-19" ? await load("vulcan-financing.json") : null;
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderVulcanFinancing(result, through, container);
+    return;
+  }
   if (caseId === "kazakhstan") {
     const result = through >= "2025-09-02" ? await load("kazakhstan-tungsten.json") : null;
     if (!container.isConnected) return;

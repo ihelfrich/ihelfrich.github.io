@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 18);
+    assert.equal(await directory.getByRole("link").count(), 19);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3802,4 +3802,63 @@ test("The follow-up Cuba tape uses matched clocks, the right side and different 
   } finally {
     await context.close();
   }
+});
+
+test("The Vulcan tool keeps payments, market ranks, filing flags and publication cutoffs distinct", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  }, "?case=vulcan&view=data#ce-vulcan-financing");
+  try {
+    const panel = page.getByRole("region", { name: "What did Vulcan and ReElement receive?" });
+    const view = panel.getByLabel("Vulcan research view");
+    await panel.getByText("$35M · Payment reported", { exact: true }).waitFor();
+    await panel.getByLabel("Financing recipient").selectOption("ReElement");
+    assert.match(await panel.innerText(), /\$25M · Award announced/);
+    assert.equal(await panel.getByText("$35M · Payment reported", { exact: true }).count(), 0);
+
+    await view.selectOption("accounts");
+    assert.match(await panel.innerText(), /About 17% · \$27,175,962/);
+    assert.match(await panel.innerText(), /\$9,043,954/);
+    await panel.getByLabel("Accounts through").selectOption("2025-12-31");
+    assert.match(await panel.innerText(), /About 19% · \$28,263,735/);
+
+    await view.selectOption("market");
+    assert.match(await panel.innerText(), /49,609,520 shares · rank 1 of 61/);
+    await panel.getByLabel("Earlier full sessions").selectOption("2");
+    assert.match(await panel.innerText(), /rank 1 of 66/);
+    await panel.getByLabel("Public event").selectOption("2026-01-05");
+    await panel.getByLabel("Earlier full sessions").selectOption("0");
+    assert.match(await panel.innerText(), /8,665,204 shares · rank 1 of 21/);
+    await panel.getByLabel("Earlier full sessions").selectOption("1");
+    assert.match(await panel.innerText(), /8,665,204 shares · rank 20 of 61/);
+    const bar = panel.getByRole("group", { name: "AREC daily share volume" })
+      .getByRole("button", { pressed: true });
+    assert.ok((await bar.boundingBox()).height >= 44);
+
+    await panel.getByLabel("Public event").selectOption("2026-12-28");
+    assert.match(await panel.innerText(), /5,435,517 shares · rank 4 of 61/);
+    await panel.getByRole("link", { name: "AREC’s December 29 Nasdaq compliance release" }).waitFor();
+
+    await view.selectOption("sales");
+    assert.match(await panel.innerText(), /1,607,973 shares · \$6,519,163.32 gross/);
+    assert.match(await panel.innerText(), /1,564,818 shares · \$6,344,611.77 gross/);
+    await panel.getByLabel("Form 4 transaction date").selectOption("2025-11-07");
+    assert.match(await panel.innerText(), /589,263 shares/);
+    await panel.getByText("Inspect filing balances and conflicting fields").tap();
+    assert.match(await panel.innerText(), /3,155 shares at \$4.01 marked A while the balance fell/);
+
+    await page.getByLabel("Known by date").fill("2025-11-05");
+    assert.equal(await view.getByRole("option", { name: "AREC’s stake and related balances" }).count(), 0);
+    await view.selectOption("sales");
+    await panel.getByText("The reviewed Form 4s had yet to appear by the selected date.").waitFor();
+    await page.getByLabel("Known by date").fill("2025-11-06");
+    await view.selectOption("sales");
+    assert.match(await panel.innerText(), /211,865 shares/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+    await panel.getByRole("link", { name: "Trace ReElement’s offtake with Vulcan" }).tap();
+    await page.locator("[data-ce-svg].has-ce-path").waitFor();
+    assert.match(page.url(), /entity=reelement-technologies.*to=vulcan-elements/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

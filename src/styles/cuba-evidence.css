@@ -2272,15 +2272,15 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   color: var(--cuba-selection-ink);
 }
 
-.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten) select { block-size: 2.75rem; inline-size: 100%; }
-:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten) > div > label {
+.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) select { block-size: 2.75rem; inline-size: 100%; }
+:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) > div > label {
   display: grid;
   gap: 0.25rem;
   margin-block: 0.65rem;
   font-weight: 650;
 }
 .ce-techmet-finance > div > div { margin-block: 0.75rem 1rem; }
-:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten) .ce-auto-trade-windows { margin-block: 0.85rem; }
+:is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing) .ce-auto-trade-windows { margin-block: 0.85rem; }
 
 .cuba-evidence .ce-cuba-followup select {
   block-size: 2.75rem;
@@ -2315,3 +2315,30 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   stroke: var(--accent);
   stroke-width: 1.4;
 }
+
+.ce-vulcan-volume {
+  margin-block-start: 0.7rem;
+}
+@media (min-width: 380px) {
+  .ce-vulcan-market-measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ce-vulcan-volume button {
+  display: grid;
+  block-size: 100%;
+  grid-template-rows: minmax(0, 1fr) 1.25rem;
+  align-items: end;
+  padding: 0.25rem;
+  min-inline-size: 0;
+}
+.ce-vulcan-volume button span {
+  display: block;
+  background: var(--cuba-link);
+  border-radius: 0.2rem 0.2rem 0 0;
+}
+.ce-vulcan-volume button[aria-pressed="true"] {
+  background: var(--ce-paper);
+  color: var(--ink);
+  outline: 2px solid var(--cuba-link);
+  outline-offset: -2px;
+}
+.ce-vulcan-volume button[aria-pressed="true"] span { background: var(--accent); }

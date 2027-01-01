@@ -757,7 +757,7 @@ function initialize(root, raw) {
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
     const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route, state.item) : initial;
-    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan"].includes(state.caseId);
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan", "vulcan"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;
