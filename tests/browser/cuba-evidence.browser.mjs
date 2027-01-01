@@ -1620,6 +1620,45 @@ test("Crystallex lobbying filters by publication date, quarter and office on a p
   }
 });
 
+test("Gold Reserve trading separates the wire clock, daily volumes and sparse intraday coverage", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    await page.getByRole("link", { name: "Check trading around Gold Reserve’s rival bid" }).tap();
+    const panel = page.getByRole("region", { name: "Gold Reserve trading around the rival CITGO bid" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /5:44 p\.m\. Eastern.*1,465,138.*\+12\.14%.*0 of 62 comparison sessions/s);
+    const selectedBar = panel.getByRole("button", { name: /Dec 2.*1,465,138 shares/ });
+    assert.ok(await selectedBar.evaluate((button) =>
+      getComputedStyle(button).color === getComputedStyle(button.querySelector("strong")).color));
+    const period = panel.getByLabel("Volume comparison");
+    assert.ok((await period.boundingBox()).height >= 44);
+    await period.selectOption("recent");
+    assert.match(await panel.innerText(), /0 of 20 comparison sessions/);
+    await panel.getByText("Review the five-minute sample", { exact: true }).tap();
+    assert.match(await panel.innerText(), /11,604 shares, or 0\.79%/);
+    assert.match(await panel.getByRole("link", { name: "FINRA row for the selected date" }).getAttribute("href"), /FORFshvol20261202/);
+    await panel.getByRole("button", { name: /Nov 30.*533 shares/ }).tap();
+    assert.match(await panel.innerText(), /20 of 20 comparison sessions had more shares/);
+    await panel.getByLabel("Listing", { exact: true }).selectOption("ca");
+    assert.equal(await panel.getByLabel("Trading session").inputValue(), "2026-11-30");
+    await panel.getByLabel("Trading session").selectOption("2026-12-02");
+    await period.selectOption("full");
+    assert.match(await panel.innerText(), /9,600.*\+5\.09%.*29 of 59 comparison sessions/s);
+    assert.equal(await panel.getByText("Short-marked shares", { exact: true }).count(), 0);
+    await panel.getByText("Read the disclosed insider trades", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Camac.*sold 1,000,000 at US\$5\.18/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the rival bid in 3D" }).tap();
+    await page.waitForURL(/item=gold-reserve-citgo-rebid/);
+    await page.locator("[data-ce-detail]").getByText(/aggregate consideration/).first().waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Crystallex keeps conditional proceeds, historical cash and trading coverage separate on a phone", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

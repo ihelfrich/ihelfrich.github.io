@@ -1,0 +1,646 @@
+{
+  "as_of": "2027-01-01",
+  "finra": [
+    {
+      "date": "2026-09-01",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260901.txt",
+      "sha256": "557fdebd5dc04f512b0521655e0d0dfbb4831349eeb78387a4db6afe7aa5edec",
+      "symbol_row": "20260901|GDRZF|71437|0|164208|O"
+    },
+    {
+      "date": "2026-09-02",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260902.txt",
+      "sha256": "7e9ef25e6e667f05733ac8ac863f60ce11d0ec96071f57e65fa4fcda9e3f4d19",
+      "symbol_row": "20260902|GDRZF|291200|0|397629|O"
+    },
+    {
+      "date": "2026-09-03",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260903.txt",
+      "sha256": "356d3b32d19eb3c284f33e2716a5799f9b235f4cb5adaa4be47a591810f3694c",
+      "symbol_row": "20260903|GDRZF|52200|0|105439|O"
+    },
+    {
+      "date": "2026-09-04",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260904.txt",
+      "sha256": "cb97509346396d56a805b67cf2283e32c91d302c4c9a8820da716e2269a6d061",
+      "symbol_row": "20260904|GDRZF|75502|0|92008|O"
+    },
+    {
+      "date": "2026-09-08",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260908.txt",
+      "sha256": "8067befea9f8310136ae915ad7a7ee773ea586c02d5df1a147765d6c624b6c85",
+      "symbol_row": "20260908|GDRZF|98650|0|175367|O"
+    },
+    {
+      "date": "2026-09-09",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260909.txt",
+      "sha256": "ff7095d71bfa4b5b822d0664daa42f78b2be6607f0af0e721854ebca0641e164",
+      "symbol_row": "20260909|GDRZF|23611|0|32117|O"
+    },
+    {
+      "date": "2026-09-10",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260910.txt",
+      "sha256": "dc26c4799cf4f3cd35c2fa6bce07b7a09d9926a00928adcb1f9965e2569da0fd",
+      "symbol_row": "20260910|GDRZF|117007|0|231879|O"
+    },
+    {
+      "date": "2026-09-11",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260911.txt",
+      "sha256": "41e5ae5353a7c6f5460e2a42b8ad0d9081deceb26630315a0013e00ec4d57b4f",
+      "symbol_row": "20260911|GDRZF|47100|0|88165|O"
+    },
+    {
+      "date": "2026-09-14",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260914.txt",
+      "sha256": "fd7f5c6e0634878e13f19d0b883ec0b357fd151ccc7a074f84ddeb9dfd00852b",
+      "symbol_row": "20260914|GDRZF|70750|0|172321|O"
+    },
+    {
+      "date": "2026-09-15",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260915.txt",
+      "sha256": "a1d40577025273e43cc55703ae80ffd03910fcb5a8e2ef049ee8d481a496095d",
+      "symbol_row": "20260915|GDRZF|49595|0|73545|O"
+    },
+    {
+      "date": "2026-09-16",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260916.txt",
+      "sha256": "4f59cc61545a0efa8e4ed158b46947af46fc4b4e1cae19a045c966811c73f851",
+      "symbol_row": "20260916|GDRZF|1926|0|30439|O"
+    },
+    {
+      "date": "2026-09-17",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260917.txt",
+      "sha256": "3c6cd0a26af849d3afdf309b0866f77b0881bfd9ce3f13d2d4771940d7963b5f",
+      "symbol_row": "20260917|GDRZF|7682|0|39632|O"
+    },
+    {
+      "date": "2026-09-18",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260918.txt",
+      "sha256": "e17c9c077d88fd44184289fffd71e82b8513ccba8bf00bf06e64ed9faad8f15d",
+      "symbol_row": "20260918|GDRZF|19108|0|29339|O"
+    },
+    {
+      "date": "2026-09-21",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260921.txt",
+      "sha256": "eb354ee694698b69111085b40e16f6e13b01465f7217b16239e8280f61ba9d02",
+      "symbol_row": "20260921|GDRZF|211|0|1089|O"
+    },
+    {
+      "date": "2026-09-22",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260922.txt",
+      "sha256": "131b0e356151be4d0cd84d30d2c5dc00f52a5f955d3e13bdf941ac7b3764c5d0",
+      "symbol_row": "20260922|GDRZF|1710|0|8110|O"
+    },
+    {
+      "date": "2026-09-23",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260923.txt",
+      "sha256": "023b27968844305e272d397d268ea4a590f3135c362f3d91c206c6eb5ce2e84c",
+      "symbol_row": "20260923|GDRZF|5800|0|8183|O"
+    },
+    {
+      "date": "2026-09-24",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260924.txt",
+      "sha256": "a79bb766a437a34a9dd6ee573b784f6be0e997b4847038aea4ee1d66c3ff5a8b",
+      "symbol_row": "20260924|GDRZF|8600|0|9921|O"
+    },
+    {
+      "date": "2026-09-25",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260925.txt",
+      "sha256": "2ff077c7915670b1a26ce4379978c5fb8a9e17364b720eed00c58f1fd118a1d1",
+      "symbol_row": "20260925|GDRZF|23450|0|114910|O"
+    },
+    {
+      "date": "2026-09-28",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260928.txt",
+      "sha256": "a1ace56e330a58e7321965c01c7f0e83d4a5fb5b87359d543f6c476f10145503",
+      "symbol_row": "20260928|GDRZF|54854|0|68870|O"
+    },
+    {
+      "date": "2026-09-29",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260929.txt",
+      "sha256": "f66cf32ef28834b0a80f3b234f2dcd83d9e3a2637bcd670fc1e1df210e47838e",
+      "symbol_row": "20260929|GDRZF|2400|0|5500|O"
+    },
+    {
+      "date": "2026-09-30",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20260930.txt",
+      "sha256": "961e214441047608297dfe95ca69c5df18efc53043116adce6b5652d6cad2001",
+      "symbol_row": "20260930|GDRZF|9220|0|16601|O"
+    },
+    {
+      "date": "2026-10-01",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261001.txt",
+      "sha256": "d9a8f3250f2fa4b9c94421efd0fe4a78bfc5411b8c2566f78d38a058e5376d58",
+      "symbol_row": "20261001|GDRZF|429|0|59123|O"
+    },
+    {
+      "date": "2026-10-02",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261002.txt",
+      "sha256": "bec1035cd1d6af76c661e262ecd9bea4e71b97b02a7e806c07e3e7baf46eb669",
+      "symbol_row": "20261002|GDRZF|134114|0|226693|O"
+    },
+    {
+      "date": "2026-10-05",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261005.txt",
+      "sha256": "396a94ba377bb9a3eeb065c46c168c4dacb52c8684ad22ed403a7880b890e7ba",
+      "symbol_row": "20261005|GDRZF|12535|0|20135|O"
+    },
+    {
+      "date": "2026-10-06",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261006.txt",
+      "sha256": "35d0afca629db8794e777470f6daac39a518d327abae589debbedca5b2a831ea",
+      "symbol_row": "20261006|GDRZF|301|0|2317|O"
+    },
+    {
+      "date": "2026-10-07",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261007.txt",
+      "sha256": "b7a4f3870dc354af46c838c8442edddf87b92f59c05d5478abfbdd321651dda6",
+      "symbol_row": "20261007|GDRZF|28045|0|46120|O"
+    },
+    {
+      "date": "2026-10-08",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261008.txt",
+      "sha256": "3138da69956df7058dde56e13f2b90d8cfe5e0b70ca982a8d34863d33570bd7c",
+      "symbol_row": "20261008|GDRZF|18063|0|23820|O"
+    },
+    {
+      "date": "2026-10-09",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261009.txt",
+      "sha256": "fd0561cca4352f9ef7ba91740b00a154ac9fe54410d6ee1ef00dc859ed18fe51",
+      "symbol_row": "20261009|GDRZF|10600|0|14367|O"
+    },
+    {
+      "date": "2026-10-12",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261012.txt",
+      "sha256": "bddb5a5153fda7dfabd6979d309290dbfffea0ac088ecc3dfdc1ae85ecd8885c",
+      "symbol_row": "20261012|GDRZF|479|0|1219|O"
+    },
+    {
+      "date": "2026-10-13",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261013.txt",
+      "sha256": "683c5c1fd801d3706cd511281235eb21e678a3b103d59ce2b7c04e46462ec35d",
+      "symbol_row": "20261013|GDRZF|56075|0|63177|O"
+    },
+    {
+      "date": "2026-10-14",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261014.txt",
+      "sha256": "1b4144bd3fa8f593b735523d44d5c8753d4939bb0674e89cb911eab2a2a29e12",
+      "symbol_row": "20261014|GDRZF|54533|0|94462|O"
+    },
+    {
+      "date": "2026-10-15",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261015.txt",
+      "sha256": "864cbad7a590f09b5f40b8da64624b1a409464a2dcf267cb45eb1a60f67bb317",
+      "symbol_row": "20261015|GDRZF|13705|0|47319|O"
+    },
+    {
+      "date": "2026-10-16",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261016.txt",
+      "sha256": "1c0da0728752b8f64664687ac667ea47cb7f6ac0a6f1ed32edaf085561227b68",
+      "symbol_row": "20261016|GDRZF|57388|0|1161118|O"
+    },
+    {
+      "date": "2026-10-19",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261019.txt",
+      "sha256": "6eff71525d61fa847841a905ba9a9b6b7087d41c3f74db0c8c964630b9ba6f2e",
+      "symbol_row": "20261019|GDRZF|4843|0|9843|O"
+    },
+    {
+      "date": "2026-10-20",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261020.txt",
+      "sha256": "841fddbf80c7989f9882d6785c9c675680c566c2f31e9d1c04a10a9c7c93d207",
+      "symbol_row": "20261020|GDRZF|12800|0|15226|O"
+    },
+    {
+      "date": "2026-10-21",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261021.txt",
+      "sha256": "ec4b509553ea5af8b86d94b26c5f0678d7822e60a50535a040a1cea09d5c8a2f",
+      "symbol_row": "20261021|GDRZF|27912|0|31398|O"
+    },
+    {
+      "date": "2026-10-22",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261022.txt",
+      "sha256": "b594d7176b82b99099aa9f4017d0c26af66d6a2e4b15a6818e0d1a4e83847274",
+      "symbol_row": "20261022|GDRZF|4988|0|925568|O"
+    },
+    {
+      "date": "2026-10-23",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261023.txt",
+      "sha256": "ada646b48a935c481be9ff77462c40e8d6a9d9bd4ae4181f12330e89f62373ce",
+      "symbol_row": "20261023|GDRZF|1200|0|21295|O"
+    },
+    {
+      "date": "2026-10-26",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261026.txt",
+      "sha256": "74ce6c95fd51238139898c6e412736eb40bc0fb71b26ffcf84930ebd2bad092e",
+      "symbol_row": "20261026|GDRZF|1400|0|2961|O"
+    },
+    {
+      "date": "2026-10-27",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261027.txt",
+      "sha256": "fe8b6fc56fb1f58b626765cb5c9c7429c5edb6cfd33b5ff6d9ef1f88b9e9b77d",
+      "symbol_row": "20261027|GDRZF|5900|0|12185|O"
+    },
+    {
+      "date": "2026-10-28",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261028.txt",
+      "sha256": "11bfe7bd812d74a441b3326c2d41114fec7b4d26a3d11b1b0e0a98539e0cba73",
+      "symbol_row": "20261028|GDRZF|1488|0|12884|O"
+    },
+    {
+      "date": "2026-10-29",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261029.txt",
+      "sha256": "393faebb4166be1db6e1d5987df9addcbc3ab12db9410903189d7774f69a397f",
+      "symbol_row": "20261029|GDRZF|26508|0|46875|O"
+    },
+    {
+      "date": "2026-10-30",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261030.txt",
+      "sha256": "9ba1faf54ed1e1066ed15f514d5c456f8192d3f6d2b6c455853c5dac6f50be92",
+      "symbol_row": "20261030|GDRZF|21665|0|33609|O"
+    },
+    {
+      "date": "2026-11-02",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261102.txt",
+      "sha256": "1bb9e86183ed909dd4a762dcfb5800cce7e25d4d45f84a4789fcd842fb981c81",
+      "symbol_row": "20261102|GDRZF|6543|0|25727|O"
+    },
+    {
+      "date": "2026-11-03",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261103.txt",
+      "sha256": "af059c01a5e1f728669acf3829bbce0fa327d119f5299277c59f1a146fd900ef",
+      "symbol_row": "20261103|GDRZF|3300|0|8700|O"
+    },
+    {
+      "date": "2026-11-04",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261104.txt",
+      "sha256": "61ec1cb25573f5b2feed16276a6ee1c2e205ac0d9da430d61501760b1e32f4a3",
+      "symbol_row": "20261104|GDRZF|510|0|1943|O"
+    },
+    {
+      "date": "2026-11-05",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261105.txt",
+      "sha256": "7e4290bb8957da81cdca2ef32b083309d181c0be6a6a8000b37bd33c6b569b2d",
+      "symbol_row": "20261105|GDRZF|3924|0|24492|O"
+    },
+    {
+      "date": "2026-11-06",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261106.txt",
+      "sha256": "51ab42cfc121585588989bd9a59fcc646ee0aff8026ab6b3019f0231d396c125",
+      "symbol_row": "20261106|GDRZF|4506|0|5127|O"
+    },
+    {
+      "date": "2026-11-09",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261109.txt",
+      "sha256": "51ab51921906235541c4532b38d053993de0639d69f4683191f19df5e7ba7733",
+      "symbol_row": "20261109|GDRZF|15201|0|33394|O"
+    },
+    {
+      "date": "2026-11-10",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261110.txt",
+      "sha256": "8198099af3169cbf6b68d4a52e7b18544a746db83eacec67ab5e28788652563e",
+      "symbol_row": "20261110|GDRZF|11735|0|29646|O"
+    },
+    {
+      "date": "2026-11-11",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261111.txt",
+      "sha256": "00a948fd2fd26962cb379195bd6de9988c8bbb9f0637d77a89dd831772409fde",
+      "symbol_row": "20261111|GDRZF|8026|0|19848|O"
+    },
+    {
+      "date": "2026-11-12",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261112.txt",
+      "sha256": "e8b8f08c2be18b09abcb54ce51a62f66b350e9217a94c66056835fd58e08d3c5",
+      "symbol_row": "20261112|GDRZF|13122|0|44903|O"
+    },
+    {
+      "date": "2026-11-13",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261113.txt",
+      "sha256": "e74c44a40414860c64b7a7ace37f3c7bcb24e2e9be8e8b128e26618d1fd93ed6",
+      "symbol_row": "20261113|GDRZF|8452|0|22242|O"
+    },
+    {
+      "date": "2026-11-16",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261116.txt",
+      "sha256": "3c05fabb638f1b744f150a55d7e7520aa7e439db4055899c41101f5df8e65309",
+      "symbol_row": "20261116|GDRZF|1503|0|11047|O"
+    },
+    {
+      "date": "2026-11-17",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261117.txt",
+      "sha256": "107d4e541d5f37067811188e60c6efd4e4bebeb4161c62a933406e45a2a44d30",
+      "symbol_row": "20261117|GDRZF|3959|0|4296|O"
+    },
+    {
+      "date": "2026-11-18",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261118.txt",
+      "sha256": "e543e156c26556ba40f696d6fb439a285362bbe43a5081529f7ba864acd72fb6",
+      "symbol_row": "20261118|GDRZF|23091|0|35290|O"
+    },
+    {
+      "date": "2026-11-19",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261119.txt",
+      "sha256": "fd6cf12df3ed4399fb9a3c44af9becd564dbc04b3f76bbfa1ecbb197e1b4e219",
+      "symbol_row": "20261119|GDRZF|7361|0|12052|O"
+    },
+    {
+      "date": "2026-11-20",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261120.txt",
+      "sha256": "d310f97a1f155d2b9bfb5a8840f2f686caedba4866a57b3d73023798d90b85c0",
+      "symbol_row": "20261120|GDRZF|10397|0|89359|O"
+    },
+    {
+      "date": "2026-11-23",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261123.txt",
+      "sha256": "6fa04b343fb3b66172f5af07d9c997b6b022cb538243787cf91d461f12d4ab33",
+      "symbol_row": "20261123|GDRZF|26280|0|512137|O"
+    },
+    {
+      "date": "2026-11-24",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261124.txt",
+      "sha256": "a8491e35e65a8e6b8f4c13c4972c031ae0c9f63adacb5ed2742835cdd9399a59",
+      "symbol_row": "20261124|GDRZF|99100|0|226700|O"
+    },
+    {
+      "date": "2026-11-25",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261125.txt",
+      "sha256": "de87abbf5d43d355c6dabf0f53c9a9f7d3f3795caa9e9fe9253d572d9baebe8c",
+      "symbol_row": "20261125|GDRZF|7801|0|10844|O"
+    },
+    {
+      "date": "2026-11-27",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261127.txt",
+      "sha256": "22ad4da4999b2b8a0d3ccca188d11c216ea45b1b05612c9ca5bd2e755a84e657",
+      "symbol_row": "20261127|GDRZF|3046|0|23664|O"
+    },
+    {
+      "date": "2026-11-30",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261130.txt",
+      "sha256": "0fe6a9e5265b8dc23a46d5384cd9d064c4a69b5f4d7c35b725aadf22463cdd77",
+      "symbol_row": "20261130|GDRZF|100|0|533|O"
+    },
+    {
+      "date": "2026-12-01",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261201.txt",
+      "sha256": "21fd11d2ea4c3a9bb5461932a48b97458f2a0b8210c1800c1cacef7eb6413a9b",
+      "symbol_row": "20261201|GDRZF|28114|0|192616|O"
+    },
+    {
+      "date": "2026-12-02",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261202.txt",
+      "sha256": "8ed4adbbd4b4896e547025aa48fc3b3c3f117719bc86cac376cb059fdfa8a050",
+      "symbol_row": "20261202|GDRZF|252100|0|1465138|O"
+    },
+    {
+      "date": "2026-12-03",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261203.txt",
+      "sha256": "f06ab49522de2774c1505d8e3b4d113344f754a319dcc9686b4fe11748ddf0bf",
+      "symbol_row": "20261203|GDRZF|4300|0|15139|O"
+    },
+    {
+      "date": "2026-12-04",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261204.txt",
+      "sha256": "e79b187c723312b1bc68f3c701d0922aa6e0187fdd50424f4124a8202a6cda5c",
+      "symbol_row": "20261204|GDRZF|1600|0|14308|O"
+    },
+    {
+      "date": "2026-12-07",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261207.txt",
+      "sha256": "7adea0a51eb9dfa8fa1b0aace08fb93d8389cd078fbf2c111ea0ce669d5ef93b",
+      "symbol_row": "20261207|GDRZF|3627|0|14110|O"
+    },
+    {
+      "date": "2026-12-08",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261208.txt",
+      "sha256": "518ac9e57555a149efbade39375d64b8671aaa846f0b594bd88948b626b7a4b0",
+      "symbol_row": "20261208|GDRZF|6310|0|20594|O"
+    },
+    {
+      "date": "2026-12-09",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261209.txt",
+      "sha256": "7dc9b101148d34fdf7af57b13e923705275ca0456a51c0e4df8b55f25666f0bd",
+      "symbol_row": "20261209|GDRZF|7793|0|22656|O"
+    },
+    {
+      "date": "2026-12-10",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261210.txt",
+      "sha256": "a34c2da81591ee4245d22aa0e35318a54166cf40242bc2bcd1f17c033b2ab2f4",
+      "symbol_row": "20261210|GDRZF|6884|0|33148|O"
+    },
+    {
+      "date": "2026-12-11",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261211.txt",
+      "sha256": "66af06d1e11f2eb7c16c3a0edce752ed053b0708d3af15250ef4ebc03ac5ac74",
+      "symbol_row": "20261211|GDRZF|1500|0|3847|O"
+    },
+    {
+      "date": "2026-12-14",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261214.txt",
+      "sha256": "1545ea1f32837d64abc004fdb21484f19ae7195406250d3551cd778f810df626",
+      "symbol_row": "20261214|GDRZF|597430|0|1396857|O"
+    },
+    {
+      "date": "2026-12-15",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261215.txt",
+      "sha256": "db58f7ea5db8697eb1ac56549737eae6acb8352d5a53845178df3985391efd78",
+      "symbol_row": "20261215|GDRZF|37201|0|119595|O"
+    },
+    {
+      "date": "2026-12-16",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261216.txt",
+      "sha256": "8ab09f953c73a1d02fe8e3a49a36379b2914b36a6f45c368a743f5b96074e161",
+      "symbol_row": "20261216|GDRZF|10|0|3410|O"
+    },
+    {
+      "date": "2026-12-17",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261217.txt",
+      "sha256": "0d6125a40f4d69346c8ff63c3d426b0d89ae4240b74b974e10425b111f01ad2d",
+      "symbol_row": "20261217|GDRZF|75491|0|127001|O"
+    },
+    {
+      "date": "2026-12-18",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261218.txt",
+      "sha256": "c39433731bd377c5ae78018e48e58a6f2673aa83205243083aa06e8c5aefa908",
+      "symbol_row": "20261218|GDRZF|18078|0|19098|O"
+    },
+    {
+      "date": "2026-12-21",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261221.txt",
+      "sha256": "b307209d6a8f726d0f7653d36f07623d395aef82e834c03c582a1acda80ecaed",
+      "symbol_row": "20261221|GDRZF|3520|0|24549|O"
+    },
+    {
+      "date": "2026-12-22",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261222.txt",
+      "sha256": "5db142ee172c265f0d95eb9670051e8f28ee4a6835d8e592ec62f1cea5fd3555",
+      "symbol_row": "20261222|GDRZF|438|0|5733|O"
+    },
+    {
+      "date": "2026-12-23",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261223.txt",
+      "sha256": "4c0696b0edae33244e0205cb0b088fac7b6f370e3d46af8ed8e40fcee733a18e",
+      "symbol_row": "20261223|GDRZF|57546|0|92500|O"
+    },
+    {
+      "date": "2026-12-24",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261224.txt",
+      "sha256": "a379ae7e7c16013937eb15320beaba14c417ab9712abbf3839f2f5dbe6bf11c3",
+      "symbol_row": "20261224|GDRZF|5901|0|10757|O"
+    },
+    {
+      "date": "2026-12-28",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261228.txt",
+      "sha256": "ce4ed4f684eeefc5c153645cbc387ff71e885fcf3d5a3a32544fe8b3d179eb81",
+      "symbol_row": "20261228|GDRZF|4651|0|10515|O"
+    },
+    {
+      "date": "2026-12-29",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261229.txt",
+      "sha256": "254afb69255cb16df1a010d207f40ff94caab9f23c70708ff15f37a1021e3bf0",
+      "symbol_row": "20261229|GDRZF|26195|0|75680|O"
+    },
+    {
+      "date": "2026-12-30",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261230.txt",
+      "sha256": "716adca0e60a99a7c53a9eae170d9858e57f3e64e6ff12ac9070d5bbc31dff73",
+      "symbol_row": "20261230|GDRZF|9090|0|32795|O"
+    },
+    {
+      "date": "2026-12-31",
+      "url": "https://cdn.finra.org/equity/regsho/daily/FORFshvol20261231.txt",
+      "sha256": "7bb4b92636048a81797852febacc8918d0b545cfdb2576138c37164334e57d9b",
+      "symbol_row": "20261231|GDRZF|10611|0|39630|O"
+    }
+  ],
+  "chart_captures": [
+    {
+      "name": "chart:GRZ.V",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GRZ.V?period1=1788220800&period2=1798761600&interval=1d&events=history",
+      "date": "Fri, 01 Jan 2027 08:26:42 GMT",
+      "http_status": 200,
+      "sha256": "90204787a6c4ead2b53465235aa7722f2359cf37532546ab608a4d1ad2794a19",
+      "rows": 84,
+      "returned_symbol": "GRZ.V",
+      "currency": "CAD",
+      "timezone": "America/Toronto",
+      "file": "chart-GRZ.V.json"
+    },
+    {
+      "name": "chart:GDRZF",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDRZF?period1=1788220800&period2=1798761600&interval=1d&events=history",
+      "date": "Fri, 01 Jan 2027 08:26:42 GMT",
+      "http_status": 200,
+      "sha256": "b3f10b95b0c21801bf4c2cfbd268c58e08ac849626e13d13d4284d2be74032a2",
+      "rows": 85,
+      "returned_symbol": "GDRZF",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "file": "chart-GDRZF.json"
+    },
+    {
+      "name": "chart:GDX",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDX?period1=1788220800&period2=1798761600&interval=1d&events=history",
+      "date": "Fri, 01 Jan 2027 08:26:42 GMT",
+      "http_status": 200,
+      "sha256": "1b8f0d5e2359ed59d6f5b935b79931f41859cc2d04d732bfc0983a73697575ae",
+      "rows": 85,
+      "returned_symbol": "GDX",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "file": "chart-GDX.json"
+    },
+    {
+      "name": "intraday:GRZ.V",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GRZ.V?period1=1795651200&period2=1796342400&interval=5m&includePrePost=true",
+      "date": "Fri, 01 Jan 2027 08:26:42 GMT",
+      "http_status": 200,
+      "sha256": "e58f1e1fe780db1044c6e2afe4ebed44a51e8eae121d458e1a29795d9a62639a",
+      "rows": 469,
+      "returned_symbol": "GRZ.V",
+      "currency": "CAD",
+      "timezone": "America/Toronto",
+      "file": "intraday-GRZ.V.json"
+    },
+    {
+      "name": "intraday:GDRZF",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDRZF?period1=1795651200&period2=1796342400&interval=5m&includePrePost=true",
+      "date": "Fri, 01 Jan 2027 08:26:42 GMT",
+      "http_status": 200,
+      "sha256": "3a1891826576927f276b31c65e31dc9c66a046d741262e8a50e82e96e198cb60",
+      "rows": 356,
+      "returned_symbol": "GDRZF",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "file": "intraday-GDRZF.json"
+    }
+  ],
+  "fx": {
+    "url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=2026-09-01&end_date=2026-12-31",
+    "sha256": "e575d64ae9516878fd90ebd64f24869ce7aa81d9bd17c182106e9fa03e7e96f5"
+  },
+  "clocks": {
+    "wire": "https://markets.ft.markitdigital.com/data/announce/full?dockey=600-202611301744BIZWIRE_USPRX____20261130_BW905329-1",
+    "wire_alternative": "https://www.stockwatch.com/News/Item/Z-C%21GRZ-3888873/C/GRZ",
+    "court": "https://goldreserve.bm/s/2026-11-30-2711-Crystallex-International-Corporation-v-MOTION-to-Vacate-2553-Opinion-2556-Order-2554.pdf",
+    "mining": "https://goldreserve.bm/news/63a47x3ypmh1vtihq23gjeq5n5qttw"
+  },
+  "disclosure_sources": {
+    "mirror": "https://pro.ceo.ca/api/sedi?symbol=grz",
+    "official": "https://www.sedi.ca/sedi/SVTSelectSediIssuer?locale=en_CA",
+    "buyback": "https://goldreserve.bm/news/gold-reserve-announces-intention-to-commencenbspnbspnormal-course-issuer-bidnbsp",
+    "deregistration": "https://content.bsx.com/CompanyDocuments/1099940965/GRL%20-%2030%20Jun%202026%20Interim%20Financial_final.pdf#page=22",
+    "form_d": "https://www.sec.gov/Archives/edgar/data/1072725/000149315226011389/0001493152-26-011389-index.htm"
+  },
+  "disclosures": [
+    {
+      "traded": "2026-10-16",
+      "filed": "2026-10-16",
+      "name": "Camac Partners for Camac Fund, LP",
+      "shares": -1000000,
+      "currency": "USD",
+      "price_cents": 518,
+      "gross_cents": 518000000,
+      "source": "https://www.canadianinsider.com/money-moving/2026-10-19/public-market-insider-selling-gold-reserve-grz"
+    },
+    {
+      "traded": "2026-12-15",
+      "filed": "2026-12-24",
+      "name": "James Johnston",
+      "shares": 4700,
+      "currency": "USD",
+      "price_cents": 342,
+      "gross_cents": 1607400,
+      "source": "https://insiderfootprint.ca/insider/johnston-james-michael-30d2ab/"
+    },
+    {
+      "traded": "2026-12-23",
+      "filed": "2026-12-24",
+      "name": "James Johnston",
+      "shares": 5000,
+      "currency": "USD",
+      "price_cents": 304,
+      "gross_cents": 1520000,
+      "source": "https://insiderfootprint.ca/insider/johnston-james-michael-30d2ab/"
+    },
+    {
+      "traded": "2026-12-29",
+      "filed": "2026-12-29",
+      "name": "Yves Martin Gagnon",
+      "shares": 4000,
+      "currency": "CAD",
+      "price_cents": 447,
+      "gross_cents": 1788000,
+      "source": "https://insiderfootprint.ca/insider/gagnon-yves-martin-gagnon-221677/"
+    },
+    {
+      "traded": "2026-12-30",
+      "filed": "2026-12-30",
+      "name": "Paul Rivett",
+      "shares": 5000,
+      "currency": "CAD",
+      "price_cents": 470,
+      "gross_cents": 2350000,
+      "source": "https://insiderfootprint.ca/insider/rivett-paul-4eeff9/"
+    }
+  ]
+}

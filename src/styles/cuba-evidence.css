@@ -2136,6 +2136,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   text-align: start;
   font-variant-numeric: tabular-nums;
 }
+.ce-crystallex-lobby-years button strong { color: inherit; }
+.cuba-evidence .ce-crystallex-lobby-years button[aria-pressed="true"] {
+  background: var(--ce-selected);
+  color: var(--cuba-selection-ink);
+}
 .ce-crystallex-lobby-track {
   display: block;
   block-size: 0.35rem;
@@ -2147,5 +2152,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: var(--cuba-link);
 }
 .ce-crystallex-lobby-years [aria-pressed="true"] .ce-crystallex-lobby-track span {
-  background: var(--cuba-ink-conditional);
+  background: var(--cuba-selection-ink);
+}
+
+.ce-gold-session-bars button[data-event="true"] > span:first-child {
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
 }

@@ -6186,6 +6186,11 @@ function renderCitgoEconomics(audit, through, container) {
     auditLink(lobbying, "Compare Crystallex lobbying with the sale dates", "venezuela", "ce-crystallex-lobbying", through);
     section.append(lobbying);
   }
+  if (through >= "2027-01-01") {
+    const markets = el("div", null, "ce-audit-sources");
+    auditLink(markets, "Check trading around Gold Reserve’s rival bid", "venezuela", "ce-gold-reserve-market", through);
+    section.append(markets);
+  }
   if (through < amber.published) {
     section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
     return;
@@ -8391,6 +8396,137 @@ function renderLibertyFiling(data, through, container) {
   container.append(section);
 }
 
+function renderGoldReserveMarket(audit, receipts, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-gold-market");
+  const heading = el("h3", "Gold Reserve trading around the rival CITGO bid");
+  heading.id = "ce-gold-reserve-market";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "Gold Reserve’s $12.1 billion bid crossed the wire on November 30 at 5:44 p.m. Eastern, after both regular sessions. The court motion carries the same date. Its public docket time remains open."));
+  const sourceDates = new Map(audit.sessions.map((row) => [row.date, row]));
+  const finra = new Map(receipts.finra.map((row) => [row.date, row.url]));
+  const timeline = new Set([
+    "2026-11-23", "2026-11-27", audit.announcement, "2026-12-01", "2026-12-02", "2026-12-03",
+    "2026-12-04", "2026-12-14",
+  ]);
+  const pct = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const fx = { USD: "US$", CAD: "C$" };
+  const change = (value) => value == null ? "Unavailable" : `${value > 0 ? "+" : ""}${pct.format(value)}%`;
+  const [venueLabel, venue] = autoSelect("Listing", [["us", "U.S. OTC · GDRZF"], ["ca", "TSX Venture · GRZ"]]);
+  const [historyLabel, history] = autoSelect("Volume comparison", [["full", "All prior sessions"], ["recent", "Last 20 prior sessions"]]);
+  const [sessionLabel, session] = autoSelect("Trading session", []);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(venueLabel, historyLabel, sessionLabel);
+  const chart = el("div", null, "ce-crystallex-lobby-years ce-gold-session-bars");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Trading volume near the announcement");
+  const stats = el("dl", null, "ce-auto-trade-windows");
+  stats.setAttribute("aria-live", "polite");
+  const comparison = el("p", null, "ce-note");
+  comparison.setAttribute("role", "status");
+  const tape = el("details", null, "ce-chart-table");
+  const tapeContent = el("div");
+  tape.append(el("summary", "Review the five-minute sample"), tapeContent);
+  const files = el("div");
+  const picks = el("details", null, "ce-chart-table");
+  picks.append(el("summary", "Read the disclosed insider trades"));
+
+  for (const trade of receipts.disclosures) {
+    const line = el("p",
+      `${filingDate(trade.traded)} · ${trade.name} ${trade.shares < 0 ? "sold" : "bought"} ${number.format(Math.abs(trade.shares))} at ${fx[trade.currency]}${pct.format(trade.price_cents / 100)} · filed ${filingDate(trade.filed)}. `);
+    appendLink(line, "Filing summary", trade.source);
+    picks.append(line);
+  }
+  picks.append(el("p", "The reviewed SEDI mirrors show no named trade between November 23 and December 4. The mirrors can omit filings, and the daily market files give no account identities. Camac’s October sale gives a dated comparison. The disclosure does not name a trading venue.", "ce-note"));
+  picks.append(el("p", "Gold Reserve announced an automatic buyback through Canadian trading facilities in September. The authorization gives a ceiling of 7,393,451 shares. Purchases during the bid window remain unverified.", "ce-note"));
+  sourceLinks(picks, [["SEDI filings mirror", receipts.disclosure_sources.mirror],
+    ["Official SEDI search", receipts.disclosure_sources.official],
+    ["Gold Reserve buyback authorization", receipts.disclosure_sources.buyback],
+    ["Issuer’s SEC reporting status", receipts.disclosure_sources.deregistration],
+    ["SEC offering notice filed in March", receipts.disclosure_sources.form_d]]);
+
+  function renderSelection() {
+    const row = audit[venue.value].find((entry) => entry.date === session.value);
+    const isUs = venue.value === "us";
+    const currency = isUs ? "USD" : "CAD";
+    const symbol = isUs ? "GDRZF" : "GRZ.V";
+    const original = sourceDates.get(row.date);
+    const rank = row[history.value];
+    for (const mark of chart.querySelectorAll("button")) mark.setAttribute("aria-pressed", String(mark.value === row.date));
+    stats.replaceChildren();
+    autoMeasure(stats, isUs ? "FINRA reported shares" : "TSX Venture vendor shares", number.format(row.shares));
+    autoMeasure(stats, "Closing price", fx[currency] + number.format(row.close / 1e6));
+    autoMeasure(stats, "Change from prior traded close", change(row.day_change_pct));
+    autoMeasure(stats, isUs ? "GDX over the same dates" : "GDX in CAD over the same dates", change(row.benchmark_day_pct));
+    if (row.date >= audit.announcement) {
+      autoMeasure(stats, "Change from the Nov. 30 close", change(row.wire_change_pct));
+      autoMeasure(stats, "GDX from the Nov. 30 close", change(row.benchmark_wire_pct));
+    }
+    if (isUs) {
+      const short = original.us_short + original.us_exempt;
+      autoMeasure(stats, "Short-marked shares", `${number.format(short)} · ${pct.format(100 * short / row.shares)}%`);
+    }
+    comparison.textContent = rank
+      ? `${rank.larger} of ${rank.n} comparison sessions had more shares and ${rank.equal} tied. Volume was ${pct.format(rank.multiple)}× the median of ${number.format(rank.median)} from ${formatDay(rank.from)} through ${formatDay(rank.through)}.`
+      : "There are no prior observations in this sample.";
+    tapeContent.replaceChildren();
+    const bars = audit.intraday.filter((entry) => entry.symbol === symbol && entry.date === row.date);
+    if (!bars.length) {
+      tapeContent.append(el("p", "No positive-volume five-minute bars were captured for this session. The available daily observation remains in the chart."));
+    } else {
+      tapeContent.append(el("p", `The sample sums to ${number.format(row.captured_bar_shares)} shares, or ${pct.format(100 * row.captured_bar_shares / row.shares)}% of the daily figure. The two feeds can differ in scope. Bar starts are in Eastern time.`));
+      const list = el("ul", null, "ce-contact-timeline");
+      for (const entry of bars) list.append(el("li",
+        `${entry.time_et} · ${number.format(entry.shares)} shares · ${fx[currency]}${number.format(entry.close / 1e6)} close`));
+      tapeContent.append(list);
+    }
+    files.replaceChildren();
+    const urls = isUs ? [["FINRA row for the selected date", finra.get(row.date)],
+      ["FINRA explanation of short-sale reports", "https://www.finra.org/sites/default/files/2019-07/information-notice-051019.pdf#page=2"]] :
+      [["TSX Venture history", "https://stockanalysis.com/quote/tsxv/GRZ/history/"],
+        ["Bank of Canada exchange rates", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"]];
+    sourceLinks(files, [...urls, ["Timestamped wire release", receipts.clocks.wire], ["Court motion", receipts.clocks.court],
+      ["November 25 Siembra Minera release", receipts.clocks.mining],
+      ["Download the Blood calculations", resource + "gold-reserve-market.json"],
+      ["Download the source receipts", resource + "gold-reserve-market-receipts.json"]]);
+    custodyGraphLink(files, through, "gold-reserve", "gold-reserve-citgo-rebid", "Trace the rival bid in 3D");
+  }
+
+  function renderVenue() {
+    const rows = audit[venue.value].filter(({ date }) => date >= "2026-10-16");
+    const selected = session.value || "2026-12-02";
+    session.replaceChildren(...rows.map(({ date }) => new Option(filingDate(date), date)));
+    session.value = rows.some(({ date }) => date === selected) ? selected : "2026-12-02";
+    const plotted = rows.filter(({ date }) => timeline.has(date));
+    const max = Math.max(...plotted.map(({ shares }) => shares));
+    chart.replaceChildren(...plotted.map(({ date, shares }) => {
+      const mark = el("button");
+      mark.type = "button";
+      mark.value = date;
+      mark.setAttribute("aria-label", `${filingDate(date)} · ${number.format(shares)} shares`);
+      if (date === audit.announcement) mark.dataset.event = "true";
+      const track = el("span", null, "ce-crystallex-lobby-track");
+      const bar = el("span");
+      bar.style.inlineSize = `${100 * shares / max}%`;
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      mark.append(el("span", formatDay(date)), track, el("strong", number.format(shares)));
+      mark.addEventListener("click", () => {
+        session.value = date;
+        renderSelection();
+      });
+      return mark;
+    }));
+    renderSelection();
+  }
+  venue.addEventListener("change", renderVenue);
+  history.addEventListener("change", renderSelection);
+  session.addEventListener("change", renderSelection);
+  section.append(controls, chart, stats, comparison, tape, picks, files);
+  section.append(el("p", "The comparison uses the preceding traded sessions up to November 27. Zero-volume Canadian quotes stay out of the ranks and return comparisons. GDX is a gold-miner comparison. It is converted with the Bank of Canada daily rate for the Canadian listing.", "ce-note"));
+  container.append(section);
+  renderVenue();
+}
+
 function renderCrystallexLobbying(data, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-crystallex-lobby");
   const heading = el("h3", "Who lobbied on Crystallex’s award?");
@@ -9021,6 +9157,11 @@ function venezuelaAnalyses(through, ledger) {
     ] : []),
     ["ce-citgo-economics", "CITGO bids and funding", "", ["citgo-economics.json"],
       ([data], container) => renderCitgoEconomics(data, through, container)],
+    ...(through >= "2027-01-01" ? [
+      ["ce-gold-reserve-market", "Gold Reserve trading around the rival CITGO bid", "",
+        ["gold-reserve-market.json", "gold-reserve-market-receipts.json"],
+        ([data, receipts], container) => renderGoldReserveMarket(data, receipts, through, container)],
+    ] : []),
     ["ce-bare-block", "GeoPark’s Bare Block acquisition", "", ["bare-block-audit.json"],
       ([data], container) => renderBareBlock(data, through, container)],
     ["ce-pacific-coast", "Pacific Coast fields and contracts", "", ["pacific-coast-audit.json"],

@@ -69,6 +69,7 @@
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
+    "expected/gold-reserve-market.json": "00102406e7b17ac5db9385faddf7656a9acfddfd54f05f5455a301dba87062f8",
     "expected/house-ptr-audit.json": "74b646e5e7666b3ada624ed97935b0bf97458d305364a47fd0c8fd7d1a4d54ec",
     "expected/kpmg-award-funding.json": "b2476481b7f4115da458d4efde9374fb6bb871df8bfaa59fd501146bf85fe064",
     "expected/kyma-exposure.json": "807423d51988412ad7c310a43a98a3952cceba545c807864139322787989f7a1",
@@ -106,6 +107,7 @@
     "fee_receipts.blood": "167ca4710382b68364736cd97035e3b969cf594c8dccceefee8aa6641f0ed3d1",
     "fuel_routes.blood": "7d0fb6b35730b77e4959e27ff12bce80ecaa3fa8398900bfe1c14fa3ff1ffe9c",
     "fuel_trade.blood": "a21af26c079f0cbec05722c08fe5103c42019d722c0dc6922a7c6534a46c9022",
+    "gold_reserve_market.blood": "81fbdd80bac5d71422e4f1601fcbbf4919a01c344057c4b94ba38b875cfda6da",
     "grid_audit.blood": "db14a0242a61a5a5f5606c5f9fcd612b6d691cc33b9ce8bc1714f19e87b80d3b",
     "herz_holdings.blood": "b4e50bea30b7a2c168ee022fe2fa9f2f580d08beaa82644ba720f8e616473195",
     "house_ptr.blood": "c5472c511fa813d2d2b0d44d903b7c5776674613d1fb7edc12973d2d469b046f",
@@ -141,6 +143,7 @@
     "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
+    "inputs/gold-reserve-market.json": "8cfebf2791dd01394b656bf94e834870ff383f01032b9dcbac09d6ac1d41ade6",
     "inputs/house-ptr-audit.json": "3b9266d6f9b00881992bfc0f4490a41be494d712d8c503f1dd0f3495ddfbc4dd",
     "inputs/kpmg-award-funding.json": "5f4448ce29fab38b8351d89ad9b2fe6b56457429473f5ac7c83062ab9e1a4d56",
     "inputs/kyma-exposure.json": "efb65b1bca1fb5f7962643f146ecf78c92daa60f9ef0f5b4c2751dba3b00824b",
@@ -180,7 +183,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "af97994694d4dc14ecba53e2e2c37321182597b9f75a54e0bfa3a26e35718b6a",
+    "main.blood": "bc70e91aafc7dba0f2583a88c8ce53f65bd26bc0212bd796cce8b2ed11374d16",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -194,6 +197,7 @@
     "normalize_crystallex_lobbying.py": "bbf62fa42d4cd2e5939d0d175164d010f464820977f6dc27c34a8e918c4ae316",
     "normalize_crystallex_recovery.py": "e2706eaebadc25d69a2bd10e430d04d2ec393391f3d3113636ed0774798ae11f",
     "normalize_enforcement_clocks.py": "6ef2a82fbe61159f142366fd62559dc6b3617476455b37a9883539d9ea3d3e12",
+    "normalize_gold_reserve_market.py": "85e8ff7396977e76f7b4fcf2c17d2641dc31a53b0a2e3d184eb512be15681e7f",
     "normalize_kalshi_yearend.py": "cca95bd5c032af5ec14bae5a2412368a2e51df64d047e4e650faffd4addd7540",
     "normalize_legal_vendor.py": "6af8a89a706268ae76d2fed79ed17e0faa483fb408d52a6d0949893e3bbb9ebd",
     "normalize_liberty_filing.py": "028aca9ebb7c97f47c44d60803de969ab416807b5cbde3f95e1c4f1edc7f4cab",
@@ -268,6 +272,7 @@
     "source-records/cuba-memo-yearend/midnight-evening/international-failure.json": "0d18de4ba1ad77f723a176e3dbbc622bcb3653254b16caa6dfdc646b0654a804",
     "source-records/cuba-memo-yearend/midnight-evening/kalshi-receipt.json": "5e52d2d57069dfa72f5718b6d18e881ce1c087e521f264051a93a060abe84538",
     "source-records/cuba-memo-yearend/normalize.py": "31c4f62159d269932bc558f1a77c2ceb60b4d038687f1749fca056362aad01af",
+    "source-records/gold-reserve-market/2027-01-01/public-market-receipts.json": "c4cc2603870d4021d34729d3af8757be5f0180ae95493ef3416ffeec04db3bbd",
     "source-records/gt-venezuela/2027-01-01/comparison-terms.json": "eb9ee0da52dfcbe370ca265744330ceabf2c1d39e8624bf12373c7df3000612b",
     "source-records/gt-venezuela/2027-01-01/federal-search-receipt.json": "fd496a23b9b29f89439c4d28adc51399336a2e6803493d0171482c633d77ce48",
     "source-records/numisma/2027-01-01/contact-receipts.json": "1f52d6bcf6982d8205de9291e6faf9931f13979f058f9456637f45c9a43efcb9",
@@ -297,6 +302,22 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "gold-reserve-market",
+      "title": "Gold Reserve trading around the rival CITGO bid",
+      "input": "inputs/gold-reserve-market.json",
+      "args": [
+        "gold-reserve-market"
+      ],
+      "view": "?case=venezuela&view=data#ce-gold-reserve-market",
+      "attachments": [
+        "normalize_gold_reserve_market.py",
+        "source-records/gold-reserve-market/2027-01-01/public-market-receipts.json"
+      ],
+      "expected": "expected/gold-reserve-market.json",
+      "published_asset": "gold-reserve-market.json",
+      "comparison": "bytes"
+    },
     {
       "id": "numisma-access-audit",
       "title": "Numisma custody debits and the Fed’s Tier 3 access decisions",
