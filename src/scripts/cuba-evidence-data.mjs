@@ -2071,6 +2071,7 @@ function renderCeibaCapital(audit, through, container) {
   const routes = [
     ["Shares and property", showShares], ["Bond payments", showDebt], ["Trading and control", showControl],
   ];
+  if (through >= "2027-01-01") routes.push(["Hotel operators and financing", showHotels]);
   const switches = routes.map(([label, draw]) => {
     const button = el("button", label);
     button.type = "button";
@@ -2102,6 +2103,81 @@ function renderCeibaCapital(audit, through, container) {
       group.append(term);
     }
     parent.append(group);
+  }
+
+  async function showHotels() {
+    const view = el("div");
+    showStatus(view, "Loading the hotel records…");
+    panel.replaceChildren(view);
+    let report;
+    try {
+      report = await load("ceiba-hotel-audit.json");
+    } catch {
+      if (!view.isConnected) return;
+      showStatus(view, "The hotel records could not load.");
+      const retry = el("button", "Retry");
+      retry.type = "button";
+      retry.addEventListener("click", showHotels);
+      view.append(retry);
+      return;
+    }
+    if (!view.isConnected) return;
+
+    const { assets, finance, sources } = report.records;
+    const find = (id) => sources.find((entry) => entry.id === id);
+    const cited = (id) => { const source = find(id); return [source.label, source.url]; };
+    const field = el("label", "Hotel");
+    const picker = el("select");
+    picker.setAttribute("aria-label", field.textContent);
+    for (const asset of assets) picker.add(new Option(asset.current_name, asset.id));
+    picker.value = "trinidad";
+    field.append(picker);
+    const inputs = el("div", null, "ce-form4-controls");
+    inputs.append(field);
+    const property = el("div");
+    property.setAttribute("aria-live", "polite");
+    const credit = el("div");
+    credit.append(el("h4", "Trinidad’s construction loan and reported receipts"),
+      el("p", "CEIBA says the lenders held an assignment of Trinidad Península’s future hotel income. Cubanacán also guaranteed Tranche B and pledged its Miramar dividend rights. Those claims predate Meliá’s July 2026 exit."));
+    figures(credit, [
+      ["Original loan facility", dollars(report.original_construction_facility_usd)],
+      ["Debt-conversion grants reported received by 2021", dollars(report.grants_dollars.reported)],
+      ["Total loan principal at December 2025", dollars(report.year_end_principal_dollars.reported)],
+      ["Principal and interest CEIBA received in 2025", dollars(finance.direct_cash_received_2025_usd)],
+      ["Fair value of CEIBA's direct loan at December 2025", dollars(report.direct_fair_value_dollars.reported)],
+      ["Fair value of CEIBA's indirect equity in TosCuba", dollars(finance.group_trinidad_equity_fair_usd)],
+    ]);
+    credit.append(el("p", `CEIBA’s management review gives the group’s loan face at around ${dollars(report.group_face_cents.reported / 100)}. The tranche balances and participation rates in Note 5 imply ${dollars(report.group_face_cents.derived / 100)}. The disclosed figures leave a gap of about ${dollars(Math.round(report.group_face_cents.reported_less_derived / 100))}.`),
+      el("p", "The amended contract scheduled payments to resume in July 2026. The sources reviewed leave actual payments after Meliá’s exit and the bank recipient of later room charges unverified.", "ce-note"));
+    sourceLinks(credit, [cited("annual-2025"), cited("grant-2021"), cited("debt-conversion"), cited("ceiba-winddown")]);
+    const guides = el("div");
+    sourceLinks(guides, [["Download the Blood results", resource + "ceiba-hotel-audit.json"],
+      ["Download the code and input", resource + "ceiba-hotel-reproduction.zip"]]);
+    view.replaceChildren(el("h4", "The five hotels after Meliá’s exit"),
+      el("p", "Meliá ended management and marketing on July 24, 2026. The properties appear under new names in a public booking index. CEIBA’s ownership records trace the properties to two Cuban joint ventures."),
+      inputs, property, credit, guides);
+
+    function update() {
+      const hotel = assets.find((asset) => asset.id === picker.value);
+      property.replaceChildren(el("p", `Formerly ${hotel.former_name}, in ${hotel.city}. ${hotel.operating_evidence}`));
+      figures(property, [
+        ["Property company", hotel.venture],
+        ["CEIBA indirect equity at year end 2025", percent(report.ceiba_venture_bp)],
+        ["Meliá indirect equity at year end 2025", percent(report.melia_venture_bp)],
+        ["Rooms in the 2025 annual report", number.format(hotel.rooms_2025)],
+        ["Rooms on CEIBA's portfolio page", number.format(hotel.rooms_current_listing)],
+      ]);
+      const graph = el("a", "Show the property company in 3D");
+      const entity = hotel.id === "trinidad" ? "toscuba-sa" : "miramar-sa";
+      graph.href = "?" + new URLSearchParams({ case: "cuba", entity, item: "ceiba-hotel-owning-jvs", through });
+      const navigation = el("p");
+      navigation.append(graph);
+      property.append(navigation);
+      sourceLinks(property, [cited("portfolio"), cited("ceiba-exit"), cited("booking-index"),
+        ...(hotel.id === "trinidad" ? [cited("local-roles"), cited("local-october")] : [])]);
+    }
+    picker.addEventListener("change", update);
+    update();
   }
 
   function showShares() {

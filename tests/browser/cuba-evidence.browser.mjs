@@ -3094,6 +3094,39 @@ test("The mobile stage stays in place while the evidence ledger loads", async ()
   }
 });
 
+test("The CEIBA hotel tool separates operating evidence, secured debt and cash receipts", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data#ce-ceiba-capital");
+  const ceiba = page.getByRole("region", { name: "CEIBA shares, property and bond payments" });
+  try {
+    await ceiba.getByRole("button", { name: "Hotel operators and financing" }).click();
+    await ceiba.getByRole("heading", { name: "The five hotels after Meliá’s exit" }).waitFor();
+    const hotel = ceiba.getByLabel("Hotel", { exact: true });
+    assert.equal(await hotel.inputValue(), "trinidad");
+    assert.match(await ceiba.innerText(), /TosCuba as manager.*US\$67,881,667.*US\$1,733,134.*US\$53,394,419\.27/s);
+    await hotel.selectOption("palmeras");
+    const selected = ceiba.locator("[aria-live]");
+    assert.match(await selected.innerText(), /Sol Palmeras.*Miramar S\.A.*604.*607/s);
+    assert.doesNotMatch(await selected.innerText(), /TosCuba as manager/);
+    assert.match(await ceiba.getByRole("link", { name: "Show the property company in 3D" }).getAttribute("href"),
+      /entity=miramar-sa&item=ceiba-hotel-owning-jvs&through=2027-01-01/);
+    assert.equal(await ceiba.getByRole("link", { name: "Download the code and input" }).getAttribute("href"),
+      "/data/cuba-evidence/ceiba-hotel-reproduction.zip");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const hotelRequests = [];
+    page.on("request", (request) => {
+      if (request.url().includes("ceiba-hotel-audit.json")) hotelRequests.push(request.url());
+    });
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-ceiba-capital");
+    await ceiba.waitFor();
+    assert.equal(await ceiba.getByRole("button", { name: "Hotel operators and financing" }).count(), 0);
+    assert.deepEqual(hotelRequests, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The Cuban strike chart separates the earlier images from the written statement", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 } },
     "?case=cuba&view=data#ce-cuba-announcement");
