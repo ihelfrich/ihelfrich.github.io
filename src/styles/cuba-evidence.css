@@ -1,37 +1,4 @@
 body.cuba-evidence-page {
-  --cuba-background: #f2f5fa;
-  --cuba-ink: #112348;
-  --cuba-muted: #415573;
-  --cuba-action: #1947ad;
-  --cuba-link: #123f9f;
-  --cuba-paper: #fff;
-  --cuba-rule: #bdcbe0;
-  --cuba-graph: #081936;
-  --cuba-graph-text: #f7fbff;
-  --cuba-graph-muted: #c0d5f7;
-  --cuba-graph-mid: #112c59;
-  --cuba-graph-light: #163e72;
-  --cuba-graph-rule: #52719a;
-  --cuba-graph-control: #193864;
-  --cuba-frame: #334f79;
-  --cuba-selection-pane: #0a2044;
-  --cuba-guide: #7cbbff;
-  --cuba-context-edge: #accfff;
-  --cuba-node-highlight: #dcf6ff;
-  --cuba-node-mid: #6dbeff;
-  --cuba-node-outline: #a1d5ff;
-  --cuba-node-shadow: #235095;
-  --cuba-selection: #ffe38c;
-  --cuba-conditional: #ffbf55;
-  --cuba-ink-conditional: #804000;
-  --cuba-documented: #60eee0;
-  --cuba-reported: #e1b4ff;
-  --cuba-historical: #bad4fd;
-  --cuba-active-fill: #e5efff;
-  --cuba-active-text: #123d8b;
-  --cuba-active-line: #5071a5;
-  --cuba-source-pane: #edf3fd;
-  --cuba-search-rule: #57719c;
   background: var(--cuba-background);
   overflow-x: clip;
 }
@@ -122,7 +89,7 @@ body.cuba-evidence-page {
   border-radius: 0.35rem;
 }
 .ce-shortcuts a:hover { background: var(--cuba-active-fill); }
-.ce-shortcuts [data-ce-tools-link] { background: var(--accent); color: white; }
+.ce-shortcuts [data-ce-tools-link] { background: var(--accent); color: var(--cuba-paper); }
 .ce-shortcuts [data-ce-tools-link]:hover { background: var(--ink); }
 .ce-shortcuts svg {
   flex: none;
@@ -267,8 +234,8 @@ body.cuba-evidence-page {
 
 .ce-map-slot { grid-area: map; position: relative; min-inline-size: 0; }
 .ce-map {
-  --cuba-selection: #fff;
-  --ce-selected: #fff;
+  --cuba-selection: var(--cuba-paper);
+  --ce-selected: var(--cuba-paper);
   --ink: var(--ce-plot-text);
   --ce-paper: var(--cuba-graph-control);
   --ce-line: var(--cuba-graph-rule);
@@ -278,7 +245,7 @@ body.cuba-evidence-page {
   grid-template-areas: "trails" "scene" "focus" "key" "head" "camera" "navigation";
   min-inline-size: 0;
   border-radius: 0.75rem;
-  box-shadow: 0 0 0 1px var(--cuba-rule), 0 6px 20px #1123480c;
+  box-shadow: 0 0 0 1px var(--cuba-rule), 0 6px 20px var(--cuba-frame-shadow);
   overflow: clip;
   background: var(--ce-plot);
   color: var(--ce-plot-text);
@@ -349,7 +316,7 @@ body.cuba-evidence-page {
   isolation: isolate;
   block-size: clamp(23rem, 35vw, 34rem);
   background:
-    radial-gradient(circle, #a3cdff21 0.75px, transparent 0.95px) center / 21px 21px,
+    radial-gradient(circle, var(--cuba-grid-dot) 0.75px, transparent 0.95px) center / 21px 21px,
     radial-gradient(ellipse 54% 45% at 53% 61%, var(--cuba-graph-light), transparent),
     radial-gradient(ellipse 80% 80% at 51% 53%, var(--cuba-graph-mid), transparent),
     var(--ce-plot);
@@ -662,7 +629,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   font: 620 0.95rem/1.2 var(--font-sans);
 }
 .ce-controls [data-ce-tab]:hover { background: var(--cuba-active-fill); }
-.ce-controls [data-ce-tab][aria-pressed="true"] { background: var(--ink); color: white; }
+.ce-controls [data-ce-tab][aria-pressed="true"] { background: var(--ink); color: var(--cuba-paper); }
 .ce-controls [data-ce-csv] { min-block-size: 2.75rem; margin-inline-start: auto; font: 550 0.83rem var(--font-sans); }
 .ce-register > [data-ce-list] > ul > li { padding-block: 1rem; }
 .ce-register > [data-ce-list] > ul > li:first-child { border-block-start: 1px solid var(--ce-line); }
