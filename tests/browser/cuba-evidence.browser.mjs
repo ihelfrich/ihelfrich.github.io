@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 10);
+    assert.equal(await directory.getByRole("link").count(), 11);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -104,6 +104,53 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await citgo.tap();
     await waitForPanelHeading(page, page.getByRole("region", { name: "CITGO bids and payments" }).getByRole("heading", { name: "CITGO bids and payments" }));
     assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The DFC financing explorer distinguishes approvals, commitments and eligibility on mobile", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-dfc-pipeline");
+  try {
+    const panel = page.getByRole("region", { name: "DFC financing and country limits" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /Approved DFC capacity\s+\$1,500,000,000/);
+    assert.match(await panel.innerText(), /Binding commitments in register\s+\$1,400,000,000/);
+    assert.match(await panel.innerText(), /Difference from approved capacity\s+\$100,000,000/);
+    assert.match(await panel.getByRole("link", { name: "Trace Orion’s consortium in the network" }).getAttribute("href"),
+      /case=drc&entity=orion-cmc&item=dfc-orion-binding-2026/);
+    await panel.getByLabel("Funding vehicle").selectOption("valor");
+    assert.match(await panel.innerText(), /Additional amount at DFC’s option\s+DFC\s+\$200,000,000/);
+    await panel.getByLabel("Funding vehicle").selectOption("gip");
+    assert.match(await panel.innerText(), /Proposed DFC amount\s+\$2,000,000,000/);
+    assert.equal(await panel.getByText("Binding commitments in register").count(), 0);
+
+    await panel.getByLabel("Compare", { exact: true }).selectOption("register");
+    assert.match(await panel.innerText(), /Register rows\s+22/);
+    assert.match(await panel.innerText(), /Commitments on those rows\s+\$2,540,000,000/);
+    await panel.getByLabel("Project types").selectOption("all");
+    assert.match(await panel.innerText(), /Register rows\s+32/);
+    await panel.getByLabel("Register region").selectOption("Redacted");
+    assert.match(await panel.innerText(), /Register rows\s+1/);
+    await panel.getByText("Inspect each register row").tap();
+    await panel.getByText("$1,000,000,000.00", { exact: true }).last().waitFor();
+
+    await panel.getByLabel("Compare", { exact: true }).selectOption("countries");
+    await panel.getByLabel("Country", { exact: true }).selectOption("Venezuela");
+    assert.match(await panel.innerText(), /Federal law bars DFC project support in Venezuela/);
+    await panel.getByLabel("Country", { exact: true }).selectOption("Canada");
+    assert.match(await panel.innerText(), /Outside this list/);
+    assert.match(await panel.innerText(), /Expressly excluded/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await panel.getByRole("link", { name: "Trace Orion’s consortium in the network" }).tap();
+    await page.locator("[data-ce-focus-context]").filter({ hasText: "Recorded debt and equity commitments" }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-summary]").innerText(), /1\.35 billion/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

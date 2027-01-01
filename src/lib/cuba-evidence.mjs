@@ -109,6 +109,7 @@ const displayNames = {
   "gillon-management": "Gillon Management LLC",
   "glencore-ltd": "Glencore Ltd.",
   "polymarket-us": "Polymarket US",
+  "orion-cmc": "Orion CMC",
   "truth-social": "Truth Social",
   "tradegate": "Tradegate",
   "miguel-diaz-canel": "Miguel Díaz-Canel",

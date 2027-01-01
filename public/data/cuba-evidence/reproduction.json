@@ -31,6 +31,7 @@
     "crystallex_lobbying.blood": "176da9e30eedb00142fe28fd310780daf9fb466b576618a41c9953f8b09c3919",
     "crystallex_recovery.blood": "2dca55388bc7c0c103d43c8af80a62d3df9d08a960f475f67fd46c69c5c4d95b",
     "customs_fee.blood": "38f12c64e996e8620bfe201812738ff6264b26ba376f3ae3fce44785caa7fdcb",
+    "dfc_pipeline.blood": "45f28c23956be1e2ede825938d4dfa5ead3cd744e338fa1caef81774c3f0dffa",
     "dilution.blood": "6c6cdb582fa646aca56ebcfa1dd11bd32d9dc40656caa2333d929ed6b5a16d5e",
     "dmp_nickel.blood": "152fc9ffac3260141f0154531b91345b96e8531f53c7c84785d7613be0a11150",
     "domh_capital.blood": "f5656f604daf5961999ca55aa2e8749701ed31affdfb87ca1ff1deb84287d3d3",
@@ -66,6 +67,7 @@
     "expected/cuba-memo-venue-10.json": "4476108cf8e334da865fb637b7c27858f6726cdbbf5d65f2aa733e69e2932df8",
     "expected/cuba-memo-venue-60.json": "eba3c4500ed8608613ea85473e7e255808b67d14b0c7dfae19f275f4a44be572",
     "expected/cuba-pmus-open-interest.json": "be495a60914428c18ac97e59345f0fae24f70f85a3f5b75e3a0eee853e65298b",
+    "expected/dfc-pipeline.json": "26287e370d495162601005fcdd8624cb39a02a03664dc0c58e89a98dc8fd0339",
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
@@ -142,6 +144,7 @@
     "inputs/cuba-memo-venue-10.json": "aebc1b1264e506ed33aa7faa54c7aed84b762c1337282f085e1bb518f5fa863f",
     "inputs/cuba-memo-venue-60.json": "6570188541d30cee6fee2676b8bfaf6f7fff95fb5ca89c08964efd870baedd4e",
     "inputs/cuba-pmus-open-interest.json": "10b1f0f67d24a138447a22df2d8cd64b9fcd873541c01cee0c3ae17673540e8c",
+    "inputs/dfc-pipeline.json": "9830be0fbb7772b32a6e1e894be65cc72d6f351c672db9ad7fae681517c7e30a",
     "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
@@ -186,7 +189,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "f83f11e34506f26670c87a2f225b18da2c980cca247f9198eb9f1fc41d838d0f",
+    "main.blood": "e16fe31702b4edf1b44c6e81275cf18ad210fe8bd6c02ae5b5f36726e56d3f7f",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -199,6 +202,7 @@
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
     "normalize_crystallex_lobbying.py": "bbf62fa42d4cd2e5939d0d175164d010f464820977f6dc27c34a8e918c4ae316",
     "normalize_crystallex_recovery.py": "e2706eaebadc25d69a2bd10e430d04d2ec393391f3d3113636ed0774798ae11f",
+    "normalize_dfc_pipeline.py": "56d6452170a401b9a2d3fe4c60b6769112b84cadccdd5e4dc05d7b4941094302",
     "normalize_enforcement_clocks.py": "6ef2a82fbe61159f142366fd62559dc6b3617476455b37a9883539d9ea3d3e12",
     "normalize_gold_reserve_market.py": "85e8ff7396977e76f7b4fcf2c17d2641dc31a53b0a2e3d184eb512be15681e7f",
     "normalize_kalshi_yearend.py": "cca95bd5c032af5ec14bae5a2412368a2e51df64d047e4e650faffd4addd7540",
@@ -275,6 +279,8 @@
     "source-records/cuba-memo-yearend/midnight-evening/international-failure.json": "0d18de4ba1ad77f723a176e3dbbc622bcb3653254b16caa6dfdc646b0654a804",
     "source-records/cuba-memo-yearend/midnight-evening/kalshi-receipt.json": "5e52d2d57069dfa72f5718b6d18e881ce1c087e521f264051a93a060abe84538",
     "source-records/cuba-memo-yearend/normalize.py": "31c4f62159d269932bc558f1a77c2ceb60b4d038687f1749fca056362aad01af",
+    "source-records/dfc-board-notices/2027-01-01/active-projects.json": "bc1d90809dd3b00fe9fbafd1dd8d140018aec44bc26e443d2c194b8c7c8a3b1e",
+    "source-records/dfc-board-notices/2027-01-01/programs-reviewed.json": "9300b5a174d53cc72e12559fb324d92426782f50555ec9b41f6a6874c38454cf",
     "source-records/gold-reserve-market/2027-01-01/public-market-receipts.json": "c4cc2603870d4021d34729d3af8757be5f0180ae95493ef3416ffeec04db3bbd",
     "source-records/gt-venezuela/2027-01-01/comparison-terms.json": "eb9ee0da52dfcbe370ca265744330ceabf2c1d39e8624bf12373c7df3000612b",
     "source-records/gt-venezuela/2027-01-01/federal-search-receipt.json": "fd496a23b9b29f89439c4d28adc51399336a2e6803493d0171482c633d77ce48",
@@ -305,6 +311,25 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "dfc-pipeline",
+      "title": "DFC board decisions, register commitments and country restrictions",
+      "input": "inputs/dfc-pipeline.json",
+      "args": [
+        "dfc-pipeline"
+      ],
+      "normalize": [
+        "normalize_dfc_pipeline.py"
+      ],
+      "view": "?case=venezuela&view=data#ce-dfc-pipeline",
+      "attachments": [
+        "source-records/dfc-board-notices/2027-01-01/active-projects.json",
+        "source-records/dfc-board-notices/2027-01-01/programs-reviewed.json"
+      ],
+      "expected": "expected/dfc-pipeline.json",
+      "published_asset": "dfc-pipeline.json",
+      "comparison": "bytes"
+    },
     {
       "id": "gold-reserve-finance",
       "title": "Gold Reserve placements, Dalinar bank fees and Cantor ownership",

@@ -9129,6 +9129,134 @@ function renderNumismaAccess(data, through, container) {
   container.append(section);
 }
 
+function dfcPipelineAnalysis(through, group = "") {
+  const files = through >= "2027-01-01" ? ["dfc-pipeline.json"] : [];
+  return ["ce-dfc-pipeline", "DFC financing and country limits", group, files,
+    ([data], container) => renderDfcPipeline(data, through, container)];
+}
+
+function renderDfcPipeline(data, through, container) {
+  if (!data) return;
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-dfc");
+  const heading = el("h3", "DFC financing and country limits");
+  heading.id = "ce-dfc-pipeline";
+  section.setAttribute("aria-labelledby", heading.id);
+  const [viewField, view] = autoSelect("Compare", [
+    ["vehicles", "Funding vehicles"], ["register", "FY2026 register"], ["countries", "Eligibility and contacts"],
+  ]);
+  const [vehicleField, vehicle] = autoSelect("Funding vehicle", data.stages.map(({ program }) => [program.id, program.title]));
+  const [regionField, region] = autoSelect("Register region", data.regions.map((name) => [
+    name, { All: "All regions", "Western Hem": "Western Hemisphere", MENA: "Middle East and North Africa" }[name] ?? name,
+  ]));
+  region.value = "All";
+  const [scopeField, scope] = autoSelect("Project types", [["finance", "Financial commitments"], ["all", "Include project development"]]);
+  const coverage = data.coverage;
+  const countries = [...new Set([...coverage.law_countries, ...coverage.valor_exclusions])].sort();
+  const [countryField, country] = autoSelect("Country", countries.map((name) => [name, name]));
+  country.value = "Cuba";
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(viewField, vehicleField, regionField, scopeField, countryField);
+  const output = el("div");
+  const measures = el("dl", null, "ce-auto-trade-windows");
+  measures.setAttribute("aria-live", "polite");
+  const shareBar = (portion, total) => {
+    const bar = el("div", null, "ce-vca-access-chart");
+    bar.setAttribute("aria-hidden", "true");
+    const observed = el("span");
+    observed.dataset.status = "approved";
+    observed.style.flexGrow = String(portion);
+    const rest = el("span");
+    rest.dataset.status = "without_dated_action";
+    rest.style.flexGrow = String(total - portion);
+    bar.append(observed, rest);
+    return bar;
+  };
+  const recordList = (entries) => {
+    const list = el("ol", null, "ce-venue-windows");
+    for (const { label, description, cents, source } of entries) {
+      const item = el("li");
+      item.append(el("strong", label), el("span", description), el("span", vcaMoney(cents)));
+      if (source) sourceLinks(item, [["Project record", source]]);
+      list.append(item);
+    }
+    return list;
+  };
+  const commitmentRows = (rows) => rows.map((row) => ({
+    label: row.name, description: `${row.country} · ${row.kind}`, cents: row.gross_cents,
+    source: row.source === data.source ? null : row.source,
+  }));
+  function drawVehicles() {
+    const row = data.stages.find(({ program }) => program.id === vehicle.value);
+    const program = row.program;
+    autoMeasure(measures, program.stage === "proposal" ? "Proposed DFC amount" : "Approved DFC capacity", vcaMoney(row.dfc_ceiling_cents));
+    if (row.other_cents) autoMeasure(measures, "Proposed partner contribution", vcaMoney(row.other_cents));
+    if (row.recorded_cents !== null) {
+      autoMeasure(measures, "Binding commitments in register", vcaMoney(row.recorded_cents));
+      autoMeasure(measures, "Difference from approved capacity", vcaMoney(row.gap_cents));
+      output.append(shareBar(row.recorded_cents, row.dfc_ceiling_cents),
+        el("p", "The register reports gross amounts under binding terms. The records reviewed leave the difference unexplained and provide no disbursement totals."));
+    }
+    output.append(el("p", program.context), el("h4", "Board materials"), recordList(program.components.map((leg) => ({
+      label: leg.label, description: leg.payer, cents: leg.cents,
+    }))));
+    if (row.recorded_commitments.length) {
+      output.append(el("h4", "Separate register entries"), recordList(commitmentRows(row.recorded_commitments)));
+    }
+    sourceLinks(output, [["Board materials", program.source], ["DFC announcement", program.confirm]]);
+    if (program.id === "orion") {
+      const graph = el("a", "Trace Orion’s consortium in the network");
+      graph.href = "?" + new URLSearchParams({ case: "drc", entity: "orion-cmc", item: "dfc-orion-binding-2026", through });
+      output.append(graph);
+    }
+  }
+  function drawRegister() {
+    const includeDevelopment = scope.value === "all";
+    const summary = data.scopes.find((item) => item.region === region.value && item.include_development === includeDevelopment);
+    autoMeasure(measures, "Register rows", String(summary.count));
+    autoMeasure(measures, "Initial gross commitments", vcaMoney(summary.gross_cents));
+    autoMeasure(measures, "Rows with redacted project names", String(summary.redacted_count));
+    autoMeasure(measures, "Commitments on those rows", vcaMoney(summary.redacted_cents));
+    const rows = data.commitments.filter((row) => (region.value === "All" || row.region === region.value)
+      && (includeDevelopment || row.kind !== "Project Development"));
+    const full = el("details", null, "ce-chart-table");
+    full.append(el("summary", "Inspect each register row"), recordList(commitmentRows(rows)));
+    if (summary.gross_cents) output.append(shareBar(summary.redacted_cents, summary.gross_cents));
+    output.append(el("p", `The agency’s ${filingDate(data.snapshot)} register had ${data.source_rows.toLocaleString("en-US")} active rows across fiscal years. This view shows the selected FY${data.fiscal_year} entries. Shown amounts are initial gross commitments.`), full);
+    sourceLinks(output, [["DFC active-project register", data.source]]);
+  }
+  function drawCountries() {
+    const name = country.value;
+    const listed = coverage.law_countries.includes(name);
+    const excluded = coverage.valor_exclusions.includes(name);
+    autoMeasure(measures, "Statutory country-of-concern list", listed ? "Listed" : "Outside this list");
+    autoMeasure(measures, "Valor fund’s country exclusions", excluded ? "Expressly excluded" : "Outside these exclusions");
+    output.append(el("p", listed ? `Federal law bars DFC project support in ${name}. The published sector exceptions apply to a separate restriction on wealthy countries.`
+      : `The cited country-of-concern provision omits ${name}. Other statutory restrictions and DFC’s country agreements still govern project eligibility.`));
+    output.append(el("p", `A review of ${coverage.notice_count} public materials for ${coverage.board_dates.length} board dates found Cuba and Venezuela together in Valor’s exclusions. Reuters reported that DFC chief of staff Conor Coleman joined interagency discussions on Venezuelan mining. The public notices leave participants, recusals and any private payment unresolved.`));
+    sourceLinks(output, [["Country list", coverage.authority_source], ["Project limitations", coverage.eligibility_source],
+      ["DFC country requirements", coverage.bilateral_source], ["Public board notices", coverage.notice_source],
+      ["Reuters on the mining discussions", coverage.contacts_source]]);
+  }
+  function draw() {
+    vehicleField.hidden = view.value !== "vehicles";
+    regionField.hidden = view.value !== "register";
+    scopeField.hidden = view.value !== "register";
+    countryField.hidden = view.value !== "countries";
+    measures.replaceChildren();
+    output.replaceChildren();
+    if (view.value === "register") drawRegister();
+    else if (view.value === "countries") drawCountries();
+    else drawVehicles();
+  }
+  for (const input of [view, vehicle, region, scope, country]) input.addEventListener("change", draw);
+  draw();
+  section.append(heading, controls, measures, output);
+  sourceLinks(section, [["Download the Blood audit and row-level data", resource + "dfc-pipeline.json"],
+    ["Download June board materials", resource + "dfc-board-june-2026.pdf"],
+    ["Download December board materials", resource + "dfc-board-december-2026.pdf"]]);
+  container.append(section);
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -9139,6 +9267,7 @@ function cubaAnalyses(through, ledger) {
   const equityFile = through < "2026-12-31" ? "us-equities.json" : "us-equities-yearend.json";
 
   return [
+    dfcPipelineAnalysis(through, companies),
     ["ce-electricity-grid", "Cuba’s electricity shortfall", publicServices, ...one("cuba-grid-daily.json", renderGrid)],
     ["ce-oversight-production", "Oversight requests and responses", publicServices, ["oversight-production.json"],
       ([data], container) => renderLicensingClock(data, through, container, "cuba")],
@@ -9225,6 +9354,7 @@ function venezuelaAnalyses(through, ledger) {
   const custodyFiles = through < "2026-11-12" ? [] : ["venezuela-custody-input.json", "venezuela-custody-audit.json"];
   if (through >= "2027-01-01") custodyFiles.push("kpmg-award-funding.json");
   return [
+    dfcPipelineAnalysis(through),
     ...(through >= "2025-12-29" ? [
       ["ce-liberty-numisma", "Liberty Numisma’s filing and the bank’s sponsor", "", ["liberty-numisma-filing-audit.json"],
         ([data], container) => renderLibertyFiling(data, through, container)],
