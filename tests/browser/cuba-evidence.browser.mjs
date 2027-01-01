@@ -1736,6 +1736,8 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
   try {
     const scene = page.locator("[data-ce-svg]");
     const firstFrame = await scene.boundingBox();
+    const hint = await page.locator(".ce-orbit-hint").boundingBox();
+    assert.ok(hint.y + hint.height <= firstFrame.y, "the gesture hint should stay above the plotted labels");
     const source = await page.locator("[data-ce-focus-source]").boundingBox();
     const legend = await page.locator(".ce-legend").boundingBox();
     assert.ok(firstFrame.y <= 290, "the initial phone viewport should open on the network");
