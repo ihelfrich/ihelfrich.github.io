@@ -1856,6 +1856,51 @@ test("The Gillon lobbying chronology preserves both initial and amended dates wi
   }
 });
 
+test("October trading compares sessions, timestamps and published short measures on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-10-19#ce-sherritt-october-trading");
+  try {
+    const trading = page.getByRole("region", { name: "Sherritt trading around the October license release" });
+    await waitForPanelHeading(page, trading.getByRole("heading"));
+    assert.equal(await trading.getByLabel("Toronto trading date").locator("option").count(), 1);
+    assert.equal(await trading.locator(".ce-october-clock").count(), 0);
+
+    await page.getByLabel("Known by date").fill("2026-10-20");
+    await trading.getByText(/17 of 69 earlier sessions/).waitFor();
+    assert.match(await trading.innerText(), /50 of 68 earlier returns/);
+    assert.match(await trading.innerText(), /1,778,248/);
+    assert.equal(await trading.getByLabel("Toronto trading date").inputValue(), "2026-10-20");
+    await trading.getByLabel("Chart measure").selectOption("volume");
+    await trading.getByRole("img", { name: "Reported Sherritt share volume by date" }).waitFor();
+    await trading.getByText("Expected-return comparisons", { exact: true }).tap();
+    await trading.getByLabel("Training sample and controls").selectOption("1");
+    assert.match(await trading.innerText(), /observed return was -0\.79 percentage points/);
+    await trading.getByText(/October 20 disclosure times/).tap();
+    const clock = trading.locator(".ce-october-clock");
+    assert.deepEqual(await clock.locator("li time").allTextContents(), [
+      "7:05:00 AM", "7:11:30 AM", "9:30:00 AM", "1:09:37 PM", "3:22:20 PM", "3:51:14 PM", "4:00:00 PM", "4:34:09 PM",
+    ]);
+    assert.match(await trading.getByRole("link", { name: "Trace the license in 3D" }).getAttribute("href"), /item=lobby-license/);
+
+    const shorts = page.getByRole("region", { name: "Short positions and marked trades around the October release" });
+    assert.equal(await shorts.getByLabel("Position date").inputValue(), "2026-09-30");
+    await shorts.getByRole("button", { name: "U.S. OTC trades" }).tap();
+    assert.match(await shorts.innerText(), /4 of 13 earlier October sessions/);
+    assert.match(await shorts.innerText(), /5,013 of 42,580/);
+
+    await page.getByLabel("Known by date").fill("2026-11-06");
+    await shorts.getByText(/8,323,069 shares short/).waitFor();
+    await shorts.getByRole("button", { name: "Canada trades" }).tap();
+    assert.match(await shorts.innerText(), /797,000 shares marked short/);
+    assert.match(await shorts.innerText(), /6\.011% of volume in the original summary/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Oversight chronology separates a defeated subpoena, later production and future meetings", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

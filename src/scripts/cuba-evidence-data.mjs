@@ -4871,10 +4871,137 @@ function renderPolymarketFollowup(audit, through, container) {
   section.append(form, result, el("p", "The samples cover public taker fills. A shared proxy ID links observable trades across contracts and leaves beneficial ownership and information access open.", "ce-note"));
 }
 
-function renderShortExposure(audit, through, container) {
+function renderOctoberTrading([market, benchmark, clock], through, container) {
+  const quoteSeries = market.listings[0];
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-october-trading");
+  const heading = el("h3", "Sherritt trading around the October license release");
+  heading.id = "ce-sherritt-october-trading";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+  if (through < quoteSeries.baseline.date) {
+    section.append(el("p", "The first session in this display is October 19, 2026."));
+    return;
+  }
+
+  const quotes = [quoteSeries.baseline, ...quoteSeries.followup.map(({ session }) => session)]
+    .filter(({ date }) => date <= through);
+  const cents = new Intl.NumberFormat("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const price = (value) => `C$${cents.format(value / 1e6)}`;
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const event = quoteSeries.reopening;
+  if (through >= event.date) {
+    const rank = quoteSeries.earlier_windows.filter(({ close_change_pct: move }) =>
+      Math.abs(move) >= Math.abs(quoteSeries.close_change_pct)).length;
+    section.append(el("p", `Sherritt closed at ${price(event.close_microunits)} on October 20, ${signed.format(quoteSeries.close_change_pct)}% from the previous close. ${number.format(quoteSeries.prior_volume_at_least)} of ${number.format(quoteSeries.prior_quoted_sessions)} earlier sessions matched or exceeded its displayed volume. ${number.format(rank)} of ${number.format(quoteSeries.earlier_windows.length)} earlier returns were at least as large in absolute terms.`));
+  }
+
+  const filters = el("div", null, "ce-form4-controls");
+  const seriesLabel = el("label", "Chart measure");
+  const series = el("select");
+  series.append(new Option("Closing price and daily range", "price"), new Option("Reported share volume", "volume"));
+  seriesLabel.append(series);
+  const sessionLabel = el("label", "Toronto trading date");
+  const session = el("select");
+  session.append(...quotes.map(({ date }) => new Option(filingDate(date), date)));
+  session.value = through >= event.date ? event.date : quotes.at(-1).date;
+  sessionLabel.append(session);
+  filters.append(seriesLabel, sessionLabel);
+  const plot = el("div", null, "ce-chart ce-october-plot");
+  const readout = el("dl", null, "ce-audit-figures");
+  readout.setAttribute("aria-live", "polite");
+  const detail = el("details", null, "ce-chart-table");
+  detail.append(el("summary", "Expected-return comparisons"));
+  const modelLabel = el("label", "Training sample and controls");
+  const model = el("select");
+  for (const [index, fit] of benchmark.fits.entries()) {
+    model.append(new Option(`${fit.training_returns} sessions · ${fit.factors === 2 ? "metals and broad market" : "metals"}`, String(index)));
+  }
+  modelLabel.append(model);
+  const modelResult = el("p");
+  modelResult.setAttribute("aria-live", "polite");
+  detail.append(modelLabel, modelResult, el("p", "These forecasts use data through October 16. They compare daily closes under three specifications. The dates and filing times do not identify which news moved an individual trade.", "ce-note"));
+
+  function draw() {
+    const volume = series.value === "volume";
+    const top = volume ? Math.max(...quotes.map(({ volume_shares: shares }) => shares)) : Math.max(...quotes.map(({ high_microunits: high }) => high));
+    const bottom = volume ? 0 : Math.min(...quotes.map(({ low_microunits: low }) => low));
+    const y = (value) => 115 - 90 * (value - bottom) / Math.max(1, top - bottom);
+    const x = (index) => 68 + 265 * (index + 0.5) / quotes.length;
+    const chart = svg("svg", { viewBox: "0 0 360 148", role: "img",
+      "aria-label": volume ? "Reported Sherritt share volume by date" : "Sherritt closing prices and daily ranges in Canadian dollars" });
+    for (const value of [bottom, top]) {
+      chart.append(svg("line", {x1: 64, x2: 344, y1: y(value), y2: y(value), class: "ce-axis-rule"}));
+      chart.append(svg("text", {x: 60, y: y(value) + 4, "text-anchor": "end"}, volume ? number.format(value) : price(value)));
+    }
+    if (!volume && quotes.length > 1) {
+      chart.append(svg("polyline", { points: quotes.map(({ close_microunits: close }, index) => `${x(index)},${y(close)}`).join(" "), class: "ce-short-position-line" }));
+    }
+    for (const [index, quote] of quotes.entries()) {
+      const center = x(index);
+      const active = String(quote.date === session.value);
+      const release = String(quote.date === event.date);
+      if (volume) {
+        chart.append(svg("rect", {x: center - 10, y: y(quote.volume_shares), width: 20, height: 115 - y(quote.volume_shares),
+          class: "ce-october-volume", "data-picked": active, "data-release": release}));
+      } else {
+        chart.append(svg("line", {x1: center, x2: center, y1: y(quote.low_microunits), y2: y(quote.high_microunits), class: "ce-october-range"}));
+        chart.append(svg("circle", {cx: center, cy: y(quote.close_microunits), r: active === "true" ? 5 : 3.5,
+          class: "ce-october-close", "data-picked": active, "data-release": release}));
+      }
+      chart.append(svg("text", {x: center, y: 139, "text-anchor": "middle"}, formatDay(quote.date)));
+    }
+    plot.replaceChildren(chart);
+    const picked = quotes.find(({ date }) => date === session.value);
+    readout.replaceChildren(...[
+      ["Open", price(picked.open_microunits)], ["Daily range", `${price(picked.low_microunits)} to ${price(picked.high_microunits)}`],
+      ["Close", price(picked.close_microunits)], ["Reported shares", number.format(picked.volume_shares)],
+    ].map(([name, value]) => {
+      const entry = el("div");
+      entry.append(el("dt", name), el("dd", value));
+      return entry;
+    }));
+    const expected = benchmark.fits[Number(model.value)].windows.find(({ date }) => date === picked.date);
+    modelResult.textContent = expected ? `${filingDate(picked.date)} · Expected daily return ${signed.format(expected.daily_expected_pct)}%. The observed return was ${signed.format(expected.daily_difference_pp)} percentage points from that estimate.`
+      : "The October 19 comparison day precedes the modeled event window.";
+  }
+  for (const input of [series, session, model]) input.addEventListener("change", draw);
+  section.append(filters, plot, readout);
+  if (through >= event.date) section.append(detail);
+  draw();
+
+  if (through >= clock.date) {
+    const log = el("details", null, "ce-chart-table");
+    const times = el("ol", null, "ce-licensing-records ce-october-clock");
+    const printTime = new Intl.DateTimeFormat("en-US", { timeZone: clock.time_zone, timeStyle: "medium" });
+    for (const record of clock.records) {
+      const line = el("li");
+      const stamp = el("time", printTime.format(new Date(record.timestamp)));
+      stamp.dateTime = record.timestamp;
+      line.append(stamp);
+      appendLink(line, record.label, record.source);
+      line.append(el("small", record.basis));
+      times.append(line);
+    }
+    log.append(el("summary", "October 20 disclosure times · Eastern daylight time"), times,
+      el("p", "Toronto’s regular session ended at 4 p.m. The exchange also offers an extended session at the regular closing price under separate rules.", "ce-note"));
+    section.append(log);
+    const graph = el("a", "Trace the license in 3D");
+    graph.href = `?case=cuba&entity=sherritt&item=lobby-license&through=${through}`;
+    section.append(graph);
+    if (through >= market.capture_date) {
+      const coverage = el("p", clock.coverage.sedi + " ", "ce-note");
+      appendLink(coverage, "Official SEDI search", clock.coverage.sedi_source);
+      section.append(coverage);
+    }
+    sourceLinks(section, [["Toronto price history", quoteSeries.source], ["Download daily comparisons", resource + "sherritt-october-sessions.json"]]);
+  }
+}
+
+function renderShortExposure(audit, through, container, october = false) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-short-exposure");
-  const heading = el("h3", "Sherritt short positions and marked trades");
-  heading.id = "ce-short-exposure";
+  const heading = el("h3", october ? "Short positions and marked trades around the October release" : "Sherritt short positions and marked trades");
+  heading.id = october ? "ce-sherritt-october-shorts" : "ce-short-exposure";
   section.setAttribute("aria-labelledby", heading.id);
   const controls = el("div", null, "ce-register-actions");
   const output = el("div");
@@ -4936,7 +5063,8 @@ function renderShortExposure(audit, through, container) {
       }
       plot.replaceChildren(graph);
       const change = new Intl.NumberFormat("en-US", { signDisplay: "always" }).format(selected.reported_change);
-      result.textContent = `${selected.day} · ${number.format(selected.shares)} shares short · ${change} from the prior report`;
+      result.textContent = `${selected.day} · ${number.format(selected.shares)} shares short · ${change} from the prior report` +
+        (october ? ` · Published ${filingDate(selected.published)}` : "");
       sources.replaceChildren();
       appendLink(sources, selected.market === "CA-CIRO" ? "CIRO position report" : "FINRA positions via ChartExchange", selected.source);
       if (selected.market === "US-OTC") {
@@ -4953,7 +5081,7 @@ function renderShortExposure(audit, through, container) {
     security.addEventListener("change", pickSecurity);
     session.addEventListener("change", draw);
     pickSecurity();
-    if (through >= audit.through) {
+    if (!october && through >= audit.through) {
       output.append(el("p", "The latest Canadian and U.S. positions reviewed are dated December 15. The U.S. calendar lists January 12 for publication of its December 31 positions.", "ce-note"));
     }
   }
@@ -4981,6 +5109,7 @@ function renderShortExposure(audit, through, container) {
       const applicable = corrections.filter(({ published }) => published <= through);
       const marked = reported.marked_shares + applicable.reduce((sum, { change }) => sum + change, 0);
       summary.textContent = `${number.format(marked)} shares marked short · ${(reported.marked_millipct / 1000).toFixed(3)}% of volume in the original summary`;
+      if (october) summary.append(" · Published " + filingDate(reported.published));
       sources.replaceChildren();
       appendLink(sources, "CIRO trading summary", reported.source);
       for (const correction of applicable) {
@@ -5003,8 +5132,9 @@ function renderShortExposure(audit, through, container) {
       output.append(el("p", "No reviewed U.S. OTC trading file was available by this date.", "ce-note"));
       return;
     }
-    output.append(el("p", `FINRA files report SHERF on ${reported.length} of ${earlier.length} earlier December sessions. A missing row stays missing.`));
-    if (!days.length) output.append(el("p", "The date window ends before the first post-strike trading file.", "ce-note"));
+    const month = october ? "October" : "December";
+    output.append(el("p", `FINRA files report SHERF on ${reported.length} of ${earlier.length} earlier ${month} sessions. A missing row stays missing.`));
+    if (!days.length) output.append(el("p", october ? "The date window ends before the October 20 trading file." : "The date window ends before the first post-strike trading file.", "ce-note"));
     const list = el("ul", null, "ce-venue-windows");
     for (const { record, marked_millipct, earlier_at_least_as_many_short, earlier_at_least_as_high_share } of days) {
       const item = el("li");
@@ -5027,7 +5157,7 @@ function renderShortExposure(audit, through, container) {
       list.append(item);
     }
     const details = el("details");
-    details.append(el("summary", "Earlier December sessions"));
+    details.append(el("summary", `Earlier ${month} sessions`));
     const comparison = el("ul", null, "ce-venue-windows");
     for (const { record, marked_millipct } of earlier) {
       const row = el("li");
@@ -6598,7 +6728,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition, octoberTrading, octoberShorts] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6615,6 +6745,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       Promise.all([load("washburne-et-holdings-mark.json"), load("washburne-sun-holdings-mark.json"),
         load("washburne-public-market-sessions.json"), load("washburne-sunoco-filing-screen.json")]),
       load("doffermyre-transition.json"),
+      Promise.all([load("sherritt-october-sessions.json"), load("sherritt-october-benchmark.json"), load("sherritt-october-clock.json")]),
+      load("sherritt-october-shorts.json"),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
@@ -6628,6 +6760,8 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
     if (gillonTransition.status === "fulfilled") renderLicensingClock(gillonTransition.value, through, container, "gillon-transition");
+    if (octoberTrading.status === "fulfilled") renderOctoberTrading(octoberTrading.value, through, container);
+    if (octoberShorts.status === "fulfilled") renderShortExposure(octoberShorts.value, through, container, true);
     if (washburneEnergy.status === "fulfilled") renderWashburneEnergy(washburneEnergy.value, through, container);
     if (moaFinancing.status === "fulfilled") renderMoaFinancing(moaFinancing.value, through, ledger, container);
     if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);

@@ -1081,6 +1081,23 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-short-position-line { fill: none; stroke: var(--cuba-action); stroke-width: 1.6; }
 .ce-short-position-dot { fill: var(--cuba-action); }
 .ce-short-position-active { fill: var(--ce-selected); stroke: var(--cuba-ink); stroke-width: 1.25; }
+#ce-sherritt-october-trading, #ce-sherritt-october-shorts { scroll-margin-block-start: 1.4rem; }
+.ce-october-plot { inline-size: min(100%, 39rem); margin-block: 0.4rem; }
+.ce-october-plot svg { display: block; inline-size: 100%; }
+.ce-october-range { stroke: var(--ce-quiet); stroke-width: 1.25; }
+.ce-october-close, .ce-october-volume { fill: var(--cuba-action); }
+:is(.ce-october-close, .ce-october-volume)[data-release="true"] { fill: var(--cuba-ink-reported); }
+:is(.ce-october-close, .ce-october-volume)[data-picked="true"] { stroke: var(--cuba-ink); stroke-width: 1.8; }
+.ce-register .ce-october-clock > li {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr);
+  gap: 0.15rem 0.45rem;
+  align-items: baseline;
+  padding-block: 0.35rem;
+  font: 0.86rem/1.4 var(--font-sans);
+}
+.ce-october-clock time { font-variant-numeric: tabular-nums; }
+.ce-october-clock small { grid-column: 2; color: var(--ce-quiet); }
 .ce-short-exposure .ce-venue-windows li { align-items: baseline; }
 .ce-short-exposure .ce-register-actions button { min-block-size: 2.75rem; }
 .ce-venue-activity { border-block-start: 1px solid var(--ce-line); margin-block: 1.7rem 0.6rem; padding-block-start: 1rem; }

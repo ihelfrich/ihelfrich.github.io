@@ -37,7 +37,7 @@
     "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
     "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
     "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
-    "expected/doffermyre-transition.json": "a7e770ba93ea21c5e6983085f4ef6a886764af1473d95b0496ece0556f522e2c",
+    "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
     "expected/house-ptr-audit.json": "74b646e5e7666b3ada624ed97935b0bf97458d305364a47fd0c8fd7d1a4d54ec",
@@ -54,6 +54,9 @@
     "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
     "expected/sec-december-form4.json": "f66f0a2b0d6765a53f52898c4e0f7ab3c9333122dc5f042deb318b30b09afbde",
     "expected/senate-ptr-audit.json": "dfb1835e72ca75f841b6d094b8c85b30d74b1416d840ddcd820b500737a71d86",
+    "expected/sherritt-october-benchmark.json": "f39151795fae2f5c0ae6e4af58ede6de354a28e2bd6fda56d8d01e677bb8a88d",
+    "expected/sherritt-october-sessions.json": "4863c6e1b575a029374ea840454e3a60950a9aaf4e877ccca12189766c6ac7c4",
+    "expected/sherritt-october-shorts.json": "5aaf9f968e91b8903a32da407f9bf045efb39500502138c723020f8d916f68fe",
     "expected/tsx-return-benchmark.json": "49bc7e3bb0f9e588d18ed5e4d692288b5480f37d0ef1279d0000c5e7fd03f861",
     "expected/tsx-yearend-return-benchmark.json": "60a0e4637248f80ee105f2bca90ec2582e41b4ddc8ceb644db986a3d2d497b4c",
     "expected/venue-activity.json": "5a6349c2e78149e07760389184bf0bc84cbdd8b5bcd1f01dfa43b6bfc83d6c5a",
@@ -76,7 +79,7 @@
     "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
     "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
     "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
-    "inputs/doffermyre-transition.json": "3fced00a888fcf576523f91fa2e542289a5c49973a5b3b244017d7facc8caadf",
+    "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
     "inputs/house-ptr-audit.json": "3b9266d6f9b00881992bfc0f4490a41be494d712d8c503f1dd0f3495ddfbc4dd",
@@ -93,6 +96,9 @@
     "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
     "inputs/sec-december-form4.json": "014e20103ae01410126934e8ecbcb05181631f9ba4c37e360f59059433e6dda2",
     "inputs/senate-ptr-audit.json": "ad7ce397127d741d90da20dd8dcfc46d084f47fd6981f147235dbb8e9ca920ca",
+    "inputs/sherritt-october-benchmark.json": "667dbc93aac18544685d3331ecb9a25fd2de735c5dd0f1e37d506abdea70b54d",
+    "inputs/sherritt-october-sessions.json": "ce671bc3c9884345de3ba8d4e34156f319505ff75d1e4ef402db2de01cd4c802",
+    "inputs/sherritt-october-shorts.json": "828fb590a865c673a3630cc2cc8ec7289b745c0018efce9d2d678f1416a5e0f3",
     "inputs/tsx-return-benchmark.json": "f52848e7b144668f487f38d17d92d47b91f4ec406706583e6d9be60335c028a1",
     "inputs/tsx-yearend-return-benchmark.json": "279ac9ee9df8398a7930b0bec2206cfa69cdeddffb96c62f72883bc5ba40b333",
     "inputs/venue-activity.json": "e6a067bbc073744b16f9b5bdf804996d1946c012633a9d4a1c8323922c0215ee",
@@ -516,6 +522,42 @@
       "view": "?case=cuba&view=data#ce-gillon-transition",
       "expected": "expected/doffermyre-transition.json",
       "published_asset": "doffermyre-transition.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-october-sessions",
+      "title": "Sherritt trading around the October fuel license announcement",
+      "input": "inputs/sherritt-october-sessions.json",
+      "args": [
+        "session-ranks"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-october-trading",
+      "expected": "expected/sherritt-october-sessions.json",
+      "published_asset": "sherritt-october-sessions.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-october-benchmark",
+      "title": "Toronto return models for the October release",
+      "input": "inputs/sherritt-october-benchmark.json",
+      "args": [
+        "market-benchmark"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-october-trading",
+      "expected": "expected/sherritt-october-benchmark.json",
+      "published_asset": "sherritt-october-benchmark.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "sherritt-october-shorts",
+      "title": "Canadian short positions and U.S. OTC trades around October 20",
+      "input": "inputs/sherritt-october-shorts.json",
+      "args": [
+        "short-exposure"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-october-shorts",
+      "expected": "expected/sherritt-october-shorts.json",
+      "published_asset": "sherritt-october-shorts.json",
       "comparison": "bytes"
     },
     {
