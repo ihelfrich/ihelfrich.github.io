@@ -1,0 +1,54 @@
+{
+  "title": "Tshisekedi out as President of the DRC by December 31, 2026?",
+  "rules": "Leaves the presidency by the deadline. The terms contain no mine financing or DFC approval condition.",
+  "audit_as_of": "2027-01-01",
+  "event_url": "https://polymarket.com/event/tshisekedi-out-as-president-of-the-drc-by-end-of-2026",
+  "anchor_utc": "2026-12-11T17:30:00Z",
+  "gamma": {
+    "file": "gamma-tshisekedi.json",
+    "url": "https://gamma-api.polymarket.com/events/slug/tshisekedi-out-as-president-of-the-drc-by-end-of-2026",
+    "sha256": "a75a6886ddc545556519b690b5d448861dd77729938e33d39f795a9f170548db"
+  },
+  "tape": {
+    "file": "trades-tshisekedi-v2.json.gz",
+    "url": "https://data-api.polymarket.com/v2/trades?condition=0xdfef104292a20af8ca34d3da06c74596ecfca8a0a3efb4deb25bc319d34f1937&taker_only=true&limit=1000",
+    "sha256": "32e703898e7442a56b354d03599029c97c38dec82c3b71d99a7a6cc1b6ea6b02",
+    "rows": 1000,
+    "has_more_older": true,
+    "earliest": "2026-01-02T23:51:09+00:00",
+    "latest": "2027-01-01T07:21:55+00:00"
+  },
+  "window": {
+    "start_utc": "2026-12-03T00:00:00Z",
+    "end_exclusive_utc": "2026-12-17T00:00:00Z",
+    "count": 3,
+    "shares": "61.218888",
+    "fills": [
+      {
+        "timestamp": "1796644690",
+        "side": "BUY",
+        "outcome": "No",
+        "size": "1.009",
+        "price": "0.991"
+      },
+      {
+        "timestamp": "1796644687",
+        "side": "BUY",
+        "outcome": "No",
+        "size": "1.099888",
+        "price": "0.9909999927"
+      },
+      {
+        "timestamp": "1796644687",
+        "side": "BUY",
+        "outcome": "No",
+        "size": "59.11",
+        "price": "0.975"
+      }
+    ]
+  },
+  "two_days_around_hearing": {
+    "count_before": 0,
+    "count_after": 0
+  }
+}

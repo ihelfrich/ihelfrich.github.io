@@ -2077,6 +2077,43 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
 .cuba-evidence :is(.ce-mine-review, .ce-glencore-market, .ce-analysis-picker) select { block-size: 2.75rem; }
+.ce-glencore-depth { margin-block: 1.35rem; padding-block-start: 1rem; border-block-start: 1px solid var(--ce-line); }
+.ce-glencore-views { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.cuba-evidence .ce-glencore-views button { min-block-size: 44px; font-family: var(--font-sans); }
+.cuba-evidence .ce-glencore-views button[aria-pressed="true"] {
+  border-color: var(--cuba-link);
+  background: var(--ce-selected);
+  color: var(--cuba-selection-ink);
+  box-shadow: inset 0 -2px var(--cuba-link);
+}
+.ce-glencore-spark {
+  display: grid;
+  align-items: end;
+  block-size: 6.5rem;
+  gap: 0.18rem;
+  padding: 0.45rem 0.45rem 0;
+  border-block-end: 1px solid var(--ce-line);
+  background: color-mix(in srgb, var(--cuba-link) 11%, var(--ce-paper));
+}
+.ce-glencore-spark span { border-radius: 0.14rem 0.14rem 0 0; background: color-mix(in srgb, var(--cuba-link) 58%, var(--ce-paper)); }
+.ce-glencore-spark [data-selected] {
+  border: 2px solid var(--cuba-link);
+  border-block-end: 0;
+  background: var(--ce-selected);
+}
+.ce-glencore-spark-labels, .ce-glencore-hours { font: 0.8rem/1.3 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ce-glencore-spark-labels { display: flex; justify-content: space-between; gap: 0.5rem; padding-block: 0.45rem; color: var(--ce-quiet); }
+.ce-glencore-hours { display: grid; gap: 0.2rem; padding: 0; list-style: none; }
+.ce-glencore-hours li {
+  display: grid;
+  grid-template-columns: 6.1rem minmax(1rem, 1fr) minmax(4.5rem, auto);
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2rem;
+  padding: 0.3rem 0.4rem;
+}
+.ce-glencore-hours li[data-hearing] { border-block-start: 2px dashed var(--cuba-link); }
+.ce-glencore-hours strong { text-align: end; }
 .ce-mine-topics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

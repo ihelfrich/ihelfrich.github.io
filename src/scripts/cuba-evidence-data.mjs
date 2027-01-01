@@ -9129,6 +9129,126 @@ function renderNumismaAccess(data, through, container) {
   container.append(section);
 }
 
+function renderGlencoreShortAndTape(data, parent) {
+  if (!data) return;
+  const section = el("section", null, "ce-glencore-depth");
+  const heading = el("h4", "Short positions and minute bars");
+  heading.id = "ce-glencore-position-tape";
+  section.setAttribute("aria-labelledby", heading.id);
+  const [symbolField, symbol] = autoSelect("U.S. instrument", [["GLCNF", "Ordinary shares · GLCNF"], ["GLNCY", "Depositary receipts · GLNCY"]]);
+  const [dateField, date] = autoSelect("Short-interest settlement", []);
+  const [dayField, day] = autoSelect("Minute-bar session", data.tapes[0].days.map((row) => [row.date, filingDate(row.date)]));
+  const [intervalField, interval] = autoSelect("Bar interval", [["1", "One minute"], ["5", "Five minutes"]]);
+  day.value = "2026-12-10";
+  const choices = el("div", null, "ce-glencore-views");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", "Short positions and volume coverage");
+  const positionTab = el("button", "Short positions");
+  const tapeTab = el("button", "Minute-bar coverage");
+  const output = el("div");
+  const controls = el("div", null, "ce-auto-controls");
+  for (const button of [positionTab, tapeTab]) button.type = "button";
+  choices.append(positionTab, tapeTab);
+  controls.append(symbolField, dateField, dayField, intervalField);
+  const precise = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
+  const clock = (minute) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+  let mode = "positions";
+  const uk = el("details", null, "ce-chart-table");
+  const fca = data.fca;
+  const latest = fca.historic.at(-1);
+  uk.append(el("summary", "Check the UK short-position register"),
+    el("p", fca.current.length
+      ? `The FCA file dated ${filingDate(fca.file_date)} lists an aggregate of ${precise.format(fca.current[0].basis_points / 100)}% for Glencore.`
+      : `The FCA file dated ${filingDate(fca.file_date)} has no current row for Glencore’s London ISIN ${fca.isin}.`),
+    el("p", "The UK register combines reported individual net shorts at or above 0.2% of issued capital. Its entries are anonymous and its percentages have a different basis from the FINRA share counts."));
+  if (latest) uk.append(el("p", `The latest archived Glencore entry was ${precise.format(latest.basis_points / 100)}% dated ${filingDate(latest.date)}. It became historical on ${filingDate(latest.superseded)}.`));
+  sourceLinks(uk, [["FCA reporting rules", fca.reporting], ["Current FCA file", fca.current_source], ["Historical FCA file", fca.historic_source]]);
+
+  function drawPositions() {
+    const series = data.positions.find((row) => row.symbol === symbol.value);
+    const point = series.rows.find(({ row }) => row.date === date.value);
+    const { row } = point;
+    const peak = Math.max(1, ...series.rows.map(({ row: snapshot }) => snapshot.shares));
+    const graph = el("div", null, "ce-glencore-spark");
+    graph.style.gridTemplateColumns = `repeat(${series.rows.length}, minmax(0, 1fr))`;
+    graph.setAttribute("role", "img");
+    graph.setAttribute("aria-label", `${series.rows.length} FINRA settlement balances in chronological order. Select a settlement to read its reported shares.`);
+    for (const { row: snapshot } of series.rows) {
+      const bar = el("span");
+      bar.style.blockSize = `${100 * snapshot.shares / peak}%`;
+      if (snapshot.date === row.date) bar.dataset.selected = "true";
+      graph.append(bar);
+    }
+    const labels = el("div", null, "ce-glencore-spark-labels");
+    labels.append(el("span", formatDay(series.rows[0].row.date)), el("strong", `Selected ${formatDay(row.date)}`), el("span", formatDay(series.rows.at(-1).row.date)));
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(measures, "Reported shares short", number.format(row.shares));
+    autoMeasure(measures, "Change from previous settlement", `${signed.format(row.change)} shares${point.change_pct == null ? "" : ` · ${precise.format(point.change_pct)}%`}`);
+    if (row.published) autoMeasure(measures, "FINRA publication date", filingDate(row.published));
+    const compare = point.prior_count
+      ? `${point.higher_balances} of ${point.prior_count} earlier balances were higher and ${point.equal_balances} matched. ${point.bigger_changes} earlier changes were larger in signed shares.`
+      : "This is the first settlement in the comparison.";
+    output.replaceChildren(graph, labels, measures, el("p", compare),
+      el("p", `FINRA’s balance is a snapshot at settlement. The reports leave the trade dates, accounts and motive open. FINRA schedules publication of the ${filingDate(data.next_settlement)} snapshot for ${filingDate(data.next_publication)}.`));
+    sourceLinks(output, [["FINRA OTC short-interest register", data.source], ["FINRA reporting calendar", data.calendar]]);
+  }
+
+  function drawTape() {
+    const series = data.tapes.find((row) => row.symbol === symbol.value && row.interval === Number(interval.value));
+    const session = series.days.find((row) => row.date === day.value);
+    const measures = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(measures, "Volume in available minute bars", `${number.format(session.shares)} shares`);
+    autoMeasure(measures, "FINRA session volume", session.finra_shares == null ? "No symbol row" : `${number.format(session.finra_shares)} shares`);
+    if (session.volume_ratio_pct != null) autoMeasure(measures, "Minute-bar sum as a share of FINRA volume", `${precise.format(session.volume_ratio_pct)}%`);
+    const bins = el("ol", null, "ce-glencore-hours");
+    const peak = Math.max(1, ...session.bins.map((bin) => bin.shares));
+    for (const bin of session.bins) {
+      const item = el("li");
+      if (bin.start === data.split && session.date === "2026-12-11") item.dataset.hearing = "true";
+      const track = el("span", null, "ce-crystallex-lobby-track");
+      track.setAttribute("aria-hidden", "true");
+      const bar = el("span");
+      bar.style.inlineSize = `${100 * bin.shares / peak}%`;
+      track.append(bar);
+      item.append(el("span", `${clock(bin.start)}–${clock(bin.end)}`), track,
+        el("strong", bin.positive ? number.format(bin.shares) : "No positive bars"));
+      bins.append(item);
+    }
+    const hearing = session.date === "2026-12-11"
+      ? `At the scheduled 12:30 p.m. Eastern hearing start, the archived bars split into ${number.format(session.before)} shares before and ${number.format(session.after)} from 12:30 to the close. `
+      : "";
+    output.replaceChildren(measures, el("p", hearing + "These bars are a partial vendor feed. Changing the interval can change the total. The gaps leave the timing of the rest of the FINRA volume unresolved."),
+      el("p", "Hours shown in Eastern time."), bins);
+    sourceLinks(output, [["Open the archived-series source endpoint", series.source]]);
+  }
+
+  function draw() {
+    const showPositions = mode === "positions";
+    positionTab.setAttribute("aria-pressed", String(showPositions));
+    tapeTab.setAttribute("aria-pressed", String(!showPositions));
+    dateField.hidden = !showPositions;
+    dayField.hidden = showPositions;
+    intervalField.hidden = showPositions;
+    if (showPositions) drawPositions();
+    else drawTape();
+  }
+  function listDates() {
+    const keep = date.value;
+    const series = data.positions.find((row) => row.symbol === symbol.value);
+    date.replaceChildren(...series.rows.toReversed().map(({ row }) => new Option(filingDate(row.date), row.date)));
+    if (series.rows.some(({ row }) => row.date === keep)) date.value = keep;
+    draw();
+  }
+  positionTab.addEventListener("click", () => { mode = "positions"; draw(); });
+  tapeTab.addEventListener("click", () => { mode = "tape"; draw(); });
+  symbol.addEventListener("change", listDates);
+  for (const control of [date, day, interval]) control.addEventListener("change", draw);
+  section.append(heading, choices, controls, output, uk);
+  listDates();
+  parent.append(section);
+}
+
 function renderGlencoreReviewMarket(audit, through, container) {
   if (!audit) return;
   const { context, markets, london_benchmark: benchmark } = audit;
@@ -9192,11 +9312,21 @@ function renderGlencoreReviewMarket(audit, through, container) {
     ["U.S. ADR terms", context.links.adr], ["U.S. ordinary-share listing", context.links.ordinary],
     ["Independent London close reference", context.links.london_crosscheck], ["December Federal Reserve decision", context.links.fed],
     ["Download the Blood audit and session rows", resource + "glencore-review-market.json"]]);
+  if (audit.short_and_tape) {
+    const nearbyContract = el("details", null, "ce-chart-table");
+    nearbyContract.append(el("summary", "Check the related Polymarket contract"),
+      el("p", "The public taker tape for the Tshisekedi presidency contract reported no fills in the 24 hours on either side of the hearing. Its three December 3–16 UTC fills were December 7 No buys. The contract’s outcome depended on whether the president left office."));
+    sourceLinks(nearbyContract, [["Read the Polymarket contract", "https://polymarket.com/event/tshisekedi-out-as-president-of-the-drc-by-end-of-2026"],
+      ["Download the tape receipt", resource + "drc-tshisekedi-market-receipt.json"]]);
+    provenance.append(nearbyContract);
+  }
   auditLink(provenance, "Examine the proposed mine financing", "drc", "ce-dfc-mine-review", through);
   const marketPath = el("a", "Trace the disclosed broker purchases in the network");
   marketPath.href = "?" + new URLSearchParams({ case: "drc", entity: "glencore-plc", item: "drc-ubs-glencore-executions", through });
   provenance.append(marketPath);
-  section.append(controls, clock, chart, measures, status, coverage, sources, contextDetails, provenance);
+  section.append(controls, clock, chart, measures, status, coverage, sources);
+  renderGlencoreShortAndTape(audit.short_and_tape, section);
+  section.append(contextDetails, provenance);
 
   function drawSession(listing) {
     const row = listing.rows.find(({ session: observation }) => observation.date === session.value);
