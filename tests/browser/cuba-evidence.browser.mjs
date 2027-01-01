@@ -1580,6 +1580,46 @@ test("Pacific Coast keeps contract disclosures, financing and the California tru
   }
 });
 
+test("Crystallex lobbying filters by publication date, quarter and office on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    await page.getByRole("link", { name: "Compare Crystallex lobbying with the sale dates" }).tap();
+    const panel = page.getByRole("region", { name: "Who lobbied on Crystallex’s award?" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /\$3,135,000\.00.*74.*2/s);
+    const office = panel.getByLabel("Office named in the filing");
+    await office.selectOption("Treasury, Dept of");
+    await panel.getByRole("status").getByText(/3 reports for 2026/).waitFor();
+    assert.match(await panel.getByRole("list", { name: "Selected lobbying reports" }).innerText(), /HARBINGER STRATEGIES.*Treasury, Dept of/s);
+    assert.doesNotMatch(await panel.getByRole("list", { name: "Selected lobbying reports" }).innerText(), /FOCUS DC/);
+
+    const dates = panel.getByLabel("Filings public by");
+    assert.ok((await dates.boundingBox()).height >= 44);
+    await dates.selectOption("2025-11-29");
+    assert.match(await panel.innerText(), /\$2,940,000\.00.*65/s);
+    await dates.selectOption("2026-01-03");
+    assert.match(await panel.innerText(), /\$2,940,000\.00.*65/s);
+    assert.equal(await panel.getByRole("link", { name: "Trace the Treasury connection" }).count(), 0);
+    await dates.selectOption("2019-04-04");
+    await panel.getByRole("status").getByText(/registration was public/).waitFor();
+    await panel.getByText("Registrations and amendments", { exact: true }).tap();
+    assert.equal(await panel.getByRole("link", { name: "Original registration", exact: true }).count(), 1);
+    await dates.selectOption("2027-01-01");
+    await panel.getByText("2025–26 checks for other named parties", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Elliott Investment Management\s+23 filings · 0 explicit matches/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await panel.getByRole("link", { name: "Trace the Treasury connection" }).tap();
+    await page.waitForURL(/kry-harbinger-treasury/);
+    await page.locator("[data-ce-detail]").getByText(/form does not name individual officials/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Crystallex keeps conditional proceeds, historical cash and trading coverage separate on a phone", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

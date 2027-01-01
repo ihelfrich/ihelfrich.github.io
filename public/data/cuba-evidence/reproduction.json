@@ -28,6 +28,7 @@
     "copper_positions.blood": "12abbbe457c2d0f9100aca14eb80a9005ec59c1f6bacbc5d8ca91142a3b57702",
     "copper_tariff.blood": "0973b86204660418f3bb3ae3f55ff8d70db32e7383426f6a6f69d6a2970ea1ef",
     "copper_venues.blood": "b93569af1c27517570a342aa62c5aabe102cb1cf71d50231a66f58c77d482b2b",
+    "crystallex_lobbying.blood": "176da9e30eedb00142fe28fd310780daf9fb466b576618a41c9953f8b09c3919",
     "crystallex_recovery.blood": "2dca55388bc7c0c103d43c8af80a62d3df9d08a960f475f67fd46c69c5c4d95b",
     "customs_fee.blood": "38f12c64e996e8620bfe201812738ff6264b26ba376f3ae3fce44785caa7fdcb",
     "dilution.blood": "6c6cdb582fa646aca56ebcfa1dd11bd32d9dc40656caa2333d929ed6b5a16d5e",
@@ -51,6 +52,7 @@
     "expected/copper-positions-audit.json": "ad26c012d762a6ee7b41b3bdf0bbaaf029eb5a6c7bb0e125a9913c78be1dc150",
     "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
     "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
+    "expected/crystallex-lobbying-audit.json": "9d27e191ea03c99e366bd791317be75ea22e11a3465779a4ff8efc7b051f6778",
     "expected/crystallex-recovery-audit.json": "60ed931877137957a7cdc3b8133b9e641e47c806e4df09fceb0b0cd836744b04",
     "expected/cuba-ap-dialogue-10.json": "1500efaad86956b6cab88aaf13109aaac61fdd30110420b15b29908fc077fd3c",
     "expected/cuba-ap-dialogue-memo.json": "623c4b065831be13c4c82ca601f32cba018ae0ea911542d60bbfbadefafd8073",
@@ -122,6 +124,7 @@
     "inputs/copper-positions-audit.json": "b30341e3f79a10d5ff1d35c2a90d2945e669fae39314489071f167f58b2dfd43",
     "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
     "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
+    "inputs/crystallex-lobbying-audit.json": "435468445e58f36748b464364f3c85369ff015595aa16b4979b60aac650a8123",
     "inputs/crystallex-recovery-audit.json": "27e7699a24ffa479952f3a7764eef0f5fe7c7123a9e19b5127aee7fb43b0bea7",
     "inputs/cuba-ap-dialogue-10.json": "cd2fd72c02fad8e8a492f095b33def9aba6c2f8a3251656382df317f680129b6",
     "inputs/cuba-ap-dialogue-memo.json": "016e2bd8d601fb322171d760a3e05e6b4af7b82a62d50f38829995decb30902a",
@@ -177,7 +180,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "4643bb0d56f5496d5c6eb00ff0db007db33a0a26a1039b6f62eae610a78a26a2",
+    "main.blood": "af97994694d4dc14ecba53e2e2c37321182597b9f75a54e0bfa3a26e35718b6a",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -188,6 +191,7 @@
     "normalize_canada_auto.py": "49ebd14578f7ea8229f13b66b7b88a04b37da4d09e91a4fd17bbfb364c067205",
     "normalize_canada_markets.py": "6bc71c8cfcf09a26405e24fca2e9ef7739faf5d76bb4be25cd6163e3a6c53651",
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
+    "normalize_crystallex_lobbying.py": "bbf62fa42d4cd2e5939d0d175164d010f464820977f6dc27c34a8e918c4ae316",
     "normalize_crystallex_recovery.py": "e2706eaebadc25d69a2bd10e430d04d2ec393391f3d3113636ed0774798ae11f",
     "normalize_enforcement_clocks.py": "6ef2a82fbe61159f142366fd62559dc6b3617476455b37a9883539d9ea3d3e12",
     "normalize_kalshi_yearend.py": "cca95bd5c032af5ec14bae5a2412368a2e51df64d047e4e650faffd4addd7540",
@@ -240,6 +244,7 @@
     "source-records/copper-cftc/december-copper.json": "f09e6682cf6e3115845eddf2425d3dd4c84e368cc53fa0bc2bfba29d7699c108",
     "source-records/copper-cftc/july-copper.json": "bef5c059c3889cf69e7602b25e1668693fecde1fdae6a7ca7519d7208fb78417",
     "source-records/copper-cftc/receipts.json": "d863c61140bac99eaf22a8b2147ea83c0277c0c04b1250f13ccb71bb58fe5972",
+    "source-records/crystallex-lobbying/2027-01-01/public-filing-receipts.json": "b0f4acd5c19a6d10782d577baadb24e06e07af0223b947250cc1cc24349734a9",
     "source-records/crystallex-recovery/2027-01-01/FORFshvol20261201.txt.gz": "9e82644ded9ab2c46170001f8040371b4f3c3c204cd7a4bc251d54311af92511",
     "source-records/crystallex-recovery/2027-01-01/FORFshvol20261202.txt.gz": "eba0ff1f23eff03aa504deeea1eaea89c772166183a680bbf822218977c812a7",
     "source-records/crystallex-recovery/2027-01-01/FORFshvol20261203.txt.gz": "0a9707ec86476c8e07d4de5751ce24ee9b6448058b7fcb106d09042f8103613a",
@@ -384,6 +389,24 @@
       ],
       "expected": "expected/crystallex-recovery-audit.json",
       "published_asset": "crystallex-recovery-audit.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "crystallex-lobbying-audit",
+      "title": "Crystallex lobbying filings around the CITGO sale and appeal",
+      "input": "inputs/crystallex-lobbying-audit.json",
+      "args": [
+        "crystallex-lobbying"
+      ],
+      "normalize": [
+        "normalize_crystallex_lobbying.py"
+      ],
+      "view": "?case=venezuela&view=data#ce-crystallex-lobbying",
+      "attachments": [
+        "source-records/crystallex-lobbying/2027-01-01/public-filing-receipts.json"
+      ],
+      "expected": "expected/crystallex-lobbying-audit.json",
+      "published_asset": "crystallex-lobbying-audit.json",
       "comparison": "bytes"
     },
     {

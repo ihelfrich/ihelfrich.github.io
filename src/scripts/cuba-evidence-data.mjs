@@ -6182,6 +6182,9 @@ function renderCitgoEconomics(audit, through, container) {
   const { amber, rival } = audit;
   if (through >= "2026-06-01") {
     auditLink(section, "Trace Crystallex’s own recoveries and lender rights", "venezuela", "ce-crystallex-recovery", through);
+    const lobbying = el("div", null, "ce-audit-sources");
+    auditLink(lobbying, "Compare Crystallex lobbying with the sale dates", "venezuela", "ce-crystallex-lobbying", through);
+    section.append(lobbying);
   }
   if (through < amber.published) {
     section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
@@ -8388,6 +8391,134 @@ function renderLibertyFiling(data, through, container) {
   container.append(section);
 }
 
+function renderCrystallexLobbying(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-crystallex-lobby");
+  const heading = el("h3", "Who lobbied on Crystallex’s award?");
+  heading.id = "ce-crystallex-lobbying";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "The quarterly filings record firms’ estimates of lobbying income. Each report has a publication date and a period of activity. One filing can list several offices."));
+
+  const dates = data.milestones.filter(({ date }) => date <= through).map(({ date, label }) => [
+    date, `${filingDate(date)} · ${label}`,
+  ]);
+  if (!dates.some(([date]) => date === through)) dates.push([through, filingDate(through)]);
+  const [dateField, date] = autoSelect("Filings public by", dates);
+  date.value = through;
+  const totals = el("dl", null, "ce-auto-trade-windows");
+  totals.setAttribute("aria-live", "polite");
+  const annual = el("div", null, "ce-crystallex-lobby-years");
+  annual.setAttribute("role", "group");
+  annual.setAttribute("aria-label", "Lobbying income by reporting year");
+  const [officeField, office] = autoSelect("Office named in the filing", []);
+  const rows = el("ol", null, "ce-contact-timeline");
+  rows.setAttribute("aria-label", "Selected lobbying reports");
+  const readout = el("p", null, "ce-note");
+  readout.setAttribute("role", "status");
+  const byId = new Map(data.records.map((entry) => [entry.id, entry]));
+  const receipts = el("details", null, "ce-chart-table");
+  const registrations = el("ul", null, "ce-contact-timeline");
+  receipts.append(el("summary", "Registrations and amendments"), registrations);
+  const targets = el("div", null, "ce-audit-sources");
+  let comparison;
+  let year = 2026;
+  let active;
+  function filings(yearRecords) {
+    const matching = yearRecords.filter((r) => !office.value || r.issues.some(({ agencies }) => agencies.includes(office.value)));
+    readout.textContent = `${matching.length} ${matching.length === 1 ? "report" : "reports"} for ${year}. Dollar figures cover each whole quarterly filing.`;
+    rows.replaceChildren(...matching.map((record) => {
+      const row = el("li");
+      const agencies = [...new Set(record.issues.flatMap((issue) => issue.agencies))];
+      row.append(el("h4", `Q${record.quarter} · ${record.firm}`),
+        el("p", `${vcaMoney(record.income_cents)} reported · posted ${filingDate(record.posted.slice(0, 10))}`));
+      if (agencies.length) row.append(el("p", agencies.join(" · "), "ce-note"));
+      sourceLinks(row, [["Original lobbying report", record.source]]);
+      return row;
+    }));
+  }
+  function drawYear() {
+    const yearRecords = active.selected_ids.map((id) => byId.get(id)).filter((r) => r.year === year).reverse();
+    const offices = [...new Set(yearRecords.flatMap((r) => r.issues.flatMap(({ agencies }) => agencies)))].sort();
+    const previous = office.value;
+    office.replaceChildren(new Option("All reported offices", ""), ...offices.map((name) => new Option(name, name)));
+    if (offices.includes(previous)) office.value = previous;
+    annual.querySelectorAll("button").forEach((button) =>
+      button.setAttribute("aria-pressed", String(Number(button.value) === year)));
+    office.onchange = () => filings(yearRecords);
+    filings(yearRecords);
+  }
+  function draw() {
+    active = data.frames.findLast((frame) => frame.date <= date.value);
+    totals.replaceChildren();
+    autoMeasure(totals, "Reported income across all years", vcaMoney(active.totals.direct_income_cents));
+    autoMeasure(totals, "Quarterly reports counted", number.format(active.totals.selected_quarters));
+    autoMeasure(totals, "Earlier filing versions superseded", number.format(active.superseded));
+    if (!active.by_year.some((row) => row.year === year)) year = active.by_year.at(-1)?.year ?? 2026;
+    const maximum = Math.max(1, ...active.by_year.map((row) => row.totals.direct_income_cents));
+    annual.replaceChildren(...active.by_year.map((row) => {
+      const button = el("button");
+      button.type = "button";
+      button.value = String(row.year);
+      const track = el("span", null, "ce-crystallex-lobby-track");
+      const bar = el("span");
+      bar.style.inlineSize = `${100 * row.totals.direct_income_cents / maximum}%`;
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      button.append(el("span", String(row.year)),
+        track, el("strong", vcaMoney(row.totals.direct_income_cents)));
+      button.addEventListener("click", () => {
+        year = row.year;
+        drawYear();
+      });
+      return button;
+    }));
+    annual.hidden = !active.selected_ids.length;
+    officeField.hidden = annual.hidden;
+    drawYear();
+    if (annual.hidden) readout.textContent = "The registration was public. The first quarterly activity report came later.";
+    registrations.replaceChildren(...data.records
+      .filter((row) => row.kind === "registration" && row.posted.slice(0, 10) <= date.value)
+      .map((entry) => {
+        const record = el("li");
+        record.append(el("strong", entry.firm), el("p",
+          `${entry.filing_type === "RA" ? "Amendment" : "Registration"} posted ${filingDate(entry.posted.slice(0, 10))}`));
+        sourceLinks(record, [["Original registration", entry.source]]);
+        return record;
+      }));
+    targets.replaceChildren();
+    if (date.value >= "2026-10-20") {
+      custodyGraphLink(targets, date.value, "harbinger-strategies", "kry-harbinger-treasury", "Trace the Treasury connection");
+    }
+    if (date.value >= "2021-04-27") {
+      custodyGraphLink(targets, date.value, "luxembourg-investment-company-31", "kry-lda-foreign-lender", "Trace the disclosed lender");
+    }
+    if (comparison) comparison.hidden = date.value < data.as_of;
+  }
+  date.addEventListener("change", draw);
+
+  section.append(dateField, totals, annual, officeField, readout, rows, receipts, targets);
+  if (through >= data.as_of) {
+    comparison = el("details", null, "ce-chart-table");
+    comparison.append(el("summary", "2025–26 checks for other named parties"),
+      el("p", "We checked the returned issue descriptions for CITGO, Crystallex, Venezuela, PDVSA, Amber Energy or OFAC. The checks cover client names returned by these searches. Other affiliates and work described in broader terms can fall outside them.", "ce-note"));
+    const names = el("ul", null, "ce-venue-windows");
+    for (const group of data.comparison_queries) {
+      const item = el("li");
+      const entries = group.queries.reduce((acc, q) => acc + q.records, 0);
+      const hits = group.queries.flatMap((q) => q.specific_matches).length;
+      item.append(el("strong", group.query), el("span", `${entries} filings · ${hits} explicit matches`));
+      for (const query of group.queries) appendLink(item, String(query.year), query.url);
+      names.append(item);
+    }
+    comparison.append(names);
+    section.append(comparison);
+    sourceLinks(section, [["Download the Blood audit", resource + "crystallex-lobbying-audit.json"],
+      ["Filing IDs, coverage and lender disclosures", resource + "crystallex-lobbying-filing-receipts.json"]]);
+  }
+  section.append(el("p", "Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov.", "ce-note"));
+  draw();
+  container.append(section);
+}
+
 function renderCrystallexRecovery(data, through, ledger, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-crystallex");
   const heading = el("h3", "Crystallex’s recoveries and lender rights");
@@ -8879,6 +9010,10 @@ function venezuelaAnalyses(through, ledger) {
     ...(through >= "2026-12-18" ? [
       ["ce-numisma-access", "Numisma’s banknote debits and Fed access", "", ["numisma-access-audit.json"],
         ([data], container) => renderNumismaAccess(data, through, container)],
+    ] : []),
+    ...(through >= "2019-04-04" ? [
+      ["ce-crystallex-lobbying", "Crystallex lobbying and sale dates", "", ["crystallex-lobbying-audit.json"],
+        ([data], container) => renderCrystallexLobbying(data, through, container)],
     ] : []),
     ...(through >= "2026-06-01" ? [
       ["ce-crystallex-recovery", "Crystallex’s recoveries and lender rights", "", ["crystallex-recovery-audit.json"],

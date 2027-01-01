@@ -2121,3 +2121,31 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   background: var(--cuba-active-fill);
 }
 .ce-crystallex-split span { background: var(--cuba-ink-conditional); }
+
+.ce-crystallex-lobby-years {
+  display: grid;
+  max-inline-size: 39rem;
+  margin-block: 0.8rem;
+}
+.cuba-evidence .ce-crystallex-lobby-years button {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(1.1rem, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.ce-crystallex-lobby-track {
+  display: block;
+  block-size: 0.35rem;
+  background: var(--cuba-active-fill);
+}
+.ce-crystallex-lobby-track span {
+  display: block;
+  block-size: 100%;
+  background: var(--cuba-link);
+}
+.ce-crystallex-lobby-years [aria-pressed="true"] .ce-crystallex-lobby-track span {
+  background: var(--cuba-ink-conditional);
+}

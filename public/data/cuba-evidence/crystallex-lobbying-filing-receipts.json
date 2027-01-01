@@ -1,0 +1,2968 @@
+{
+  "as_of": "2027-01-01",
+  "source": "https://lda.gov/api/v1/filings/",
+  "retrieved_on": "2027-01-01",
+  "crystallex_query": "https://lda.gov/api/v1/filings/?client_name=Crystallex&ordering=-dt_posted",
+  "crystallex_sha256": "c640236288b2c39f13b6a353708c60e3a88c185c70405b5843ddc8d374fa8006",
+  "comparison_rule": "citgo|crystallex|pdvsa|venezuel|amber energy|ofac",
+  "comparison_queries": [
+    {
+      "query": "Gold Reserve",
+      "sha256": "f75dd4f636b947d74f4ef3545151397cbbe1966dd8226959609466dba1b3bba5",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Gold+Reserve&filing_year=2025&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Gold+Reserve&filing_year=2026&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        }
+      ]
+    },
+    {
+      "query": "Amber Energy",
+      "sha256": "e97f2ebf42ca3bcae9b9cf55c91c9fc37d2f8c85687cd05e641de3123b2155ca",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Amber+Energy&filing_year=2025&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Amber+Energy&filing_year=2026&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        }
+      ]
+    },
+    {
+      "query": "Elliott Investment Management",
+      "sha256": "1147a4dde52feb88d8769e5c0caa51a17108576556e5cab1b724f7aef636e8e1",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Elliott+Investment+Management&filing_year=2025&ordering=-dt_posted",
+          "records": 14,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Elliott+Investment+Management&filing_year=2026&ordering=-dt_posted",
+          "records": 9,
+          "specific_matches": []
+        }
+      ]
+    },
+    {
+      "query": "CITGO Petroleum",
+      "sha256": "caa57286acd90a3f6042b38c357772a7cc7a5384ded085188d5bb2ea654b643d",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=CITGO+Petroleum&filing_year=2025&ordering=-dt_posted",
+          "records": 4,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=CITGO+Petroleum&filing_year=2026&ordering=-dt_posted",
+          "records": 7,
+          "specific_matches": []
+        }
+      ]
+    },
+    {
+      "query": "PDV Holding",
+      "sha256": "2bfaed125d915550e6115ae69e51b4c750d0d0cc947b56a83230bdf47006c62f",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=PDV+Holding&filing_year=2025&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=PDV+Holding&filing_year=2026&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        }
+      ]
+    },
+    {
+      "query": "Tenor Capital",
+      "sha256": "41f512ac6b70481f6a2bf0e410ceb6a6194fa8fc9a38b5ff6583910b9cffb952",
+      "queries": [
+        {
+          "year": 2025,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Tenor+Capital&filing_year=2025&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        },
+        {
+          "year": 2026,
+          "url": "https://lda.gov/api/v1/filings/?client_name=Tenor+Capital&filing_year=2026&ordering=-dt_posted",
+          "records": 0,
+          "specific_matches": []
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "id": "b804a32f-fa42-4e0e-b18c-29b5c1e212d5",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 1,
+      "posted": "2019-04-04T21:13:58-04:00",
+      "filing_type": "RR",
+      "kind": "registration",
+      "billing": "direct",
+      "income_cents": null,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": []
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/b804a32f-fa42-4e0e-b18c-29b5c1e212d5/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": [
+        {
+          "name": "TENOR KRY SRL",
+          "country": "Barbados",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        },
+        {
+          "name": "LUXEMBOURG INVESTMENT COMPANY 31 SARL",
+          "country": "Luxembourg",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "de75ca08-df4c-4fcd-8069-5c2deba45c97",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 1,
+      "posted": "2019-04-22T18:29:21.977000-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 19000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/de75ca08-df4c-4fcd-8069-5c2deba45c97/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "3cbb7406-909c-4b35-b0f7-3bed933e8d6f",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 2,
+      "posted": "2019-07-22T19:00:47.507000-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 25000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/3cbb7406-909c-4b35-b0f7-3bed933e8d6f/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "14d5259a-72e0-40d3-947b-3e1614b933e2",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 3,
+      "posted": "2019-10-21T17:50:12.857000-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 19000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/14d5259a-72e0-40d3-947b-3e1614b933e2/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "6355d8f1-df73-4832-9208-470cc41b6723",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 4,
+      "posted": "2020-01-21T18:53:59.807000-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 8000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/6355d8f1-df73-4832-9208-470cc41b6723/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "fe7d5b0d-dfee-46c0-85f1-07a69449e43b",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2020,
+      "quarter": 1,
+      "posted": "2020-04-20T09:17:57.407000-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/fe7d5b0d-dfee-46c0-85f1-07a69449e43b/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "05ddba3a-69c4-4386-97b8-a02f75e4a022",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2020,
+      "quarter": 2,
+      "posted": "2020-07-20T13:30:54.717000-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/05ddba3a-69c4-4386-97b8-a02f75e4a022/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "25b02992-4d24-4342-ac74-2b11573d5b72",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2020,
+      "quarter": 3,
+      "posted": "2020-10-20T10:53:47.600000-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/25b02992-4d24-4342-ac74-2b11573d5b72/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "64a38b79-af9e-4bb2-b74f-d10aa97590d7",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2020,
+      "quarter": 4,
+      "posted": "2021-01-20T08:21:46.960000-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/64a38b79-af9e-4bb2-b74f-d10aa97590d7/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "dc698cdc-a972-4af3-8e6e-34d5bc8bfd50",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 1,
+      "posted": "2021-03-16T14:09:46-04:00",
+      "filing_type": "RR",
+      "kind": "registration",
+      "billing": "direct",
+      "income_cents": null,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": []
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/dc698cdc-a972-4af3-8e6e-34d5bc8bfd50/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": [
+        {
+          "name": "TENOR SPECIAL SITUATIONS I LP (CAYMAN)",
+          "country": "Cayman Islands",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "5bfa06e1-f924-4279-82d2-577b0b2dcc9c",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 1,
+      "posted": "2021-03-16T15:30:03-04:00",
+      "filing_type": "RR",
+      "kind": "registration",
+      "billing": "direct",
+      "income_cents": null,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": []
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/5bfa06e1-f924-4279-82d2-577b0b2dcc9c/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": [
+        {
+          "name": "TENOR SPECIAL SITUATIONS I LP (CAYMAN)",
+          "country": "Cayman Islands",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "3598a624-ee8d-4036-a856-8b999c0210e4",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 1,
+      "posted": "2021-04-15T18:12:39.930000-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/3598a624-ee8d-4036-a856-8b999c0210e4/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "e00e2746-9efd-429b-a008-ae799049f4ff",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 1,
+      "posted": "2021-04-16T09:26:46.550000-04:00",
+      "filing_type": "1A",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/e00e2746-9efd-429b-a008-ae799049f4ff/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "74760ba3-58fc-4462-a941-e0db6d652117",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 1,
+      "posted": "2021-04-20T18:11:18.787000-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/74760ba3-58fc-4462-a941-e0db6d652117/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "b0013f02-49bc-4d6d-ba73-d0ab73bbec94",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2019,
+      "quarter": 1,
+      "posted": "2021-04-27T12:32:03-04:00",
+      "filing_type": "RA",
+      "kind": "registration",
+      "billing": "direct",
+      "income_cents": null,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": []
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/b0013f02-49bc-4d6d-ba73-d0ab73bbec94/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": [
+        {
+          "name": "TENOR KRY SRL",
+          "country": "Barbados",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        },
+        {
+          "name": "TENOR SPECIAL SITUATIONS I LLC (CAYMAN)",
+          "country": "Cayman Islands",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        },
+        {
+          "name": "LUXEMBOURG INVESTMENT COMPANY 31 SARL",
+          "country": "Luxembourg",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "0b0558f6-ec0a-4533-a46f-b55f1effd936",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2020,
+      "quarter": 1,
+      "posted": "2021-05-07T10:26:20.237000-04:00",
+      "filing_type": "1A",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/0b0558f6-ec0a-4533-a46f-b55f1effd936/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": [
+        {
+          "name": "TENOR SPECIAL SITUATIONS I LP (CAYMAN)",
+          "country": "Cayman Islands",
+          "contribution_cents": 0,
+          "ownership_percentage": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "02889128-388f-4398-bd68-bd0098fe7c48",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 2,
+      "posted": "2021-07-02T13:46:47.110000-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 7500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/02889128-388f-4398-bd68-bd0098fe7c48/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "3707ce47-cc38-471a-8467-54449ac28076",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 2,
+      "posted": "2021-07-20T13:03:39.883000-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/3707ce47-cc38-471a-8467-54449ac28076/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "93c81692-430e-4e01-99ea-f05aa0a02cf7",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 2,
+      "posted": "2021-07-20T16:36:55.177000-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/93c81692-430e-4e01-99ea-f05aa0a02cf7/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "c98bab03-e638-4f72-9346-7bf683604b04",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 3,
+      "posted": "2021-10-07T10:24:04.217000-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 7500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/c98bab03-e638-4f72-9346-7bf683604b04/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "e0c2e844-c758-417b-87b8-dc39ec5648ce",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 3,
+      "posted": "2021-10-20T10:37:12.433000-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/e0c2e844-c758-417b-87b8-dc39ec5648ce/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "2e4accc4-5833-4159-9937-ee115544047f",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 3,
+      "posted": "2021-10-20T14:22:08.103000-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 8000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/2e4accc4-5833-4159-9937-ee115544047f/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "174cef3f-e2e9-4c07-9bb9-96bead73567a",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 4,
+      "posted": "2022-01-04T14:24:23.397000-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 7500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/174cef3f-e2e9-4c07-9bb9-96bead73567a/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "b8464fc0-240b-4106-b23a-8f9522c502f1",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 4,
+      "posted": "2022-01-05T19:00:26.250000-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 8000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/b8464fc0-240b-4106-b23a-8f9522c502f1/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "148f5301-8d2d-449c-98a6-659f9a0f860f",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2021,
+      "quarter": 4,
+      "posted": "2022-01-20T11:07:32.550000-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/148f5301-8d2d-449c-98a6-659f9a0f860f/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "05f5e320-48ce-432d-b0dd-cd107af4f95c",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 1,
+      "posted": "2022-04-01T15:41:53-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 6000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/05f5e320-48ce-432d-b0dd-cd107af4f95c/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "44066c0a-8b6a-4c79-bf2f-1d1ab9bc2e4a",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 1,
+      "posted": "2022-04-20T10:34:58-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/44066c0a-8b6a-4c79-bf2f-1d1ab9bc2e4a/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "f9613bd4-5db0-46ec-88f3-61e629566ecd",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 1,
+      "posted": "2022-05-09T09:19:03-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/f9613bd4-5db0-46ec-88f3-61e629566ecd/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "146d0e4f-7eb0-4e4b-ad42-fd0233fb6dac",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 2,
+      "posted": "2022-07-07T09:33:22-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 6000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/146d0e4f-7eb0-4e4b-ad42-fd0233fb6dac/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "01c78083-05fb-48e8-a48d-1815cdaefd36",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 2,
+      "posted": "2022-07-11T07:50:57-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/01c78083-05fb-48e8-a48d-1815cdaefd36/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "05a1dddc-88ad-46f4-a077-61b2c683c9dd",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 2,
+      "posted": "2022-07-20T14:12:10-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/05a1dddc-88ad-46f4-a077-61b2c683c9dd/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "cb0ec666-9988-44ae-a769-40d3c2d349cb",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 3,
+      "posted": "2022-10-13T10:44:35-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 5000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/cb0ec666-9988-44ae-a769-40d3c2d349cb/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "91d9f076-95e8-43bc-b256-526229aa5796",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 3,
+      "posted": "2022-10-19T08:41:29-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 6000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/91d9f076-95e8-43bc-b256-526229aa5796/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "d44ab827-2fb9-41de-ba58-6cf7d0d6e871",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 3,
+      "posted": "2022-10-19T15:58:37-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/d44ab827-2fb9-41de-ba58-6cf7d0d6e871/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "6841b565-72b2-4af6-b536-7f8d4da21e6a",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 4,
+      "posted": "2023-01-18T10:59:12-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/6841b565-72b2-4af6-b536-7f8d4da21e6a/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "1de347ed-a6b5-4fbb-99b7-448904225194",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 4,
+      "posted": "2023-01-20T04:06:38-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/1de347ed-a6b5-4fbb-99b7-448904225194/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "2c06648b-6955-401b-b08d-21ff168df284",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2022,
+      "quarter": 4,
+      "posted": "2023-01-20T13:48:27-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/2c06648b-6955-401b-b08d-21ff168df284/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "81c7cba2-b580-44ed-9e23-d1c27c6e8d2b",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 1,
+      "posted": "2023-04-01T08:58:44-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/81c7cba2-b580-44ed-9e23-d1c27c6e8d2b/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "9cf8f99a-c9af-46c1-8bc5-5d7469e1d356",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 1,
+      "posted": "2023-04-18T07:42:38-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/9cf8f99a-c9af-46c1-8bc5-5d7469e1d356/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "b4841943-9b88-44ec-a7d5-e57bf576083a",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 1,
+      "posted": "2023-04-20T20:34:17-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/b4841943-9b88-44ec-a7d5-e57bf576083a/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "d05ee31d-0668-4ed3-8650-b75affb24075",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 2,
+      "posted": "2023-07-11T14:01:24-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/d05ee31d-0668-4ed3-8650-b75affb24075/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "dece4657-c219-4a36-a5e5-78ebf48d52b8",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 2,
+      "posted": "2023-07-14T06:18:19-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/dece4657-c219-4a36-a5e5-78ebf48d52b8/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "f101d325-1350-4e58-b720-d5e5b208f1e7",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 2,
+      "posted": "2023-07-20T18:45:37-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/f101d325-1350-4e58-b720-d5e5b208f1e7/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "86199e22-5e21-4727-bebf-eb5bcea5ad97",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 3,
+      "posted": "2023-10-20T11:02:42-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/86199e22-5e21-4727-bebf-eb5bcea5ad97/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "317478ef-0283-4ab4-bbde-ba52d9101f3c",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 3,
+      "posted": "2023-10-20T11:41:05-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/317478ef-0283-4ab4-bbde-ba52d9101f3c/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "05e8f4d8-7a23-47b1-b2fc-b75b979576d9",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 3,
+      "posted": "2023-11-14T12:32:38-05:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/05e8f4d8-7a23-47b1-b2fc-b75b979576d9/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "42202fdd-e191-4979-8cd6-9828239d785f",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 4,
+      "posted": "2024-01-04T10:36:48-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/42202fdd-e191-4979-8cd6-9828239d785f/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "b455ead7-b875-4441-8f40-4af489a36d02",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 4,
+      "posted": "2024-01-04T18:44:40-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/b455ead7-b875-4441-8f40-4af489a36d02/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "1258152e-360a-4904-9ad7-948cae859681",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2023,
+      "quarter": 4,
+      "posted": "2024-01-22T12:01:52-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/1258152e-360a-4904-9ad7-948cae859681/print/",
+      "lobbyists": [
+        "JOHN O'NEILL",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "1333c97a-17a7-4c22-835e-f07ea7d42065",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 1,
+      "posted": "2024-04-15T08:16:15-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/1333c97a-17a7-4c22-835e-f07ea7d42065/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "a053ad44-5c9b-4a85-9ded-d91417168267",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 1,
+      "posted": "2024-04-16T10:03:17-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/a053ad44-5c9b-4a85-9ded-d91417168267/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "9f64ebb5-c9ac-483d-8d9c-8152adb14fd2",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 1,
+      "posted": "2024-04-22T20:30:40-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/9f64ebb5-c9ac-483d-8d9c-8152adb14fd2/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "f56a8be9-b95a-46e3-92ec-6b077a773daf",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 2,
+      "posted": "2024-07-02T10:20:28-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/f56a8be9-b95a-46e3-92ec-6b077a773daf/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "fd28affe-c215-47aa-8ca3-67a0b1542dc0",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 2,
+      "posted": "2024-07-08T16:34:04-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/fd28affe-c215-47aa-8ca3-67a0b1542dc0/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "2c84a06b-d77c-4a28-a6d9-45a27d2f14c2",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 2,
+      "posted": "2024-07-22T18:24:49-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/2c84a06b-d77c-4a28-a6d9-45a27d2f14c2/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "78fd568a-7344-4438-a969-605d71d95cc9",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 3,
+      "posted": "2024-09-30T14:04:27-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/78fd568a-7344-4438-a969-605d71d95cc9/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "caac4ce3-cedb-431b-bb4e-0ef992141105",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 3,
+      "posted": "2024-10-15T11:32:04-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/caac4ce3-cedb-431b-bb4e-0ef992141105/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "bc7cb04b-cdf6-4115-92cc-ae759e1425ed",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 3,
+      "posted": "2024-10-21T14:36:55-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/bc7cb04b-cdf6-4115-92cc-ae759e1425ed/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "9cb7ea3a-d800-4b5b-b2d1-aa61d8cee634",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 4,
+      "posted": "2025-01-03T11:01:25-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/9cb7ea3a-d800-4b5b-b2d1-aa61d8cee634/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "fb076a2e-3b3b-4fc0-a6ba-4fd0ec2961e3",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 4,
+      "posted": "2025-01-08T22:09:26-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/fb076a2e-3b3b-4fc0-a6ba-4fd0ec2961e3/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "12da46b6-cdd5-4bad-8ba5-00eb7ad3ce79",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2024,
+      "quarter": 4,
+      "posted": "2025-01-21T18:38:04-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/12da46b6-cdd5-4bad-8ba5-00eb7ad3ce79/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "fbabf9d1-e891-44c6-baed-8595ebc36ed0",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 1,
+      "posted": "2025-04-03T07:25:34-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/fbabf9d1-e891-44c6-baed-8595ebc36ed0/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "bf023076-5429-49ac-bc87-9f70c57ef44b",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 1,
+      "posted": "2025-04-21T21:12:31-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/bf023076-5429-49ac-bc87-9f70c57ef44b/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "0c011d34-1f88-4acf-959e-c75a6852f843",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 1,
+      "posted": "2025-05-07T10:08:31-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 1500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/0c011d34-1f88-4acf-959e-c75a6852f843/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "caf7f23b-7bdb-4c00-8869-39f6e2e128e9",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 2,
+      "posted": "2025-07-10T08:34:54-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/caf7f23b-7bdb-4c00-8869-39f6e2e128e9/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "4eacc500-a4c1-467f-94a6-f968c8cdc5ea",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 2,
+      "posted": "2025-07-16T13:01:52-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 1500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/4eacc500-a4c1-467f-94a6-f968c8cdc5ea/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "561324a8-e8c4-4047-b0d6-792783d2affa",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 2,
+      "posted": "2025-07-21T20:08:09-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/561324a8-e8c4-4047-b0d6-792783d2affa/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "03409b13-6f00-49d5-8f7a-d13222395f08",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 3,
+      "posted": "2025-10-06T13:20:11-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/03409b13-6f00-49d5-8f7a-d13222395f08/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "a0cb83fa-b0ea-4130-a448-4c8d01ed5065",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 3,
+      "posted": "2025-10-20T22:00:14-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/a0cb83fa-b0ea-4130-a448-4c8d01ed5065/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "cbf76c84-08d2-4247-a4b1-19a51884c917",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 3,
+      "posted": "2025-11-01T10:37:01-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 1500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/cbf76c84-08d2-4247-a4b1-19a51884c917/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "97fb1b5e-00ad-4beb-9903-4e5d572284e8",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 4,
+      "posted": "2026-01-18T13:40:54-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/97fb1b5e-00ad-4beb-9903-4e5d572284e8/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "d1d9943e-a20e-4bdf-ae67-d4bd28ec6892",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 4,
+      "posted": "2026-01-20T20:33:43-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/d1d9943e-a20e-4bdf-ae67-d4bd28ec6892/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "7346363f-9c9b-406a-97f5-c0557694bafe",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 4,
+      "posted": "2026-01-21T09:25:32-05:00",
+      "filing_type": "Q4",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 1500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/7346363f-9c9b-406a-97f5-c0557694bafe/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "08fe555c-0077-4e0a-8ede-98c5305f354f",
+      "firm_id": 401104787,
+      "firm": "SLAIMAN CONSULTING LLC",
+      "client_id": 208855,
+      "named_client": "CRYSTALLEX",
+      "year": 2025,
+      "quarter": 4,
+      "posted": "2026-01-26T10:37:25-05:00",
+      "filing_type": "4T",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 1500000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/08fe555c-0077-4e0a-8ede-98c5305f354f/print/",
+      "lobbyists": [
+        "GARY SLAIMAN"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": "2025-12-31",
+      "foreign_entities": []
+    },
+    {
+      "id": "24390b8b-db7c-4149-88ec-e8bec1d3cef5",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 1,
+      "posted": "2026-04-11T09:24:28-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 3000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/24390b8b-db7c-4149-88ec-e8bec1d3cef5/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "c9582f48-fcce-40c3-8cad-d9d4ea800c18",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 1,
+      "posted": "2026-04-20T19:59:57-04:00",
+      "filing_type": "Q1",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of",
+            "White House Office"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/c9582f48-fcce-40c3-8cad-d9d4ea800c18/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "db3f114d-89a9-436a-9628-fd6d79c33faf",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 2,
+      "posted": "2026-07-09T12:43:08-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/db3f114d-89a9-436a-9628-fd6d79c33faf/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "51ac4f1c-2a3d-4248-a73c-2f9c91215025",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 2,
+      "posted": "2026-07-20T23:36:25-04:00",
+      "filing_type": "Q2",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "Executive Office of the President (EOP)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/51ac4f1c-2a3d-4248-a73c-2f9c91215025/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "c2277395-1f16-4a20-b346-9e15d6585507",
+      "firm_id": 401104454,
+      "firm": "FOCUS DC LLC",
+      "client_id": 208864,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 3,
+      "posted": "2026-10-06T08:37:08-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "HOUSE OF REPRESENTATIVES",
+            "SENATE"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/c2277395-1f16-4a20-b346-9e15d6585507/print/",
+      "lobbyists": [
+        "MATTHEW GERSON"
+      ],
+      "effective_date": "2021-02-01",
+      "termination_date": null,
+      "foreign_entities": []
+    },
+    {
+      "id": "557de808-6027-411f-b9e8-09e4dd7f9c8f",
+      "firm_id": 401103523,
+      "firm": "HARBINGER STRATEGIES, LLC",
+      "client_id": 199363,
+      "named_client": "CRYSTALLEX",
+      "year": 2026,
+      "quarter": 3,
+      "posted": "2026-10-20T23:46:46-04:00",
+      "filing_type": "Q3",
+      "kind": "reported",
+      "billing": "direct",
+      "income_cents": 2000000,
+      "expenses_cents": null,
+      "issues": [
+        {
+          "description": "Arbitration award enforcement and property rights",
+          "agencies": [
+            "Commerce, Dept of (DOC)",
+            "Executive Office of the President (EOP)",
+            "HOUSE OF REPRESENTATIVES",
+            "Natl Security Council (NSC)",
+            "Office of the Vice President of the United States",
+            "SENATE",
+            "State, Dept of (DOS)",
+            "Treasury, Dept of"
+          ]
+        }
+      ],
+      "source": "https://lda.gov/filings/public/filing/557de808-6027-411f-b9e8-09e4dd7f9c8f/print/",
+      "lobbyists": [
+        "JOHN LEGANSKI",
+        "JONATHAN SLEMROD",
+        "KYLE NEVINS",
+        "MANNY ROSSMAN",
+        "STEVE STOMBRES"
+      ],
+      "effective_date": "2019-02-14",
+      "termination_date": null,
+      "foreign_entities": []
+    }
+  ],
+  "notice": "Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov."
+}
