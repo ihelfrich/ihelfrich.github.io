@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 13);
+    assert.equal(await directory.getByRole("link").count(), 14);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -727,6 +727,39 @@ test("Glencore trading uses market-specific hearing dates and separates UBS exec
     await panel.getByRole("link", { name: "Trace the disclosed broker purchases in the network" }).tap();
     await page.locator("[data-ce-focus-context]").filter({ hasText: "Executed London buyback purchases" }).waitFor();
     assert.match(await page.locator("[data-ce-focus-summary]").innerText(), /7\.44 million London shares/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Sherritt bridge uses the signed financing formula and traces the warrant counts on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-sherritt-bridge");
+  try {
+    const panel = page.getByRole("region", { name: "Who financed Sherritt’s bridge?" });
+    assert.match(await panel.innerText(), /Gross cash at closing\s+C\$50\.00 million/);
+    assert.match(await panel.innerText(), /Estimated arrangement and commitment fee notes\s+C\$2,235,475/);
+    await panel.getByLabel("New note principal subscribed by other holders").selectOption("2");
+    assert.match(await panel.innerText(), /Estimated arrangement and commitment fee notes\s+C\$2,175,535/);
+    await panel.getByText("Model early redemption using qualifying funds").tap();
+    assert.match(await panel.innerText(), /Premium paid to noteholders\s+C\$476,190/);
+    await panel.getByRole("button", { name: "Warrants", exact: true }).tap();
+    assert.match(await panel.innerText(), /All other backstoppers combined\s+27,191/);
+    await panel.getByText("Read the jurisdiction totals in the Canadian filing").tap();
+    assert.match(await panel.innerText(), /British Columbia\s+8 · C\$6,370,962/);
+    await panel.getByRole("button", { name: "Filings and conditions" }).tap();
+    const amendment = panel.getByRole("listitem").filter({ hasText: "Amended material change report" });
+    assert.match(await amendment.innerText(), /recused himself and did not vote/);
+    assert.match(await amendment.getByRole("link").getAttribute("href"), /ref=6b222460983b1d78c955cf12/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-23#ce-sherritt-bridge");
+    await page.getByText("The closing and distribution filings are available together from December 28.").waitFor();
+    await page.goto(base + path + "?case=cuba&view=documents");
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"segregated account"');
+    await page.getByRole("button", { name: "Sherritt purchase agreement and segregated account definition" }).tap();
+    assert.match(await page.getByRole("link", { name: "Original PDF page 12", exact: true }).first().getAttribute("href"), /ref=6b21cb26121783494c012c82.*#page=12$/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

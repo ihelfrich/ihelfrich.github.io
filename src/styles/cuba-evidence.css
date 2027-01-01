@@ -2114,6 +2114,30 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-glencore-hours li[data-hearing] { border-block-start: 2px dashed var(--cuba-link); }
 .ce-glencore-hours strong { text-align: end; }
+.ce-sherritt-bridge > div > div { margin-block: 0.75rem 1rem; }
+.cuba-evidence .ce-sherritt-bridge select { block-size: 2.75rem; }
+.ce-sherritt-bridge-flow {
+  display: flex;
+  min-block-size: 1rem;
+  overflow: hidden;
+  border-radius: 0.23rem;
+  border: 1px solid var(--cuba-link);
+}
+.ce-sherritt-bridge-base { background: var(--cuba-link); }
+.ce-sherritt-bridge-reserve { background: var(--ce-selected); }
+.ce-sherritt-bridge-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-block-start: 0.45rem;
+  color: var(--ce-quiet);
+  font: 0.82rem/1.3 var(--font-sans);
+}
+.ce-sherritt-bridge-key > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ce-sherritt-bridge-key i { inline-size: 0.8rem; block-size: 0.8rem; border: 1px solid var(--cuba-link); }
+.ce-bridge-filings { display: grid; gap: 0.7rem; list-style: none; padding: 0; }
+.ce-bridge-filings li { padding-block-start: 0.5rem; border-block-start: 1px solid var(--ce-line); }
+.ce-bridge-filings small { display: block; color: var(--ce-quiet); }
 .ce-mine-topics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

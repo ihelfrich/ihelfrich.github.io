@@ -1253,6 +1253,135 @@ function renderRivalCapital(audit, through, container) {
   sourceLinks(section, [["Download the funding and receipt audit", resource + "rival-capital-audit.json"]]);
 }
 
+function renderSherrittBridge(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-sherritt-bridge");
+  const heading = el("h3", "Who financed Sherritt’s bridge?");
+  heading.id = "ce-sherritt-bridge";
+  section.setAttribute("aria-labelledby", heading.id);
+  if (!audit || through < "2026-12-28") {
+    section.append(heading, el("p", "The closing and distribution filings are available together from December 28."));
+    container.append(section);
+    return;
+  }
+  const { input, allocations, redemptions } = audit;
+  const cad = (dollars) => `C$${number.format(Math.round(dollars))}`;
+  const millions = (dollars) => `C$${(dollars / 1e6).toFixed(2)} million`;
+  const opening = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(opening, "Gross cash at closing", millions(allocations[0].gross_issue_cash));
+  autoMeasure(opening, "New notes issued for cash", millions(input.initial_face));
+  autoMeasure(opening, "Existing face slated for priority exchange", millions(input.old_rollup_approx));
+  section.append(heading, el("p", "The December 18 closing gave Sherritt new cash and moved participating creditors into a higher-ranking series. The contracts show how those two amounts differ."), opening);
+
+  const tabs = el("div", null, "ce-glencore-views");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Bridge financing analysis");
+  const body = el("div");
+  const views = [["cash", "Cash and fees"], ["warrants", "Warrants"], ["filings", "Filings"]];
+  for (const [id, label] of views) {
+    const button = el("button", label);
+    button.type = "button";
+    button.value = id;
+    if (id === "filings") button.setAttribute("aria-label", "Filings and conditions");
+    button.addEventListener("click", () => draw(id));
+    tabs.append(button);
+  }
+  const [subscriptionField, subscription] = autoSelect("New note principal subscribed by other holders", allocations.map((row, index) =>
+    [String(index), row.other_face === input.initial_face ? "Full issue · outer bound" : cad(row.other_face)]));
+  const [financingField, financing] = autoSelect("Qualifying early redemption funds", redemptions.map((row, index) => [String(index), cad(row.funding)]));
+  financing.value = "2";
+  const choiceFields = el("div", null, "ce-auto-controls");
+  choiceFields.append(subscriptionField);
+  const flow = el("div", null, "ce-sherritt-bridge-flow");
+  flow.setAttribute("role", "img");
+  const base = el("span", null, "ce-sherritt-bridge-base");
+  const reserve = el("span", null, "ce-sherritt-bridge-reserve");
+  flow.append(base, reserve);
+  const key = el("div", null, "ce-sherritt-bridge-key");
+  for (const [label, role] of [["Base note principal", "base"], ["Interest funding", "reserve"]]) {
+    const item = el("span", label);
+    const swatch = el("i", null, `ce-sherritt-bridge-${role}`);
+    swatch.setAttribute("aria-hidden", "true");
+    item.prepend(swatch);
+    key.append(item);
+  }
+  const allocationResults = el("dl", null, "ce-auto-trade-windows");
+  allocationResults.setAttribute("aria-live", "polite");
+  const amountResults = el("dl", null, "ce-auto-trade-windows");
+  amountResults.setAttribute("aria-live", "polite");
+  const cashPanel = el("div");
+  const redemption = el("details", null, "ce-chart-table");
+  redemption.append(el("summary", "Model early redemption using qualifying funds"),
+    el("p", "The issuer’s terms describe a 105% redemption price during the initial six months for qualifying proceeds, which can include eligible government financing. Choose an amount to see how much note principal it would retire."), financingField, amountResults);
+  cashPanel.append(el("p", `Sherritt says holders of about ${millions(input.pro_rata_participant_old_face_approx)} of old notes took part in its offer. It did not disclose how much new principal they subscribed. Change the subscription below to test the signed formula.`),
+    choiceFields, flow, key, allocationResults,
+    el("p", "The interest funding notes replace liquidity used for the October interest payment. Backstop arrangement and commitment fees apply to base cash and are paid in new notes. The gross cash from the new issue stays fixed across the modeled subscriptions."),
+    redemption);
+
+  const warrantsPanel = el("div");
+  const warrantRows = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(warrantRows, "Warrant instruments in the Canadian filing", number.format(input.canada_warrants));
+  autoMeasure(warrantRows, "Warrant instruments in the outside-Canada filing", number.format(input.foreign_warrants));
+  autoMeasure(warrantRows, "Kyma fund and separately advised accounts", number.format(input.kyma_group_warrants));
+  autoMeasure(warrantRows, "All other backstoppers combined", number.format(audit.non_kyma_warrants));
+  const provinces = el("ol", null, "ce-venue-windows");
+  for (const row of input.jurisdictions) {
+    const li = el("li");
+    li.append(el("strong", row.name), el("span", `${row.purchasers} · ${cad(row.amount_cents / 100)}`));
+    provinces.append(li);
+  }
+  const geography = el("details", null, "ce-chart-table");
+  geography.append(el("summary", "Read the jurisdiction totals in the Canadian filing"),
+    el("p", `The Canadian form lists ${input.canada_purchasers} purchasers and ${cad(input.canada_total_cents / 100)} in the amount column. The province rows give counts and reported amounts. Purchaser identities are absent from the public copy.`),
+    provinces, el("p", "Amounts in the forms describe the securities distributions. Use the closing announcement for gross new cash."));
+  warrantsPanel.append(el("p", "The two distribution reports account for 100,000 warrant instruments. Those instruments initially cover about 78.93 million underlying shares. Kyma’s fund and its advised accounts report distinct positions."), warrantRows,
+    el("p", `Sherritt names ${input.backstops.slice(0, -1).join(", ")} and ${input.backstops.at(-1)} as backstoppers. The public reports leave the individual allocations of the other backstoppers open.`), geography);
+  auditLink(warrantsPanel, "Trace Kyma’s sales and reported holdings", "cuba", "ce-kyma-exposure", through);
+
+  const filingsPanel = el("div");
+  filingsPanel.append(el("p", "The signed purchase agreement lets qualifying U.S. backstoppers elect to fund a segregated account while retaining financing rights. The account restricts permitted uses. The controlling term sheet was redacted, so the filings leave the detailed Cuba funding conditions and actual transfers open."));
+  const documents = el("ol", null, "ce-bridge-filings");
+  for (const source of input.sources.filter((row) => row.date <= through).toSorted((a, b) => b.date.localeCompare(a.date))) {
+    const item = el("li");
+    item.append(el("strong", source.title), el("small", `${filingDate(source.date)} · ${source.locator}`), el("p", source.finding));
+    sourceLinks(item, [["Read the original filing", source.url]]);
+    documents.append(item);
+  }
+  filingsPanel.append(documents);
+
+  function updateAllocation() {
+    const selected = allocations[Number(subscription.value)];
+    const share = 100 * selected.interest_funding_face / input.initial_face;
+    base.style.inlineSize = `${100 - share}%`;
+    reserve.style.inlineSize = `${share}%`;
+    flow.setAttribute("aria-label", `${cad(selected.base_face)} in base note principal and ${cad(selected.interest_funding_face)} in interest funding note principal`);
+    allocationResults.replaceChildren();
+    autoMeasure(allocationResults, "Base note principal", cad(selected.base_face));
+    autoMeasure(allocationResults, "Interest funding note principal", cad(selected.interest_funding_face));
+    autoMeasure(allocationResults, "Estimated arrangement and commitment fee notes", cad(selected.total_fee_notes));
+  }
+  function updateRedemption() {
+    const row = redemptions[Number(financing.value)];
+    amountResults.replaceChildren();
+    autoMeasure(amountResults, "Principal retired", cad(row.redeemed_face));
+    autoMeasure(amountResults, "Premium paid to noteholders", cad(row.premium));
+    autoMeasure(amountResults, "Annualized cash coupon on the retired principal", cad(row.annualized_cash_coupon_on_redeemed_face));
+  }
+  const panels = { cash: cashPanel, warrants: warrantsPanel, filings: filingsPanel };
+  function draw(id) {
+    for (const button of tabs.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.value === id));
+    body.replaceChildren(panels[id]);
+  }
+  subscription.addEventListener("change", updateAllocation);
+  financing.addEventListener("change", updateRedemption);
+  updateAllocation();
+  updateRedemption();
+  draw("cash");
+  section.append(tabs, body);
+  sourceLinks(section, [["Download the Blood analysis and dated filing references", resource + "sherritt-bridge.json"]]);
+  auditLink(section, "Examine the board settlement and license triggers", "cuba", "ce-sherritt-governance", through);
+  container.append(section);
+}
+
 function renderSherrittGovernance(audit, through, container) {
   const { input, put_scenarios: scenarios } = audit;
   const section = el("section", null, "ce-market-benchmark");
@@ -9803,6 +9932,8 @@ function cubaAnalyses(through, ledger) {
     ["ce-toronto-benchmark", "Sherritt and the Toronto benchmarks", trading, ...one(marketFile, renderMarketBenchmark)],
     ["ce-licensing-clock", "U.S. agency licenses", publicServices, ...one("licensing-clock.json", renderLicensingClock)],
     ["ce-rival-capital", "Funding for the rival Sherritt bid", companies, ...one("rival-capital-audit.json", renderRivalCapital)],
+    ["ce-sherritt-bridge", "Sherritt’s bridge financing and creditor claims", companies,
+      ...(through >= "2026-12-28" ? one("sherritt-bridge.json", renderSherrittBridge) : [[], (_, container) => renderSherrittBridge(null, through, container)])],
     ["ce-sherritt-governance", "Sherritt’s board contest", companies, ...one("sherritt-governance-audit.json", renderSherrittGovernance)],
     ["ce-sherritt-owners", "Sherritt shareholders and disclosed positions", companies, ...one("sherritt-owner-audit.json", renderSherrittOwners)],
     ["ce-kyma-exposure", "Kyma’s Sherritt stake and sale proceeds", companies, ...one("kyma-exposure.json", renderKymaExposure)],

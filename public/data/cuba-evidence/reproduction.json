@@ -95,6 +95,7 @@
     "expected/polymarket-fee-audit.json": "cf0977eb7828bc11381bf3b4e3c13603366044169b7afb211fd7df00f5406956",
     "expected/sec-december-form4.json": "f66f0a2b0d6765a53f52898c4e0f7ab3c9333122dc5f042deb318b30b09afbde",
     "expected/senate-ptr-audit.json": "dfb1835e72ca75f841b6d094b8c85b30d74b1416d840ddcd820b500737a71d86",
+    "expected/sherritt-bridge.json": "3266cab16415d8822d604a6dd985b9e557672a995849904d919269f260af7496",
     "expected/sherritt-may-benchmark.json": "17adffcbc402846dadf7cb33da914a8e5602e88cdaa16e575ced7331408b77a8",
     "expected/sherritt-may-sessions.json": "e930d64c5b9829efdd1c43fe830e602c90e5cb9c1b7a3100e4813a324ed958e9",
     "expected/sherritt-may-shorts.json": "9e758c4432027de80d70b738d59ae0c590f56f6cb23f2565d4fb49bd98c4f758",
@@ -175,6 +176,7 @@
     "inputs/polymarket-fee-audit.json": "54f0d1ebd4d721c51326b8056112db53cdfc0e8896a4bc75efb140e683686bdb",
     "inputs/sec-december-form4.json": "014e20103ae01410126934e8ecbcb05181631f9ba4c37e360f59059433e6dda2",
     "inputs/senate-ptr-audit.json": "ad7ce397127d741d90da20dd8dcfc46d084f47fd6981f147235dbb8e9ca920ca",
+    "inputs/sherritt-bridge.json": "86e028c8136a682559063567e485d9e5ccafe1ab82be42d4a78388a288b7adab",
     "inputs/sherritt-may-benchmark.json": "1530fba9bc529ef601a4248affffb9d7ae24f6450d5b6436862cd6735a1d142e",
     "inputs/sherritt-may-sessions.json": "ab5e5cab83eee1644162636c2b1c5709f6758251eaaa6726a9ada50af06535b7",
     "inputs/sherritt-may-shorts.json": "160bc4f0dccfc024b71a0722531e1f435cd9955f6df80e003269030d66d9e7e9",
@@ -196,7 +198,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "07824c1a90a9cbdde196fd918e3ec9d2df048a91b47faa9551fb752a2fa89c6f",
+    "main.blood": "76cbff3bb0f8494eee54f9155309e98412fce586091f2f09c61bb09d28bb80e6",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -246,6 +248,7 @@
     "session_ranks.blood": "8d158439d950640b979f59d55072d0d75dc3a9d2e41a9b29c1a54e9a4e9435ba",
     "settlement_audit.blood": "7471934ae32f8bae0f968544968f8bdd93ad404423fce9a846f0c7b0d9956314",
     "share_sale.blood": "b09b169aa1bcdc4a4535726c73ce035542aaaff391d7fbcf385c1578104b9a22",
+    "sherritt_bridge.blood": "9d74c1d5792d2cb667d0f269329bfb050f07a9cf66a358618b85478df87e101b",
     "sherritt_german.blood": "c5e2b7c4c3d6b2bcc450b4c2cdcd2c5a750b228092b9b1a8c277f0f18027cd33",
     "sherritt_governance.blood": "501c0730dcf992d9740b99774dd299ded84e6321880e8308f846dd4922ed7f4e",
     "short_exposure.blood": "6a8048c99deb9f67a9d875d2c9ae2a1310dd955c6d9fe3b483a86f528791ea3e",
@@ -415,6 +418,18 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "sherritt-bridge",
+      "title": "Sherritt’s bridge financing and creditor claims",
+      "input": "inputs/sherritt-bridge.json",
+      "args": [
+        "sherritt-bridge"
+      ],
+      "view": "?case=cuba&view=data#ce-sherritt-bridge",
+      "expected": "expected/sherritt-bridge.json",
+      "published_asset": "sherritt-bridge.json",
+      "comparison": "bytes"
+    },
     {
       "id": "glencore-review-market",
       "title": "Glencore trading, disclosure clocks and the Congo hearing",
