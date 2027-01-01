@@ -35,8 +35,9 @@
     "expected/adviser-register.json": "c0bd6eb410e16caa73d2fc35ec59ac99011b34626b09850e828dea695468219d",
     "expected/bare-block-audit.json": "db20dc6644d561e7a143ce3590e2eac5abe49646210d37fd3cfe36d1373a85d0",
     "expected/canada-auto-capacity.json": "3c2b27c01f04c839226d7666627f0770bec838be583f76b545a25ffbb42ec9d9",
-    "expected/canada-auto-disclosures.json": "c3dbfd546b8734a080898166c78ea999fab7580daf30452608e46179f13e55ed",
+    "expected/canada-auto-disclosures.json": "b49191d8f5a9d93e305dab51f43748f574e71882d385d60008b1d140d76527a3",
     "expected/canada-auto-exposure.json": "7eda6fb8ad70cd50a04dab453940011c7cd48a003a56641e662c2702105d3813",
+    "expected/canada-auto-lobbying.json": "4d44d6992a122b4b5847ae4e808bf803e9c892e9f26badceedf869c014f96fcb",
     "expected/canada-auto-market-windows.json": "429d87ca504216af2f6b2e64dd72a6928b128f4121725fa1b43956b77b3ab5df",
     "expected/ceiba-capital-audit.json": "250a0377545cbfaf842a3ef2aeee1665fb8127b53b600048e05d6418f1fcaa15",
     "expected/citgo-economics.json": "411bbd52e250844b4be45ce915cd954d466326105f475a257f3974df24a059d8",
@@ -88,8 +89,9 @@
     "inputs/adviser-register.json": "cf3bd4ba38a8996bf77caaf45b3010997ceb0b98d96d02087e255889a87d7d2c",
     "inputs/bare-block-audit.json": "be40ca426ca4a60413b0a567a7f8fe3a6383c6733870a298f148299eea15b0ae",
     "inputs/canada-auto-capacity.json": "b18033618609af5ebc8ac210446bc86d1cdadea943825f3e96772336a2ea39ed",
-    "inputs/canada-auto-disclosures.json": "8d4ff7c022abadd3f7607845d0cdd3c51aa2f36dac90894ca1fe8fa189d9c04a",
+    "inputs/canada-auto-disclosures.json": "789c9f72fc61a87c374533184620b2484d8d1edafd59873ef653825490294cc1",
     "inputs/canada-auto-exposure.json": "97e1cd141110d9c4053523a9d1724612ec4daf9988a415faac3ab4895ab4ef8e",
+    "inputs/canada-auto-lobbying.json": "6290842b55d412809a9f946b491b27f3e9e1d1e8c5ebdef81fbfe2edfc5263a4",
     "inputs/canada-auto-market-windows.json": "ccb6b35b6414506305ef8f5f9314d3e0627be436354889544a17d4a4c1220b36",
     "inputs/ceiba-capital-audit.json": "dca64cc4fc13f0484e325b34a6cbb7bdc0549e3c698f8ac876773a3d957ed3a8",
     "inputs/citgo-economics.json": "87c8c9ec48ffd2146b69977c524e583aaca815b80aad71d6f329b9adb270f6c5",
@@ -141,6 +143,7 @@
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
     "moa_market_milestones.blood": "272e640edd5cba77ddd3a315c21b82857aa11183f8b2b05b04afbe41a7d1c39a",
     "mortgage_benchmark.blood": "e9aba6715c6c1486881aabc41ce8e6b6279f1aaff2ddd639ca70ffc114c76d66",
+    "normalize_auto_lobbying.py": "e3fed5298af1d10ca9ba60a95e54acb97e1620428e27a43f1acef3aa74d7eee6",
     "normalize_canada_auto.py": "49ebd14578f7ea8229f13b66b7b88a04b37da4d09e91a4fd17bbfb364c067205",
     "normalize_copper_positions.py": "37b2c0287ad24d91cc49904522adc502a794cdd9047029c9c5277f0961f11ad3",
     "oge_ptr.blood": "eaf15149b71d0d9fe719ec625bc7550271e5b277bebe54af33bf6ed8a063500f",
@@ -175,6 +178,9 @@
     "source-records/canada-auto-dec31/extract_annex_lines.py": "349e6e15fabd4ef54ff5e1e915aa8778e1e6cbd44010e4ce163196a0ba487052",
     "source-records/canada-auto-dec31/financialjuice-wire-receipt.json": "8cd8db5892bed95c08824b55375088000aad081e3f1fc7710cb8de4ba8044afd",
     "source-records/canada-auto-dec31/receipts.json": "18f85d88ed885c09026c87ffc18da666883f3f76d9960d2db9d38b98dd157364",
+    "source-records/canada-auto-dec31/relief-lobbying/fr-dec31-search-receipts.json": "c6a08c55048ade2e10b7c602007667bab292d942b67fd78aa4cce0922ee0b867",
+    "source-records/canada-auto-dec31/relief-lobbying/oge-toyota-credit-receipt.json": "56772dc79e1f709f3e087ea91e71addd8bea33ed54935eeb797d1ea80b2538fd",
+    "source-records/canada-auto-dec31/relief-lobbying/receipts.json": "df63193fba4f00979c0b79ae10a72c0ad72b8526651f75fce6eebe092af46284",
     "source-records/canada-auto-dec31/trade-receipts.json": "06b6ffa7a04c840a688af121f63aef195d9915f206e86256a3a68d286b9eb1f4",
     "source-records/copper-cftc/december-copper.json": "f09e6682cf6e3115845eddf2425d3dd4c84e368cc53fa0bc2bfba29d7699c108",
     "source-records/copper-cftc/july-copper.json": "bef5c059c3889cf69e7602b25e1668693fecde1fdae6a7ca7519d7208fb78417",
@@ -347,15 +353,35 @@
     },
     {
       "id": "canada-auto-disclosures",
-      "title": "Ford, GM and Stellantis transactions in archived OGE reports",
+      "title": "Automaker and Toyota Credit transactions in archived OGE reports",
       "input": "inputs/canada-auto-disclosures.json",
       "args": [
         "oge-ptr",
         "2026-12-31"
       ],
       "view": "?case=canada-auto&view=data#ce-canada-auto-disclosures",
+      "attachments": [
+        "source-records/canada-auto-dec31/relief-lobbying/oge-toyota-credit-receipt.json"
+      ],
       "expected": "expected/canada-auto-disclosures.json",
       "published_asset": "canada-auto-disclosures.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "canada-auto-lobbying",
+      "title": "Lobbying disclosures from auto manufacturers and associations",
+      "input": "inputs/canada-auto-lobbying.json",
+      "args": [
+        "lobbying-audit"
+      ],
+      "view": "?case=canada-auto&view=data#ce-canada-auto-lobbying",
+      "attachments": [
+        "normalize_auto_lobbying.py",
+        "source-records/canada-auto-dec31/relief-lobbying/receipts.json",
+        "source-records/canada-auto-dec31/relief-lobbying/fr-dec31-search-receipts.json"
+      ],
+      "expected": "expected/canada-auto-lobbying.json",
+      "published_asset": "canada-auto-lobbying.json",
       "comparison": "bytes"
     },
     {

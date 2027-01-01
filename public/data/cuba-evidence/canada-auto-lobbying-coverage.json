@@ -1,0 +1,453 @@
+{
+  "as_of": "2026-12-31",
+  "source": "https://lda.gov/api/v1/filings/",
+  "terms": "https://lda.gov/api/tos/",
+  "interpretation": "Client-name queries, with local topic coding. Each amount is for an entire quarterly filing.",
+  "notice": "Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov.",
+  "queries": [
+    {
+      "client_query": "Alliance for Automotive Innovation",
+      "year": 2025,
+      "records": 17
+    },
+    {
+      "client_query": "Alliance for Automotive Innovation",
+      "year": 2026,
+      "records": 12
+    },
+    {
+      "client_query": "American Automotive Policy Council",
+      "year": 2025,
+      "records": 4
+    },
+    {
+      "client_query": "American Automotive Policy Council",
+      "year": 2026,
+      "records": 3
+    },
+    {
+      "client_query": "Autos Drive America",
+      "year": 2025,
+      "records": 13
+    },
+    {
+      "client_query": "Autos Drive America",
+      "year": 2026,
+      "records": 9
+    },
+    {
+      "client_query": "Ford Motor Company",
+      "year": 2025,
+      "records": 38
+    },
+    {
+      "client_query": "Ford Motor Company",
+      "year": 2026,
+      "records": 27
+    },
+    {
+      "client_query": "General Motors Company",
+      "year": 2025,
+      "records": 48
+    },
+    {
+      "client_query": "General Motors Company",
+      "year": 2026,
+      "records": 36
+    },
+    {
+      "client_query": "American Honda Motor",
+      "year": 2025,
+      "records": 16
+    },
+    {
+      "client_query": "American Honda Motor",
+      "year": 2026,
+      "records": 12
+    },
+    {
+      "client_query": "Hyundai Motor",
+      "year": 2025,
+      "records": 26
+    },
+    {
+      "client_query": "Hyundai Motor",
+      "year": 2026,
+      "records": 16
+    },
+    {
+      "client_query": "Magna International",
+      "year": 2025,
+      "records": 0
+    },
+    {
+      "client_query": "Magna International",
+      "year": 2026,
+      "records": 0
+    },
+    {
+      "client_query": "Magna",
+      "year": 2025,
+      "records": 4
+    },
+    {
+      "client_query": "Magna",
+      "year": 2026,
+      "records": 7
+    },
+    {
+      "client_query": "Motor & Equipment Manufacturers Association",
+      "year": 2025,
+      "records": 19
+    },
+    {
+      "client_query": "Motor & Equipment Manufacturers Association",
+      "year": 2026,
+      "records": 16
+    },
+    {
+      "client_query": "Stellantis",
+      "year": 2025,
+      "records": 4
+    },
+    {
+      "client_query": "Stellantis",
+      "year": 2026,
+      "records": 3
+    },
+    {
+      "client_query": "Toyota Motor North America",
+      "year": 2025,
+      "records": 20
+    },
+    {
+      "client_query": "Toyota Motor North America",
+      "year": 2026,
+      "records": 16
+    }
+  ],
+  "excluded": {
+    "unrelated Magna-name match": 4
+  },
+  "response_receipts": [
+    {
+      "file": "ford-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Ford+Motor+Company&filing_year=2025&page_size=25",
+      "sha256": "954856da6bc09a8c3f48a287ee639ee562a4340846a10c3756407f543544fee4",
+      "query_id": "ford",
+      "query_name": "Ford Motor Company",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 38,
+      "received_at": "2027-01-01T03:53:00.472483+00:00"
+    },
+    {
+      "file": "ford-2025-02.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Ford+Motor+Company&filing_year=2025&page=2&page_size=25",
+      "sha256": "51f38beccf72042ff61182288a6f5a9abf1597b74810e4c7c37e0c92f0044281",
+      "query_id": "ford",
+      "query_name": "Ford Motor Company",
+      "year": 2025,
+      "page": 2,
+      "reported_count": 38,
+      "received_at": "2027-01-01T03:53:02.347771+00:00"
+    },
+    {
+      "file": "ford-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Ford+Motor+Company&filing_year=2026&page_size=25",
+      "sha256": "9119d428393373892b7286560763246796cd279a9c90da5bdb6a2dbb3fee8127",
+      "query_id": "ford",
+      "query_name": "Ford Motor Company",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 27,
+      "received_at": "2027-01-01T03:53:04.182133+00:00"
+    },
+    {
+      "file": "ford-2026-02.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Ford+Motor+Company&filing_year=2026&page=2&page_size=25",
+      "sha256": "78b95695dafc60301dc5cde869da04fd6f1f6d4f9c3fdb1ee9a8a2aa7543c1ca",
+      "query_id": "ford",
+      "query_name": "Ford Motor Company",
+      "year": 2026,
+      "page": 2,
+      "reported_count": 27,
+      "received_at": "2027-01-01T03:53:05.341021+00:00"
+    },
+    {
+      "file": "gm-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=General+Motors+Company&filing_year=2025&page_size=25",
+      "sha256": "f29368c6c0c0033cd7247d9c7b39ec9b7fec67a26f596a8af86a8ee4f95f68b6",
+      "query_id": "gm",
+      "query_name": "General Motors Company",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 48,
+      "received_at": "2027-01-01T03:53:06.619954+00:00"
+    },
+    {
+      "file": "gm-2025-02.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=General+Motors+Company&filing_year=2025&page=2&page_size=25",
+      "sha256": "85194dcdb8b73ca4d7b4eb0035534f7338f307ccd2ddd73c5569248e9b7d2ecf",
+      "query_id": "gm",
+      "query_name": "General Motors Company",
+      "year": 2025,
+      "page": 2,
+      "reported_count": 48,
+      "received_at": "2027-01-01T03:53:08.985431+00:00"
+    },
+    {
+      "file": "gm-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=General+Motors+Company&filing_year=2026&page_size=25",
+      "sha256": "ae24f9ad2a41da997903f7101ac877121555e32d2c620cc0b559c94a432820c0",
+      "query_id": "gm",
+      "query_name": "General Motors Company",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 36,
+      "received_at": "2027-01-01T03:53:10.635281+00:00"
+    },
+    {
+      "file": "gm-2026-02.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=General+Motors+Company&filing_year=2026&page=2&page_size=25",
+      "sha256": "1a467c3e91605cfbe0d5bc312c48670c135baa04e224102da77fa91fde2fd349",
+      "query_id": "gm",
+      "query_name": "General Motors Company",
+      "year": 2026,
+      "page": 2,
+      "reported_count": 36,
+      "received_at": "2027-01-01T03:53:11.781774+00:00"
+    },
+    {
+      "file": "stellantis-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Stellantis&filing_year=2025&page_size=25",
+      "sha256": "f4b9b775c3a4683cb8f8806ba41eb7a0c946995008a04c9c76bf76a01395aa68",
+      "query_id": "stellantis",
+      "query_name": "Stellantis",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 4,
+      "received_at": "2027-01-01T03:53:13.059067+00:00"
+    },
+    {
+      "file": "stellantis-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Stellantis&filing_year=2026&page_size=25",
+      "sha256": "ecf95bdfe045036e65f2350d998dc7a239dce9e59abb34cf57360c712312d25b",
+      "query_id": "stellantis",
+      "query_name": "Stellantis",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 3,
+      "received_at": "2027-01-01T03:53:14.950265+00:00"
+    },
+    {
+      "file": "magna-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Magna+International&filing_year=2025&page_size=25",
+      "sha256": "0595424161ea863805d9b92c0e52d7aa1e3c46ec58cd8f0d6933759006a5fb74",
+      "query_id": "magna",
+      "query_name": "Magna International",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 0,
+      "received_at": "2027-01-01T03:53:15.454990+00:00"
+    },
+    {
+      "file": "magna-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Magna+International&filing_year=2026&page_size=25",
+      "sha256": "0595424161ea863805d9b92c0e52d7aa1e3c46ec58cd8f0d6933759006a5fb74",
+      "query_id": "magna",
+      "query_name": "Magna International",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 0,
+      "received_at": "2027-01-01T03:53:15.939447+00:00"
+    },
+    {
+      "file": "magna-broad-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Magna&filing_year=2025&page_size=25",
+      "sha256": "bc7d407d9bd978639afd281403dc9545d454ab894c06bd06a4aafe77742a2f3d",
+      "query_id": "magna-broad",
+      "query_name": "Magna",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 4,
+      "received_at": "2027-01-01T03:57:23.392612+00:00"
+    },
+    {
+      "file": "magna-broad-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Magna&filing_year=2026&page_size=25",
+      "sha256": "a515ed4791957b87427f4598e2119968ccaeadd1ef3e2821a13867d72783737f",
+      "query_id": "magna-broad",
+      "query_name": "Magna",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 7,
+      "received_at": "2027-01-01T03:57:30.700673+00:00"
+    },
+    {
+      "file": "aapc-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=American+Automotive+Policy+Council&filing_year=2025&page_size=25",
+      "sha256": "cc6fe31dc6368d518374464a73cc60ce75649763c8ff0f4929ada703698ababf",
+      "query_id": "aapc",
+      "query_name": "American Automotive Policy Council",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 4,
+      "received_at": "2027-01-01T03:53:16.957616+00:00"
+    },
+    {
+      "file": "aapc-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=American+Automotive+Policy+Council&filing_year=2026&page_size=25",
+      "sha256": "b989ced4b113cde95eb04b0e6c99019b2f8dfc4e5cdccfe55d698b40242962ed",
+      "query_id": "aapc",
+      "query_name": "American Automotive Policy Council",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 3,
+      "received_at": "2027-01-01T03:53:18.051764+00:00"
+    },
+    {
+      "file": "aai-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Alliance+for+Automotive+Innovation&filing_year=2025&page_size=25",
+      "sha256": "b91d828a62d99c0278ec231a866c1a4f084d0030e66a180d41e5af99653d9d65",
+      "query_id": "aai",
+      "query_name": "Alliance for Automotive Innovation",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 17,
+      "received_at": "2027-01-01T03:53:20.860043+00:00"
+    },
+    {
+      "file": "aai-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Alliance+for+Automotive+Innovation&filing_year=2026&page_size=25",
+      "sha256": "e937b0ae97cc163558ffe5e653c283a7a6aa9fc53cda3291737508e4727606af",
+      "query_id": "aai",
+      "query_name": "Alliance for Automotive Innovation",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 12,
+      "received_at": "2027-01-01T03:54:34.935959+00:00"
+    },
+    {
+      "file": "honda-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=American+Honda+Motor&filing_year=2025&page_size=25",
+      "sha256": "9569181cb76128df09c6c20cb9ea95ee69fa3f6501bf7457b9b1faf94b286eb3",
+      "query_id": "honda",
+      "query_name": "American Honda Motor",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 16,
+      "received_at": "2027-01-01T03:54:42.881974+00:00"
+    },
+    {
+      "file": "honda-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=American+Honda+Motor&filing_year=2026&page_size=25",
+      "sha256": "4240c7d961a7bb810b2e2b237fb0540469d72346cda4fcbfc1792ba3959b986b",
+      "query_id": "honda",
+      "query_name": "American Honda Motor",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 12,
+      "received_at": "2027-01-01T03:54:50.498987+00:00"
+    },
+    {
+      "file": "toyota-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Toyota+Motor+North+America&filing_year=2025&page_size=25",
+      "sha256": "84d801817d769a9f8f6fcfde7f8fcf2aadd9950b917aab668a442ed06a233d95",
+      "query_id": "toyota",
+      "query_name": "Toyota Motor North America",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 20,
+      "received_at": "2027-01-01T03:54:58.002461+00:00"
+    },
+    {
+      "file": "toyota-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Toyota+Motor+North+America&filing_year=2026&page_size=25",
+      "sha256": "bd951fce6ba71168ee9f4622602a47925f5075cb97c4e61a38f02d7366c7c1c1",
+      "query_id": "toyota",
+      "query_name": "Toyota Motor North America",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 16,
+      "received_at": "2027-01-01T03:55:08.160831+00:00"
+    },
+    {
+      "file": "hyundai-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Hyundai+Motor&filing_year=2025&page_size=25",
+      "sha256": "e83eb72f01c4d5876b53a52c8c9406fba4e39396e94b5bcc987f4feb7742b581",
+      "query_id": "hyundai",
+      "query_name": "Hyundai Motor",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 26,
+      "received_at": "2027-01-01T03:55:15.650089+00:00"
+    },
+    {
+      "file": "hyundai-2025-02.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Hyundai+Motor&filing_year=2025&page=2&page_size=25",
+      "sha256": "6fd81f3f593c75c917c3dca6bdacf000eb10405fc1f7fd1cfee2ae305c88a77b",
+      "query_id": "hyundai",
+      "query_name": "Hyundai Motor",
+      "year": 2025,
+      "page": 2,
+      "reported_count": 26,
+      "received_at": "2027-01-01T03:55:22.789880+00:00"
+    },
+    {
+      "file": "hyundai-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Hyundai+Motor&filing_year=2026&page_size=25",
+      "sha256": "286095e77a51ba5dcfc56f1770f3a90e64974a69b92c03949ce8fbe164e12adc",
+      "query_id": "hyundai",
+      "query_name": "Hyundai Motor",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 16,
+      "received_at": "2027-01-01T03:55:30.039403+00:00"
+    },
+    {
+      "file": "autos-drive-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Autos+Drive+America&filing_year=2025&page_size=25",
+      "sha256": "0820eb623c3168f8b00d88bd6bcf9bc35b0bbf966eaf603bb19348c93de2d4b0",
+      "query_id": "autos-drive",
+      "query_name": "Autos Drive America",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 13,
+      "received_at": "2027-01-01T03:55:39.139264+00:00"
+    },
+    {
+      "file": "autos-drive-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Autos+Drive+America&filing_year=2026&page_size=25",
+      "sha256": "42718154a2775f69f7685b9df7b10120706ca730bedd8ac5ab3c14d97c3839eb",
+      "query_id": "autos-drive",
+      "query_name": "Autos Drive America",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 9,
+      "received_at": "2027-01-01T03:55:46.756117+00:00"
+    },
+    {
+      "file": "mema-2025-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Motor+%26+Equipment+Manufacturers+Association&filing_year=2025&page_size=25",
+      "sha256": "e77350f82eac0e3c511f21a112330143137193b8c5827332294611415fb1f285",
+      "query_id": "mema",
+      "query_name": "Motor & Equipment Manufacturers Association",
+      "year": 2025,
+      "page": 1,
+      "reported_count": 19,
+      "received_at": "2027-01-01T03:57:39.253955+00:00"
+    },
+    {
+      "file": "mema-2026-01.json",
+      "url": "https://lda.gov/api/v1/filings/?client_name=Motor+%26+Equipment+Manufacturers+Association&filing_year=2026&page_size=25",
+      "sha256": "431b4a566717e05ae691a3944fa474d983ba32fbb26ed6e62e6df027f79fa20b",
+      "query_id": "mema",
+      "query_name": "Motor & Equipment Manufacturers Association",
+      "year": 2026,
+      "page": 1,
+      "reported_count": 16,
+      "received_at": "2027-01-01T03:57:46.693493+00:00"
+    }
+  ]
+}

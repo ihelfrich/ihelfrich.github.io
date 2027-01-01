@@ -2648,14 +2648,14 @@ test("The Canada auto tools compare annex lines, content bases and nearby market
     assert.match(await market.innerText(), /accept a qualifying agreement/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     const disclosures = panel.getByRole("region", { name: "Reported trades in exposed issuers", exact: true });
-    assert.match(await disclosures.innerText(), /20 reviewed rows in 7 reports/);
+    assert.match(await disclosures.innerText(), /21 reviewed rows in 7 reports/);
     await disclosures.getByLabel("Issuer in OGE reports").selectOption("gm");
     await disclosures.getByText("Read each disclosure row").tap();
     assert.match(await disclosures.innerText(), /2026-03-24 · purchase · Debt · \$1,000,001–\$5,000,000/);
     assert.match(await disclosures.getByRole("link", { name: "OGE 2026-04-25, page 6, row 146" }).getAttribute("href"), /#page=6$/);
     await page.getByLabel("Known by date").fill("2026-12-30");
     await market.waitFor({ state: "detached" });
-    assert.match(await disclosures.innerText(), /20 reviewed rows in 7 reports/);
+    assert.match(await disclosures.innerText(), /21 reviewed rows in 7 reports/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -2705,6 +2705,66 @@ test("The Canada capacity tool reproduces Blood scenarios and accepts independen
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.getByLabel("Known by date").fill("2026-12-30");
     await panel.waitFor({ state: "detached" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Canada lobbying screen respects public dates and links the reported relationship", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=canada-auto&view=data#ce-canada-auto-lobbying");
+  try {
+    const panel = page.getByRole("region", { name: "Lobbying before the auto proclamations" });
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    const audit = await (await context.request.get(base + "/data/cuba-evidence/canada-auto-lobbying.json")).json();
+    assert.match(await panel.innerText(), new RegExp(`Latest filings available by cutoff\\s+${audit.totals.selected_quarters}`));
+    assert.match(await panel.innerText(), /In-house expenses\s+\$86,284,151/);
+    assert.match(await panel.innerText(), /Outside firm income\s+\$13,380,000/);
+    assert.match(await panel.innerText(), /Subcontract income\s+\$320,000/);
+    await panel.getByLabel("Lobbying client group").selectOption("honda");
+    await panel.getByLabel("Lobbying reporting quarter").selectOption("2026-3");
+    await panel.getByLabel("Topic named in filing").selectOption("Section 232");
+    assert.match(await panel.innerText(), /In-house expenses\s+\$520,000/);
+    assert.match(await panel.innerText(), /Outside firm income\s+\$70,000/);
+    await panel.getByText("Read 2 original filing links").tap();
+    await panel.getByText("Government bodies named alongside matched issues").tap();
+    assert.match(await panel.innerText(), /Commerce, Dept of \(DOC\) · \d filings/);
+    const relationship = panel.getByRole("link", { name: "See the relationship in the network" });
+    assert.match(await relationship.getAttribute("href"), /item=canada-auto-honda-lda-q3-edge/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await relationship.tap();
+    await page.locator(".ce-edge-group.is-selected").waitFor();
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /American Honda Motor/);
+    await page.goto(base + path + "?case=canada-auto&view=data&through=2026-10-19#ce-canada-auto-lobbying");
+    await panel.getByLabel("Lobbying client group").selectOption("honda");
+    await panel.getByLabel("Lobbying reporting quarter").selectOption("2026-3");
+    await panel.getByLabel("Topic named in filing").selectOption("Section 232");
+    assert.match(await panel.innerText(), /Latest filings available by cutoff\s+1/);
+    assert.doesNotMatch(await panel.innerText(), /\$520,000/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The Toyota credit transaction leads to the dated OGE row and the network", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=canada-auto&view=data#ce-canada-auto-disclosures");
+  try {
+    const panel = page.getByRole("region", { name: "Reported trades in exposed issuers", exact: true });
+    await panel.getByLabel("Issuer in OGE reports").selectOption("toyota-credit");
+    await panel.getByText("Read each disclosure row").tap();
+    assert.match(await panel.innerText(), /2026-03-26 · purchase · Debt · \$250,001–\$500,000/);
+    assert.match(await panel.getByRole("link", { name: "OGE 2026-04-25, page 5, row 105" }).getAttribute("href"), /#page=5$/);
+    await panel.getByRole("link", { name: "See the bond purchase in the network" }).tap();
+    await page.locator(".ce-edge-group.is-selected").waitFor();
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Toyota Motor Credit Corporation/);
+    await page.goto(base + path + "?case=canada-auto&view=data&through=2026-04-24#ce-canada-auto-disclosures");
+    await panel.getByLabel("Issuer in OGE reports").selectOption("toyota-credit");
+    assert.match(await panel.innerText(), /0 reviewed rows/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

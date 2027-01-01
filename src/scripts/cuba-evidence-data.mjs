@@ -7195,7 +7195,129 @@ function renderCanadaAutoCapacity(data, parent) {
   loadPreset();
 }
 
-function renderCanadaAuto(data, market, disclosures, capacity, through, container) {
+function renderCanadaAutoLobbying(data, through, parent) {
+  const section = el("section", null, "ce-auto-section");
+  const heading = el("h4", "Lobbying before the auto proclamations");
+  heading.id = "ce-canada-auto-lobbying";
+  section.setAttribute("aria-labelledby", heading.id);
+  const [groupField, group] = autoSelect("Lobbying client group", [
+    ["all", "All 11 groups"], ...Object.entries(data.groups),
+  ]);
+  const [periodField, period] = autoSelect("Lobbying reporting quarter", [
+    ["all", "2025 and 2026"], ["2025", "2025"], ["2026", "2026"],
+    ...[2025, 2026].flatMap((year) => [1, 2, 3, 4].map((quarter) =>
+      [`${year}-${quarter}`, `${year} Q${quarter}`])),
+  ]);
+  const [topicField, topic] = autoSelect("Topic named in filing", [
+    ["all", "All filings"], ...data.topics.map((label) => [label, label]),
+  ]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(groupField, periodField, topicField);
+  const metrics = el("dl", null, "ce-audit-figures");
+  metrics.setAttribute("aria-live", "polite");
+  const agencyList = el("div");
+  const rowsList = el("ul", null, "ce-auto-codes");
+  const details = el("details");
+  const summary = el("summary");
+  const more = el("button", "Show older filings");
+  more.type = "button";
+  details.append(summary, rowsList, more);
+  const selected = new Map();
+  for (const filing of data.filings) {
+    if (filing.kind === "registration" || filing.posted.slice(0, 10) > through) continue;
+    const key = `${filing.firm_id}/${filing.client_id}/${filing.year}/${filing.quarter}`;
+    const prior = selected.get(key);
+    if (!prior || Date.parse(filing.posted) > Date.parse(prior.posted)) selected.set(key, filing);
+  }
+  const current = [...selected.values()].sort((a, b) => Date.parse(b.posted) - Date.parse(a.posted) || a.id.localeCompare(b.id));
+  let visible = [];
+  let drawn = 0;
+  const billingLabels = {
+    in_house: "In-house expenses", direct: "Outside firm income", subcontract: "Subcontract income",
+  };
+  const mapLinks = {
+    "d19a31aa-5750-47a8-a228-31ef9c48ad2f": ["ford-motor-company", "canada-auto-ford-lda-q3-edge"],
+    "ff65e162-c498-4c5d-8c4d-a338ee2fe839": ["general-motors", "canada-auto-gm-lda-q3-edge"],
+    "1efa3a5a-0f4f-4f68-ae4b-f36300f7d3ce": ["american-automotive-policy-council", "canada-auto-aapc-lda-q3-edge"],
+    "41cb4fbb-a764-424c-a35c-58d808a25076": ["american-honda-motor", "canada-auto-honda-lda-q3-edge"],
+    "c529805a-5260-4d53-bba1-52ae6e2ca7d1": ["toyota-motor-north-america", "canada-auto-toyota-lobby-congress"],
+  };
+  const matches = (issue) => topic.value === "all" || issue.description.split(" · ").includes(topic.value);
+
+  function appendRows() {
+    for (const row of visible.slice(drawn, drawn + 15)) {
+      const item = el("li");
+      const cents = row.expenses_cents ?? row.income_cents;
+      const when = `${row.year} Q${row.quarter} · posted ${row.posted.slice(0, 10)}`;
+      const amount = cents === null ? "Amount undisclosed" : autoMoney.format(cents / 100);
+      const notes = row.issues.filter(matches).map((issue) => issue.description);
+      const receipt = el("span");
+      appendLink(receipt, "Original LD-2 filing", row.source);
+      item.append(el("strong", row.named_client), el("span", row.firm + " · " + when),
+        el("span", `${billingLabels[row.billing]} · ${amount}${row.kind === "no_activity" ? " · No activity reported" : ""}`));
+      if (notes.length) item.append(el("span", [...new Set(notes)].join(" • ")));
+      item.append(receipt);
+      if (mapLinks[row.id]) {
+        const [entity, edge] = mapLinks[row.id];
+        const link = el("a", "See the relationship in the network");
+        link.href = "?" + new URLSearchParams({ case: "canada-auto", entity, item: edge, through });
+        item.append(link);
+      }
+      rowsList.append(item);
+    }
+    drawn += 15;
+    more.hidden = drawn >= visible.length;
+  }
+
+  function update() {
+    const [year, quarter] = period.value.split("-");
+    visible = current.filter((row) =>
+      (group.value === "all" || row.group === group.value)
+      && (year === "all" || row.year === Number(year))
+      && (!quarter || row.quarter === Number(quarter))
+      && (topic.value === "all" || row.issues.some(matches)));
+    const cents = { in_house: 0, direct: 0, subcontract: 0 };
+    const recipients = new Map();
+    for (const row of visible) {
+      cents[row.billing] += row.expenses_cents ?? row.income_cents ?? 0;
+      const offices = new Set(row.issues.filter(matches).flatMap((issue) => issue.agencies));
+      for (const office of offices) recipients.set(office, (recipients.get(office) ?? 0) + 1);
+    }
+    metrics.replaceChildren();
+    autoMeasure(metrics, "Latest filings available by cutoff", number.format(visible.length));
+    for (const [kind, label] of Object.entries(billingLabels)) {
+      autoMeasure(metrics, label, visible.length ? autoMoney.format(cents[kind] / 100) : "—");
+    }
+    agencyList.replaceChildren();
+    if (recipients.size) {
+      const ranked = [...recipients].sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b));
+      const body = el("ul", null, "ce-auto-codes");
+      for (const [office, count] of ranked) body.append(el("li", `${office} · ${number.format(count)} filings`));
+      const agencies = el("details");
+      agencies.append(el("summary", "Government bodies named alongside matched issues"), body);
+      agencyList.append(agencies);
+    }
+    summary.textContent = `Read ${number.format(visible.length)} original filing links`;
+    rowsList.replaceChildren();
+    drawn = 0;
+    if (!visible.length) rowsList.append(el("li", "No filings match these filters at this cutoff."));
+    appendRows();
+  }
+  controls.addEventListener("change", update);
+  more.addEventListener("click", appendRows);
+  section.append(heading,
+    el("p", "These quarterly reports cover a selected set of manufacturers, suppliers and trade associations. For each registrant, client and quarter, the screen uses the latest filing available by the cutoff and tags topics from the issue descriptions."),
+    controls, metrics, el("p", "Dollar amounts cover every issue in a filing. The subcontract category uses client names that say one firm filed on behalf of another party. The three billing categories can describe overlapping activity. A government body listed alongside an issue gives no individual meeting, position or decision."),
+    agencyList, details,
+    el("p", "LDA.gov data retrieved December 31, 2026 Eastern. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov."));
+  sourceLinks(section, [["Senate LDA search", "https://lda.gov/filings/public/filing/search/"],
+    ["Blood audit of the quarterly filings", resource + "canada-auto-lobbying.json"],
+    ["Search coverage and archived query receipts", resource + "canada-auto-lobbying-coverage.json"]]);
+  parent.append(section);
+  update();
+}
+
+function renderCanadaAuto(data, market, disclosures, capacity, lobbying, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-canada-auto");
   const heading = el("h3", "Canadian auto tariffs and import exposure");
   heading.id = "ce-canada-auto";
@@ -7204,10 +7326,25 @@ function renderCanadaAuto(data, market, disclosures, capacity, through, containe
   container.append(section);
   if (through < data.input.as_of) {
     section.append(el("p", "The White House published these two actions on December 31, 2026."));
+    if (lobbying) renderCanadaAutoLobbying(lobbying, through, section);
     renderCanadaAutoDisclosures(disclosures, through, section);
     return;
   }
   section.append(el("p", "The December 31 actions raised the announced Canadian passenger-vehicle rate from 25% to 35%, set a 35% rate on listed core parts, and created conditional relief for approved U.S. capacity expansions. Commerce is to set the entry-effective date."));
+  const jump = el("nav", null, "ce-audit-sources");
+  jump.setAttribute("aria-label", "Canada auto research tools");
+  const panels = [
+    ...(capacity ? [["Capacity allowance", "ce-canada-auto-capacity"]] : []),
+    ...(lobbying ? [["Lobbying filings", "ce-canada-auto-lobbying"]] : []),
+    ["Disclosed trades", "ce-canada-auto-disclosures"],
+    ["Market windows", "ce-canada-auto-markets"],
+  ];
+  for (const [label, id] of panels) {
+    const link = el("a", label);
+    link.href = "#" + id;
+    jump.append(link);
+  }
+  section.append(jump);
 
   const exposure = el("section", null, "ce-auto-section");
   exposure.append(el("h4", "What crossed the border"));
@@ -7337,6 +7474,7 @@ function renderCanadaAuto(data, market, disclosures, capacity, through, containe
   scenarioInputs.addEventListener("change", updateScenario);
   updateScenario();
   if (capacity) renderCanadaAutoCapacity(capacity, section);
+  if (lobbying) renderCanadaAutoLobbying(lobbying, through, section);
 
   const stocks = el("details");
   stocks.append(el("summary", "What the companies had already disclosed"),
@@ -7372,7 +7510,7 @@ function renderCanadaAutoDisclosures(audit, through, parent) {
   details.append(el("summary", "Read each disclosure row"));
   const list = el("ul", null, "ce-auto-codes");
   details.append(list);
-  section.append(heading, el("p", "The screen checks Ford, GM, Stellantis and Magna in archived periodic transaction reports for ten U.S. officials. The reviewed matches come from Trump’s reports. The date filter follows OGE publication, and the amount ranges are transactions. They cannot establish holdings at announcement or realized profit."), controls, count, details);
+  section.append(heading, el("p", "The screen checks Ford, GM, Stellantis, Magna and Toyota Motor Credit in archived periodic transaction reports for ten U.S. officials. The reviewed matches come from Trump’s reports. Toyota Motor Credit is Toyota’s U.S. financing subsidiary. The date filter follows OGE publication, and the dollar bands describe transactions. December holdings and realized gains remain unverified."), controls, count, details);
   sourceLinks(section, [["OGE public index", audit.index], ["Download the reviewed disclosure rows", resource + "canada-auto-disclosures.json"]]);
   parent.append(section);
   const instruments = { bond: "Debt", equity: "Common stock", unspecified: "Security type unspecified" };
@@ -7390,6 +7528,11 @@ function renderCanadaAutoDisclosures(audit, through, parent) {
       const receipt = el("span");
       appendLink(receipt, `OGE ${report.published}, page ${trade.page}, row ${trade.row}`, report.source + "#page=" + trade.page);
       item.append(el("strong", issuerNames.get(trade.asset)), row, receipt);
+      if (trade.asset === "toyota-credit") {
+        const link = el("a", "See the bond purchase in the network");
+        link.href = "?" + new URLSearchParams({ case: "canada-auto", entity: "donald-trump", item: "canada-auto-trump-toyota-bond-edge", through });
+        item.append(link);
+      }
       list.append(item);
     }
     if (!rows.length) list.append(el("li", "No verified matching rows in the archived reports available by this date."));
@@ -7468,13 +7611,14 @@ function renderCanadaAutoMarkets(study, parent) {
 
 export async function renderQuantitative(caseId, through, ledger, container) {
   if (caseId === "canada-auto") {
-    const [exposure, markets, disclosures, capacity] = await Promise.all([
+    const [exposure, markets, disclosures, capacity, lobbying] = await Promise.all([
       load("canada-auto-exposure.json"), load("canada-auto-market-windows.json"), load("canada-auto-disclosures.json"),
       through >= "2026-12-31" ? load("canada-auto-capacity.json").catch(() => null) : null,
+      load("canada-auto-lobbying-filings.json").catch(() => null),
     ]);
     if (container.isConnected) {
       container.replaceChildren();
-      renderCanadaAuto(exposure, markets, disclosures, capacity, through, container);
+      renderCanadaAuto(exposure, markets, disclosures, capacity, lobbying, through, container);
     }
     return;
   }
