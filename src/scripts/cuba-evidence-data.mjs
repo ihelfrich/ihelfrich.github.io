@@ -6191,6 +6191,11 @@ function renderCitgoEconomics(audit, through, container) {
     auditLink(markets, "Check trading around Gold Reserve’s rival bid", "venezuela", "ce-gold-reserve-market", through);
     section.append(markets);
   }
+  if (through >= "2025-05-19") {
+    const funding = el("div", null, "ce-audit-sources");
+    auditLink(funding, "Trace Gold Reserve’s commissions, bank fees and ownership dates", "venezuela", "ce-gold-reserve-finance", through);
+    section.append(funding);
+  }
   if (through < amber.published) {
     section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
     return;
@@ -8396,6 +8401,103 @@ function renderLibertyFiling(data, through, container) {
   container.append(section);
 }
 
+function renderGoldReserveFinance(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-gold-finance");
+  const heading = el("h3", "Gold Reserve’s financing and Cantor’s ownership");
+  heading.id = "ce-gold-reserve-finance";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", "Gold Reserve raised money through Cantor Fitzgerald Canada and separately settled fees with banks from its first CITGO bid. Move the publication date to see when the amounts and ownership terms entered the record."));
+  const publications = new Set(audit.frames.filter(({ date }) => date <= through).map(({ date }) => date));
+  publications.add(through);
+  const [dateLabel, date] = autoSelect("Records published by", [...publications].sort().map((d) => [d, filingDate(d)]));
+  date.value = through;
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(dateLabel);
+  const tabs = el("div", null, "ce-gold-finance-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Financing records");
+  const groups = [
+    { label: "Placements", categories: ["offering", "commission-paid", "commission-filed", "commission-estimate"] },
+    { label: "Bank fees", categories: ["debt-commitment", "facility-limit", "facility-prefund", "bank-demand", "bank-paid", "bank-accrued", "bank-settled-accrual", "contingent"] },
+    { label: "Control and oversight", categories: ["ownership", "oversight"] },
+  ];
+  const stats = el("dl", null, "ce-auto-trade-windows");
+  stats.setAttribute("aria-live", "polite");
+  const trade = el("ol", null, "ce-contact-timeline");
+  trade.setAttribute("aria-label", "Selected financing records");
+  const note = el("p", null, "ce-note");
+  note.setAttribute("role", "status");
+  const links = el("div");
+  const money = (cents) => cents ? vcaMoney(cents) : "No dated record";
+  let selected = 0;
+  const buttons = groups.map(({ label }, index) => {
+    const button = el("button", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      selected = index;
+      draw();
+    });
+    return button;
+  });
+  tabs.append(...buttons);
+
+  function draw() {
+    const frame = audit.frames.findLast((entry) => entry.date <= date.value);
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === selected)));
+    stats.replaceChildren();
+    if (selected === 0) {
+      autoMeasure(stats, "Gross proceeds from the two placements", money(frame.offering_cents));
+      autoMeasure(stats, "Exact commissions reported", money(frame.commission_cents));
+      autoMeasure(stats, "Broker commission expressly reported paid", money(frame.broker_paid_cents));
+      note.textContent = date.value >= "2026-03-19"
+        ? "Gold Reserve expressly confirmed payment of the July commission. The February Form D identifies the broker and records the expense. The parties’ personal distributions remain open."
+        : "The totals use exact amounts already disclosed by the selected date.";
+    } else if (selected === 1) {
+      autoMeasure(stats, "Payments reported by Gold Reserve", money(frame.bank_paid_cents));
+      autoMeasure(stats, "Fees still shown as accrued", money(frame.bank_accrued_cents));
+      autoMeasure(stats, "Original fee demand", money(frame.bank_demand_cents));
+      note.textContent = date.value >= "2026-03-19"
+        ? "Gold Reserve reports the bank payments in aggregate. The financing parties appear in the bid documents. The settlement note leaves each recipient’s share unresolved."
+        : "The financing documents available by this date describe proposed facility terms.";
+    } else {
+      note.textContent = date.value >= "2027-01-01"
+        ? "Signing, economic terms and legal closing have separate dates. The DFC board listing establishes an office. The reports about the mine identify other officials in the discussions."
+        : "This view distinguishes the date of an agreement from the date its terms became public.";
+    }
+    stats.hidden = selected === 2;
+    const rows = audit.records.filter((row) =>
+      row.published <= date.value && groups[selected].categories.includes(row.category));
+    trade.replaceChildren(...rows.map((row) => {
+      const item = el("li");
+      const publication = row.date === row.published ? filingDate(row.date)
+        : `${filingDate(row.date)} · record public ${filingDate(row.published)}`;
+      item.append(el("h4", row.title),
+        el("p", row.amount_cents == null ? publication : `${publication} · ${vcaMoney(row.amount_cents)}`, "ce-note"),
+        el("p", row.description));
+      sourceLinks(item, [["Read the record", row.source]]);
+      return item;
+    }));
+    if (!rows.length) trade.append(el("li", "No records in this view were public by the selected date."));
+    links.replaceChildren();
+    if (selected === 0 && date.value >= "2025-08-08") {
+      sourceLinks(links, [["July placement Form D", "https://www.sec.gov/Archives/edgar/data/1072725/000107272525000070/xslFormDX01/primary_doc.xml"]]);
+      custodyGraphLink(links, date.value, "gold-reserve", "gold-reserve-cantor-2025-fee", "Trace the July commission in 3D");
+    }
+    if (selected === 1 && date.value >= "2025-07-02") {
+      custodyGraphLink(links, date.value, "gold-reserve", "gold-reserve-dalinar-2025", "Trace the 2025 lenders in 3D");
+    }
+    if (selected === 2 && date.value >= "2025-08-28") {
+      sourceLinks(links, [["Download the July waiver PDF", resource + "lutnick-july-waiver.pdf"]]);
+      custodyGraphLink(links, date.value, "howard-lutnick", "lutnick-cantor-may-terms", "Trace the Cantor transfer in 3D");
+    }
+    if (date.value === audit.as_of) sourceLinks(links, [["Download the Blood audit", resource + "gold-reserve-finance.json"]]);
+  }
+  date.addEventListener("change", draw);
+  section.append(controls, tabs, stats, note, trade, links);
+  container.append(section);
+  draw();
+}
+
 function renderGoldReserveMarket(audit, receipts, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-gold-market");
   const heading = el("h3", "Gold Reserve trading around the rival CITGO bid");
@@ -9134,6 +9236,10 @@ function venezuelaAnalyses(through, ledger) {
     ...(through >= "2027-01-01" ? [
       ["ce-banknote-providers", "Compare the banknote vendors", "", ["banknote-provider-comparison.json"],
         ([data], container) => renderBanknoteProviders(data, through, container)],
+    ] : []),
+    ...(through >= "2025-05-19" ? [
+      ["ce-gold-reserve-finance", "Gold Reserve financing", "", ["gold-reserve-finance.json"],
+        ([data], container) => renderGoldReserveFinance(data, through, container)],
     ] : []),
     ...(through >= "2026-06-11" ? [
       ["ce-venezuela-legal-vendor", "Venezuela’s legal payments and contracts", "", ["venezuela-legal-vendor-audit.json"],

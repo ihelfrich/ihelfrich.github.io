@@ -1659,6 +1659,60 @@ test("Gold Reserve trading separates the wire clock, daily volumes and sparse in
   }
 });
 
+test("Gold Reserve financing follows publication dates, fee settlement and Cantor ownership on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    await page.getByRole("link", { name: "Trace Gold Reserve’s commissions, bank fees and ownership dates" }).tap();
+    const panel = page.getByRole("region", { name: "Gold Reserve’s financing and Cantor’s ownership" });
+    await panel.waitFor();
+    const dates = panel.getByLabel("Records published by");
+    assert.ok((await dates.boundingBox()).height >= 44);
+    assert.match(await panel.innerText(), /\$4,140,048\.00.*\$1,215,045\.00/s);
+    await dates.selectOption("2026-02-27");
+    assert.match(await panel.innerText(), /\$1,215,045\.00.*\$3,000,000\.00/s);
+    assert.doesNotMatch(await panel.innerText(), /2,925,003/);
+    await dates.selectOption("2026-03-19");
+    assert.match(await panel.innerText(), /\$4,140,048\.00.*\$2,925,003\.00/s);
+    await panel.getByRole("button", { name: "Bank fees" }).tap();
+    assert.match(await panel.innerText(), /\$4,500,000\.00.*\$1,800,000\.00.*\$80,000,000\.00/s);
+    await dates.selectOption("2026-08-14");
+    assert.match(await panel.innerText(), /\$6,300,000\.00.*No dated record.*\$80,000,000\.00/s);
+    await panel.getByRole("button", { name: "Control and oversight" }).tap();
+    await dates.selectOption("2025-07-30");
+    assert.equal(await panel.getByText("White House interim waiver").count(), 0);
+    await dates.selectOption("2025-08-28");
+    await panel.getByText("White House interim waiver").waitFor();
+    assert.equal(await panel.getByText("October closing and voting control").count(), 0);
+    assert.match(await panel.getByRole("link", { name: "Download the July waiver PDF" }).getAttribute("href"), /lutnick-july-waiver.pdf$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the Cantor transfer in 3D" }).tap();
+    await page.waitForURL(/item=lutnick-cantor-may-terms/);
+    await page.locator("[data-ce-detail]").getByText(/economic cutoff/).first().waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Lutnick’s waiver is text-searchable with a dated original PDF link", async () => {
+  const { context, page, errors } = await open({}, "?case=venezuela&view=documents");
+  try {
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"foregone all economic benefits"');
+    const result = page.getByRole("button", { name: "White House interim waiver", exact: true });
+    await result.click();
+    const primary = page.getByRole("link", { name: "Original PDF page 1", exact: true }).first();
+    assert.match(await primary.getAttribute("href"), /Limited-Waiver-Pursuant-to-18-U\.S\.C\.-208b1\.pdf#page=1$/);
+    await page.getByLabel("Known by date").fill("2025-08-27");
+    await page.getByText("Document text unavailable in this view").waitFor();
+    assert.equal(await result.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Crystallex keeps conditional proceeds, historical cash and trading coverage separate on a phone", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,

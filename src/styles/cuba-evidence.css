@@ -2160,3 +2160,17 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
+
+.ce-gold-finance-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block: 0.75rem;
+}
+.cuba-evidence .ce-gold-finance-tabs button {
+  font: 600 0.86rem/1.2 var(--font-sans);
+}
+.cuba-evidence .ce-gold-finance-tabs button[aria-pressed="true"] {
+  background: var(--ce-selected);
+  color: var(--cuba-selection-ink);
+}
