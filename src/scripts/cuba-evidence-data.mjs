@@ -934,11 +934,13 @@ function renderAsxReopening(audit, through, container) {
 }
 
 function renderLicensingClock(audit, through, container, oversightCase = "") {
+  const transition = oversightCase === "gillon-transition";
   const trails = oversightCase === "cuba" ? ["Congressional oversight", "United Nations record"]
     : oversightCase === "venezuela" ? ["NABEP agreement", "Custody account"] : null;
   const section = el("section", null, "ce-market-benchmark ce-licensing-clock");
-  const title = el("h3", trails ? "Oversight requests and responses" : "What did U.S. agencies authorize?");
-  title.id = trails ? "ce-oversight-production" : "ce-licensing-clock";
+  const title = el("h3", transition ? "Doffermyre’s move from Interior to Gillon’s lobbying team"
+    : trails ? "Oversight requests and responses" : "What did U.S. agencies authorize?");
+  title.id = transition ? "ce-gillon-transition" : trails ? "ce-oversight-production" : "ce-licensing-clock";
   section.setAttribute("aria-labelledby", title.id);
   section.append(title);
   container.append(section);
@@ -946,25 +948,39 @@ function renderLicensingClock(audit, through, container, oversightCase = "") {
   const records = audit.records.filter(({ disclosure, trail }) => disclosure.date <= through && (!trails || trails.includes(trail)))
     .sort((left, right) => left.disclosure.date.localeCompare(right.disclosure.date));
   if (!records.length) {
-    section.append(el("p", trails ? "No records in this comparison had been published by the selected date."
+    section.append(el("p", transition || trails ? "No records in this comparison had been published by the selected date."
       : "The earliest regulatory text in this comparison is the July 2025 edition of the contingent-contract rule."));
     return;
   }
-  section.append(el("p", trails
+  const hasRegistration = transition && records.some(({ id }) => id === "registrant");
+  section.append(el("p", transition
+    ? (hasRegistration ? "The original lobbying registration listed July 1. The amendment moved the date back to June 1. Both were filed October 20. The records leave the first consulting contact and the roles of officials in the May negotiations open."
+      : "Compare the dated records of Interior service and the Sherritt proposal. Each entry indicates when its source became public.")
+    : trails
     ? "Follow the requests, votes, and reports of document production. Elapsed days compare public record dates. Each entry gives the source and the records still needed to establish what was delivered."
     : "The records distinguish talks from permission to buy fuel, pay under the consent agreement, restart a mine or complete a transaction. The elapsed days come from dated records. Agency receipt and decision dates are needed to compare review times."));
   const field = el("div", null, "ce-form4-controls");
-  const label = el("label", trails ? "Oversight trail" : "Licensing trail");
+  const label = el("label", transition ? "Records to show" : trails ? "Oversight trail" : "Licensing trail");
   const select = el("select");
   select.append(new Option("All trails", ""), ...Array.from(new Set(records.map(({ trail }) => trail)), (trail) => new Option(trail)));
   label.append(select);
   field.append(label);
+  const order = transition ? el("select") : null;
+  if (order) {
+    const orderField = el("label", "Order by");
+    order.append(new Option("Event or effective date", "event"), new Option("Public record date", "publication"));
+    orderField.append(order);
+    field.append(orderField);
+  }
   const result = el("p", null, "ce-note");
   result.setAttribute("role", "status");
   const elapsed = el("dl", null, "ce-audit-figures ce-licensing-intervals");
   const list = el("ol", null, "ce-licensing-records");
   function showTrail() {
     const selected = records.filter(({ trail }) => !select.value || trail === select.value);
+    const byEvent = order?.value === "event";
+    if (byEvent) selected.sort((left, right) =>
+      (left.event_date ?? left.disclosure.date).localeCompare(right.event_date ?? right.disclosure.date));
     result.textContent = `${selected.length} ${selected.length === 1 ? "record" : "records"} available by ${through}.`;
     elapsed.replaceChildren();
     for (const { interval, days, known_by: knownBy } of audit.elapsed) {
@@ -977,11 +993,15 @@ function renderLicensingClock(audit, through, container, oversightCase = "") {
       const item = el("li");
       const opened = el("details");
       const summary = el("summary");
-      const stamp = el("time", `Published ${formatDay(disclosure.date)}, ${disclosure.date.slice(0, 4)}`);
-      stamp.dateTime = disclosure.date;
+      const date = byEvent && eventDate ? eventDate : disclosure.date;
+      const stamp = el("time", `${byEvent && eventDate ? "" : "Published "}${filingDate(date)}`);
+      stamp.dateTime = date;
       summary.append(stamp, el("strong", name), el("small", `${trail} · ${stage}`));
       opened.append(summary, el("p", finding));
-      if (eventDate && eventDate !== disclosure.date) opened.append(el("p", `The source puts the event on ${eventDate}.`, "ce-note"));
+      if (eventDate && eventDate !== disclosure.date) {
+        opened.append(el("p", transition ? `Event or effective date ${filingDate(eventDate)}. Public record dated or available by ${filingDate(disclosure.date)}.`
+          : `The source puts the event on ${eventDate}.`, "ce-note"));
+      }
       opened.append(el("p", missing, "ce-licensing-needed"));
       const links = [[`Read the source (${disclosure.locator})`, disclosure.source]];
       if (id === "nabep-subpoena-motion") links.push(["Archived motion (PDF)", resource + "house-nabep-subpoena-motion.pdf"]);
@@ -992,11 +1012,29 @@ function renderLicensingClock(audit, through, container, oversightCase = "") {
         graph.href = `?case=venezuela&entity=maria-elvira-salazar&item=salazar-nabep-subpoena-vote&through=${through}`;
         opened.append(graph);
       }
+      const indexed = {
+        "doffermyre-ethics-energy-transfer": "doffermyre-oge-ethics-2025",
+        "doffermyre-certified-recusals": "doffermyre-oge-compliance-2025",
+        "gillon-ld1-original-effective-date": "gillon-original-registration",
+        registrant: "registration",
+      }[id];
+      if (indexed) {
+        const document = el("a", "Search the document text");
+        document.href = `?case=cuba&view=documents&document=${indexed}&through=${through}`;
+        opened.append(document);
+      }
+      if (id === "doffermyre-signed-interior-may22" || id === "registrant") {
+        const graph = el("a", id === "registrant" ? "Trace the lobbying registration in 3D" : "Trace the Interior role in 3D");
+        const edge = id === "registrant" ? "representation" : "doffermyre-interior-solicitor-role";
+        graph.href = `?case=cuba&entity=william-doffermyre&item=${edge}&through=${through}`;
+        opened.append(graph);
+      }
       item.append(opened);
       return item;
     }));
   }
   select.addEventListener("change", showTrail);
+  order?.addEventListener("change", showTrail);
   section.append(field, result, elapsed, list);
   showTrail();
 
@@ -1010,7 +1048,8 @@ function renderLicensingClock(audit, through, container, oversightCase = "") {
       ["Treasury’s public records portal", "https://home.treasury.gov/footer/freedom-of-information-act/submit-a-request"]]);
     section.append(request);
   }
-  sourceLinks(section, [trails ? ["Download the oversight chronology", resource + "oversight-production.json"]
+  sourceLinks(section, [transition ? ["Download the lobbying chronology", resource + "doffermyre-transition.json"]
+    : trails ? ["Download the oversight chronology", resource + "oversight-production.json"]
     : ["Download the licensing chronology", resource + "licensing-clock.json"]]);
 }
 
@@ -4269,7 +4308,9 @@ function renderWashburneEnergy([et, sun, comparison, screen], through, container
     employment.href = `?case=cuba&entity=energy-transfer&item=doffermyre-energy-transfer-employment&through=${through}`;
     const agreement = el("a", "Read the ethics agreement");
     agreement.href = `?case=cuba&view=documents&document=doffermyre-oge-ethics-2025&through=${through}`;
-    links.append(employment, agreement);
+    const chronology = el("a", "Follow the move from Interior to lobbying");
+    chronology.href = `?case=cuba&view=data&through=${through}#ce-gillon-transition`;
+    links.append(employment, agreement, chronology);
     priorRoles.append(links);
     section.append(priorRoles);
   }
@@ -6557,7 +6598,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
   container.replaceChildren();
   if (cuba) {
     renderGrid(result, through, container);
-    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy] = await Promise.allSettled([
+    const [capital, market, activity, cohort, securities, ownership, form4, asx, antilles, atlas, melbana, venueTiming, donorReceipts, kymaExposure, claimRegister, wave, domhCapital, ceibaCapital, marielFreight, carrierPolitical, herzHoldings, gillonRecords, polymarketFollowup, platformCapital, adviserRegister, shortExposure, moaMarketMilestones, feeReceipts, cubaOfficeMarkets, cubaAnnouncement, sherrittGerman, sherrittOwners, sherrittGovernance, rivalCapital, licensingClock, cubanElectricAssets, fuelTrade, orderSides, fuelRoutes, mesaProperty, moaFinancing, matchedPanels, yearendPredictions, oversight, washburneEnergy, gillonTransition] = await Promise.allSettled([
       load("moa-capital-structure.json"),
       load(through && through < "2026-12-31" ? "tsx-return-benchmark.json" : "tsx-yearend-return-benchmark.json"),
       load("venue-activity.json"), load("polymarket-cohort.json"),
@@ -6573,6 +6614,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
       load("oversight-production.json"),
       Promise.all([load("washburne-et-holdings-mark.json"), load("washburne-sun-holdings-mark.json"),
         load("washburne-public-market-sessions.json"), load("washburne-sunoco-filing-screen.json")]),
+      load("doffermyre-transition.json"),
     ]);
     if (!container.isConnected) return;
     if (oversight.status === "fulfilled") renderLicensingClock(oversight.value, through, container, caseId);
@@ -6585,6 +6627,7 @@ export async function renderQuantitative(caseId, through, ledger, container) {
     if (capital.status === "fulfilled") renderMoaCapital(capital.value, through, container);
     else container.append(el("p", "The Sherritt warrant model could not load. The model download is available below."));
     if (gillonRecords.status === "fulfilled") renderGillonRecords(gillonRecords.value, through, container);
+    if (gillonTransition.status === "fulfilled") renderLicensingClock(gillonTransition.value, through, container, "gillon-transition");
     if (washburneEnergy.status === "fulfilled") renderWashburneEnergy(washburneEnergy.value, through, container);
     if (moaFinancing.status === "fulfilled") renderMoaFinancing(moaFinancing.value, through, ledger, container);
     if (claimRegister.status === "fulfilled") renderClaimRegister(claimRegister.value, through, container);

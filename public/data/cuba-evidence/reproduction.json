@@ -37,6 +37,7 @@
     "expected/copper-tariff-audit.json": "505a589f108bc73df98266e29e8c42f9b99feca81f79741a507515bdb849bd16",
     "expected/copper-venues-audit.json": "7ad3af4748a5ee013152ecc5e126080a362ea69200a6dcf8952a8bdedf0985ea",
     "expected/cuba-grid-daily.json": "bd35ab83c0b55fb3c7e631998ed9e3ce04ac93e1fa0d9f488ce16d5924d64730",
+    "expected/doffermyre-transition.json": "a7e770ba93ea21c5e6983085f4ef6a886764af1473d95b0496ece0556f522e2c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
     "expected/house-ptr-audit.json": "74b646e5e7666b3ada624ed97935b0bf97458d305364a47fd0c8fd7d1a4d54ec",
@@ -75,6 +76,7 @@
     "inputs/copper-tariff-audit.json": "595ac99c8a3a7dd169be543bab553b3d948cd17b1d13e05a8f4e6126a2956e33",
     "inputs/copper-venues-audit.json": "409ccf52930ca6ada1b84e8c787ca3594442b53aae39682a4cbc87ed1009e3a5",
     "inputs/cuba-grid-daily.json": "1034a69edac8eed806f6481e6047e8ffede7ef004baac23c29862ed27f61538c",
+    "inputs/doffermyre-transition.json": "3fced00a888fcf576523f91fa2e542289a5c49973a5b3b244017d7facc8caadf",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
     "inputs/house-ptr-audit.json": "3b9266d6f9b00881992bfc0f4490a41be494d712d8c503f1dd0f3495ddfbc4dd",
@@ -502,6 +504,18 @@
       "view": "?case=venezuela&view=data#ce-oversight-production",
       "expected": "expected/oversight-production.json",
       "published_asset": "oversight-production.json",
+      "comparison": "bytes"
+    },
+    {
+      "id": "doffermyre-transition",
+      "title": "Doffermyre’s Interior and Gillon lobbying chronology",
+      "input": "inputs/doffermyre-transition.json",
+      "args": [
+        "licensing-clock"
+      ],
+      "view": "?case=cuba&view=data#ce-gillon-transition",
+      "expected": "expected/doffermyre-transition.json",
+      "published_asset": "doffermyre-transition.json",
       "comparison": "bytes"
     },
     {

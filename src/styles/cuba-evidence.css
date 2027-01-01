@@ -1170,7 +1170,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-venue-clock time { color: var(--cuba-link); font-variant-numeric: tabular-nums; }
 .ce-venue-clock small { grid-column: 2; font-size: 0.78rem; }
-#ce-licensing-clock { scroll-margin-block-start: 1.4rem; }
+#ce-licensing-clock, #ce-gillon-transition { scroll-margin-block-start: 1.4rem; }
 #ce-cuban-electric-assets { scroll-margin-block-start: 1.4rem; }
 .ce-cec-amounts { margin-block: 0.8rem; }
 .ce-cec-amounts > div { padding-block: 0.7rem; border-block-start: 1px solid var(--ce-line); }

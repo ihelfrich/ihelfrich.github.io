@@ -1812,6 +1812,50 @@ test("The published ethics agreement is searchable and the prior employer is tra
   }
 });
 
+test("The Gillon lobbying chronology preserves both initial and amended dates without hindsight", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-10-19#ce-gillon-transition");
+  try {
+    const chronology = page.getByRole("region", { name: "Doffermyre’s move from Interior to Gillon’s lobbying team" });
+    await waitForPanelHeading(page, chronology.getByRole("heading"));
+    assert.equal(await chronology.getByText("Original LD-1 lists July 1").count(), 0);
+    assert.equal(await chronology.getByText("Amended LD-1 lists June 1").count(), 0);
+    assert.equal(await chronology.getByText("10 days", { exact: true }).count(), 0);
+
+    await page.getByLabel("Known by date").fill("2026-10-20");
+    await chronology.getByText("How far the amendment moved the date back", { exact: true }).waitFor();
+    await chronology.getByLabel("Records to show").selectOption("Lobbying filings");
+    const readRows = () => chronology.locator("summary strong").allTextContents();
+    assert.deepEqual((await readRows()).slice(0, 2), ["Amended LD-1 lists June 1", "Original LD-1 lists July 1"]);
+    assert.deepEqual(await chronology.locator(".ce-licensing-intervals dd").allTextContents(), ["40 days", "10 days", "30 days", "92 days"]);
+    await chronology.getByLabel("Order by").selectOption("publication");
+    assert.deepEqual(await readRows(), [
+      "Original LD-1 lists July 1",
+      "Registrant reports $150,000 in third-quarter lobbying income",
+      "Registrant reports $40,000 in second-quarter lobbying income",
+      "Amended LD-1 lists June 1",
+    ]);
+    await chronology.getByText("Original LD-1 lists July 1", { exact: true }).tap();
+    assert.match(await chronology.getByRole("link", { name: /Read the source/ }).getAttribute("href"), /02173eab/);
+    assert.match(await chronology.innerText(), /Effective date|effective date/);
+
+    await page.goto(base + path + "?case=cuba&view=documents&document=doffermyre-oge-ethics-2025&through=2025-04-24");
+    const original = page.locator(".ce-document-reader");
+    await original.getByRole("heading", { name: /Doffermyre’s April 2025 Interior ethics agreement/ }).waitFor();
+    assert.match(await original.innerText(), /Text available by Apr 24, 2025/);
+
+    await page.goto(base + path + "?case=cuba&view=documents&document=doffermyre-oge-compliance-2025&through=2025-11-15");
+    await original.getByRole("heading", { name: /Doffermyre’s October 2025 ethics compliance certification/ }).waitFor();
+    assert.match(await original.innerText(), /No authorization under 5 C\.F\.R\. § 2635\.502\(d\)/);
+    assert.ok(await original.getByRole("link", { name: "Original PDF page 3" }).count());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Oversight chronology separates a defeated subpoena, later production and future meetings", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,
