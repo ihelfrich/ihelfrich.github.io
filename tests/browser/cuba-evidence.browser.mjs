@@ -642,6 +642,24 @@ test("Long text in an archived DFC board notice fits the phone reader", async ()
   }
 });
 
+test("The Congo case finds Orion’s published project terms and linked evidence", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=drc&view=documents");
+  try {
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"permanent capital vehicle"');
+    await page.getByRole("button", { name: "DFC public information summary for the Orion CMC platform" }).tap();
+    const original = page.getByRole("link", { name: "Original PDF page 1", exact: true }).first();
+    assert.match(await original.getAttribute("href"), /9100000404\.pdf#page=1$/);
+    await page.getByRole("button", { name: "Browse linked evidence" }).tap();
+    await page.locator("[data-ce-list]").getByText(/review of each mine project before approval/).first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("case"), "drc");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The mobile reproduction section links the verified archive back to the published analyses", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
