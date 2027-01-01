@@ -4747,6 +4747,136 @@ function renderMoaMarketMilestones(audit, through, container) {
   draw();
 }
 
+function renderFreshCohort(audit, through, container) {
+  if (through && through < audit.observed_on) return;
+  const panel = el("section", null, "ce-quantitative ce-order-sides ce-fresh-cohort");
+  panel.id = "ce-fresh-cohort";
+  panel.setAttribute("aria-labelledby", "ce-fresh-cohort-title");
+  const title = el("h3", "How many new accounts held Cuba strike bets?");
+  title.id = "ce-fresh-cohort-title";
+  const controls = el("div", null, "ce-fresh-controls");
+  function choice(label, options, initial) {
+    const field = el("label", label);
+    const select = el("select");
+    select.setAttribute("aria-label", label.trim());
+    for (const [key, text] of options) {
+      const option = el("option", text);
+      option.value = key;
+      select.append(option);
+    }
+    select.value = initial;
+    field.append(select);
+    controls.append(field);
+    return select;
+  }
+  const basis = choice("Position record ", [["activity", "Account activity"], ["tape", "Trade feed"]], "activity");
+  const floor = choice("Position minimum ", [
+    ["material", "100 Yes shares and 25 spent"],
+    ["any_positive", "Any positive purchased position"],
+  ], "material");
+  const age = choice("Profile age ", [
+    ["any", "First buy within 7 days of opening"],
+    ["recent", "Also opened in the prior 7 days"],
+  ], "any");
+  const chart = el("div", null, "ce-matched-night-chart ce-fresh-chart");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Compare cohort counts by cutoff");
+  const selected = el("div", null, "ce-order-selection");
+  selected.setAttribute("aria-live", "polite");
+  const label = el("p");
+  const figures = el("dl", null, "ce-audit-figures");
+  const coverage = el("p", null, "ce-note");
+  const earlier = el("p", null, "ce-note");
+  selected.append(label, figures, coverage, earlier);
+  const details = el("details", null, "ce-fresh-method");
+  details.append(
+    el("summary", "How the accounts were counted"),
+    el("p", "The main chart covers proxies with a Yes purchase on this contract since December 16. The opening date comes from Polymarket’s public profile and the first purchase can be on either side of the contract. Each cutoff excludes trades stamped in that second or later."),
+    el("p", "The trade feed includes resting and taking orders. Account activity adds recorded splits and merges when deriving the Yes position. Gross spend adds Yes purchases before the cutoff. BETINT reports a $25 cost floor on the position held. The cost of the remaining shares depends on which lots were sold."),
+    el("p", "Earlier-only buyers appear in the separate count when the trade feed clears both position floors. The eight December 20–27 comparisons use the same Eastern clock as the written statement and carry forward positions still open. Adjacent counts can include the same account."),
+    el("p", "A public profile can be absent, lack a date or disagree with the proxy. Control of those accounts and access to advance information remain unresolved."),
+  );
+  panel.append(
+    title,
+    el("p", "BETINT reported 61 qualifying accounts when Trump’s written statement appeared. Apply the thresholds below to the public records and compare the reported impact with the statement."),
+    controls, chart, selected, details,
+  );
+  sourceLinks(panel, [
+    ["BETINT’s original screen", "https://www.betint.net/p/61-brand-new-polymarket-wallets-bet"],
+    ["Public profile documentation", audit.profile_docs],
+    ["Account activity documentation", audit.activity_docs],
+    ["Contract and settlement terms", audit.market],
+    ["Download the cohort results", resource + "fresh-cohort-audit.json"],
+  ]);
+  const replay = el("a", "Reproduce with Blood");
+  replay.href = "#ce-reproduce";
+  panel.lastElementChild.append(replay);
+  container.append(panel);
+
+  const timestamp = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/New_York",
+  });
+  const quoted = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let selectedId = "statement";
+  const buttons = audit.snapshots.map((snapshot) => {
+    const button = el("button");
+    button.type = "button";
+    button.dataset.event = String(!snapshot.baseline);
+    const track = el("span", null, "ce-matched-night-track");
+    const mark = el("span", null, "ce-matched-night-mark");
+    track.setAttribute("aria-hidden", "true");
+    track.append(mark);
+    const short = snapshot.baseline
+      ? new Date(snapshot.at * 1000).toLocaleDateString("en-US", { day: "numeric", timeZone: "America/New_York" })
+      : { impact: "Impact", statement: "Post" }[snapshot.id];
+    const total = el("small");
+    button.append(track, el("small", short), total);
+    button.addEventListener("click", () => {
+      selectedId = snapshot.id;
+      draw();
+    });
+    chart.append(button);
+    return { button, mark, total, snapshot };
+  });
+
+  function draw() {
+    const screen = (age.value === "recent" ? "recent_open_" : "") + floor.value;
+    const series = audit.snapshots.map((snapshot) => snapshot[basis.value][screen]);
+    const max = Math.max(1, ...series.map(({ accounts }) => accounts));
+    buttons.forEach(({ button, mark, total, snapshot }, index) => {
+      const accounts = series[index].accounts;
+      button.setAttribute("aria-label", `${snapshot.label}, ${accounts} accounts`);
+      button.setAttribute("aria-pressed", String(snapshot.id === selectedId));
+      mark.style.height = `${accounts / max * 100}%`;
+      total.textContent = number.format(accounts);
+    });
+    const snapshot = audit.snapshots.find(({ id }) => id === selectedId);
+    const values = snapshot[basis.value][screen];
+    label.textContent = `Just before ${timestamp.format(new Date(snapshot.at * 1000))} Eastern`;
+    figures.replaceChildren(...[
+      ["Qualifying public accounts", number.format(values.accounts)],
+      ["First contract purchase within an hour of opening", number.format(values.new_in_hour)],
+      ["Yes shares still recorded", number.format(Math.round(values.yes_microshares / 1e6))],
+      ["Gross Yes purchases in quoted collateral", quoted.format(values.gross_yes_microunits / 1e6)],
+    ].map(([name, value]) => {
+      const group = el("div");
+      group.append(el("dt", name), el("dd", value));
+      return group;
+    }));
+    if (snapshot.baseline) {
+      coverage.textContent = `${number.format(snapshot.yes_buyers)} late-period Yes buyers by this cutoff. ${number.format(snapshot.missing_profile)} lacked a usable profile date, including ${number.format(snapshot.missing_profile_at_floors)} whose trades cleared both floors.`;
+    } else {
+      const prior = audit.snapshots.filter(({ baseline }) => baseline)
+        .map((record) => record[basis.value][screen].accounts);
+      coverage.textContent = `The eight earlier sessions ranged from ${Math.min(...prior)} to ${Math.max(...prior)} accounts. Of ${number.format(snapshot.yes_buyers)} late-period buyers by this cutoff, ${number.format(snapshot.missing_profile)} lacked a usable profile date, including ${number.format(snapshot.missing_profile_at_floors)} whose trades cleared both floors.`;
+    }
+    const events = snapshot[basis.value === "activity" ? "earlier_activity" : "earlier_tape"];
+    earlier.textContent = `The earlier-only screen adds ${events.accounts} accounts at the fixed size floors and first-purchase age rule. ${number.format(snapshot.earlier_missing_profile)} earlier-only accounts cleared the trade floors and lacked a usable profile date.`;
+  }
+  for (const select of [basis, floor, age]) select.addEventListener("change", draw);
+  draw();
+}
+
 function renderOrderSides(audit, through, container) {
   if (through && through < audit.observed_on) return;
   const panel = el("section", null, "ce-quantitative ce-order-sides");
@@ -10101,6 +10231,7 @@ function cubaAnalyses(through, ledger) {
     ["ce-atlas-exposure", "Atlas fund exposure", companies, ...one("atlas-exposure.json", renderAtlasExposure)],
     ["ce-polymarket-wave", "Early Polymarket buyer activity", trading, ...one("polymarket-early-wave.json", renderPolymarketWave)],
     ["ce-order-sides", "Polymarket buying around the strike", trading, ...one("order-sides-audit.json", renderOrderSides)],
+    ["ce-fresh-cohort", "New Polymarket profiles and Cuba strike positions", trading, ...one("fresh-cohort-audit.json", renderFreshCohort)],
     ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading, ...one("cuba-announcement-audit.json", renderCubaAnnouncement)],
     ["ce-market-fees", "Polymarket settlement fees", trading, ...one("polymarket-fee-audit.json", renderFeeReceipts)],
     ["ce-platform-capital", "Ownership of prediction-market platforms", companies, ...one("prediction-platform-capital-audit.json", renderPlatformCapital)],

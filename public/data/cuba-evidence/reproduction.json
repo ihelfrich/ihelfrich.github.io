@@ -75,6 +75,7 @@
     "expected/dfc-pipeline.json": "d0fdc3196f199f7c6b33f7696601114038fc6856dd39f63a54cdecf51b43e87c",
     "expected/doffermyre-transition.json": "3cccbe21bc4b91dffced13878b9fcde86f470b51d26a71457617b235ff63187c",
     "expected/dominari-capital-audit.json": "50f8c49932616bb529102bddd9be3d3c5d02f6e4a9f8bab7c526fa49c703f66b",
+    "expected/fresh-cohort-audit.json": "109bb57493bb80a2ac1bf202cdbc388ab05b90ee1ea73ed203c3fbdd915b2953",
     "expected/fuel-trade-audit.json": "7dd8794d071e7e7857d2a5b1fe4affd1aba59d15b0b7d90ded51e8c3f5eb8775",
     "expected/glencore-review-market.json": "8ca3f832fb24bc604f82054d914f55b5dd869941e3d6c5b8b59c357a27302fd8",
     "expected/gold-reserve-finance.json": "173101a8d0710940f6269b7a41bb43f907db0656d8a488d8ba11414561eb5e8d",
@@ -120,6 +121,7 @@
     "expected/washburne-public-market-sessions.json": "c6c982574f47d060831167cadf82fcf0e2bd24c006fcb202a36f7deaa0380a6d",
     "expected/washburne-sun-holdings-mark.json": "4ade8d5b48756576e7061d00b524f9c1cbf6cc4f2b8728bdfc784dd06cd36264",
     "fee_receipts.blood": "167ca4710382b68364736cd97035e3b969cf594c8dccceefee8aa6641f0ed3d1",
+    "fresh_cohort.blood": "86b61c9e4b78168ba416fed0e96be72b6a3ef338882508a4da205dd957855bb1",
     "fuel_routes.blood": "7d0fb6b35730b77e4959e27ff12bce80ecaa3fa8398900bfe1c14fa3ff1ffe9c",
     "fuel_trade.blood": "a21af26c079f0cbec05722c08fe5103c42019d722c0dc6922a7c6534a46c9022",
     "glencore_review_market.blood": "0005ece6289f8f62eeea0db54f888c749353d897605b7be8f97a92fc33a7a030",
@@ -163,6 +165,7 @@
     "inputs/dfc-pipeline.json": "88b763b6a875de2a6daaded3aa623135ba07001a6bdc88645156e8f3d9bca78c",
     "inputs/doffermyre-transition.json": "35106207c81c00beb183f0ddfdd95c8c597548edadb675f96d026787df66abd8",
     "inputs/dominari-capital-audit.json": "ad8ad82c9f6081b7f31488066971ab286b35dde7ce5655676e4ac11faa8b905f",
+    "inputs/fresh-cohort-audit.json": "a0697c3d31a56b91cbbd7f3437008046bd16260abc9a8deb855da0332e94ea3e",
     "inputs/fuel-trade-audit.json": "a3f4d26b377926e6fae07bdcefe0b94c13f2ece15fc949c709f72c05f0285e1b",
     "inputs/glencore-review-market.json": "69cc50d27e58dfa674c90a094c987579a72fdad1d962d82379cde498c61d8d58",
     "inputs/gold-reserve-finance.json": "0c03323c548c8ce953e2c033d435879153aa074a985df9585e72fad18d152a76",
@@ -213,7 +216,7 @@
     "liberty_filing.blood": "0026458c0eb0d6d57d1a070608a172f52720652d05a5f8dc64a861a9380ef2b0",
     "licensing_clock.blood": "7e0e96c5eb1cb98f16c0daa29c4f6b7c913a2cf85c715e3b1c191134ee59da36",
     "lobbying_audit.blood": "2336973c74ce4262b76b67b11c016f4438eb6e62488470c7dac5eb1a2e72af9d",
-    "main.blood": "285cee6e2f42b7b1206972ba3e157ae7724e59311d387c02ef3d73230b7e5bd0",
+    "main.blood": "6d430d5407ce635e723b5a31992973d6302575ba58a7f84d7f8629410318666e",
     "mariel_freight.blood": "193a4c4f62002611e63c20307065fd754c905bc95caeee8e77e2d30c898fc8d1",
     "market_benchmark.blood": "050c06c4f6eccf0952486a480ad92fb3799c678aa4e516fdbab283203174d1fd",
     "melbana_audit.blood": "57ae1eb5611aae25f8dd0fb00716eb2aed6b19a882107d0d0c4b4062c4ecab1f",
@@ -304,6 +307,7 @@
     "source-records/crystallex-recovery/2027-01-01/court-figures.json": "447bc46b23b8401623c2fc2b7cd4a891585d5b56b4e468a8d650cc8634a18c1e",
     "source-records/crystallex-recovery/2027-01-01/finra-receipt.json": "535ab9d430cf21442a8c7e3098c4dba5b84360a5de12c685126ab8eb3f8fc9d7",
     "source-records/cuba-followup-strikes-2027-01-01/tape-receipt.json": "2222c6ec320e864ddcbc2bfc2fa94e5926c2111808a5acf4e2d2cfc75ed54dee",
+    "source-records/cuba-fresh-cohort/capture-summary.json": "72d56c4bac08975d17edbd5dd1122a73b89288d2c567a1d206d1a294f5b73e96",
     "source-records/cuba-memo-yearend/ap-dialogue-memo-receipt.json": "174d6ad8a431073e955196a7a476037612524e3c2100f650d5652aea298c57ae",
     "source-records/cuba-memo-yearend/clock.json": "b1a299a372280111192e7d79760e861facf2511c937af7582766dc6a2521619f",
     "source-records/cuba-memo-yearend/enforcement-publication-clocks/clock-receipt.json": "af604f66dd113a8b14a771bcbd937537b3a1411df4cd7d9b1b50e0b7610fc980",
@@ -480,6 +484,21 @@
     "wallet_wave.blood": "d59b893fbb318a1e0afeae5794b3a78c3b2289fd47d7df3d03e1b99fa47f376f"
   },
   "analyses": [
+    {
+      "id": "fresh-cohort-audit",
+      "title": "Cuba strike public profiles and reconstructed Yes positions",
+      "input": "inputs/fresh-cohort-audit.json",
+      "args": [
+        "fresh-cohort"
+      ],
+      "view": "?case=cuba&view=data#ce-fresh-cohort",
+      "attachments": [
+        "source-records/cuba-fresh-cohort/capture-summary.json"
+      ],
+      "expected": "expected/fresh-cohort-audit.json",
+      "published_asset": "fresh-cohort-audit.json",
+      "comparison": "bytes"
+    },
     {
       "id": "hadrian-financing",
       "title": "Hadrian public obligations, reported stakes and stock-market comparisons",

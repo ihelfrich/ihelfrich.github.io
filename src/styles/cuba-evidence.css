@@ -1170,6 +1170,20 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 .ce-matched-night-chart button small { font: inherit; }
 .ce-matched-night-chart button[data-event="true"] small { font-weight: 700; text-decoration: underline; }
+.ce-fresh-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+.ce-fresh-controls label { display: grid; min-inline-size: 0; }
+.cuba-evidence .ce-fresh-controls select {
+  block-size: 2.75rem;
+  font: 1rem var(--font-sans);
+}
+@media (max-width: 42rem) {
+  .ce-fresh-cohort .ce-fresh-chart { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cuba-evidence .ce-fresh-chart button small { font-size: 0.72rem; }
+}
 .ce-matched-night-track { display: flex; align-items: end; justify-content: center; }
 .ce-matched-night-mark { inline-size: 45%; border-radius: 0.12rem; background: var(--cuba-action); }
 .ce-washburne-track { position: relative; }

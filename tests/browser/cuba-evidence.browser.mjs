@@ -86,7 +86,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 20);
+    assert.equal(await directory.getByRole("link").count(), 21);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -3918,4 +3918,39 @@ test("The Hadrian tool links Army actions, portfolio disclosures and the first s
     assert.match(page.url(), /entity=trinity-capital.*to=hadrian-automation/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
+});
+
+test("The Cuba profile screen changes cohort thresholds and uses the pre-impact clock", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-fresh-cohort");
+  try {
+    const panel = page.getByRole("region", { name: "How many new accounts held Cuba strike bets?" });
+    const chart = panel.getByRole("group", { name: "Compare cohort counts by cutoff" });
+    assert.equal(await chart.getByRole("button").count(), 10);
+    for (const control of await panel.getByRole("combobox").all()) {
+      assert.ok((await control.boundingBox()).height >= 44);
+    }
+    assert.equal(await chart.getByRole("button", { name: "Written statement, 54 accounts" }).getAttribute("aria-pressed"), "true");
+    assert.match(await panel.innerText(), /adds 20 accounts/);
+    assert.match(await panel.innerText(), /including 31 whose trades cleared both floors/);
+    await chart.getByRole("button", { name: "Reported impact, 54 accounts" }).tap();
+    assert.match(await panel.innerText(), /1:57:00 AM/);
+    await panel.getByLabel("Profile age", { exact: true }).selectOption("recent");
+    assert.equal(await chart.getByRole("button", { name: "Reported impact, 42 accounts" }).getAttribute("aria-pressed"), "true");
+    await panel.getByLabel("Profile age", { exact: true }).selectOption("any");
+    await panel.getByLabel("Position minimum", { exact: true }).selectOption("any_positive");
+    assert.equal(await chart.getByRole("button", { name: "Reported impact, 144 accounts" }).getAttribute("aria-pressed"), "true");
+    await panel.getByLabel("Position minimum", { exact: true }).selectOption("material");
+    await panel.getByLabel("Position record", { exact: true }).selectOption("tape");
+    assert.equal(await chart.getByRole("button", { name: "Reported impact, 56 accounts" }).getAttribute("aria-pressed"), "true");
+    await chart.getByRole("button", { name: /December 27, same clock/ }).tap();
+    assert.match(await panel.innerText(), /Dec 27.*2:08:03 AM/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await panel.waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
 });
