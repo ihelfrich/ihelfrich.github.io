@@ -6180,6 +6180,9 @@ function renderCitgoEconomics(audit, through, container) {
   section.append(heading);
   container.append(section);
   const { amber, rival } = audit;
+  if (through >= "2026-06-01") {
+    auditLink(section, "Trace Crystallex’s own recoveries and lender rights", "venezuela", "ce-crystallex-recovery", through);
+  }
   if (through < amber.published) {
     section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
     return;
@@ -8385,6 +8388,138 @@ function renderLibertyFiling(data, through, container) {
   container.append(section);
 }
 
+function renderCrystallexRecovery(data, through, ledger, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-crystallex");
+  const heading = el("h3", "Crystallex’s recoveries and lender rights");
+  heading.id = "ce-crystallex-recovery";
+  section.setAttribute("aria-labelledby", heading.id);
+
+  const record = data.records;
+  const usd = (value) => "US" + disclosureMoney.format(value);
+  const cad = (cents) => "C" + vcaMoney(cents);
+  const known = (key) => {
+    const row = ledger.evidenceById.get(key);
+    return row?.date <= through && row.citation?.published <= through ? row : null;
+  };
+  const links = (parent, proofs) => sourceLinks(parent, proofs.flatMap(([label, key]) => {
+    const row = known(key);
+    return row ? [[label, row.citation.url]] : [];
+  }));
+
+  const [field, select] = autoSelect("Show Crystallex records", [
+    ["allocation", "Contractual split"], ["claims", "Cash, securities and claims"], ["court", "Court dates and sale conditions"],
+    ["market", "OTC coverage"],
+  ]);
+  const body = el("div");
+  function drawAllocation() {
+    const share = record.lender_earned_share_thousandths_pct / 1000;
+    body.append(el("p", `The 2015 amendment gives the lender ${share}% of defined net arbitration proceeds after the full fourth advance. The original share was ${record.credit_initial_share_thousandths_pct / 1000}%. Luxembourg Investment Company 31 is the lender named in the amendment.`),
+      el("p", "Enter a hypothetical net amount after the contract’s deductions and adjustments. The remainder is available for other entitlements, including management and shareholders.", "ce-note"));
+    const label = el("label", "Illustrative defined net proceeds");
+    const slider = el("input");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = String(data.allocated.length - 1);
+    slider.step = "1";
+    slider.value = "20";
+    const totals = el("dl", null, "ce-auto-trade-windows");
+    totals.setAttribute("aria-live", "polite");
+    const bar = el("div", null, "ce-crystallex-split");
+    bar.setAttribute("aria-hidden", "true");
+    const lender = el("span");
+    bar.append(lender);
+    label.append(slider);
+    function drawSplit() {
+      const row = data.allocated[Number(slider.value)];
+      slider.setAttribute("aria-valuetext", usd(row.defined_proceeds_usd));
+      totals.replaceChildren();
+      autoMeasure(totals, "Defined net proceeds", usd(row.defined_proceeds_usd));
+      autoMeasure(totals, "Lender’s contingent share", usd(row.lender_contingent_usd));
+      autoMeasure(totals, "Remaining for other entitlements", usd(row.residual_usd));
+      lender.style.inlineSize = row.defined_proceeds_usd ? `${share}%` : "0%";
+    }
+    slider.addEventListener("input", drawSplit);
+    drawSplit();
+    body.append(label, bar, totals);
+    links(body, [["Exhibit F and its calculation rules", "kry-credit-priority"], ["Fourth credit amendment", "kry-credit-participation"]]);
+    custodyGraphLink(body, through, "luxembourg-investment-company-31", "kry-lux-conditional-share", "Trace the lender in the network");
+  }
+  function drawClaims() {
+    const amounts = el("dl", null, "ce-auto-trade-windows");
+    if (known("kry-settlement-receipts")) {
+      autoMeasure(amounts, "Cash from prior Venezuela settlements", usd(record.settlement_cash_usd));
+      autoMeasure(amounts, "Securities valued when transferred", usd(record.transfer_value_usd));
+    }
+    if (known("kry-monitor-finance")) {
+      autoMeasure(amounts, "DIP principal", usd(record.dip_principal_usd));
+      autoMeasure(amounts, "Reported principal plus interest at October 31", `About ${usd(record.dip_balance_usd)}`);
+      autoMeasure(amounts, "Cash at September 30", usd(record.closing_cash_actual_thousand_usd * 1000));
+      autoMeasure(amounts, "June 2027 projected cash in the monitor report", usd(record.forecast_cash_thousand_usd * 1000));
+    }
+    if (known("kry-noteholder-dispute")) {
+      autoMeasure(amounts, "Trustee’s claim", "US" + vcaMoney(record.notes_claim_usd_cents));
+      autoMeasure(amounts, "Independent Director’s allowance", cad(record.director_position_cad_cents));
+    }
+    if (!amounts.hasChildNodes()) {
+      body.append(el("p", "The recovery and claim figures reviewed here fall after the selected publication cutoff.", "ce-note"));
+      return;
+    }
+    body.append(amounts, el("p", "The securities figure uses their agreed value at transfer. The trustee and director use different currencies and treatments of interest. The allowance is the director’s position in the dispute.", "ce-note"));
+    links(body, [["Affidavit and revised cash statement", "kry-settlement-receipts"], ["Court-appointed monitor", "kry-monitor-finance"]]);
+  }
+  function drawCourt() {
+    const items = [
+      ["kry-citgo-sale-conditions", "U.S. sale conditions"],
+      ["kry-ontario-stay", "Ontario court stay and motions"],
+      ["kry-lux-historical-shares", "Lender’s historical share register"],
+    ];
+    for (const [key, title] of items) {
+      const row = known(key);
+      if (!row) continue;
+      const entry = el("section", null, "ce-legal-record");
+      entry.append(el("h4", title), el("p", row.observation), el("p", row.qualification, "ce-note"));
+      links(entry, [[row.locator, key]]);
+      body.append(entry);
+    }
+  }
+  function drawMarket() {
+    const disclosure = known("kry-sec-delisting");
+    if (disclosure) body.append(el("p", disclosure.observation));
+    const screen = known("kry-finra-december-screen");
+    if (screen) {
+      const totals = el("dl", null, "ce-auto-trade-windows");
+      autoMeasure(totals, "December sessions screened", number.format(record.finra.length));
+      autoMeasure(totals, "OTC Reporting Facility rows inspected", number.format(data.finra_rows_reviewed));
+      autoMeasure(totals, "Sessions with a CRYFQ row", number.format(data.finra_days_with_symbol));
+      body.append(totals, el("p", screen.qualification, "ce-note"));
+      const daily = el("details", null, "ce-chart-table");
+      daily.append(el("summary", "Open the daily FINRA files"));
+      const rows = el("ol", null, "ce-venue-windows");
+      for (const session of record.finra) {
+        const row = el("li");
+        appendLink(row, filingDate(session.date), session.source);
+        row.append(el("span", `${number.format(session.rows)} rows`));
+        rows.append(row);
+      }
+      daily.append(rows);
+      body.append(daily);
+    } else {
+      body.append(el("p", "The December file screen was verified on January 1, 2027.", "ce-note"));
+    }
+    links(body, [["SEC registration order", "kry-sec-delisting"], ["FINRA file scope", "kry-finra-december-screen"]]);
+  }
+  const views = { allocation: drawAllocation, claims: drawClaims, court: drawCourt, market: drawMarket };
+  function draw() {
+    body.replaceChildren();
+    views[select.value]();
+  }
+  select.addEventListener("change", draw);
+  section.append(heading, field, body);
+  if (through >= record.as_of) sourceLinks(section, [["Download the Blood audit", resource + "crystallex-recovery-audit.json"]]);
+  draw();
+  container.append(section);
+}
+
 function renderLegalVendor(data, through, ledger, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca");
   const heading = el("h3", "Venezuela’s legal payments and contracts");
@@ -8744,6 +8879,10 @@ function venezuelaAnalyses(through, ledger) {
     ...(through >= "2026-12-18" ? [
       ["ce-numisma-access", "Numisma’s banknote debits and Fed access", "", ["numisma-access-audit.json"],
         ([data], container) => renderNumismaAccess(data, through, container)],
+    ] : []),
+    ...(through >= "2026-06-01" ? [
+      ["ce-crystallex-recovery", "Crystallex’s recoveries and lender rights", "", ["crystallex-recovery-audit.json"],
+        ([data], container) => renderCrystallexRecovery(data, through, ledger, container)],
     ] : []),
     ["ce-citgo-economics", "CITGO bids and funding", "", ["citgo-economics.json"],
       ([data], container) => renderCitgoEconomics(data, through, container)],

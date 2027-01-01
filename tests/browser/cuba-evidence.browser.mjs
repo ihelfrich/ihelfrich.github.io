@@ -1580,6 +1580,47 @@ test("Pacific Coast keeps contract disclosures, financing and the California tru
   }
 });
 
+test("Crystallex keeps conditional proceeds, historical cash and trading coverage separate on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    await page.getByRole("link", { name: "Trace Crystallex’s own recoveries and lender rights" }).tap();
+    const panel = page.getByRole("region", { name: "Crystallex’s recoveries and lender rights" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /US\$88,242,000.*US\$11,758,000/s);
+    const slider = panel.getByRole("slider", { name: "Illustrative defined net proceeds" });
+    assert.ok((await slider.boundingBox()).height >= 44);
+    await slider.focus();
+    await slider.press("End");
+    assert.match(await panel.innerText(), /US\$500,000,000.*US\$441,210,000.*US\$58,790,000/s);
+    const records = panel.getByLabel("Show Crystallex records");
+    await records.selectOption("claims");
+    assert.match(await panel.innerText(), /US\$185,692,062.*US\$319,600,000.*US\$516,792,589.91.*C\$197,390,114.93/s);
+    await records.selectOption("market");
+    assert.match(await panel.innerText(), /41,006.*Sessions with a CRYFQ row\s+0/s);
+    await panel.getByText("Open the daily FINRA files", { exact: true }).tap();
+    assert.equal(await panel.getByRole("listitem").count(), 14);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-12-10#ce-crystallex-recovery");
+    await panel.waitFor();
+    await records.selectOption("court");
+    assert.equal(await panel.getByText("Ontario court stay and motions", { exact: true }).count(), 0);
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-12-11#ce-crystallex-recovery");
+    await panel.waitFor();
+    await records.selectOption("court");
+    await panel.getByText("Ontario court stay and motions", { exact: true }).waitFor();
+    await records.selectOption("allocation");
+    await panel.getByRole("link", { name: "Trace the lender in the network" }).tap();
+    await page.waitForURL(/kry-lux-conditional-share/);
+    await page.locator("[data-ce-detail]").getByText(/88.242% after the full fourth advance/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("CITGO models the reserve and funding choices and dates both invoice statements", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true,

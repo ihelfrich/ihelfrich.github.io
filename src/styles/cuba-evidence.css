@@ -2107,3 +2107,17 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   border-inline-start: 2px solid var(--ce-line);
 }
 .ce-legal-record :is(h4, p) { margin-block: 0.3rem; }
+
+.ce-crystallex input[type="range"] {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  accent-color: var(--cuba-ink-conditional);
+}
+.ce-crystallex-split {
+  display: flex;
+  block-size: 0.5rem;
+  max-inline-size: 30rem;
+  margin-block: 0.25rem 0.75rem;
+  background: var(--cuba-active-fill);
+}
+.ce-crystallex-split span { background: var(--cuba-ink-conditional); }
