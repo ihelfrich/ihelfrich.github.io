@@ -312,7 +312,13 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
       const clear = ({ left, right, y }) => clearOfLabels({ left, right, y }) &&
         !nodes.some((other) => other !== node && Math.abs(other.screenY - y) < other.screenRadius + 5 &&
           left < other.screenX + other.screenRadius + 3 && right > other.screenX - other.screenRadius - 3);
-      const placement = placements.find(clear) ?? (priority(node) ? placements.find(clearOfLabels) : undefined);
+      // When the graph is dense, protect the two marked endpoints before
+      // sacrificing the label. A label across the other endpoint hides the link.
+      const clearsEndpoints = (box) => clearOfLabels(box) && !nodes.some((other) =>
+        other !== node && priority(other) && Math.abs(other.screenY - box.y) < other.screenRadius + 11 &&
+        box.left < other.screenX + other.screenRadius + 3 && box.right > other.screenX - other.screenRadius - 3);
+      const placement = placements.find(clear) ??
+        (isFocus ? placements.find(clearsEndpoints) ?? placements.find(clearOfLabels) : undefined);
       node.labelVisible = Boolean(placement && (priority(node) ||
         (labels.length < labelBudget && (node.hops === 1 || node.degree >= 4))));
       node.labelPlacement = placement ?? placements[0];

@@ -4468,3 +4468,52 @@ test("Tool search filters by case and topic without losing the date or analysis 
     await context.close();
   }
 });
+
+test("Asynchronous Greenland charts keep the heading on screen and the selected count legible", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=greenland&view=data#ce-greenland-territory");
+  try {
+    const selected = page.locator(".ce-territory-windows [aria-pressed=true]");
+    await selected.waitFor();
+    await waitForPanelHeading(page, page.locator("#ce-greenland-territory h4").first());
+    assert.ok(await selected.evaluate((row) =>
+      getComputedStyle(row.querySelector("strong")).color === getComputedStyle(row).color));
+    await page.goto(base + path + "?case=greenland&view=data#ce-tanbreez-trading");
+    const chart = page.locator("#ce-tanbreez-trading");
+    await chart.getByLabel("Market event").waitFor();
+    await waitForPanelHeading(page, chart.locator("h4").first());
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The October 6 Tanbreez cutoff survives the financing, graph and document links on a narrow phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=greenland&view=data&through=2025-10-06#ce-tanbreez");
+  try {
+    await page.getByLabel("Tanbreez analysis").selectOption("funding");
+    const panel = page.locator("#ce-greenland-funding");
+    assert.deepEqual(await panel.getByLabel("Share sale").locator("option").allTextContents(),
+      ["June 25 agreement", "October 5 agreement"]);
+    await panel.getByRole("link", { name: "Trace Alyeska’s purchases in the network" }).tap();
+    await page.locator(".ce-node.is-endpoint").waitFor();
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2025-10-06");
+    assert.match(await page.locator("[data-ce-focus-source]").getAttribute("href"), /ea026034901ex99-1_critical\.htm$/);
+    assert.ok(await page.locator("[data-ce-svg]").evaluate((svg) => {
+      const dot = svg.querySelector(".ce-node.is-selected .ce-node-dot").getBoundingClientRect();
+      const label = svg.querySelector(".ce-node.is-endpoint .ce-node-label-plate.is-visible").getBoundingClientRect();
+      return label.right < dot.left || label.left > dot.right || label.bottom < dot.top || label.top > dot.bottom;
+    }));
+    await page.locator("[data-ce-inspect]").tap();
+    await page.locator(".ce-inspector").getByRole("button", { name: "Browse this document" }).first().tap();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "tanbreez-october-pipe");
+    assert.equal(await page.getByLabel("Known by date").inputValue(), "2025-10-06");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

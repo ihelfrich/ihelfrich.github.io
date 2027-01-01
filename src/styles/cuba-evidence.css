@@ -668,7 +668,9 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-register > [data-ce-list] > ul > li:first-child { border-block-start: 1px solid var(--ce-line); }
 @media (width < 61rem) {
   .ce-workspace { margin-block-start: 1rem; }
-  .ce-inspector { grid-row: 2; }
+  /* Late chart content grows above the inspector. Anchoring to the inspector
+     would pull the deep-linked chart above the phone viewport. */
+  .ce-inspector { grid-row: 2; overflow-anchor: none; }
   .ce-controls [data-ce-tab] { flex: auto; font-size: 0.86rem; border-radius: 0.3rem; }
   .ce-controls [data-ce-csv] { margin: 0.5rem 0; }
 }
@@ -2221,6 +2223,10 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-trade-windows dt { font-weight: 700; }
 .ce-auto-trade-windows dd { margin: 0.15rem 0 0; font-variant-numeric: tabular-nums; }
 .cuba-evidence .ce-ukraine-finance select, #ce-tanbreez select { block-size: 2.75rem; font: 400 1rem var(--font-sans); }
+/* Leave the Tanbreez analysis switcher in view above a linked subpanel. */
+#ce-tanbreez :is(#ce-greenland-territory, #ce-greenland-funding, #ce-tanbreez-trading) {
+  scroll-margin-block-start: 7.25rem;
+}
 #ce-tanbreez .ce-tanbreez-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
@@ -2239,7 +2245,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .ce-territory-windows button { align-items: center; }
-.ce-territory-windows strong { white-space: nowrap; }
+.ce-territory-windows strong { white-space: nowrap; color: inherit; }
 .ce-ukraine-finance .ce-auto-trade-windows .ce-vca-access-chart { margin-block: 0.43rem 0; padding: 0; border: 0; }
 .cuba-evidence :is(.ce-mine-review, .ce-glencore-market, .ce-analysis-picker) select { block-size: 2.75rem; }
 .ce-glencore-depth { margin-block: 1.35rem; padding-block-start: 1rem; border-block-start: 1px solid var(--ce-line); }
