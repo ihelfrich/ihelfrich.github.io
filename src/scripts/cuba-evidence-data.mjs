@@ -10690,6 +10690,7 @@ function renderVulcanFinancing(data, through, container) {
   const events = input.events.filter((row) => row.known <= through);
   const options = [
     ...(through >= "2025-11-03" ? [["funding", "Federal and private financing"]] : []),
+    ...(input.gao.published <= through ? [["comparison", "How other CHIPS awards changed"]] : []),
     ...(accounts.length ? [["accounts", "AREC’s stake and related balances"]] : []),
     ["market", "AREC trading around public events"],
     ...(input.notice.date <= through ? [["sales", "Golden Properties’ reported sales"]] : []),
@@ -10736,13 +10737,42 @@ function renderVulcanFinancing(data, through, container) {
         if (through >= "2026-12-15") sourceLinks(context, [["Rep. Gabe Amo’s request for the waiver records", input.sources.letter]]);
       }
       if (through >= input.as_of && recipient.value !== "ReElement") {
-        context.append(el("p", `A January 1 prime-recipient search returned ${input.contracts.length} Vulcan contracts totaling ${exact.format(data.contract_cents / 100)} at their listed award amounts. The exact-name grant and loan searches returned no rows for either company. The agency’s award announcement and reported Commerce payment come from their own records.`));
+        context.append(el("p", `A January 1 prime-recipient search returned ${input.contracts.length} Vulcan contracts totaling ${exact.format(data.contract_cents / 100)} at their listed award amounts. The separate grant and loan searches submitted those company names and returned no rows. The agency’s award announcement and reported Commerce payment come from their own records.`));
         sourceLinks(context, [["USAspending award search endpoint", input.sources.narrow_recipient_search]]);
       }
     }
     recipient.addEventListener("change", draw);
     draw();
     output.append(recipientField, list, context);
+  }
+
+  function showComparison() {
+    const gao = input.gao;
+    const [topicField, topic] = autoSelect("CHIPS comparison", [
+      ["payments", "Milestone payments"], ["amendments", "Award amendments"], ["intel", "Intel’s amended terms"],
+    ]);
+    const detail = el("div");
+    function draw() {
+      detail.replaceChildren();
+      if (topic.value === "payments") {
+        const measures = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(measures, "Matched the agreement", `${gao.matches} of ${gao.milestones_paid} payments`);
+        autoMeasure(measures, "Below the agreement", `${gao.lower} payments · ${short.format(gao.average_lower_dollars)} lower on average`);
+        autoMeasure(measures, "Above the agreement", `${gao.higher} payment · ${short.format(gao.higher_dollars)} higher`);
+        detail.append(measures, el("p", `${data.chips_adjusted_pct}% of the milestone payments differed from the amounts in the agreements. GAO reviewed payments to ${gao.awardees_paid_for_milestones} companies through April 2026, before the reported September Vulcan payment. The report describes adjustments that agreements allowed when costs changed.`));
+      } else if (topic.value === "amendments") {
+        detail.append(el("p", `Commerce negotiated award amendments with ${gao.awardees_with_amendments} recipients from January 2025 through April 2026. Changes covered activities, milestones, equity and profit sharing. Two recipients changed milestone schedules across three projects.`));
+      } else {
+        detail.append(el("p", `Commerce amended ${gao.intel_projects} Intel projects in August 2025 in exchange for equity. It removed unfinished milestones and deemed the projects complete after verifying that Intel had already incurred ${usd.format(gao.intel_eligible_cost)} in eligible costs. GAO excluded these terms from its milestone-payment comparison.`));
+      }
+      if (through >= "2026-12-04") {
+        detail.append(el("p", "The reported Vulcan waiver concerns a payment after an equipment-spending shortfall. The signed award, waiver and voucher would show whether Commerce used the same authority in a comparable case."));
+      }
+    }
+    topic.addEventListener("change", draw);
+    draw();
+    output.append(topicField, detail);
+    sourceLinks(output, [["GAO’s CHIPS award and disbursement audit", gao.url]]);
   }
 
   function showAccounts() {
@@ -10878,7 +10908,7 @@ function renderVulcanFinancing(data, through, container) {
     output.append(dateField, details);
   }
 
-  const views = { funding: showFunding, accounts: showAccounts, market: showMarket, sales: showSales };
+  const views = { funding: showFunding, comparison: showComparison, accounts: showAccounts, market: showMarket, sales: showSales };
   function show() {
     output.replaceChildren();
     views[view.value]();

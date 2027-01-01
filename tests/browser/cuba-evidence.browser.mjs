@@ -3816,6 +3816,12 @@ test("The Vulcan tool keeps payments, market ranks, filing flags and publication
     assert.match(await panel.innerText(), /\$25M · Award announced/);
     assert.equal(await panel.getByText("$35M · Payment reported", { exact: true }).count(), 0);
 
+    await view.selectOption("comparison");
+    assert.match(await panel.innerText(), /18 of 24 payments/);
+    assert.match(await panel.innerText(), /25% of the milestone payments differed/);
+    await panel.getByLabel("CHIPS comparison").selectOption("intel");
+    assert.match(await panel.innerText(), /\$7,865,000,000 in eligible costs/);
+
     await view.selectOption("accounts");
     assert.match(await panel.innerText(), /About 17% · \$27,175,962/);
     assert.match(await panel.innerText(), /\$9,043,954/);
