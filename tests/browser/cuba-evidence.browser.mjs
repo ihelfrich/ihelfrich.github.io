@@ -157,6 +157,49 @@ test("The DFC financing explorer distinguishes approvals, commitments and eligib
   }
 });
 
+test("Orion’s award explorer reconciles the reversal and exposes dated outlay snapshots", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-dfc-pipeline");
+  try {
+    const panel = page.getByRole("region", { name: "DFC financing and country limits" });
+    await panel.getByRole("button", { name: "Compare Orion’s award records" }).tap();
+    assert.equal(await panel.getByLabel("Compare", { exact: true }).inputValue(), "awards");
+    assert.match(await panel.innerText(), /Loan principal plus equity obligations\s+\$1,500,000,000/);
+    assert.match(await panel.innerText(), /Award total less approved capacity\s+\$0\.00/);
+    assert.match(await panel.innerText(), /Net credit subsidy estimate\s+\$260,550,000/);
+    assert.match(await panel.innerText(), /19\.3%/);
+    assert.match(await panel.innerText(), /No linked outlay entries/);
+    const award = panel.getByLabel("Orion award", { exact: true });
+    await award.selectOption("9000117149");
+    assert.match(await panel.innerText(), /Face value change -\$500,000,000/);
+    assert.match(await panel.innerText(), /Net face value\s+\$0\.00/);
+    await award.selectOption("9100000075");
+    assert.match(await panel.innerText(), /Reported outlays\s+\$5,797,087\.79/);
+    assert.match(await panel.getByRole("link", { name: "Selected USAspending award" }).getAttribute("href"),
+      /ASST_NON_9100000075_077$/);
+    assert.match(await panel.getByRole("link", { name: "Trace the original equity outlay in the network" }).getAttribute("href"),
+      /item=dfc-orion-original-equity-account/);
+    await panel.getByRole("button", { name: "March 2026 outlay snapshot" }).tap();
+    assert.match(await panel.innerText(), /Cumulative reported outlay\s+\$2,052,054\.79/);
+    await panel.getByLabel("Reporting month", { exact: true }).selectOption("2026-06");
+    assert.match(await panel.innerText(), /Cumulative reported outlay\s+\$3,552,054\.79/);
+    assert.equal(await panel.getByRole("button", { name: "June 2026 outlay snapshot" }).getAttribute("aria-pressed"), "true");
+    await award.selectOption("9100000407");
+    assert.match(await panel.innerText(), /Equity obligation\s+\$50,000,000/);
+    assert.match(await panel.innerText(), /No linked outlay entries/);
+    assert.equal(await panel.getByLabel("Reporting month", { exact: true }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await award.selectOption("9100000075");
+    await panel.getByRole("link", { name: "Trace the original equity outlay in the network" }).tap();
+    await page.locator("[data-ce-focus-context]").filter({ hasText: "Reported outlays on original equity award" }).waitFor();
+    assert.match(await page.locator("[data-ce-focus-summary]").innerText(), /5,797,087\.79/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("A dated source and its qualifications are visible, and graph controls move the view", async () => {
   const { context, page, errors } = await open();
   try {

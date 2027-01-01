@@ -9135,6 +9135,99 @@ function dfcPipelineAnalysis(through, group = "") {
     ([data], container) => renderDfcPipeline(data, through, container)];
 }
 
+function renderDfcEquityOutlays(parent, records) {
+  const months = records.equity_outlay_months;
+  const [field, month] = autoSelect("Reporting month", months.map((point) => [point.period, vcaPeriod(point.period)]));
+  month.value = months.at(-1).period;
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(field);
+  const plot = el("div", null, "ce-vca-month-bars");
+  plot.setAttribute("role", "group");
+  plot.setAttribute("aria-label", "Cumulative equity outlays by reporting month");
+  plot.style.setProperty("--months", months.length);
+  const maximum = Math.max(1, ...months.map((point) => point.cents));
+  const details = el("dl", null, "ce-audit-figures");
+  details.setAttribute("aria-live", "polite");
+  const buttons = months.map((point) => {
+    const button = el("button");
+    button.type = "button";
+    button.value = point.period;
+    button.setAttribute("aria-label", `${vcaPeriod(point.period)} outlay snapshot`);
+    button.title = vcaMoney(point.cents);
+    const bar = el("span", null, "ce-vca-month-bar");
+    bar.style.height = `${Math.max(0, point.cents) / maximum * 100}%`;
+    const tick = el("span", vcaShortMonth.format(new Date(point.period + "-01T00:00:00Z")), "ce-vca-month-tick");
+    bar.setAttribute("aria-hidden", "true");
+    tick.setAttribute("aria-hidden", "true");
+    button.append(bar, tick);
+    button.addEventListener("click", () => {
+      month.value = point.period;
+      draw();
+    });
+    plot.append(button);
+    return button;
+  });
+  function draw() {
+    const amount = months.find((point) => point.period === month.value).cents;
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.value === month.value));
+    details.replaceChildren();
+    autoMeasure(details, "Cumulative reported outlay", vcaMoney(amount));
+  }
+  month.addEventListener("change", draw);
+  draw();
+  parent.append(el("h4", "Outlays on the original equity award"),
+    el("p", `The ${records.equity_account_title} (${records.equity_account}) reports a running total for this award. Each bar shows that month’s submission.`),
+    controls, plot, details);
+}
+
+function renderDfcAwards(output, measures, audit, activeAward, through) {
+  const records = audit.source_records;
+  const award = records.records.find(({ id }) => id === activeAward);
+  autoMeasure(measures, "Loan principal plus equity obligations", vcaMoney(audit.current_declared_capital_cents));
+  autoMeasure(measures, "Matched to September register", vcaMoney(audit.matched_register_cents));
+  autoMeasure(measures, "Older equity outside that register", vcaMoney(audit.beyond_register_cents));
+  autoMeasure(measures, "Award total less approved capacity", vcaMoney(audit.difference_from_approval_cents));
+  output.append(el("p", `Award actions reduced the original loan’s face value by ${vcaMoney(-audit.reversal_cents)}. USAspending still includes the original equity, which accounts for the numerical difference between the two September register entries and the board ceiling.`));
+  const facts = el("dl", null, "ce-auto-trade-windows");
+  autoMeasure(facts, "Award ID", award.id);
+  autoMeasure(facts, "Assistance program", award.assistance_program);
+  if (award.instrument === "loan") {
+    autoMeasure(facts, "Net face value", vcaMoney(award.face_cents));
+    autoMeasure(facts, "Net credit subsidy estimate", vcaMoney(award.subsidy_cents));
+    if (award.face_cents && award.phase === "expansion") {
+      autoMeasure(facts, "Subsidy as a share of net loan principal", `${(audit.current_subsidy_bps / 100).toFixed(1)}%`);
+    }
+  } else {
+    autoMeasure(facts, "Equity obligation", vcaMoney(award.obligation_cents));
+  }
+  autoMeasure(facts, "Reported outlays", award.outlay_cents === null ? "No linked outlay entries" : vcaMoney(award.outlay_cents));
+  const transactions = el("ol", null, "ce-venue-windows");
+  for (const action of award.actions) {
+    const item = el("li");
+    item.append(el("strong", filingDate(action.date)), el("span", action.action));
+    if (award.instrument === "loan") {
+      item.append(el("span", `Face value change ${vcaMoney(action.face_change_cents)}`),
+        el("span", `Subsidy change ${vcaMoney(action.subsidy_change_cents)}`));
+    } else {
+      item.append(el("span", `Equity obligation ${vcaMoney(action.obligation_change_cents)}`));
+    }
+    transactions.append(item);
+  }
+  output.append(el("h4", "Selected award"), facts, el("h4", "Reported award actions"), transactions);
+  if (award.instrument === "loan") {
+    output.append(el("p", "The credit subsidy estimates the government’s long-term cost in present value. It has its own budget measure and adds nothing to the loan’s face value."));
+  }
+  if (award.instrument === "equity" && award.phase === "initial") {
+    renderDfcEquityOutlays(output, records);
+    const graph = el("a", "Trace the original equity outlay in the network");
+    graph.href = "?" + new URLSearchParams({ case: "drc", entity: "orion-cmc", item: "dfc-orion-original-equity-account", through });
+    output.append(graph);
+  }
+  output.append(el("p", `USAspending lists ${award.place} as the place of performance. DFC describes the vehicle as worldwide. The award records identify the vehicle and leave any allocation to particular mines unresolved.`));
+  sourceLinks(output, [["Selected USAspending award", award.source], ["DFC announcement of the original close", records.initial_close],
+    ["Federal credit cost definition", records.credit_definition], ["USAspending account data guide", records.funding_definition]]);
+}
+
 function renderDfcPipeline(data, through, container) {
   if (!data) return;
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-dfc");
@@ -9142,7 +9235,8 @@ function renderDfcPipeline(data, through, container) {
   heading.id = "ce-dfc-pipeline";
   section.setAttribute("aria-labelledby", heading.id);
   const [viewField, view] = autoSelect("Compare", [
-    ["vehicles", "Funding vehicles"], ["register", "FY2026 register"], ["countries", "Eligibility and contacts"],
+    ["vehicles", "Funding vehicles"], ...(data.award_audit ? [["awards", "Orion award records"]] : []),
+    ["register", "FY2026 register"], ["countries", "Eligibility and contacts"],
   ]);
   const [vehicleField, vehicle] = autoSelect("Funding vehicle", data.stages.map(({ program }) => [program.id, program.title]));
   const [regionField, region] = autoSelect("Register region", data.regions.map((name) => [
@@ -9154,8 +9248,12 @@ function renderDfcPipeline(data, through, container) {
   const countries = [...new Set([...coverage.law_countries, ...coverage.valor_exclusions])].sort();
   const [countryField, country] = autoSelect("Country", countries.map((name) => [name, name]));
   country.value = "Cuba";
+  const [awardField, award] = autoSelect("Orion award", (data.award_audit?.source_records.records ?? []).map((row) => [
+    row.id, `${row.phase === "initial" ? "Original" : "September"} ${row.instrument}`,
+  ]));
+  award.value = data.award_audit?.source_records.records.find((row) => row.phase === "expansion" && row.instrument === "loan").id ?? "";
   const controls = el("div", null, "ce-auto-controls");
-  controls.append(viewField, vehicleField, regionField, scopeField, countryField);
+  controls.append(viewField, vehicleField, awardField, regionField, scopeField, countryField);
   const output = el("div");
   const measures = el("dl", null, "ce-auto-trade-windows");
   measures.setAttribute("aria-live", "polite");
@@ -9164,10 +9262,10 @@ function renderDfcPipeline(data, through, container) {
     bar.setAttribute("aria-hidden", "true");
     const observed = el("span");
     observed.dataset.status = "approved";
-    observed.style.flexGrow = String(portion);
+    observed.style.flexGrow = String(portion / total);
     const rest = el("span");
     rest.dataset.status = "without_dated_action";
-    rest.style.flexGrow = String(total - portion);
+    rest.style.flexGrow = String((total - portion) / total);
     bar.append(observed, rest);
     return bar;
   };
@@ -9194,7 +9292,18 @@ function renderDfcPipeline(data, through, container) {
       autoMeasure(measures, "Binding commitments in register", vcaMoney(row.recorded_cents));
       autoMeasure(measures, "Difference from approved capacity", vcaMoney(row.gap_cents));
       output.append(shareBar(row.recorded_cents, row.dfc_ceiling_cents),
-        el("p", "The register reports gross amounts under binding terms. The records reviewed leave the difference unexplained and provide no disbursement totals."));
+        el("p", "The register reports gross amounts under binding terms."));
+      if (program.id === "orion" && data.award_audit) {
+        output.append(el("p", `USAspending records ${vcaMoney(data.award_audit.beyond_register_cents)} in original equity outside these two register entries.`));
+        const button = el("button", "Compare Orion’s award records");
+        button.type = "button";
+        button.addEventListener("click", () => {
+          view.value = "awards";
+          draw();
+          view.focus();
+        });
+        output.append(button);
+      }
     }
     output.append(el("p", program.context), el("h4", "Board materials"), recordList(program.components.map((leg) => ({
       label: leg.label, description: leg.payer, cents: leg.cents,
@@ -9204,6 +9313,7 @@ function renderDfcPipeline(data, through, container) {
     }
     sourceLinks(output, [["Board materials", program.source], ["DFC announcement", program.confirm]]);
     if (program.id === "orion") {
+      if (data.award_audit) sourceLinks(output, [["Download the Orion project summary", resource + "dfc-orion-project-summary.pdf"]]);
       const graph = el("a", "Trace Orion’s consortium in the network");
       graph.href = "?" + new URLSearchParams({ case: "drc", entity: "orion-cmc", item: "dfc-orion-binding-2026", through });
       output.append(graph);
@@ -9239,6 +9349,7 @@ function renderDfcPipeline(data, through, container) {
   }
   function draw() {
     vehicleField.hidden = view.value !== "vehicles";
+    awardField.hidden = view.value !== "awards";
     regionField.hidden = view.value !== "register";
     scopeField.hidden = view.value !== "register";
     countryField.hidden = view.value !== "countries";
@@ -9246,9 +9357,10 @@ function renderDfcPipeline(data, through, container) {
     output.replaceChildren();
     if (view.value === "register") drawRegister();
     else if (view.value === "countries") drawCountries();
+    else if (view.value === "awards") renderDfcAwards(output, measures, data.award_audit, award.value, through);
     else drawVehicles();
   }
-  for (const input of [view, vehicle, region, scope, country]) input.addEventListener("change", draw);
+  for (const input of [view, vehicle, award, region, scope, country]) input.addEventListener("change", draw);
   draw();
   section.append(heading, controls, measures, output);
   sourceLinks(section, [["Download the Blood audit and row-level data", resource + "dfc-pipeline.json"],
