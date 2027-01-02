@@ -1,3 +1,5 @@
+import { renderMoaOfftake } from "./cuba-evidence-moa.mjs";
+
 const svgNamespace = "http://www.w3.org/2000/svg";
 const number = new Intl.NumberFormat("en-US");
 const moneyGBP = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
@@ -3429,6 +3431,34 @@ function renderAntillesHoldings(audit, through, container) {
   section.setAttribute("aria-labelledby", title.id);
   section.append(title);
   container.append(section);
+  if (through >= "2026-08-27") {
+    const proposal = el("details");
+    proposal.append(el("summary", "Who would buy the stake in Antilles Gold Inc.?"));
+    const terms = el("p", "GEM Global Yield LLC SCS proposed investing US$18 million through a new U.S. subsidiary for 25% of Antilles Gold Inc. The parties signed on August 25. Antilles announced the proposal on August 27 and described its Luxembourg partner as wholly owned by U.S. citizens, without giving their individual stakes. ");
+    appendLink(terms, "August 27 announcement", "https://newswire.iguana2.com/2fee0049d633f441/643928cb7ba2934fc26aed1be3cfc56a/aau.asx/2A1692556/document.pdf");
+    const filings = el("p");
+    appendLink(filings, "A 2024 SEC filing", "https://www.sec.gov/Archives/edgar/data/1936224/000114036124040856/ef20035755_sc13g.htm");
+    filings.append(" identifies Christopher F. Brown as the sole beneficial owner of the Delaware general partner. ");
+    appendLink(filings, "A 2025 Form C", "https://www.sec.gov/Archives/edgar/data/2059502/000205950225000001/catholicherald.pdf#page=34");
+    filings.append(" names him as owner of the Luxembourg partnership. He signed as its manager in ");
+    appendLink(filings, "an August 2026 agreement", "https://www.sec.gov/Archives/edgar/data/1936224/000119312526342741/srfm-ex10_13.htm");
+    filings.append(". The filings leave the proposed subsidiary’s capitalization and the closing unverified.");
+    const graph = el("a", "Trace the proposed U.S. subscriber in 3D");
+    graph.href = "?" + new URLSearchParams({ case: "cuba", through, entity: "gem-proposed-antilles-us-subscriber", item: "gem-new-us-subscriber-agi-proposed" });
+    proposal.append(terms, filings, graph);
+    if (through >= "2026-12-30") {
+      const prices = el("p", "The listed parent, AAU, closed 12.5% higher on August 27. Volume reached 25,602,927 shares, higher than on any of the 42 earlier quoted days since June 30. Ten of 41 earlier returns matched or exceeded the rise. The July 10 close exceeded the reported high. Excluding both returns that use that close leaves 10 of 39. Daily quotes do not identify the traders. ");
+      appendLink(prices, "AAU price history", "https://stockanalysis.com/quote/asx/AAU/history/");
+      proposal.append(prices);
+      if (through >= "2026-12-31") {
+        const replay = el("a", "Download the August AAU comparison and Blood code");
+        replay.href = "/data/cuba-evidence/antilles-august-reproduction.zip";
+        replay.download = "";
+        proposal.append(replay);
+      }
+    }
+    section.append(proposal);
+  }
   if (!available.length && holder.filed > through && options.letter > through) {
     section.append(el("p", "The first ownership filing in this comparison was published October 9."));
     return;
@@ -11281,6 +11311,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-moa-restart-funding", "Moa warrant proceeds and restart costs", companies,
       through >= "2026-12-21" ? ["moa-restart-funding.json"] : [],
       ([data], container) => renderMoaRestartFunding(data, through, container)],
+    ["ce-moa-offtake", "Who would control Moa’s metal?", companies,
+      through >= "2025-03-25" ? ["moa-offtake-audit.json"] : [],
+      ([data], container) => renderMoaOfftake(data, through, ledger, container)],
     ["ce-moa-capital-title", "Sherritt ownership and warrants", companies, ...one("moa-capital-structure.json", renderMoaCapital)],
     ["ce-gillon-ownership", "Gillon ownership and supply links", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json"],
       (data, container) => renderGillonRecords(data, through, container)],

@@ -29,6 +29,76 @@ body.cuba-evidence-page {
   padding-block: 0 clamp(2.75rem, 6vw, 5rem);
 }
 .cuba-evidence [hidden] { display: none !important; }
+.ce-moa-contract-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+  list-style: none;
+  margin: 1.25rem 0;
+  padding: 0;
+}
+.ce-moa-contract-flow li {
+  border-block-start: 2px solid var(--ce-documented);
+  min-width: 0;
+  padding-block-start: 0.55rem;
+}
+.ce-moa-contract-flow li > span { display: block; color: var(--ce-quiet); font-size: 0.86rem; }
+.ce-moa-contract-flow li > a {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 650;
+  min-height: 44px;
+}
+.ce-moa-offtake-controls { margin-block-start: 1.3rem; }
+.ce-moa-offtake-controls :is(label, select) { font-size: 1rem; }
+.ce-moa-offtake-controls label { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.ce-moa-offtake-controls select { min-height: 44px; }
+.ce-moa-feed { display: grid; gap: 0.9rem; max-inline-size: 44rem; margin-block: 0.75rem; }
+.ce-moa-feed-labels { display: flex; justify-content: space-between; gap: 0.45rem 1rem; flex-wrap: wrap; }
+.ce-moa-feed-meter {
+  background: var(--ce-reported);
+  block-size: 0.62rem;
+  margin-block-start: 0.3rem;
+}
+.ce-moa-feed-meter::before {
+  display: block;
+  background: var(--ce-documented);
+  block-size: 100%;
+  inline-size: var(--moa-share);
+  border-inline-end: 2px solid var(--ce-paper);
+  content: "";
+}
+.ce-moa-chain {
+  border-block-start: 1px solid var(--ce-line);
+  padding-block-start: 1rem;
+  margin-block-start: 1.5rem;
+}
+.ce-moa-offtake h4 { margin: 0 0 0.6rem; }
+.ce-moa-voting { margin-block-start: 1rem; }
+.ce-moa-voting label { display: grid; max-inline-size: 32rem; }
+.ce-moa-voting input[type="range"] {
+  accent-color: var(--ce-conditional);
+  block-size: 44px;
+  inline-size: 100%;
+  margin-inline: 0;
+}
+.ce-moa-voting output {
+  display: grid;
+  gap: 0.32rem;
+  padding: 0.8rem 0.9rem;
+  margin-block-end: 0.7rem;
+  background: var(--ce-paper);
+  border-inline-start: 4px solid var(--ce-documented);
+  max-inline-size: 47rem;
+}
+.ce-moa-voting output[data-above-threshold="true"] { border-inline-start-color: var(--ce-conditional); }
+.ce-moa-voting output strong { font: 1.8rem/1 var(--font-serif); }
+.ce-moa-vote-presets button { min-height: 44px; }
+.ce-moa-vote-review summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 0.6rem;
+}
 .cuba-evidence :is(.ce-iran-new-year, .ce-iran-wallet-cash, .ce-iran-holiday-oil) .ce-auto-controls select {
   block-size: 44px;
   font-size: 1rem;

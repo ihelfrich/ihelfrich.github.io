@@ -163,7 +163,9 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 35);
+    assert.equal(await directory.getByRole("link").count(), 36);
+    assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
+      .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
       .getAttribute("href"), /case=iran.*#ce-iran-wallet-cash$/);
     await directory.getByRole("link", { name: /Who paid Mar-a-Lago/ }).waitFor();
@@ -1277,6 +1279,45 @@ test("The mobile reproduction section links the verified archive back to the pub
   }
 });
 
+test("Moa’s commercial rights trace separates title, voting shares and dated feed coverage", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data&through=2027-01-01#ce-moa-offtake");
+  try {
+    const panel = page.getByRole("region", { name: "Who would control Moa’s metal?" });
+    await panel.waitFor();
+    const stake = panel.getByRole("status");
+    assert.match(await stake.innerText(), /At the disclosed 35%/);
+    await panel.getByRole("button", { name: "Use Gillon’s 55% proposal" }).tap();
+    assert.match(await stake.innerText(), /Above the disclosed 35%.*27\.5% indirect/s);
+    await panel.getByRole("slider", { name: "Assumed share of Sherritt’s outstanding votes" }).fill("34");
+    assert.match(await stake.innerText(), /Below the disclosed 35%/);
+    assert.match(await panel.innerText(), /98% Moa · 2% other/);
+    await panel.getByText("Cobalt and cash owed to Sherritt", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Principal remained C\$277\.1 million/);
+    await panel.getByLabel("Refinery feed year").selectOption("2024");
+    assert.match(await panel.innerText(), /95% Moa · 5% other/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const viewer = panel.getByRole("link", { name: "International Cobalt Company" });
+    assert.match(await viewer.getAttribute("href"), /entity=international-cobalt-company/);
+    await viewer.tap();
+    await page.locator(".ce-node.is-selected[data-entity='international-cobalt-company']").waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-03-23#ce-moa-offtake");
+    await panel.waitFor();
+    assert.equal(await panel.locator('a[href$="moa-offtake-reproduction.zip"]').count(), 0);
+    assert.equal(await panel.getByLabel("Refinery feed year").locator("option").count(), 1);
+    assert.match(await panel.innerText(), /95% Moa · 5% other/);
+    assert.equal(await panel.getByRole("button", { name: "Use Gillon’s 55% proposal" }).count(), 0);
+    await panel.getByText("Cobalt and cash owed to Sherritt", { exact: true }).tap();
+    assert.doesNotMatch(await panel.innerText(), /Through September 2026/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2025-03-24#ce-moa-offtake");
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /falls outside the selected date/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Moa’s historical contract model links the allocation, original text and 3D graph", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
@@ -2067,6 +2108,33 @@ test("Atlas links acquisition vehicles and dated fund disclosures to the Cuban E
     await panel.getByText(/200,000,000 in commitments/).waitFor();
     assert.equal(await panel.getByText("Florida pension fund balances and flows").count(), 0);
     assert.equal(await panel.getByText("Alaska Permanent Fund Corporation").count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Antilles subscriber, market comparison and archive follow their publication dates", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-08-26#ce-antilles-ownership");
+  try {
+    const panel = page.getByRole("region", { name: "Antilles Gold ownership filings" });
+    const summary = panel.getByText("Who would buy the stake in Antilles Gold Inc.?", { exact: true });
+    await panel.waitFor();
+    assert.equal(await summary.count(), 0);
+    for (const date of ["2026-12-29", "2026-12-30", "2026-12-31", "2026-08-27"]) {
+      await page.goto(base + path + "?case=cuba&view=data&through=" + date + "#ce-antilles-ownership");
+      await summary.tap();
+      const text = await panel.innerText();
+      assert.match(text, /Christopher F. Brown/);
+      assert.equal(text.includes("10 of 39"), date >= "2026-12-30");
+      assert.equal(await panel.locator('a[href$="antilles-august-reproduction.zip"]').count(), Number(date >= "2026-12-31"));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await panel.getByRole("link", { name: /Trace the proposed U.S. subscriber/ }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='gem-proposed-antilles-us-subscriber']").waitFor({ timeout: 8000 });
+    assert.match(page.url(), /through=2026-08-27/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
