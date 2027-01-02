@@ -1,5 +1,6 @@
 import { mountEvidenceGraph } from "./cuba-evidence-graph.mjs";
 import { renderQuantitative } from "./cuba-evidence-data.mjs";
+import { mountToolDirectory } from "./cuba-evidence-directory.mjs";
 import {
   documentExcerpt, documentHighlights, documentPassageMatches, documentTerms, prepareDocuments, resolveDocumentPassage,
   searchDocuments, searchSourceCatalog,
@@ -211,11 +212,14 @@ function initialize(root, raw) {
   const shortcuts = ["records", "documents"].map((tab) => ({
     tab, link: root.querySelector(`[data-ce-${tab}-link]`),
   }));
-  const toolLinks = Array.from(root.querySelectorAll("[data-ce-tool]"), (link) => ({ link, url: new URL(link.href) }));
+  const toolDirectory = mountToolDirectory(root.querySelector("#ce-tools"), {
+    latest: ledger.as_of, dateLabel, changeDate: () => cutoffButton.click(),
+  });
   let openingDataLink = Boolean(location.hash);
   controls.through.max = ledger.as_of;
 
   function readAddress() {
+    toolDirectory.readAddress();
     const params = new URLSearchParams(location.search);
     const requestedItem = params.get("item");
     const requestedDocument = params.get("document");
@@ -1123,11 +1127,7 @@ function initialize(root, raw) {
       if (state.query) params.set("q", state.query);
       link.href = "?" + params + "#ce-records";
     }
-    for (const { link, url } of toolLinks) {
-      if (state.through === ledger.as_of) url.searchParams.delete("through");
-      else url.searchParams.set("through", state.through);
-      link.href = url.pathname + url.search + url.hash;
-    }
+    toolDirectory.sync(state.through);
     const searchingDocuments = state.tab === "documents";
     const searchingSources = state.tab === "sources";
     const searchingLibrary = searchingDocuments || searchingSources;
@@ -1264,33 +1264,6 @@ function initialize(root, raw) {
     controls.through.focus({ preventScroll: true });
     form.closest(".ce-controls").scrollIntoView({ block: "start" });
   });
-  const toolSearch = root.querySelector("[data-ce-find-tool]");
-  const toolCount = root.querySelector("[data-ce-tool-count]");
-  const resetTools = root.querySelector("[data-ce-reset-tools]");
-  const directory = toolLinks.map(({ link }) => {
-    const row = link.closest("li");
-    return { row, text: [formatCase(row.dataset.case), ...Array.from(link.children, (part) => part.textContent)]
-      .join(" ").toLowerCase() };
-  });
-  function filterTools() {
-    const words = toolSearch.value.toLowerCase().trim().split(/\s+/);
-    let count = 0;
-    for (const { row, text } of directory) {
-      row.hidden = !words.every((word) => text.includes(word));
-      if (!row.hidden) count++;
-    }
-    toolCount.textContent = count ? count + (count === 1 ? " match" : " matches") : "No matching tools";
-    resetTools.hidden = !toolSearch.value;
-    if (resetTools.hidden) toolCount.textContent = directory.length + " tools";
-  }
-  filterTools();
-  toolSearch.addEventListener("input", filterTools);
-  resetTools.addEventListener("click", () => {
-    toolSearch.value = "";
-    filterTools();
-    toolSearch.focus();
-  });
-
   // Keep the active analysis hash and its controls intact during local jumps.
   for (const link of root.querySelectorAll('[data-ce-tools-link], a[href="#ce-explorer"], a[href="#ce-reproduce"]')) {
     link.addEventListener("click", (event) => {
@@ -1298,8 +1271,9 @@ function initialize(root, raw) {
       event.preventDefault();
       event.stopPropagation();
       const target = root.querySelector(link.hash);
-      target.tabIndex = -1;
-      target.focus({ preventScroll: true });
+      const focus = link.matches("[data-ce-tools-link]") ? target.querySelector("h2") : target;
+      focus.tabIndex = -1;
+      focus.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
     });
   }

@@ -2,10 +2,13 @@
 import Base from "../../layouts/Base.astro";
 import "../../styles/cuba-evidence.css";
 import reproduction from "../../../public/data/cuba-evidence/reproduction.json";
+import ledger from "../../../public/data/cuba-evidence/ledger.json";
+import { formatCase } from "../../lib/cuba-evidence.mjs";
+import { casePickerDirectory } from "../../scripts/cuba-evidence-data.mjs";
 
 const files = "/data/cuba-evidence/";
 const title = "Who could profit from U.S. pressure on Cuba?";
-const researchTools = [
+const featuredTools = [
   { caseId: "vietnam", anchor: "ce-vietnam-trade", title: "What rights and fees did the Vietnam filings disclose?", detail: "Compare the Hanoi tower and Hưng Yên golf project, the trade statement and the related market activity." },
   { caseId: "canada-auto", anchor: "ce-canada-auto", title: "Who is exposed to the Canada auto tariffs?", detail: "Trace import exposure, company lobbying and disclosed securities trades. Model the proposed duty relief." },
   { caseId: "cuba", anchor: "ce-matched-contract-panels", title: "Was strike-night trading unusual?", detail: "Change the comparison sample and inspect each contract’s rank." },
@@ -58,6 +61,13 @@ const researchTools = [
   { caseId: "venezuela", anchor: "ce-venezuela-custody", title: "Where did Venezuela’s custody funds go?", detail: "Inspect the monthly balances, banknote distributions and vendor debits. Trace KPMG’s federal funding records." },
   { caseId: "cuba", anchor: "ce-house-trades", title: "What trades did House members disclose?", detail: "Compare transaction and filing dates in the screened disclosures." },
 ];
+const directoryKey = (tool) => `${tool.caseId}/${tool.anchor}`;
+const pickerTools = casePickerDirectory(ledger.as_of);
+const pickerKeys = new Set(pickerTools.map(directoryKey));
+const featuredKeys = new Set(featuredTools.map(directoryKey));
+const researchTools = [...featuredTools, ...pickerTools.filter((tool) => !featuredKeys.has(directoryKey(tool)))];
+const toolCases = [...new Set(researchTools.map(({ caseId }) => caseId))]
+  .sort((a, b) => formatCase(a).localeCompare(formatCase(b)));
 ---
 
 <Base wide hideFooter title={title} description="Search the public evidence on U.S. policy toward Cuba and other countries, follow ownership and payment trails, and see where records still leave a question open." pageClass="cuba-evidence-page">
@@ -236,25 +246,39 @@ const researchTools = [
       </section>
     </section>
 
-    <section class="ce-tools" id="ce-tools" aria-labelledby="ce-tools-title" tabindex="-1">
+    <section class="ce-tools" id="ce-tools" aria-labelledby="ce-tools-title">
       <div class="ce-tools-head">
         <h2 id="ce-tools-title">Research tools</h2>
+        <button type="button" data-ce-tool-date aria-label="Change the tool directory date">Known by</button>
+      </div>
+      <div class="ce-tools-controls">
         <label>Find an analysis
-          <input type="search" data-ce-find-tool placeholder="Country, company, or topic" autocomplete="off" />
+          <input type="search" data-ce-find-tool placeholder="Company, country, or topic" autocomplete="off" maxlength="160" />
         </label>
+        <label>Case
+          <select data-ce-tool-case aria-label="Filter analyses by case">
+            <option value="all">All cases</option>
+            {toolCases.map((id) => <option value={id}>{formatCase(id)}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="ce-tools-summary">
         <span role="status" data-ce-tool-count></span>
-        <button type="button" data-ce-reset-tools hidden>Show all tools</button>
+        <button type="button" data-ce-reset-tools hidden>Clear tool filters</button>
+        <a data-ce-tool-documents href="?case=all&amp;view=documents#ce-records" hidden>Search document text</a>
       </div>
       <ul>
         {researchTools.map((tool) => (
-          <li data-case={tool.caseId}>
+          <li data-case={tool.caseId} data-picker-analysis={pickerKeys.has(directoryKey(tool)) ? "" : undefined}>
             <a href={`?case=${tool.caseId}&view=data#${tool.anchor}`} data-ce-tool>
               <strong>{tool.title}</strong>
-              <span>{tool.detail}</span>
+              {tool.detail && <span>{tool.detail}</span>}
+              <small>{formatCase(tool.caseId)}</small>
             </a>
           </li>
         ))}
       </ul>
+      <button type="button" data-ce-more-tools hidden>Show more analyses</button>
     </section>
 
     <section class="ce-data" aria-labelledby="ce-data-title">

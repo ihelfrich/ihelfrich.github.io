@@ -6876,6 +6876,11 @@ function renderCitgoEconomics(audit, through, container) {
     auditLink(funding, "Trace Gold Reserve’s commissions, bank fees and ownership dates", "venezuela", "ce-gold-reserve-finance", through);
     section.append(funding);
   }
+  if (through >= "2026-05-06") {
+    const mine = el("div", null, "ce-audit-sources");
+    auditLink(mine, "Follow the proposed Siembra Minera spin-out", "venezuela", "ce-siembra-spinout", through);
+    section.append(mine);
+  }
   if (through < amber.published) {
     section.append(el("p", "The court entered the sale order on November 29, 2025.", "ce-note"));
     return;
@@ -9191,6 +9196,194 @@ function renderGoldReserveFinance(audit, through, container) {
   draw();
 }
 
+function renderSiembraSpinout(audit, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-siembra");
+  const heading = el("h3", "Who could own Siembra Minera?");
+  heading.id = "ce-siembra-spinout";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading, el("p", through < "2026-05-14"
+    ? "Gold Reserve proposed a U.S. spin-out for its Venezuelan mining interests and Alaskan property."
+    : "Gold Reserve is seeking to recover rights to the Venezuelan gold and copper project. Its proposed U.S. spin-out and Augusta’s earn-in would affect who ultimately holds those rights."));
+  const body = el("div");
+  const tabs = el("div", null, "ce-audit-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Siembra Minera records");
+  const mayPlan = "https://goldreserve.bm/news/gold-reserve-announces-spin-out-of-american-heralds-mining-corporation-a-new-us-domiciled-western-hemisphere-mining-platform-supporting-us-critical-mineral-prioritiesnbsp";
+  const earnIn = "https://goldreserve.bm/news/gold-reserve-announces-signing-of-an-earn-in-agreement-with-augusta-capital-to-expedite-venezuela-mining-and-schedules-update-conference-call";
+  const decemberPlan = "https://goldreserve.bm/news/gold-reserve-announces-the-formation-of-new-us-companies-and-provides-an-update-on-proposed-spin-out";
+  const petition = "https://goldreserve.bm/s/Original-Texas-Petition.pdf#page=20";
+  const gazette = "https://www.royalgazette.com/international-business/business/article/20261231/gold-reserve-cites-us-priorities-in-mining-spin-off/";
+  const reuters = "https://whbl.com/2026/12/21/exclusive-an-emirati-firm-with-trump-family-ties-wanted-a-venezuela-gold-mine-the-white-houses-help-sparked-a-fight/";
+  const reutersClock = "https://www.analyzednews.com/article/6360330/An-Emirati-firm-with-Trump-family-ties-wanted-a-Venezuela-gold-mine.-The-White-House%27s-help-sparked-a-fight";
+  const q3 = "https://static1.squarespace.com/static/678169d94a42245884c4f0f3/t/6aed19279449bf6f373b9825/1793923367922/Sep2026final.pdf#page=26";
+  const price = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const percent = (value) => `${number.format(value)}%`;
+  const usdMillions = (value) => `US$${number.format(value / 1e6)} million`;
+
+  function drawPlan() {
+    const rows = [
+      ["2026-05-06", "The first plan would have moved Gold Reserve’s Venezuelan mining interests and its Alaskan property to American Heralds Mining Corporation. Gold Reserve shareholders would receive shares in that company.", "Read the May announcement", mayPlan],
+      ["2026-11-06", "The September quarter report still described the Florida vehicle and the Alaska transfer. It also said the Augusta term sheet depended on Gold Reserve’s negotiations with Venezuelan officials.", "Read the September quarter report", q3],
+      ["2026-12-09", "Gold Reserve announced SM America Mining Corp. in Nevada and its wholly owned Wyoming subsidiary, SM American Mining Ltd. The Wyoming company would acquire ultimate ownership of the Barbados subsidiary pursuing the live Siembra Minera arbitration. Gold Reserve would keep Alaska, its earlier Brisas award recovery and its renamed Florida subsidiary.", "Read the revised December plan", decemberPlan],
+      ["2026-12-11", "Gold Reserve’s Texas petition describes a draft split of 60% for International Resources Holding, 20% for Eurozuela and 20% for Gold Reserve. It alleges that IRH later demanded US$1.2 billion for the 20% position. The complaint is a party’s account.", "Read the original petition", petition],
+      ["2026-12-21", "IRH disputed the allegations. It told Reuters it had struck a mine deal with an unnamed party and was awaiting a U.S. Treasury license. Reuters reported that Gold Reserve had sought Michael Boulos’s help and that Marco Rubio raised concerns about possible conflicts, including ties between Trump family businesses and an investor linked to IRH.", "Read the Reuters investigation", reuters],
+      ["2026-12-31", "The Royal Gazette reported that management expected the spin-out in the second or third quarter of 2027. Management described a small minority interest for Gold Reserve and said the allocation of geological data was still under review.", "Read the shareholder-call account", gazette],
+    ];
+    const list = el("ol", null, "ce-contact-timeline");
+    for (const [published, description, label, url] of rows) {
+      if (published > through) continue;
+      const item = el("li");
+      item.append(el("strong", filingDate(published)), el("p", description));
+      sourceLinks(item, [[label, url]]);
+      list.append(item);
+    }
+    body.append(list);
+    if (through >= "2026-12-09") {
+      body.append(el("p", "Gold Reserve proposed a minority holding and a distribution of SM America shares to its shareholders. The December announcement called for a shareholder circular and approval by shareholders and the TSX Venture Exchange. It gave no distribution ratio or exact retained stake.", "ce-note"));
+    }
+    if (through >= "2027-01-01") {
+      body.append(el("p", "The records reviewed through January 1 leave mine title, a specific U.S. authorization, completed earn-in spending, and any resulting personal payment unverified.", "ce-note"));
+    }
+  }
+
+  function drawOwnership() {
+    const scenarios = [
+      ["historical", "Historical 45%"],
+      ["ceiling", "May ceiling of 100%"],
+    ];
+    if (through >= "2026-12-11") scenarios.splice(1, 0, ["draft", "Disputed draft 20%"]);
+    const [field, selected] = autoSelect("Starting interest", scenarios);
+    const proportions = el("div", null, "ce-vca-access-chart ce-siembra-proportions");
+    proportions.setAttribute("aria-hidden", "true");
+    const ownership = el("dl", null, "ce-auto-trade-windows");
+    ownership.setAttribute("aria-live", "polite");
+    const payments = el("dl", null, "ce-auto-trade-windows");
+    autoMeasure(payments, "Augusta’s total spending commitment to earn the interest", usdMillions(audit.commitment_usd));
+    autoMeasure(payments, "Augusta’s initial milestone", usdMillions(audit.initial_augusta_usd));
+    autoMeasure(payments, "Gold Reserve’s initial match", usdMillions(audit.initial_gold_reserve_usd));
+    const explanation = el("p", null, "ce-note");
+    const graph = el("div", null, "ce-audit-sources");
+    custodyGraphLink(graph, through, "gold-reserve", "siembra-augusta-funding-option", "Trace the Augusta agreement in 3D");
+    function draw() {
+      const row = audit.splits.find((item) => item.id === selected.value);
+      proportions.replaceChildren();
+      for (const [owner, share] of [
+        ["reserve", row.gold_reserve_percent], ["augusta", row.augusta_percent], ["outside", row.other_percent],
+      ]) {
+        const segment = el("span");
+        segment.dataset.stake = owner;
+        segment.style.flexGrow = String(share);
+        proportions.append(segment);
+      }
+      ownership.replaceChildren();
+      autoMeasure(ownership, "Assumed project share before the earn-in", percent(row.before_percent));
+      autoMeasure(ownership, "Gold Reserve after a full earn-in", percent(row.gold_reserve_percent));
+      autoMeasure(ownership, "Augusta after a full earn-in", percent(row.augusta_percent));
+      autoMeasure(ownership, "Project share outside this agreement", percent(row.other_percent));
+      explanation.textContent = row.id === "draft"
+        ? "This calculation applies the May terms to the disputed 20% draft. It assumes the earn-in survives and completes under those terms."
+        : "This calculation assumes Gold Reserve secures the selected share and Augusta completes the milestones. It describes equity shares in the project.";
+    }
+    selected.addEventListener("change", draw);
+    body.append(el("p", "Augusta could earn half of Gold Reserve’s eventual project interest. The term sheet required Augusta to fund the initial milestone within one year, with an equal match from Gold Reserve."),
+      field, proportions, ownership, explanation, payments,
+      el("p", "The disclosed milestones describe qualifying project spending and a full earn-in. The available terms leave interim vesting and cash remittances unverified.", "ce-note"));
+    sourceLinks(body, [["Read the Augusta terms", earnIn]]);
+    body.append(graph);
+    draw();
+  }
+
+  function drawTape() {
+    const events = [
+      ["structure", "Dec 9 spin-out", "The release crossed Business Wire at 4:30 p.m. Eastern. December 10 was the first regular session after it.", "https://www.streetinsider.com/Business%2BWire/Gold%2BReserve%2BAnnounces%2Bthe%2BFormation%2Bof%2BNew%2BU.S.%2BCompanies%2Band%2BProvides%2Ban%2BUpdate%2Bon%2BProposed%2BSpin-Out/27457481.html"],
+      ["call", "Dec 14 call", "Gold Reserve scheduled the call for 8:30 a.m. Eastern. The next day it also published an update on responses to its rival CITGO bid.", decemberPlan],
+      ["reporting", "Dec 21 Reuters", "The archived Reuters edition is stamped 4:10 p.m. Eastern, after the regular close. December 22 was the first regular session after that edition.", reuters],
+    ];
+    const [eventField, event] = autoSelect("Disclosure", events.map(([id, title]) => [id, title]));
+    event.value = "call";
+    const [venueField, venue] = autoSelect("Listing", [["us", "U.S. · GDRZF"], ["ca", "Canada · GRZ"]]);
+    const eventControls = el("div", null, "ce-auto-controls");
+    eventControls.append(eventField, venueField);
+    const output = el("div");
+    output.setAttribute("aria-live", "polite");
+    function draw() {
+      const [, , clock, source] = events.find(([id]) => id === event.value);
+      const { n, first, last, median_shares, previous, rows } = audit.events.find(({ id }) => id === event.value)[venue.value];
+      const currency = venue.value === "us" ? "US$" : "C$";
+      const benchmark = venue.value === "us" ? "GDX in U.S. dollars" : "GDX translated to Canadian dollars";
+      const volume = el("dl", null, "ce-siembra-volume");
+      volume.setAttribute("aria-label", "Reported shares on a common scale");
+      const levels = [["Reference median", median_shares], ...rows.map((row) => [filingDate(row.date), row.shares])];
+      const max = Math.max(...levels.map(([, shares]) => shares));
+      for (const [label, shares] of levels) {
+        const entry = el("div");
+        const value = el("dd");
+        const track = el("span", null, "ce-siembra-volume-track");
+        const fill = el("span");
+        track.setAttribute("aria-hidden", "true");
+        fill.style.inlineSize = `${100 * shares / max}%`;
+        track.append(fill);
+        value.append(track, el("span", number.format(shares)));
+        entry.append(el("dt", label), value);
+        volume.append(entry);
+      }
+      const list = el("ol", null, "ce-contact-timeline");
+      for (const row of rows) {
+        const item = el("li");
+        const values = el("dl", null, "ce-auto-trade-windows");
+        autoMeasure(values, "Closing price and daily change", `${currency}${price.format(row.close)} · ${signed.format(row.day_return)}%`);
+        autoMeasure(values, "Daily change minus the benchmark", `${signed.format(row.relative_return)} pp`);
+        autoMeasure(values, "Reported shares and multiple of median", `${number.format(row.shares)} · ${row.multiple.toFixed(2)}×`);
+        autoMeasure(values, "Reference sessions with greater volume", `${row.larger} of ${n}${row.equal ? ` · ${row.equal} tied` : ""}`);
+        item.append(el("strong", filingDate(row.date)), values);
+        if (venue.value === "us") {
+          sourceLinks(item, [["Read FINRA’s daily volume file", `https://cdn.finra.org/equity/regsho/daily/FORFshvol${row.date.replaceAll("-", "")}.txt`]]);
+        }
+        list.append(item);
+      }
+      output.replaceChildren(el("p", clock), volume, el("p", `The prior close was ${currency}${price.format(previous.close / 1e6)} on ${filingDate(previous.date)}. The volume reference uses ${n} listing sessions from ${filingDate(first)} to ${filingDate(last)}, with a median of ${number.format(median_shares)} shares. The return benchmark is ${benchmark}.`, "ce-note"), list);
+      sourceLinks(output, [["Read the disclosure", source]]);
+      if (event.value === "reporting") sourceLinks(output, [["Check the archived Reuters timestamp", reutersClock]]);
+      if (event.value === "call") {
+        output.append(el("p", "Two public copies of a December 24 SEDI filing report that Gold Reserve director James Johnston bought 4,700 shares on December 15 at US$3.42, for US$16,074. The entry records a purchase and leaves any later gain unresolved.", "ce-note"));
+        sourceLinks(output, [["Read the reproduced insider disclosures", "https://insiderfootprint.ca/insider/johnston-james-michael-30d2ab/"]]);
+        const graph = el("div", null, "ce-audit-sources");
+        custodyGraphLink(graph, through, "gold-reserve", "siembra-december14-market", "Trace the volume observation in 3D");
+        output.append(graph);
+        sourceLinks(output, [["Read the December 15 CITGO update", "https://goldreserve.bm/news/gold-reserve-provides-update-on-responses-filed-to-its-rule-60-motion-new-12-1-billion-bid-in-citgo-sale-proceedings"]]);
+      }
+    }
+    event.addEventListener("change", draw);
+    venue.addEventListener("change", draw);
+    body.append(eventControls, output,
+      el("p", "The comparison uses daily closes and published volumes. The available records leave execution times, trader identities and the contribution of each disclosure unresolved.", "ce-note"));
+    auditLink(body, "Open the full Gold Reserve trading record", "venezuela", "ce-gold-reserve-market", through);
+    sourceLinks(body, [["Download the Blood results", resource + "siembra-spinout-audit.json"],
+      ["Download the Blood reproduction", resource + "siembra-spinout-replay.zip"]]);
+    draw();
+  }
+
+  const views = [["Spin-out record", drawPlan]];
+  if (through >= "2026-05-14") views.push(["Model the earn-in", drawOwnership]);
+  if (through >= "2027-01-01") views.push(["Check trading", drawTape]);
+  const buttons = views.map(([label]) => el("button", label));
+  function show(index) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    body.replaceChildren();
+    views[index][1]();
+  }
+  buttons.forEach((button, i) => {
+    button.type = "button";
+    button.addEventListener("click", () => show(i));
+  });
+  tabs.append(...buttons);
+  if (views.length > 1) section.append(tabs);
+  section.append(body);
+  container.append(section);
+  show(0);
+}
+
 function renderGoldReserveMarket(audit, receipts, through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-vca ce-gold-market");
   const heading = el("h3", "Gold Reserve trading around the rival CITGO bid");
@@ -11473,6 +11666,11 @@ function venezuelaAnalyses(through, ledger) {
       ["ce-gold-reserve-finance", "Gold Reserve financing", "", ["gold-reserve-finance.json"],
         ([data], container) => renderGoldReserveFinance(data, through, container)],
     ] : []),
+    ...(through >= "2026-05-06" ? [
+      ["ce-siembra-spinout", "Siembra Minera", "",
+        through >= "2026-05-14" ? ["siembra-spinout-audit.json"] : [],
+        ([data], container) => renderSiembraSpinout(data, through, container), "Follow Gold Reserve’s proposed U.S. spin-out."],
+    ] : []),
     ...(through >= "2026-06-11" ? [
       ["ce-venezuela-legal-vendor", "Venezuela’s legal payments and contracts", "", ["venezuela-legal-vendor-audit.json"],
         ([data], container) => renderLegalVendor(data, through, ledger, container)],
@@ -11511,6 +11709,15 @@ function venezuelaAnalyses(through, ledger) {
     ["ce-house-trades", "House trade disclosures", "", ["house-ptr-audit.json"],
       ([data], container) => renderHouseTrades(data, through, container, "cvx")],
   ];
+}
+
+export function casePickerDirectory(through) {
+  return [
+    ["cuba", cubaAnalyses(through)],
+    ["venezuela", venezuelaAnalyses(through)],
+  ].flatMap(([caseId, analyses]) => analyses.map(([anchor, title, group, , , description]) => ({
+    caseId, anchor, title, detail: description || group,
+  })));
 }
 
 async function drawAnalysis([id, title, , files, draw], target) {

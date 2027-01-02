@@ -163,13 +163,14 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 51);
-    assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
+    assert.equal(await directory.getByRole("link").count(), 12);
+    const all = directory.locator("[data-ce-tool]");
+    assert.ok(await all.count() > 100);
+    assert.match(await all.filter({ hasText: "Who would control Moa’s metal" })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
-    assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
+    assert.match(await all.filter({ hasText: "Where did the pre-report wallets’ cash go" })
       .getAttribute("href"), /case=iran.*#ce-iran-wallet-cash$/);
     await directory.getByRole("link", { name: /Who paid Mar-a-Lago/ }).waitFor();
-    await directory.getByRole("link", { name: /Who received money at XpresTest/ }).waitFor();
     await directory.getByRole("link", { name: /What alternatives were on the table/ }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
@@ -181,10 +182,11 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     assert.match(await panel.innerText(), /2 of 12 contracts hit a strict high/);
 
     await page.getByLabel("Known by date").fill("2026-12-30");
+    await directory.getByLabel("Filter analyses by case").selectOption("venezuela");
     assert.match(await directory.getByRole("link", { name: /Where did Venezuela’s custody funds go/ }).getAttribute("href"),
-      /case=venezuela&view=data&through=2026-12-30#ce-venezuela-custody$/);
+      /case=venezuela&view=data&through=2026-12-30&toolcase=venezuela#ce-venezuela-custody$/);
     const citgo = directory.getByRole("link", { name: /How do the CITGO bids compare/ });
-    assert.match(await citgo.getAttribute("href"), /case=venezuela&view=data&through=2026-12-30#ce-citgo-economics$/);
+    assert.match(await citgo.getAttribute("href"), /case=venezuela&view=data&through=2026-12-30&toolcase=venezuela#ce-citgo-economics$/);
     await citgo.tap();
     await waitForPanelHeading(page, page.getByRole("region", { name: "CITGO bids and payments" }).getByRole("heading", { name: "CITGO bids and payments" }));
     assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
@@ -2595,6 +2597,73 @@ test("Crystallex lobbying filters by publication date, quarter and office on a p
     await panel.getByRole("link", { name: "Trace the Treasury connection" }).tap();
     await page.waitForURL(/kry-harbinger-treasury/);
     await page.locator("[data-ce-detail]").getByText(/form does not name individual officials/).waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Siembra Minera distinguishes hypothetical ownership and trading on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-citgo-economics");
+  try {
+    await page.getByRole("link", { name: "Follow the proposed Siembra Minera spin-out" }).tap();
+    const panel = page.getByRole("region", { name: "Who could own Siembra Minera?" });
+    await panel.getByText(/American Heralds Mining Corporation/).first().waitFor();
+    assert.match(await panel.innerText(), /Wyoming subsidiary.*keep Alaska.*earlier Brisas award/s);
+    await panel.getByRole("button", { name: "Model the earn-in" }).tap();
+    const scenario = panel.getByLabel("Starting interest");
+    assert.ok((await scenario.boundingBox()).height >= 44);
+    assert.match(await panel.innerText(), /Augusta after a full earn-in\s+22\.5%.*US\$200 million/s);
+    await scenario.selectOption("draft");
+    assert.match(await panel.innerText(), /Augusta after a full earn-in\s+10%.*80%.*disputed 20% draft/s);
+    await panel.getByRole("button", { name: "Check trading" }).tap();
+    assert.match(await panel.innerText(), /1,396,857 · 65\.22×.*1 of 20.*119,595/s);
+    const tracks = await panel.locator(".ce-siembra-volume-track").evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().width));
+    assert.equal(new Set(tracks).size, 1);
+    assert.ok(tracks[0] > 0);
+    await panel.getByLabel("Listing").selectOption("ca");
+    assert.match(await panel.innerText(), /47,100 · 14\.06×.*2 of 20.*[-−]11\.66%/s);
+    await panel.getByLabel("Disclosure").selectOption("structure");
+    assert.match(await panel.innerText(), /4:30 p\.m\. Eastern.*11,200/s);
+    await panel.getByLabel("Disclosure").selectOption("reporting");
+    assert.match(await panel.innerText(), /4:10 p\.m\. Eastern.*Dec 22.*600/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByLabel("Disclosure").selectOption("call");
+    await panel.getByRole("link", { name: "Trace the volume observation in 3D" }).tap();
+    await page.waitForURL(/item=siembra-december14-market/);
+    await page.locator("[data-ce-detail]").getByText(/Only one of the previous 20/).first().waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Siembra Minera respects changes in the public record", async () => {
+  const { context, page, errors } = await open({}, "?case=venezuela&view=data&through=2026-05-13#ce-siembra-spinout");
+  try {
+    const panel = page.getByRole("region", { name: "Who could own Siembra Minera?" });
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /Alaskan property/);
+    assert.doesNotMatch(await panel.innerText(), /Augusta/);
+    assert.equal(await panel.getByRole("button", { name: "Model the earn-in" }).count(), 0);
+    for (const [day, draftVisible, sharesVisible, paperVisible] of [
+      ["2026-05-14", false, false, false], ["2026-12-08", false, false, false],
+      ["2026-12-09", false, true, false], ["2026-12-10", false, true, false],
+      ["2026-12-11", true, true, false], ["2026-12-30", true, true, false],
+      ["2026-12-31", true, true, true],
+    ]) {
+      await page.goto(base + path + `?case=venezuela&view=data&through=${day}#ce-siembra-spinout`);
+      await panel.getByText(/The first plan would have moved/).waitFor();
+      assert.equal(await panel.getByText(/wholly owned Wyoming subsidiary/).count(), Number(sharesVisible));
+      assert.equal(await panel.getByText(/The Royal Gazette reported/).count(), Number(paperVisible));
+      assert.equal(await panel.getByRole("button", { name: "Check trading" }).count(), 0);
+      await panel.getByRole("button", { name: "Model the earn-in" }).click();
+      assert.equal(await panel.getByRole("option", { name: /Disputed draft 20%/ }).count(), Number(draftVisible));
+      assert.equal(await panel.getByRole("link", { name: "Download the Blood results" }).count(), 0);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -5309,14 +5378,76 @@ test("Tool search filters by case and topic without losing the date or analysis 
     const total = await matches.count();
     await search.fill("zzzzzz");
     assert.equal(await matches.count(), 0);
-    await page.getByRole("button", { name: "Show all tools" }).tap();
+    await page.getByRole("button", { name: "Clear tool filters" }).tap();
     assert.equal(await matches.count(), total);
     await search.fill("greenland TANBREEZ");
     const link = matches.filter({ hasText: "Who controls Greenland" });
-    assert.match(await link.getAttribute("href"), /case=greenland&view=data&through=2026-12-30#ce-tanbreez$/);
+    const address = new URL(await link.getAttribute("href"), page.url());
+    assert.equal(address.searchParams.get("case"), "greenland");
+    assert.equal(address.searchParams.get("through"), "2026-12-30");
+    assert.equal(address.searchParams.get("toolq"), "greenland TANBREEZ");
+    assert.equal(address.hash, "#ce-tanbreez");
     await link.tap();
     await page.locator("#ce-tanbreez").waitFor();
     assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
+    assert.equal(await search.inputValue(), "greenland TANBREEZ");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The tool directory finds case-picker analyses using their eligible dates and offers a document search", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&through=2026-12-31#ce-tools");
+  try {
+    const directory = page.getByRole("region", { name: "Research tools" });
+    const search = directory.getByLabel("Find an analysis");
+    const scope = directory.getByLabel("Filter analyses by case");
+    const date = page.getByLabel("Known by date");
+    assert.ok((await scope.boundingBox()).height >= 44);
+    await directory.getByRole("button", { name: /Change the tool directory date/ }).tap();
+    assert.equal(await date.evaluate((field) => field === document.activeElement), true);
+    const visible = directory.locator("[data-ce-tool]:visible");
+    assert.equal(await visible.count(), 12);
+    await directory.getByRole("button", { name: "Show more analyses" }).tap();
+    assert.equal(await visible.count(), 24);
+    assert.equal(await visible.nth(12).evaluate((link) => link === document.activeElement), true);
+    await scope.selectOption("venezuela");
+    await search.fill("gold reserve siembra");
+    await date.fill("2026-05-05");
+    assert.equal(await visible.count(), 0);
+    await date.fill("2026-05-06");
+    const mine = directory.getByRole("link", { name: /Siembra Minera/ });
+    await mine.waitFor();
+    assert.match(await mine.getAttribute("href"), /through=2026-05-06.*#ce-siembra-spinout$/);
+    await date.fill("2026-12-31");
+    await search.fill("Gold Reserve trading");
+    assert.equal(await visible.count(), 0);
+    await date.fill("2027-01-01");
+    const market = directory.getByRole("link", { name: /Gold Reserve trading around the rival CITGO bid/ });
+    await market.waitFor();
+    await market.tap();
+    await page.locator("#ce-gold-reserve-market").waitFor();
+    assert.equal(await search.inputValue(), "Gold Reserve trading");
+    assert.equal(await scope.inputValue(), "venezuela");
+    await directory.getByRole("link", { name: "Search document text" }).tap();
+    const documentSearch = page.getByRole("searchbox", { name: "Search document text" });
+    await documentSearch.waitFor();
+    assert.equal(await documentSearch.inputValue(), "Gold Reserve trading");
+    assert.equal(new URL(page.url()).searchParams.get("case"), "venezuela");
+    await page.goBack();
+    await page.locator("#ce-gold-reserve-market").waitFor();
+    await scope.selectOption("cuba");
+    await search.fill("Senate trade disclosures");
+    const senate = directory.getByRole("link", { name: /Senate trade disclosures/ });
+    await senate.tap();
+    await page.locator("#ce-senate-trades").waitFor();
+    await scope.selectOption("vietnam");
+    await search.fill("hung yen");
+    await directory.getByRole("link", { name: /What rights and fees/ }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
