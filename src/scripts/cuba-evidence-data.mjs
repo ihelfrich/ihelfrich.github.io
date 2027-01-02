@@ -1621,7 +1621,7 @@ function renderSherrittOwners(audit, through, container) {
   sourceLinks(section, [["Download the holder and vote audit", resource + "sherritt-owner-audit.json"]]);
 }
 
-function renderKymaExposure(audit, through, container) {
+function renderKymaExposure(audit, through, container, update = null) {
   const section = el("section", null, "ce-market-benchmark");
   const heading = el("h3", "Kyma’s Sherritt sales before the strike");
   heading.id = "ce-kyma-exposure";
@@ -1672,14 +1672,20 @@ function renderKymaExposure(audit, through, container) {
   const controls = el("div", null, "ce-form4-controls");
   const label = el("label", "Toronto closing date");
   const select = el("select");
-  select.append(...audit.marks.map(({ quote }) => new Option(formatDay(quote.date), quote.date)));
+  const visibleUpdate = update && update.input.new_filed <= through ? update : null;
+  const marks = (visibleUpdate?.marks || audit.marks).filter(({ quote }) => quote.date <= through);
+  select.append(...marks.map(({ quote }) => new Option(formatDay(quote.date), quote.date)));
   label.append(select);
   controls.append(label);
   const output = el("p");
   output.setAttribute("aria-live", "polite");
   function mark() {
-    const row = audit.marks.find(({ quote }) => quote.date === select.value);
-    output.textContent = `If the ${number.format(audit.ending_shares)} shares remained in the fund, the ${price(row.quote.close_microunits)} close implies a position value of ${cash(row.position_microunits)}, up ${cash(row.change_from_baseline_microunits)} from December 24. This is a change in quoted value conditional on the share count.`;
+    const row = marks.find(({ quote }) => quote.date === select.value);
+    if (visibleUpdate) {
+      output.textContent = `At the ${price(row.quote.close_microunits)} close, the ${number.format(row.shares)} shares in the reported balance were worth ${cash(row.position_microunits)} at the quoted price. That is ${cash(Math.abs(row.same_shares_change_microunits))} ${row.same_shares_change_microunits >= 0 ? "above" : "below"} the December 24 mark for the same number of shares.`;
+    } else {
+      output.textContent = `If the ${number.format(audit.ending_shares)} shares remained in the fund, the ${price(row.quote.close_microunits)} close implies a position value of ${cash(row.position_microunits)}, up ${cash(row.change_from_baseline_microunits)} from December 24. This is a change in quoted value conditional on the share count.`;
+    }
   }
   select.addEventListener("change", mark);
   mark();
@@ -1692,6 +1698,31 @@ function renderKymaExposure(audit, through, container) {
   appendLink(boundary, "Canadian insider reporting requirements",
     "https://www.bcsc.bc.ca/industry/issuer-regulation/requirements-for-reporting-insiders");
   section.append(debt, boundary);
+  if (!visibleUpdate) return;
+
+  const { equity, debt: sale, fund_filter, bridge_source, quotes_crosscheck, secondary_estimate_source,
+    family_disclosure } = visibleUpdate.input;
+  section.append(el("h4", "What Kyma disclosed after the strike"),
+    el("p", `Both new entries were filed ${formatDay(equity.filed)}. The fund sold ${number.format(equity.shares)} shares on ${formatDay(equity.date)} at ${price(equity.price_microunits)} per share. The trade implies ${cash(visibleUpdate.equity_gross_microunits)} in gross proceeds and left ${number.format(equity.balance)} shares in the reported balance.`),
+    el("p", `The share quantity is equivalent to ${(visibleUpdate.equity_sale_volume_ratio * 100).toFixed(2)}% of the Toronto listing’s reported volume that day. The filing names no venue.`, "ce-note"),
+    el("p", `On ${formatDay(sale.date)}, the fund privately disposed of C$${number.format(sale.principal)} in 1.5-lien note principal, leaving C$${number.format(sale.closing_principal)} of that series. That reduced the prior reported principal by ${(visibleUpdate.debt_disposed_share * 100).toFixed(2)}%. The filing mirror displays ${price(sale.quote_observed_microunits)} for the note price.`));
+  const quote = el("details", null, "ce-method");
+  quote.append(el("summary", "How the note price affects the cash estimate"),
+    el("p", `The same series was issued for C$95 per C$100 face. If the private sale used that quote basis, ${price(sale.quote_observed_microunits)} per C$100 would imply ${cash(visibleUpdate.debt_quote_per_hundred_illustration_microunits)} before interest and costs. The mirror leaves the private settlement amount unverified.`));
+  const links = [["Fund-filtered filing mirror", fund_filter], ["Issuer’s note issue price", bridge_source],
+    ["Toronto price cross-check", quotes_crosscheck]];
+  if (through >= visibleUpdate.input.captured) {
+    quote.append(el("p", `Insider Express displays approximately C$185.5 million for the disposition. Applying the displayed price to every dollar of principal gives ${cash(visibleUpdate.debt_unscaled_product_microunits)}, on the scale of that estimate.`));
+    links.push(["Third-party value calculation", secondary_estimate_source],
+      ["Download the updated Blood audit", resource + "kyma-poststrike-reproduction.zip"]);
+  }
+  section.append(quote);
+  sourceLinks(section, links);
+  const family = el("p", "Saskatchewan Environment Minister Darlene Rowden’s 2024 and 2025 disclosures list Sherritt under her spouse’s investments. The forms give no share count or December 2026 transaction. ");
+  appendLink(family, "2024 disclosure", "https://docs.legassembly.sk.ca/legdocs/DisclosureStatements/2024DisclosureStatements/Rowden.pdf#page=6");
+  family.append(" · ");
+  appendLink(family, "2025 disclosure", family_disclosure);
+  section.append(family);
 }
 
 function renderDonorReceipts(audit, through, container) {
@@ -11280,7 +11311,9 @@ function cubaAnalyses(through, ledger) {
       ...(through >= "2026-12-28" ? one("sherritt-bridge.json", renderSherrittBridge) : [[], (_, container) => renderSherrittBridge(null, through, container)])],
     ["ce-sherritt-governance", "Sherritt’s board contest", companies, ...one("sherritt-governance-audit.json", renderSherrittGovernance)],
     ["ce-sherritt-owners", "Sherritt shareholders and disclosed positions", companies, ...one("sherritt-owner-audit.json", renderSherrittOwners)],
-    ["ce-kyma-exposure", "Kyma’s Sherritt stake and sale proceeds", companies, ...one("kyma-exposure.json", renderKymaExposure)],
+    ["ce-kyma-exposure", "Kyma’s Sherritt stake and sale proceeds", companies,
+      through >= "2026-12-31" ? ["kyma-exposure.json", "kyma-poststrike-audit.json"] : ["kyma-exposure.json"],
+      ([audit, update], container) => renderKymaExposure(audit, through, container, update)],
     ["ce-asx-reopening", "Australian market reopening", trading, ...one("asx-reopening-audit.json", renderAsxReopening)],
     ["ce-short-exposure", "Sherritt short positions and marked trades", trading, ...one("short-exposure-audit.json", renderShortExposure)],
     ["ce-sherritt-german", "Sherritt trading in Germany", trading, ...one("sherritt-german-audit.json", renderSherrittGerman)],

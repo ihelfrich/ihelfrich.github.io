@@ -55,6 +55,10 @@ body.cuba-evidence-page {
 .ce-iran-price-line { stroke: var(--cuba-action); stroke-width: 1.6; }
 .ce-iran-price-dot { fill: var(--cuba-action); }
 .ce-holiday-curve { max-inline-size: 42rem; }
+.ce-iran-holiday-oil .ce-auto-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr));
+}
 .ce-holiday-hx { fill: var(--cuba-action); stroke: var(--cuba-action); stroke-width: 1.45; }
 .ce-holiday-lt { fill: var(--cuba-ink-documented); stroke: var(--cuba-ink-documented); stroke-width: 1.45; }
 line.ce-holiday-lt { stroke-dasharray: 3 2; }

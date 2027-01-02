@@ -676,6 +676,29 @@ test("Holiday oil compares executed trades across venues and retains quiet volum
   }
 });
 
+test("Holiday oil keeps the full selected clock and reference labels visible on desktop", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 1280, height: 800 } },
+    "?case=iran&view=data&through=2027-01-01#ce-iran-holiday-oil");
+  const panel = page.getByRole("region", { name: "How did oil trade while futures were closed?" });
+  try {
+    await panel.getByLabel("News clock").selectOption("reuters-attribution");
+    await panel.getByLabel("Historical comparison").selectOption("closed");
+    const fits = await panel.getByRole("combobox").evaluateAll((selectors) => {
+      const canvas = document.createElement("canvas").getContext("2d");
+      return selectors.every((select) => {
+        const style = getComputedStyle(select);
+        canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const labelWidth = canvas.measureText(select.selectedOptions[0].textContent).width;
+        return select.getBoundingClientRect().width >= labelWidth + 24;
+      });
+    });
+    assert.equal(fits, true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Florida purchase timing separates deed values, later mortgages and reported fuel sales", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 720 },
     isMobile: true, hasTouch: true }, "?case=cuba&view=data#ce-mesa-transactions");
@@ -1763,14 +1786,27 @@ test("Kyma share dispositions keep equity proceeds, principal and retained-share
     await region.getByText(/about 39 times the 245,005 shares/).waitFor();
     await region.getByText(/C\$12,464,551\.65/).waitFor();
     await region.getByRole("combobox", { name: "Toronto closing date" }).selectOption("2026-12-30");
-    await region.getByText(/C\$9,556,156\.27/).waitFor();
+    await region.getByText(/83,025,011 shares.*C\$9,547,876\.27/).waitFor();
+    await region.getByRole("combobox", { name: "Toronto closing date" }).selectOption("2026-12-31");
+    await region.getByText(/C\$26,568,003\.52.*C\$9,963,001\.32/).waitFor();
     await region.getByText("Separate note transactions", { exact: true }).tap();
     await region.getByText(/C\$87,332,753 of those notes/).waitFor();
+    await region.getByText(/sold 72,000 shares.*C\$26,654\.40/).waitFor();
+    await region.getByText(/C\$6,955,000 in 1.5-lien note principal, leaving C\$80,377,753/).waitFor();
+    await region.getByText("How the note price affects the cash estimate", { exact: true }).tap();
+    await region.getByText(/C\$1,855,594\.00 before interest and costs/).waitFor();
+    await region.getByText(/C\$185,559,400\.00/).waitFor();
+    await region.getByText(/lists? Sherritt under her spouse’s investments/).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-kyma-exposure");
+    await region.getByText("What Kyma disclosed after the strike", { exact: true }).waitFor();
+    assert.equal(await region.getByRole("link", { name: "Third-party value calculation" }).count(), 0);
+    assert.equal(await region.getByRole("link", { name: "Download the updated Blood audit" }).count(), 0);
     await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-kyma-exposure");
     await region.getByText(/reconciliation was compiled Dec 31/).waitFor();
     assert.equal(await region.getByRole("combobox").count(), 0);
+    assert.equal(await region.getByText("What Kyma disclosed after the strike", { exact: true }).count(), 0);
   } finally {
     await context.close();
   }
