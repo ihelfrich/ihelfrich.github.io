@@ -550,6 +550,8 @@ function initialize(root, raw) {
         ["mex-fuel-industrial-claim", "ce-mexico-fuel", "Compare the Pemex affiliate accounts"],
         ["mex-fuel-december-question", "ce-mexico-fuel", "Read the public fuel chronology"],
         ["mex-fuel-kalshi-daily", "ce-mexico-fuel", "Compare the three Kalshi cargo deadlines"],
+        ["cuba-late-ap-trading", "ce-cuba-jan1-tape", "Compare the trades after AP’s report"],
+        ["cuba-late-axios-trading", "ce-cuba-jan1-tape", "Compare the late market windows"],
         ["cuba-jan1-after-dj-volume", "ce-cuba-jan1-tape", "Compare the six follow-up strike deadlines"],
         ["cuba-jan1-nbc-market-followthrough", "ce-cuba-jan1-tape", "Compare trading around the NBC interview"],
         ["cuba-memo-threshold-comparison", "ce-cuba-memo-trading", "Compare the next-threshold trades"],

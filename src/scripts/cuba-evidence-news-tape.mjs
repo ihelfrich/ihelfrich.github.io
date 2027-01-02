@@ -8,6 +8,8 @@ const east = new Intl.DateTimeFormat("en-US", {
 const eastMinute = new Intl.DateTimeFormat("en-US", {
   hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
 });
+const reportNames = new Map([["wsj", "Dow Jones · Wall Street Journal"], ["nbc", "NBC · Trump interview"],
+  ["ap", "AP · War Powers plans"], ["axios", "Axios · House agenda"]]);
 const dollars = (micro) => money.format(micro / 1e6);
 const price = (micro) => micro === null ? "No fills" : cents.format(micro / 1e4) + "¢";
 
@@ -52,7 +54,7 @@ function pricePair(row) {
   return block;
 }
 
-function contractCard(market, row) {
+function contractCard(market, row, publicationGap) {
   const record = node("li", null, "ce-news-market");
   const afterShares = quantity.format(row.after.shares / 1e6);
   const count = integer.format(row.after.fills);
@@ -67,7 +69,7 @@ function contractCard(market, row) {
     : "This tape has no complete reference window.";
   record.append(node("p", comparison));
   if (row.omitted.fills) {
-    record.append(node("p", `${integer.format(row.omitted.fills)} ${row.omitted.fills === 1 ? "fill" : "fills"} occurred during the publication ${row.anchor === "wsj" ? "minute" : "second"} and ${row.omitted.fills === 1 ? "is" : "are"} omitted from both sides (${quantity.format(row.omitted.shares / 1e6)} contracts).`));
+    record.append(node("p", `${integer.format(row.omitted.fills)} ${row.omitted.fills === 1 ? "fill" : "fills"} occurred during the publication ${publicationGap === 60 ? "minute" : "second"} and ${row.omitted.fills === 1 ? "is" : "are"} omitted from both sides (${quantity.format(row.omitted.shares / 1e6)} contracts).`));
   }
   const sources = node("div", null, "ce-connectivity-actions");
   sources.append(link("Contract rules", market.url), link("Public trade endpoint", market.tape));
@@ -82,11 +84,9 @@ export function renderCubaNewsTape(audit, cutoff, target) {
   heading.id = "ce-cuba-jan1-tape";
   panel.setAttribute("aria-labelledby", heading.id);
   const params = new URLSearchParams(location.search);
-  const report = picker("Public report", [
-    ["wsj", "Dow Jones · Wall Street Journal"],
-    ["nbc", "NBC · Trump interview"],
-  ], params.get("news"));
-  const duration = picker("Minutes on each side", ["10", "30", "60"].map((n) => [n, n]), params.get("minutes") || "30");
+  const report = picker("Public report", audit.anchors.map(({ id }) => [id, reportNames.get(id)]), params.get("news"));
+  const durations = [...new Set(audit.windows.map(({ minutes }) => minutes))].sort((a, b) => a - b);
+  const duration = picker("Minutes on each side", durations.map((n) => [String(n), String(n)]), params.get("minutes") || "30");
   const comparison = picker("Contracts", [
     ["strike", "Six strike deadlines"],
     ["other", "Moa and Pemex"],
@@ -98,7 +98,7 @@ export function renderCubaNewsTape(audit, cutoff, target) {
     choice.select.setAttribute("aria-controls", output.id);
     control.append(choice.name);
   }
-  panel.append(heading, node("p", "Compare traded prices and volume before and after two public reports. The figures use matched fills, with prices weighted by the number of contracts."),
+  panel.append(heading, node("p", "Compare traded prices and volume around the public reports. Traded prices are weighted by the number of contracts."),
     control, output);
 
   const methods = node("details");
@@ -114,8 +114,49 @@ export function renderCubaNewsTape(audit, cutoff, target) {
   const links = node("div", null, "ce-connectivity-actions");
   const graph = new URLSearchParams({case: "cuba", entity: "cuba-followup-strike-contracts", through: cutoff});
   links.append(link("Follow the contracts in 3D", `?${graph}#ce-map-title`),
-    link("Download the Blood reproduction", "/data/cuba-evidence/cuba-january-1-tape-reproduction.zip"));
+    link("Download the original two-report replay", "/data/cuba-evidence/cuba-january-1-tape-reproduction.zip"));
+  if (audit.anchors.some(({ id }) => id === "axios")) {
+    links.append(link("Download the four-report replay", "/data/cuba-evidence/cuba-congress-late-tape-replay.zip"));
+  }
   panel.append(methods, links);
+
+  function volumeOverview() {
+    const chart = node("figure", null, "ce-news-overview");
+    chart.append(node("figcaption", `${duration.select.value} minutes on each side across six strike deadlines`));
+    const ids = new Set(audit.markets.filter((market) => market.label.startsWith("New strike")).map(({ id }) => id));
+    const rows = audit.anchors.map(({ id }) => {
+      const windows = audit.windows.filter((row) => row.anchor === id && ids.has(row.market) && row.minutes === Number(duration.select.value));
+      return { id, values: ["before", "after"].map((side) => windows.reduce((total, row) => total + row[side].shares, 0)) };
+    });
+    const peak = Math.max(1, ...rows.flatMap(({ values }) => values));
+    for (const { id, values } of rows) {
+      const record = node("div", null, "ce-news-overview-row");
+      record.dataset.selected = String(id === report.select.value);
+      const button = node("button", reportNames.get(id));
+      button.type = "button";
+      button.setAttribute("aria-pressed", record.dataset.selected);
+      button.addEventListener("click", () => {
+        report.select.value = id;
+        report.select.dispatchEvent(new Event("change"));
+        output.querySelector(`[data-news-report="${id}"]`)?.focus({ preventScroll: true });
+      });
+      button.dataset.newsReport = id;
+      const readout = node("div", null, "ce-news-prices");
+      for (const [i, qty] of values.entries()) {
+        const row = node("div", null, "ce-news-price");
+        const track = node("span", null, "ce-news-track");
+        track.setAttribute("aria-hidden", "true");
+        const bar = node("span");
+        bar.style.inlineSize = `${qty / peak * 100}%`;
+        track.append(bar);
+        row.append(node("span", i === 0 ? "Before" : "After"), node("strong", quantity.format(qty / 1e6)), track);
+        readout.append(row);
+      }
+      record.append(button, readout);
+      chart.append(record);
+    }
+    return chart;
+  }
 
   function update() {
     const anchor = audit.anchors.find((item) => item.id === report.select.value);
@@ -131,9 +172,16 @@ export function renderCubaNewsTape(audit, cutoff, target) {
       const row = audit.windows.find((window) => window.anchor === anchor.id && window.market === market.id &&
         window.minutes === Number(duration.select.value));
       rows.push(row);
-      list.append(contractCard(market, row));
+      list.append(contractCard(market, row, anchor.gap));
     }
-    output.replaceChildren(clock);
+    output.replaceChildren();
+    if (comparison.select.value === "strike") output.append(volumeOverview());
+    output.append(clock);
+    if (anchor.id === "axios" && Number(duration.select.value) >= 10) {
+      const overlap = node("p", "ChartExchange lists an Axios headline about Iran at 10:57 p.m. Eastern, within this window. The feed time may differ from first publication. ");
+      overlap.append(link("Headline timestamps", "https://chartexchange.com/symbol/nyse-cia/news/"));
+      output.append(overlap);
+    }
     if (anchor.id === "wsj" && duration.select.value === "60") {
       const news = node("p", "The Associated Press published its shipyard tour at 3:14:15 p.m. Eastern, inside this before window. ");
       news.append(link("AP report", "https://apnews.com/article/c92542bfcca78420620fc92a6e3bb33a"));

@@ -5786,7 +5786,7 @@ test("Cayo Santa María keeps the reported proposal, legal authority and cash se
   }
 });
 
-test("January 1 replays both news clocks and separates the publication minute from later fills", async () => {
+test("January 1 replays four news clocks and separates the publication minute from later fills", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
   }, "?case=cuba&view=data&through=2027-01-01#ce-cuba-jan1-tape");
@@ -5795,6 +5795,25 @@ test("January 1 replays both news clocks and separates the publication minute fr
     const first = panel.locator(".ce-news-market").filter({ has: page.getByRole("heading", { name: "New strike by January 5, 2027" }) });
     const picker = panel.getByLabel("Public report");
     await first.getByText("21.6¢", { exact: true }).waitFor();
+    assert.equal(await picker.locator("option").count(), 4);
+    assert.equal(await panel.getByRole("link", { name: /two-report replay/ }).getAttribute("href"),
+      "/data/cuba-evidence/cuba-january-1-tape-reproduction.zip");
+    assert.equal(await panel.getByRole("link", { name: /four-report replay/ }).getAttribute("href"),
+      "/data/cuba-evidence/cuba-congress-late-tape-replay.zip");
+    const totals = panel.locator(".ce-news-totals");
+    const minutes = panel.getByLabel("Minutes on each side");
+    await picker.selectOption("axios");
+    assert.match(await totals.innerText(), /7,898\.24 contracts traded in 25 fills/);
+    assert.equal(await panel.getByRole("link", { name: "Headline timestamps" }).count(), 1);
+    await minutes.selectOption("5");
+    assert.equal(await panel.getByRole("link", { name: "Headline timestamps" }).count(), 0);
+    const ap = panel.getByRole("button", { name: "AP · War Powers plans" });
+    await ap.tap();
+    assert.equal(await ap.evaluate(el => el === document.activeElement), true);
+    assert.match(await totals.innerText(), /546\.88 contracts traded in 2 fills/);
+    await minutes.selectOption("30");
+    assert.match(await totals.innerText(), /4,978\.44 contracts traded in 28 fills/);
+    await picker.selectOption("wsj");
     assert.match(await first.innerText(), /11\.0¢[\s\S]*18,584\.27 contracts in 53 fills[\s\S]*2,880\.99 pUSD[\s\S]*0 of 48 earlier windows/);
     await first.getByText(/1 fill occurred during the publication minute/).waitFor();
     assert.match(await first.innerText(), /5,000 contracts/);

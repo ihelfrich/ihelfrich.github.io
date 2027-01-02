@@ -11403,7 +11403,7 @@ function cubaAnalyses(through, ledger) {
     ["ce-matched-contract-panels", "How unusual was the strike night?", trading, ["matched-contract-panels.json", "venue-activity.json"],
       ([audit, activity], container) => renderMatchedContractPanels(audit, activity, through, container)],
     ["ce-cuba-jan1-tape", "How did Cuba strike bets move on January 1?", trading,
-      through >= "2027-01-01" ? ["cuba-january-1-tape-audit.json"] : [],
+      through >= "2027-01-01" ? ["cuba-congress-late-tape-audit.json"] : [],
       ([data], container) => renderCubaNewsTape(data, through, container)],
     ["ce-cuba-followup-strikes", "What did traders price after the strike?", trading, through >= "2027-01-01" ? ["cuba-followup-strikes.json"] : [],
       ([data], container) => renderCubaFollowup(data, ledger, container)],
