@@ -3279,3 +3279,25 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   min-inline-size: 2.25rem;
 }
 .ce-fuel-tape .ce-news-track > span { background: var(--cuba-action); }
+
+.ce-crs-section {
+  border-block-start: 1px solid var(--ce-line);
+  margin-block: 1.15rem;
+  padding-block-start: .85rem;
+}
+
+.ce-crs-editions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .85rem;
+}
+
+.ce-crs-edition {
+  border-inline-start: 2px solid var(--ce-line);
+  padding-inline-start: .85rem;
+}
+
+.ce-crs-edition + .ce-crs-edition { border-inline-start-color: var(--cuba-action); }
+.ce-crs-edition h4 { margin-block-start: .2rem; }
+.ce-crs-record-meta { display: flex; flex-wrap: wrap; gap: .4rem .85rem; align-items: baseline; }
+.ce-crs-status { color: var(--cuba-link); font: 650 .83rem var(--font-sans); }

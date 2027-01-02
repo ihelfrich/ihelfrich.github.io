@@ -1,3 +1,4 @@
+import { renderCubaCrs } from "./cuba-evidence-crs.mjs";
 import { renderMexicoFuel } from "./cuba-evidence-mexico-fuel.mjs";
 import { renderWorldLiberty } from "./cuba-evidence-world-liberty.mjs";
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
@@ -11300,6 +11301,9 @@ function cubaAnalyses(through, ledger) {
   return [
     dfcPipelineAnalysis(through, companies),
     ["ce-electricity-grid", "Cuba’s electricity shortfall", publicServices, ...one("cuba-grid-daily.json", renderGrid)],
+    ["ce-cuba-crs", "Congressional record", disclosures,
+      through >= "2026-03-12" ? ["cuba-crs-editions-audit.json"] : [],
+      ([data], container) => renderCubaCrs(data, ledger, through, container)],
     ["ce-oversight-production", "Oversight requests and responses", publicServices, ["oversight-production.json"],
       ([data], container) => renderLicensingClock(data, through, container, "cuba")],
     ["ce-diplomatic-alternatives", "Diplomacy before and after", disclosures,

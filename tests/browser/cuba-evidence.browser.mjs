@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 48);
+    assert.equal(await directory.getByRole("link").count(), 49);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -1494,7 +1494,11 @@ test("The source catalog distinguishes linked citations from dated document text
     const license = register.locator("li").filter({ hasText: "Cuba General License 1, May 7, 2026" });
     await license.getByRole("button", { name: "Read indexed text" }).tap();
     assert.match(await register.locator(".ce-document-reader").innerText(), /31 CFR Chapter V/);
-    assert.match(await register.getByRole("link", { name: "Original PDF page 1" }).getAttribute("href"), /cuba_gl1\.pdf#page=1$/);
+    const reader = register.locator(".ce-document-reader");
+    assert.equal(await reader.getByRole("link", { name: "Open original document" }).getAttribute("href"),
+      "https://ofac.treasury.gov/system/files/2026-05/cuba_gl1.pdf");
+    assert.equal(await reader.getByRole("link", { name: "Archived PDF page 1" }).getAttribute("href"),
+      "/data/cuba-evidence/documents/cuba-ofac-gl1.pdf#page=1");
     assert.equal(new URL(page.url()).searchParams.get("view"), "documents");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
@@ -6020,6 +6024,34 @@ test("Mexico fuel distinguishes the affiliate receivable, dated permits and trad
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await panel.getByRole("link", { name: "Trace the Pemex affiliate in 3D" }).click();
     await page.locator(".ce-node[data-entity=servicios-logisticos-y-recursos-estrategicos]").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Congressional editions distinguish the procedural vote, enrollment and signing", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data#ce-cuba-crs");
+  try {
+    const panel = page.getByRole("region", { name: "How did the congressional record change?" });
+    for (const day of ["2026-04-27", "2026-04-28", "2026-12-02", "2026-12-23", "2026-12-29", "2026-12-30"]) {
+      await page.goto(base + path + "?case=cuba&view=data&through=" + day + "#ce-cuba-crs");
+      await panel.waitFor();
+      assert.equal(await panel.locator(".ce-crs-edition").count(), Number(day >= "2026-12-02") + Number(day >= "2026-12-30"));
+      for (const [name, date] of [
+        ["Senate sustained a point of order, 51–47", "2026-04-28"],
+        ["Congress enrolled S. 4035", "2026-12-23"],
+        ["White House published the S. 4035 signing", "2026-12-30"],
+      ]) {
+        assert.equal(await panel.getByRole("heading", { name, exact: true }).count(), Number(day >= date), day + " " + name);
+      }
+    }
+    await panel.getByLabel("Compare by topic").selectOption("sanctions");
+    for (const name of ["PDF page 8", "PDF page 23"]) {
+      assert.equal(await panel.getByRole("link", { name, exact: true }).count(), 1);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
