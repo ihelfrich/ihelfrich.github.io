@@ -12,6 +12,8 @@ const displayNames = {
   "ai-financial": "AI Financial",
   "alt5-digital-holdings": "ALT5 Digital Holdings",
   "dolomite": "Dolomite",
+  "dolomite-usd1-account": "Dolomite USD1 account",
+  "dolomite-usdc-account": "Dolomite USDC account",
   "bitgo-bank-trust": "BitGo Bank & Trust",
   "usd1": "USD1",
   "kinh-bac-city-development": "Kinh Bac City",

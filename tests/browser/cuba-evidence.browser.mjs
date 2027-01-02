@@ -5919,3 +5919,33 @@ test("World Liberty keeps the trust transfer distinct from the later bank-parent
     await context.close();
   }
 });
+
+test("Dolomite separates custody, internal collateral credits and stablecoin obligations", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=uae&view=data&wl=collateral&through=2026-12-04#ce-world-liberty");
+  const panel = page.getByRole("region", { name: "What do records show about the World Liberty exits?" });
+  try {
+    await panel.getByText("Stablecoin deposit of 3,061,050 USDC").waitFor();
+    assert.equal(await panel.getByText("Stablecoin deposit of 3,043,000 USD1").count(), 0);
+    assert.equal(await panel.getByLabel("Blockchain snapshot").locator("option").count(), 1);
+    assert.equal(await panel.getByRole("link", { name: "Download the Dolomite Blood replay" }).count(), 0);
+
+    await page.goto(base + path + "?case=uae&view=data&wl=collateral#ce-world-liberty");
+    const snapshot = panel.getByLabel("Blockchain snapshot");
+    await snapshot.selectOption("2026-12-23");
+    assert.ok((await panel.innerText()).includes("25,909,446.73"));
+    await snapshot.selectOption("2027-01-01");
+    await panel.getByText(/4.88 USDC credit/).waitFor();
+    assert.ok((await panel.innerText()).includes("26,101,705.2"));
+    assert.ok((await panel.innerText()).includes("33,400,100 WLFIcx"));
+    assert.ok((await panel.innerText()).includes("310,000,000 WLFIcx"));
+    assert.equal(await panel.getByRole("link", { name: /View transaction receipt/ }).count(), 4);
+    assert.ok(await panel.getByRole("link", { name: "Download the Dolomite Blood replay" }).isVisible());
+    assert.ok((await snapshot.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

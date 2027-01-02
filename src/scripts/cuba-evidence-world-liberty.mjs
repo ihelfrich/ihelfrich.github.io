@@ -1,3 +1,4 @@
+import { renderDolomiteCollateral } from "./cuba-evidence-dolomite.mjs";
 const figuresClass = "ce-audit-figures ce-connectivity-figures";
 const number = new Intl.NumberFormat("en-US");
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -265,7 +266,7 @@ function prediction(audit, cutoff, params) {
   return group;
 }
 
-export function renderWorldLiberty(audit, cutoff, target) {
+export function renderWorldLiberty(audit, cutoff, target, collateral) {
   const group = el("section", null, "ce-connectivity");
   group.id = "ce-world-liberty";
   const heading = el("h3", "What do records show about the World Liberty exits?");
@@ -275,7 +276,7 @@ export function renderWorldLiberty(audit, cutoff, target) {
     el("p", "Follow the two reported stake changes, then inspect AI Financial’s SEC filings and the equity, token and prediction-market tapes."));
   const initial = new URLSearchParams(location.search);
   const view = picker("World Liberty analysis", [["ownership","Ownership and the bank charter"],["treasury","Token treasury and collateral"],
-    ["equity","AIFC and WLFI trading"],["prediction","Prediction-market tape"]], initial.get("wl"));
+    ["equity","AIFC and WLFI trading"],["prediction","Prediction-market tape"],["collateral","Dolomite balances and receipts"]], initial.get("wl"));
   const panel = el("div");
   function draw() {
     const lane = view.field.value;
@@ -284,6 +285,7 @@ export function renderWorldLiberty(audit, cutoff, target) {
     if (lane === "treasury") panel.append(treasury(audit, cutoff, params));
     if (lane === "equity") panel.append(stock(audit, cutoff, params), spot(audit, cutoff, params));
     if (lane === "prediction") panel.append(prediction(audit, cutoff, params));
+    if (lane === "collateral") panel.append(renderDolomiteCollateral(collateral, cutoff, params));
     const dated = audit.records.filter((row) => row.lane === lane && row.date <= cutoff && row.known_by <= cutoff);
     if (dated.length) panel.append(records(dated));
     if (!dated.length && (lane === "ownership" || lane === "treasury")) panel.append(el("p", "No records in this view were available by the selected date."));
