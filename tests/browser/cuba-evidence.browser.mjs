@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 50);
+    assert.equal(await directory.getByRole("link").count(), 51);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -6229,6 +6229,58 @@ test("Waltz dates separate the UN certification, Metis sale and two TC Energy tr
     assert.match(await panel.locator("caption").innerText(), /NYSE volume peak/);
     assert.match(await panel.getByRole("row", { name: /^TRP\s/ }).innerText(), /6,567,500[\s\S]*0 of 60/);
     assert.match(await panel.getByRole("row", { name: /TRP\.TO/ }).innerText(), /16 of 60/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Trump tenure market comparison separates outcomes and shows incomplete exchange sessions", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 816 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-28#ce-trump-office-markets");
+  try {
+    const panel = page.getByRole("region", { name: "How did bets on Trump’s tenure move?" });
+    const kalshi = panel.locator(".ce-office-comparison").filter({ has: page.getByRole("heading", { name: "Kalshi", exact: true }) });
+    const us = panel.locator(".ce-office-comparison").filter({ has: page.getByRole("heading", { name: "Polymarket US", exact: true }) });
+    const prices = kalshi.locator(".ce-office-window-line strong");
+    await prices.first().waitFor();
+    assert.deepEqual(await prices.allTextContents(), ["59¢", "59¢"]);
+    await kalshi.getByText("Daily trades and coverage").tap();
+    await kalshi.getByRole("row", { name: /Dec 28.*Full day.*12,557.65.*64¢/ }).waitFor();
+    await us.getByText("Daily trades and coverage").tap();
+    await us.getByRole("row", { name: /Dec 28.*12:00 AM.*5:00 PM.*63¢/ }).waitFor();
+    await panel.getByLabel("Political outcome").selectOption("removal");
+    await panel.getByLabel("Contract deadline").selectOption("jun27");
+    assert.ok((await panel.getByLabel("Contract deadline").boundingBox()).width >= 205);
+    await panel.getByLabel("Minutes each side").selectOption("15");
+    await kalshi.getByText("10,240.19 contracts · 6 prints").waitFor();
+    await kalshi.getByText("0 of 14 prior nights matched or exceeded the later volume.").waitFor();
+    assert.equal(await panel.locator(".ce-office-comparison").count(), 2);
+    await us.getByText("One exchange session is available here. No same-clock reference nights.").waitFor();
+    await page.reload();
+    await kalshi.getByText("10,240.19 contracts · 6 prints").waitFor();
+    assert.equal(await panel.getByLabel("Contract deadline").inputValue(), "jun27");
+    const archive = panel.getByRole("link", { name: "Download the Blood replay" });
+    assert.equal(await archive.count(), 0);
+    const download = panel.getByRole("link", { name: "Download the audit data" });
+    assert.equal(await download.count(), 0);
+    const graph = panel.getByRole("link", { name: "Inspect the evidence network" });
+    assert.match(await graph.getAttribute("href"), /item=cuba-office-kalshi-removal/);
+    const late = new URL(page.url());
+    late.searchParams.set("through", "2027-01-01");
+    await page.goto(late.href);
+    await archive.waitFor();
+    assert.equal(await download.count(), 1);
+    const payload = await page.request.get(new URL(await archive.getAttribute("href"), base).href);
+    assert.equal((await payload.body()).subarray(0,2).toString(), "PK");
+    await panel.getByRole("link", { name: "Inspect the evidence network" }).tap();
+    await page.locator("[data-ce-detail]").getByText(/10,240\.19 contracts/).first().waitFor();
+    assert.ok(await page.locator(".ce-edge-group").count());
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-27#ce-trump-office-markets");
+    await page.locator("[data-ce-map-slot]:not([data-ce-map-pending]) .ce-map").waitFor();
+    assert.equal(await panel.count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {

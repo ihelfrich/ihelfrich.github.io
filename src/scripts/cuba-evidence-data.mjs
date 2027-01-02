@@ -1,3 +1,4 @@
+import { renderTrumpOffice } from "./cuba-evidence-trump-office.mjs";
 import { renderWaltz } from "./cuba-evidence-waltz.mjs";
 import { renderCubaCrs } from "./cuba-evidence-crs.mjs";
 import { renderMexicoFuel } from "./cuba-evidence-mexico-fuel.mjs";
@@ -11414,6 +11415,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-cuba-memo-trading", "Trading around the December 31 Cuba memo", trading,
       ["cuba-memo-thresholds.json", "cuba-memo-venue-10.json", "cuba-memo-venue-60.json", "cuba-memo-publications.json", "cuba-memo-archived-thresholds.json"],
       (data, container) => renderMemoTrading(data, through, container)],
+    ["ce-trump-office-markets", "Trump’s tenure contracts", trading,
+      through >= "2026-12-28" ? ["trump-office-markets-audit.json"] : [],
+      ([data], container) => renderTrumpOffice(data, through, container)],
     ["ce-yearend-trades", "Year-end prediction-market trades", trading,
       ["prediction-yearend-audit.json", "cuba-pmus-open-interest.json", "cuba-kalshi-yearend-late.json"],
       (data, container) => renderPredictionYearend(data, through, container)],
