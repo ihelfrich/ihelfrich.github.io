@@ -411,6 +411,17 @@ function initialize(root, raw) {
     }
   }
 
+  function appendCobaltAnalysisLink(record) {
+    if (!["glencore-cobalt-august-adjustment", "glencore-cobalt-obligation-account-gap"].includes(record.id)) return;
+    const link = element("a", "Compare the cobalt award and account balances");
+    const params = new URLSearchParams({ case: record.case_id, entity: state.focus, item: state.item,
+      through: state.through, view: "data" });
+    link.href = `?${params}#ce-gillon-ownership`;
+    const navigation = element("p");
+    navigation.append(link);
+    detail.append(navigation);
+  }
+
   function renderDetail() {
     feedback.textContent = "";
     detail.replaceChildren();
@@ -442,6 +453,7 @@ function initialize(root, raw) {
       detail.append(element("p", `${stateNames[edge.state]} · ${dateLabel(edge.record.date)}`, "ce-note"));
       detail.append(element("p", edge.terms));
       recordDetails(edge.record, detail);
+      appendCobaltAnalysisLink(edge.record);
       if (edge.id === "moa-dmp-134-public-call") {
         const comparison = element("a", "Model the federal and lender purchase rights");
         const params = new URLSearchParams({
@@ -460,6 +472,7 @@ function initialize(root, raw) {
       detailTitle.textContent = formatCase(record.case_id);
       detail.append(element("p", `${dateLabel(record.date)} · ${sourceNames[record.citation.kind]}`, "ce-note"));
       recordDetails(record, detail);
+      appendCobaltAnalysisLink(record);
       if (record.origin && record.origin !== record.source) {
         const origin = ledger.sourceById.get(record.origin);
         if (origin) {

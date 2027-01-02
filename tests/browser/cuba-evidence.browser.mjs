@@ -2709,6 +2709,49 @@ test("Gold Reserve trading separates the wire clock, daily volumes and sparse in
   }
 });
 
+test("Glencore funding screen reconciles the award and account records without implying cash", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2027-01-01#ce-gillon-ownership");
+  try {
+    await page.locator("#ce-gillon-ownership").waitFor();
+    await page.locator("[data-ce-tools-link]").tap();
+    const finder = page.getByRole("region", { name: "Research tools" });
+    await finder.getByLabel("Find an analysis").fill("glencore cobalt orders");
+    const link = finder.getByRole("link", { name: /Gillon ownership and Glencore cobalt orders/ });
+    await link.tap();
+    await page.locator("#ce-gillon-ownership").waitFor();
+    const bridge = page.getByRole("region", { name: "What did Glencore’s cobalt orders obligate?" });
+    assert.equal(await bridge.count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-02");
+    await bridge.waitFor();
+    assert.match(await bridge.innerText(), /451,063,188\.48.*450,609,457\.50.*453,730\.98.*449,999,998\.50.*609,459\.00.*Unreported/s);
+    const award = bridge.getByLabel("Federal award");
+    await award.selectOption("SP800026F0024");
+    assert.match(await bridge.innerText(), /210,737,898\.98.*210,284,168\.00.*453,730\.98.*Aug 11.*P00001/s);
+    await award.selectOption("SP800026F0036");
+    assert.match(await bridge.innerText(), /240,325,289\.50.*239,999,998\.50.*325,291\.00/s);
+    await award.selectOption("SP800026D0012");
+    assert.match(await bridge.innerText(), /900,000,000\.00.*zero obligations.*no rows/s);
+    await bridge.getByText("Check trading around the November coverage", { exact: true }).tap();
+    assert.match(await bridge.innerText(), /57,807,462.*2\.20 times.*1 of 20/s);
+    await bridge.getByLabel("Glencore listing").selectOption("GLNCY");
+    for (const control of [award, bridge.getByLabel("Glencore listing")]) {
+      assert.ok((await control.boundingBox()).height >= 44);
+    }
+    assert.match(await bridge.innerText(), /523,664.*0\.84 times.*16 of 20/s);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await bridge.getByRole("link", { name: "Trace the funds and contract action in 3D" }).tap();
+    await page.waitForURL(/item=glencore-cobalt-august-adjustment/);
+    await page.locator("[data-ce-detail]").getByText(/August 11 administrative action added/).first().waitFor();
+    await page.getByRole("link", { name: "Compare the cobalt award and account balances" }).tap();
+    await bridge.waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Gold Reserve financing follows publication dates, fee settlement and Cantor ownership on a phone", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
@@ -3539,7 +3582,7 @@ test("Liberty Numisma compares filing intervals and gates later adviser ownershi
 test("The banknote vendor comparison keeps Gibraltar access and the U.S. request separate", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true,
-  }, "?case=venezuela&view=data#ce-venezuela-custody");
+  }, "?case=venezuela&view=data&through=2027-01-01#ce-venezuela-custody");
   const panel = page.getByRole("region", { name: "Compare the banknote vendors" });
   try {
     const custody = page.getByRole("region", { name: "Venezuela custody account" });
@@ -3926,7 +3969,7 @@ test("The mobile stage stays in place while the evidence ledger loads", async ()
 
 test("The CEIBA hotel tool separates operating evidence, secured debt and cash receipts", async () => {
   const { context, page, errors } = await open({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
-    "?case=cuba&view=data#ce-ceiba-capital");
+    "?case=cuba&view=data&through=2027-01-01#ce-ceiba-capital");
   const ceiba = page.getByRole("region", { name: "CEIBA shares, property and bond payments" });
   try {
     await ceiba.getByRole("button", { name: "Hotel operators and financing" }).click();

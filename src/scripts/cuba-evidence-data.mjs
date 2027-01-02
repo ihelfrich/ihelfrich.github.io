@@ -4777,7 +4777,95 @@ function renderWashburneEnergy([et, sun, comparison, screen], through, container
   }
 }
 
-function renderGillonRecords([entities, audit], through, container) {
+function renderCobaltAccountBridge(audit, through, parent) {
+  const section = el("section", null, "ce-auto-section");
+  const title = el("h4", "What did Glencore’s cobalt orders obligate?");
+  title.id = "ce-cobalt-account-bridge";
+  section.setAttribute("aria-labelledby", title.id);
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const money = (cents) => cents === null ? "Unreported" : dollars.format(cents / 100);
+  const percent = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+  const plans = [["all", "Both delivery orders"], ...audit.orders.map((order) => [order.piid, order.piid])];
+  const [label, selected] = autoSelect("Federal award", plans);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(label);
+  const measures = el("dl", null, "ce-auto-trade-windows");
+  measures.setAttribute("aria-live", "polite");
+  const timeline = el("ol", null, "ce-contact-timeline");
+  timeline.setAttribute("aria-label", "Federal contract actions");
+  const account = el("p", null, "ce-note");
+  function draw() {
+    const order = audit.orders.find((item) => item.piid === selected.value);
+    measures.replaceChildren();
+    autoMeasure(measures, "Contract obligations", money(order?.action_obligations_cents ?? audit.child_award_cents));
+    autoMeasure(measures, "Obligations in federal account rows", money(order?.account_obligations_cents ?? audit.child_account_cents));
+    autoMeasure(measures, "Difference", money(order?.difference_cents ?? audit.difference_cents));
+    autoMeasure(measures, "Supplies and materials", money(order?.supplies_cents ?? audit.supplies_cents));
+    autoMeasure(measures, "Facility operations and maintenance", money(order?.facilities_cents ?? audit.facilities_cents));
+    autoMeasure(measures, "Outlays in individual funding rows", order?.is_vehicle ? "No funding rows" : "Unreported");
+    const selectedOrders = order ? [order] : audit.orders.filter((item) => !item.is_vehicle);
+    const actions = selectedOrders.flatMap((item) => item.actions.map((row) => ({ ...row, order: item })))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.modification.localeCompare(b.modification));
+    timeline.replaceChildren();
+    for (const action of actions) {
+      const row = el("li");
+      const kind = action.modification === "0" ? "Base award" : action.modification;
+      row.append(el("strong", `${filingDate(action.date)} · ${kind}`),
+        el("p", `${action.order.piid} · ${money(action.cents)} · ${action.type.toLowerCase()}`));
+      sourceLinks(row, [["Open the federal award", `https://www.usaspending.gov/award/${action.order.award_id}`]]);
+      timeline.append(row);
+    }
+    if (order?.is_vehicle) {
+      account.textContent = `The parent sets a ${money(audit.ceiling_cents)} ceiling. Its two recorded actions carry zero obligations, and its account funding table has no rows.`;
+    } else if (order?.piid === "SP800026F0036") {
+      account.textContent = "The two rows for Treasury account 097-4555 reconcile to this order’s contract total. Both rows report fiscal month 9, June 2026, and leave the outlay amount blank.";
+    } else {
+      account.textContent = "The gap equals the August 11 addition to the first order. The associated Treasury-account rows cover June 2026. Their outlays are blank. The aggregate outlay field is zero in the source snapshot.";
+    }
+  }
+  selected.addEventListener("change", draw);
+  section.append(title, controls, measures, account, timeline);
+  draw();
+
+  const news = el("details", null, "ce-method");
+  news.append(el("summary", "Check trading around the November coverage"));
+  const [venueLabel, venue] = autoSelect("Glencore listing",
+    [["GLEN.L", "London · GLEN"], ["GLNCY", "U.S. ADR · GLNCY"]]);
+  const market = el("div");
+  market.setAttribute("aria-live", "polite");
+  function drawMarket() {
+    const data = audit.markets.find(({ symbol }) => symbol === venue.value);
+    const list = el("ol", null, "ce-contact-timeline");
+    for (const day of data.dates) {
+      const row = el("li");
+      const close = day.close_micro / 1e6;
+      const price = data.symbol === "GLEN.L" ? `${close.toFixed(2)}p` : dollars.format(close);
+      row.append(el("strong", filingDate(day.date)),
+        el("p", `${price} · ${percent.format(day.return_pct)}% · ${number.format(day.shares)} shares`),
+        el("p", `${day.median_multiple.toFixed(2)} times the reference median. ${day.above_reference} of ${data.reference_count} reference sessions had more volume.`, "ce-note"));
+      if (day.benchmark_pct !== null) row.append(el("p", `FTSE 100 ${percent.format(day.benchmark_pct)}%`, "ce-note"));
+      list.append(row);
+    }
+    market.replaceChildren(el("p", `The ${data.reference_count} reference sessions run from ${filingDate(data.reference_first)} through ${filingDate(data.reference_last)}. Their median volume is ${number.format(data.median)} shares.`, "ce-note"), list);
+  }
+  venue.addEventListener("change", drawMarket);
+  news.append(el("p", "The November 11 reprint is stamped 8:39 p.m. London time and 3:39 p.m. Eastern. London had closed. The U.S. depositary receipt’s daily total covers the full session and gives no separate count after the reprint. The original Argus release time is unverified."),
+    venueLabel, market);
+  sourceLinks(news, [["Read the November 11 reporting", "https://www.worldports.org/us-aims-to-grow-mineral-stockpile/"]]);
+  drawMarket();
+  section.append(news,
+    el("p", "The award identifies Glencore Ltd. and describes a single-source procurement. The records reviewed leave the mine of origin, payment to the company, and any connection to the Sherritt bid unresolved.", "ce-note"));
+  sourceLinks(section, [["Download the Blood audit", resource + "glencore-cobalt-account-audit.json"],
+    ["Download the reproduction", resource + "glencore-cobalt-account-replay.zip"]]);
+  const graph = el("div", null, "ce-audit-sources");
+  const trace = el("a", "Trace the funds and contract action in 3D");
+  trace.href = "?" + new URLSearchParams({ case: "cuba", entity: "glencore-ltd", item: "glencore-cobalt-august-adjustment", through });
+  graph.append(trace);
+  section.append(graph);
+  parent.append(section);
+}
+
+function renderGillonRecords([entities, audit, bridge], through, container) {
   const section = el("section", null, "ce-market-benchmark ce-field-audit ce-gillon-records");
   const heading = el("h3", "Gillon entities and the rival bidder’s cobalt orders");
   heading.id = "ce-gillon-ownership";
@@ -4839,6 +4927,7 @@ function renderGillonRecords([entities, audit], through, container) {
   const path = el("a", "Trace the cobalt orders and consortium in 3D");
   path.href = "?case=cuba&entity=defense-logistics-agency&item=path&to=kyma-glencore-consortium&direction=forward";
   section.append(path);
+  if (bridge) renderCobaltAccountBridge(bridge, through, section);
 }
 
 function renderMoaMarketMilestones(audit, through, container) {
@@ -11539,7 +11628,8 @@ function cubaAnalyses(through, ledger) {
       through >= "2023-02-08" ? ["moa-swap-audit.json"] : [],
       ([data], container) => renderMoaSwap(data, through, ledger, container)],
     ["ce-moa-capital-title", "Sherritt ownership and warrants", companies, ...one("moa-capital-structure.json", renderMoaCapital)],
-    ["ce-gillon-ownership", "Gillon ownership and supply links", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json"],
+    ["ce-gillon-ownership", "Gillon ownership and Glencore cobalt orders", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json",
+      ...(through >= "2027-01-02" ? ["glencore-cobalt-account-audit.json"] : [])],
       (data, container) => renderGillonRecords(data, through, container)],
     ["ce-gillon-transition", "Doffermyre’s lobbying chronology", disclosures, ["doffermyre-transition.json"],
       ([data], container) => renderLicensingClock(data, through, container, "gillon-transition")],
