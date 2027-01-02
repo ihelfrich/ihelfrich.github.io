@@ -1,3 +1,4 @@
+import { renderWaltz } from "./cuba-evidence-waltz.mjs";
 import { renderCubaCrs } from "./cuba-evidence-crs.mjs";
 import { renderMexicoFuel } from "./cuba-evidence-mexico-fuel.mjs";
 import { renderWorldLiberty } from "./cuba-evidence-world-liberty.mjs";
@@ -11334,6 +11335,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-citi-market", "Citigroup trading around Cuba decisions", trading,
       through >= "2026-05-01" ? ["citi-market-audit.json"] : [],
       ([data], container) => renderCitiMarket(data, through, container)],
+    ["ce-cuba-waltz", "Waltz and TC Energy", disclosures,
+      through >= "2020-12-29" ? ["waltz-market-audit.json"] : [],
+      ([data], container) => renderWaltz(data, ledger, through, container)],
     ["ce-citi-disclosures", "Citigroup positions and trade dates", disclosures,
       through >= "2025-12-20" ? ["citi-disclosure-audit.json"] : [],
       ([data], container) => renderCitiDisclosures(data, through, ledger, container)],

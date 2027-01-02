@@ -198,6 +198,8 @@ function initialize(root, raw) {
   let documentsLoading = false;
   let documentsError = false;
   let documentHits = [];
+  let archiveHits = [];
+  let documentCases = new Map();
   let sourceHits = [];
   let sourceCounts = new Map();
   let indexedById = new Map();
@@ -265,10 +267,11 @@ function initialize(root, raw) {
     const url = new URL(location.href);
     const params = url.searchParams;
     const reading = state.tab === "documents" && state.documentId;
+    const pinnedArchiveDate = params.has("through") && (state.tab === "documents" || state.documentId);
     for (const [key, value] of [
       ["case", state.caseId], ["entity", state.focus], ["item", state.item],
       ["kind", state.kind === "all" ? "" : state.kind], ["q", state.query], ["document", state.documentId],
-      ["through", state.through === ledger.as_of && !(reading && state.documentEdition) ? "" : state.through],
+      ["through", state.through === ledger.as_of && !pinnedArchiveDate && !(reading && state.documentEdition) ? "" : state.through],
       ["view", state.tab === "records" ? "" : state.tab],
       ["coverage", ["documents", "sources"].includes(state.tab) && state.coverage !== "all" ? state.coverage : ""],
       ["passage", reading ? state.passage : ""],
@@ -838,6 +841,48 @@ function initialize(root, raw) {
     }
   }
 
+  function archiveCaseLink(id, label) {
+    const params = new URLSearchParams({ case: id, view: "documents", through: state.through });
+    if (state.query) params.set("q", state.query);
+    if (state.kind !== "all") params.set("kind", state.kind);
+    if (state.coverage !== "all") params.set("coverage", state.coverage);
+    const link = element("a", label);
+    link.href = `?${params}#ce-records`;
+    link.dataset.ceArchiveCase = id;
+    return link;
+  }
+
+  function renderArchiveCases() {
+    if (state.caseId !== "all") {
+      const count = archiveHits.length;
+      if (count > documentHits.length) {
+        const label = `Search all cases (${displayCount.format(count)} ${count === 1 ? "document" : "documents"})`;
+        const scope = element("p", null, "ce-archive-scope");
+        scope.append(archiveCaseLink("all", label));
+        list.append(scope);
+      }
+      return;
+    }
+    const counts = new Map();
+    for (const { document } of archiveHits) {
+      for (const id of documentCases.get(document.source) ?? []) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+    if (!counts.size) return;
+    const view = element("details", null, "ce-archive-cases");
+    view.append(element("summary", "Filter matches by case"));
+    const choices = element("ul", null, "ce-archive-case-list");
+    for (const [id, count] of [...counts].sort(([left, leftCount], [right, rightCount]) =>
+      rightCount - leftCount || formatCase(left).localeCompare(formatCase(right)))) {
+      const choice = element("li");
+      choice.append(archiveCaseLink(id, `${formatCase(id)} (${displayCount.format(count)})`));
+      choices.append(choice);
+    }
+    view.append(choices);
+    list.append(view);
+  }
+
   function renderDocuments() {
     list.replaceChildren();
     more.hidden = true;
@@ -879,6 +924,7 @@ function initialize(root, raw) {
     const count = documentHits.length;
     const copies = documentHits.filter(({ document }) => document.archived_pdf).length;
     result.textContent = `${displayCount.format(count)} ${count === 1 ? "document" : "documents"} · ${displayCount.format(copies)} archived ${copies === 1 ? "PDF" : "PDFs"} · through ${dateLabel(state.through)}`;
+    renderArchiveCases();
     if (!count) {
       list.append(element("p", "No indexed documents match these filters."));
       return;
@@ -889,13 +935,21 @@ function initialize(root, raw) {
       const row = element("li");
       const open = button(document.title, "read-document", document.source);
       if (passage) open.dataset.passage = passage.index;
-      const coverageNote = document.archived_pdf ? "Archived PDF and document text" : document.coverage;
-      row.append(open, element("p", `${document.publisher} · ${coverageNote} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
+      row.append(open, element("p", `${document.publisher} · ${document.coverage} · Text available by ${dateLabel(document.edition_date)}`, "ce-record-meta"));
+      if (state.caseId === "all") {
+        const cases = [...(documentCases.get(document.source) ?? [])].map(formatCase).sort((a, b) => a.localeCompare(b));
+        row.append(element("p", cases.length ? cases.join(" · ") : "No case observations at this cutoff", "ce-record-meta"));
+      }
       if (passage) {
         row.append(element("p", matchCount === 1 ? "1 matching passage" : `${displayCount.format(matchCount)} matching passages`, "ce-record-meta"));
         const snippet = element("p", null, "ce-document-excerpt");
         highlightText(snippet, documentExcerpt(passage.text, terms), terms);
         row.append(snippet);
+      }
+      if (document.archived_pdf) {
+        const actions = element("div", null, "ce-catalog-actions");
+        actions.append(archivePdfLink(document));
+        row.append(actions);
       }
       items.append(row);
     }
@@ -1067,23 +1121,30 @@ function initialize(root, raw) {
     controls.q.placeholder = searchingSources ? "Title, publisher, or URL" : (searchingDocuments ? 'Words or "an exact phrase"' : "Company, person, or document");
     if (searchingDocuments || searchingSources) {
       loadPublicDocuments();
-      const eligible = filteredLedger(ledger, { ...state, documentId: "", query: "" });
       terms = documentTerms(state.query);
       if (!terms.length) state.matchPage = "";
       let documentSources;
       if (searchingSources) {
+        const eligible = filteredLedger(ledger, { ...state, documentId: "", query: "" });
         sourceCounts = new Map();
         for (const { source } of eligible.evidence) sourceCounts.set(source, (sourceCounts.get(source) ?? 0) + 1);
         sourceHits = searchSourceCatalog(ledger.sources, sourceCounts, state, terms, indexedById);
         if (documents) sourceHits = sourceHits.filter(({ id }) => matchesCoverage(indexedById.get(id), state.through, state.coverage));
         if (terms.length || (documents && state.coverage !== "all")) documentSources = new Set(sourceHits.map(({ id }) => id));
       } else {
-        eligibleDocuments = state.caseId === "all"
-          ? new Set(ledger.sources.filter(({ published, kind }) => published <= state.through &&
-            (state.kind === "all" || state.kind === kind)).map(({ id }) => id))
-          : new Set(eligible.evidence.map(({ source }) => source));
-        documentHits = documents && !state.documentId ? searchDocuments(documents, eligibleDocuments, state.through, terms)
+        const archiveSources = new Set(ledger.sources.filter(({ published, kind }) => published <= state.through &&
+          (state.kind === "all" || state.kind === kind)).map(({ id }) => id));
+        documentCases = new Map();
+        for (const { source, case_id, date } of ledger.evidenceById.values()) {
+          if (!archiveSources.has(source) || date > state.through) continue;
+          if (!documentCases.has(source)) documentCases.set(source, new Set());
+          documentCases.get(source).add(case_id);
+        }
+        eligibleDocuments = state.caseId === "all" ? archiveSources : new Set([...documentCases]
+          .filter(([, cases]) => cases.has(state.caseId)).map(([id]) => id));
+        archiveHits = documents && !state.documentId ? searchDocuments(documents, archiveSources, state.through, terms)
           .filter(({ document }) => matchesCoverage(document, state.through, state.coverage)) : [];
+        documentHits = state.caseId === "all" ? archiveHits : archiveHits.filter(({ document }) => eligibleDocuments.has(document.source));
         if (documents && (terms.length || state.coverage !== "all") && !state.documentId) {
           documentSources = new Set(documentHits.map(({ document }) => document.source));
         }
@@ -1277,15 +1338,17 @@ function initialize(root, raw) {
     render();
   });
   root.addEventListener("click", async (event) => {
-    const anchoredPassage = event.target.closest("a[data-ce-passage-link]");
-    if (anchoredPassage) {
+    const archiveCase = event.target.closest("a[data-ce-archive-case]");
+    const archiveLink = archiveCase ?? event.target.closest("a[data-ce-passage-link]");
+    if (archiveLink) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
-      if (anchoredPassage.href !== location.href) history.pushState(null, "", anchoredPassage.href);
+      if (archiveLink.href !== location.href) history.pushState(null, "", archiveLink.href);
       readAddress();
       syncForm();
       render();
+      if (archiveCase) focusRegister();
       return;
     }
     const trigger = event.target.closest("button");

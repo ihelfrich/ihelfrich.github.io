@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 49);
+    assert.equal(await directory.getByRole("link").count(), 50);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -921,6 +921,63 @@ test("A directed two-step path survives a reload and retains both sources", asyn
     await page.reload();
     await page.getByRole("heading", { name: "Path through the evidence" }).waitFor();
     assert.equal(await inspector.getByRole("link").count(), 2);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Document case discovery preserves query, coverage, dates and access to evidence", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 782 }, isMobile: true, hasTouch: true,
+  }, '?case=greenland&view=documents&kind=primary&coverage=pdf&through=2026-12-20&q=%22national+security%22');
+  try {
+    const list = page.locator("[data-ce-list]");
+    await list.getByText("No indexed documents match these filters.").waitFor();
+    const expand = list.getByRole("link", { name: "Search all cases (8 documents)" });
+    await expand.focus();
+    await expand.press("Enter");
+    await page.locator("[data-ce-results]").getByText(/8 documents · 8 archived PDFs/).waitFor();
+    assert.equal(await page.locator("#ce-register-title:focus").count(), 1);
+    await list.getByText("Filter matches by case").tap();
+    const cuba = list.locator('[data-ce-archive-case="cuba"]');
+    assert.equal(await cuba.textContent(), "Cuba (3)");
+    assert.equal(await list.locator('[data-ce-archive-case="venezuela"]').textContent(), "Venezuela (2)");
+    await cuba.tap();
+    const state = new URL(page.url()).searchParams;
+    assert.equal(state.get("case"), "cuba");
+    assert.equal(state.get("kind"), "primary");
+    assert.equal(state.get("coverage"), "pdf");
+    assert.equal(state.get("q"), '"national security"');
+    assert.equal(state.get("through"), "2026-12-20");
+    const row = list.locator('[data-id="cuba-crs-dec02-pdf"]').locator("..");
+    await row.getByRole("button").waitFor();
+    const pdf = row.getByRole("link", { name: /Download archived PDF/ });
+    assert.match(await pdf.getAttribute("href"), /cuba-crs-dec02-pdf\.pdf$/);
+    await page.getByLabel("Known by date").fill("2026-12-01");
+    await list.getByRole("link", { name: "Search all cases (6 documents)" }).waitFor();
+    assert.equal(await row.count(), 0);
+    await page.getByLabel("Known by date").fill("2026-12-20");
+    await row.getByRole("button").tap();
+    await list.locator("[data-ce-passage]:focus").waitFor();
+    await page.reload();
+    await list.locator("[data-ce-passage]:focus").waitFor();
+    await list.getByRole("button", { name: "Browse linked evidence" }).tap();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "cuba-crs-dec02-pdf");
+    await page.locator("[data-ce-results]").getByText(/1 record/).waitFor();
+    await page.goBack();
+    await list.getByText("Filter matches by case").tap();
+    assert.equal(new URL(page.url()).searchParams.get("case"), "all");
+    await list.locator('[data-ce-archive-case="venezuela"]').tap();
+    await list.locator('[data-id="citgo-bond-ruling"]').tap();
+    await list.getByRole("button", { name: "Browse linked evidence" }).tap();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "citgo-bond-ruling");
+    await page.locator(".ce-edge-group").first().waitFor();
+    const latest = await page.getByLabel("Known by date").getAttribute("max");
+    await page.goto(base + path + '?case=greenland&view=documents&kind=primary&coverage=pdf&q=%22national+security%22');
+    await list.locator('[data-ce-archive-case="all"]').tap();
+    assert.equal(new URL(page.url()).searchParams.get("through"), latest);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }
@@ -6071,6 +6128,39 @@ test("Congressional editions distinguish the procedural vote, enrollment and sig
     for (const name of ["PDF page 8", "PDF page 23"]) {
       assert.equal(await panel.getByRole("link", { name, exact: true }).count(), 1);
     }
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Waltz dates separate the UN certification, Metis sale and two TC Energy trading calendars", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2025-11-14#ce-cuba-waltz");
+  try {
+    const panel = page.getByRole("region", { name: "What do Waltz’s financial disclosures show?" });
+    const record = panel.getByLabel("Financial records");
+    const certification = panel.getByRole("heading", { name: /signed certification/ });
+    const session = panel.getByLabel("Trading session");
+    await record.selectOption("disclosures");
+    assert.equal(await certification.count(), 0);
+    assert.equal(await session.count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2025-11-15#ce-cuba-waltz");
+    await certification.waitFor();
+    assert.match(await panel.innerText(), /Oct 8, 2025 · Public record Nov 15, 2025/);
+    await record.selectOption("metis");
+    await panel.getByText("US$90.271m", { exact: true }).waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-30#ce-cuba-waltz");
+    await session.selectOption("strike");
+    assert.match(await panel.getByRole("row", { name: /TRP\.TO/ }).innerText(), /Closed/);
+    await session.selectOption("volume");
+    assert.equal(await session.locator("option[value=ex-dividend]").count(), 0);
+    assert.equal(await panel.getByRole("link", { name: "Download the Blood replay" }).count(), 0);
+    assert.match(await panel.locator("caption").innerText(), /NYSE volume peak/);
+    assert.match(await panel.getByRole("row", { name: /^TRP\s/ }).innerText(), /6,567,500[\s\S]*0 of 60/);
+    assert.match(await panel.getByRole("row", { name: /TRP\.TO/ }).innerText(), /16 of 60/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
