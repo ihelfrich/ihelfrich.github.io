@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 34);
+    assert.equal(await directory.getByRole("link").count(), 35);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
       .getAttribute("href"), /case=iran.*#ce-iran-wallet-cash$/);
     await directory.getByRole("link", { name: /Who paid Mar-a-Lago/ }).waitFor();
@@ -631,6 +631,45 @@ test("Iran wallet cash flows separate sale proceeds, collateral and Polygon fees
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.getByLabel("Known by date").fill("2026-12-31");
     await panel.waitFor({ state: "detached" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Holiday oil compares executed trades across venues and retains quiet volume windows", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 },
+    isMobile: true, hasTouch: true }, "?case=iran&view=data&through=2027-01-01#ce-iran-wallet-cash");
+  const panel = page.getByRole("region", { name: "How did oil trade while futures were closed?" });
+  try {
+    const entry = panel.getByRole("button", { name: "Compare holiday trading" });
+    await entry.waitFor();
+    assert.equal(await page.evaluate(() => performance.getEntriesByName(
+      location.origin + "/data/cuba-evidence/iran-holiday-oil.json").length), 0);
+    await entry.tap();
+    const asset = panel.getByLabel("Reference asset");
+    await asset.waitFor();
+    const hyperliquid = panel.getByRole("article").filter({ has: page.getByRole("heading", { name: "Hyperliquid" }) });
+    const lighter = panel.getByRole("article").filter({ has: page.getByRole("heading", { name: "Lighter" }) });
+    assert.match(await hyperliquid.innerText(), /Before the report\s+\+0\.65%.*After the report\s+\+0\.74%/s);
+    assert.match(await lighter.innerText(), /Before the report\s+\+0\.66%.*After the report\s+\+0\.68%/s);
+    assert.equal(await lighter.getByText("Executions", { exact: true }).count(), 0);
+    await panel.getByLabel("News clock").selectOption("president");
+    assert.match(await hyperliquid.innerText(), /\+2\.60%.*−2\.11%/s);
+    assert.match(await hyperliquid.innerText(), /−2\.11%.*Five-minute-grid return\s+−0\.87%/s);
+    assert.match(await lighter.innerText(), /\+1\.74%.*−1\.93%/s);
+    await asset.selectOption("brent");
+    await panel.getByLabel("Historical comparison").selectOption("closed");
+    assert.match(await lighter.innerText(), /After the report\s+−0\.70%.*move as large\s+0 of 1.*volume as high\s+0 of 3/s);
+    await asset.selectOption("btc");
+    assert.equal(await lighter.count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.goto(base + path + "?case=iran&view=data&through=2027-01-01#ce-iran-holiday-oil");
+    await waitForPanelHeading(page, panel.getByRole("heading", { level: 3 }));
+    await asset.waitFor();
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await panel.getByText("This comparison was unavailable by the selected date.").waitFor();
+    assert.equal(await panel.getByLabel("Reference asset").count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

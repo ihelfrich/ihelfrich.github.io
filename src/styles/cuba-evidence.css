@@ -29,7 +29,7 @@ body.cuba-evidence-page {
   padding-block: 0 clamp(2.75rem, 6vw, 5rem);
 }
 .cuba-evidence [hidden] { display: none !important; }
-.cuba-evidence :is(.ce-iran-new-year, .ce-iran-wallet-cash) .ce-auto-controls select {
+.cuba-evidence :is(.ce-iran-new-year, .ce-iran-wallet-cash, .ce-iran-holiday-oil) .ce-auto-controls select {
   block-size: 44px;
   font-size: 1rem;
 }
@@ -54,6 +54,14 @@ body.cuba-evidence-page {
 .ce-iran-curve svg { display: block; inline-size: 100%; fill: var(--ce-quiet); font-size: 11px; }
 .ce-iran-price-line { stroke: var(--cuba-action); stroke-width: 1.6; }
 .ce-iran-price-dot { fill: var(--cuba-action); }
+.ce-holiday-curve { max-inline-size: 42rem; }
+.ce-holiday-hx { fill: var(--cuba-action); stroke: var(--cuba-action); stroke-width: 1.45; }
+.ce-holiday-lt { fill: var(--cuba-ink-documented); stroke: var(--cuba-ink-documented); stroke-width: 1.45; }
+line.ce-holiday-lt { stroke-dasharray: 3 2; }
+.ce-holiday-venue .ce-audit-figures + .ce-audit-figures {
+  border-block-start: 1px solid var(--ce-line);
+  margin-block-start: 0.75rem;
+}
 .ce-cash-bars {
   display: grid;
   gap: 0.7rem;

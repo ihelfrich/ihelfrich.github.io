@@ -14040,6 +14040,156 @@ function renderIranWalletCash(data, distribution, through, container) {
   draw();
 }
 
+function holidayPriceCurve(markets, first, end, clock) {
+  const points = markets.flatMap((market) => market.curve);
+  const values = points.map(({ price }) => price / 1_000_000);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const pad = Math.max(0.01, (high - low) * 0.08);
+  const x = (time) => 54 + 249 * (time - first) / (end - first);
+  const y = (price) => 117 - 104 * (price - low + pad) / (high - low + 2 * pad);
+  const graphic = svg("svg", { role: "img", viewBox: "0 0 320 144",
+    "aria-label": `Five-minute trade closes for ${markets[0].name} around ${clock.label}` });
+  const dollars = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const axis = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  for (const price of [low, (low + high) / 2, high]) {
+    graphic.append(svg("line", { x1: 48, x2: 303, y1: y(price), y2: y(price), class: "ce-axis-rule" }),
+      svg("text", { x: 46, y: y(price) + 4, "text-anchor": "end" }, dollars.format(price)));
+  }
+  graphic.append(svg("line", { x1: x(clock.time), x2: x(clock.time), y1: 6, y2: 121, class: "ce-strike-rule" }));
+  for (const market of markets) {
+    const className = market.venue === "Hyperliquid" ? "ce-holiday-hx" : "ce-holiday-lt";
+    let previous;
+    for (const point of market.curve) {
+      if (previous && point.time - previous.time === 300) {
+        graphic.append(svg("line", { x1: x(previous.time), y1: y(previous.price / 1_000_000),
+          x2: x(point.time), y2: y(point.price / 1_000_000), class: className }));
+      }
+      graphic.append(svg("circle", { cx: x(point.time), cy: y(point.price / 1_000_000), r: 1.2, class: className }));
+      previous = point;
+    }
+  }
+  for (const [time, align] of [[first, "start"], [end, "end"]]) {
+    graphic.append(svg("text", { x: x(time), y: 139, "text-anchor": align }, axis.format(new Date(time * 1000))));
+  }
+  return graphic;
+}
+
+function drawHolidayOil(data, through, panel) {
+  const [assetField, asset] = autoSelect("Reference asset", [
+    ["wti", "WTI crude oil"], ["brent", "Brent crude oil"], ["gold", "Gold"], ["nasdaq", "XYZ100"], ["btc", "Bitcoin"],
+  ]);
+  const [clockField, clock] = autoSelect("News clock", data.clocks.map((item) => [item.id, item.label]));
+  const [spanField, span] = autoSelect("Window on each side", [["15", "15 minutes"], ["5", "5 minutes"], ["30", "30 minutes"]]);
+  const [sampleField, sample] = autoSelect("Historical comparison", [
+    ["all", "All 13 previous dates"], ["closed", "Three prior full-closure dates"],
+  ]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(assetField, clockField, spanField, sampleField);
+  const news = el("p", null, "ce-note");
+  const chart = el("figure", null, "ce-iran-curve ce-holiday-curve");
+  const grid = el("div", null, "ce-iran-windows");
+  grid.setAttribute("aria-live", "polite");
+  const citations = el("div");
+  const sources = el("div");
+  sourceLinks(sources, [
+    ["How the trade.xyz oracle works", "https://docs.trade.xyz/protocol/mechanics/oracle-price/"],
+    ["ICE holiday schedule", "https://www.ice.com/publicdocs/Trading_Schedule.pdf#page=4"],
+    ["CME holiday settlement notice", "https://www.cmegroup.com/tools-information/holiday-calendar/files/2026/new-years-eve-holiday-settlement-times-2027.pdf"],
+    ["Trace the presidential statement in 3D", `?${new URLSearchParams({ case: "iran", through, entity: "donald-trump", item: "trump-iran-newyear-strike" })}`],
+  ]);
+  const archive = el("a", "Download the Blood market audit");
+  archive.href = resource + "iran-holiday-oil-reproduction.zip";
+  archive.download = "";
+  sources.querySelector(".ce-audit-sources").append(archive);
+  panel.replaceChildren(controls, news, chart, grid, el("p",
+    "The event estimates use complete one-minute candles and omit the report minute. Historical comparisons use five-minute candles and omit the report’s whole five-minute interval. The return comparison uses absolute moves in windows with trades. The volume comparison includes quiet windows.", "ce-note"),
+    citations, sources);
+  const size = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const precise = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const pct = (row) => !row ? "No executed trades" : `${row.abs_centi_bp ? (row.up ? "+" : "−") : ""}${(row.abs_centi_bp / 10_000).toFixed(2)}%`;
+
+  function venueCard(market, comparison) {
+    const card = el("article", null, "ce-iran-window ce-holiday-venue");
+    card.append(el("h4", market.venue));
+    for (const side of ["before", "after"]) {
+      const measured = comparison.exact[side];
+      const summary = comparison[sample.value + "_" + side];
+      const metrics = el("dl", null, "ce-audit-figures");
+      autoMeasure(metrics, side === "before" ? "Before the report" : "After the report", pct(measured));
+      if (measured) {
+        autoMeasure(metrics, "First and last trade prices", `${precise.format(measured.open / 1_000_000)} → ${precise.format(measured.close / 1_000_000)}`);
+        autoMeasure(metrics, "Volume in venue units", size.format(measured.volume / 1_000_000));
+        if (market.has_counts) autoMeasure(metrics, "Executions", number.format(measured.trades));
+      }
+      autoMeasure(metrics, "Five-minute-grid return", pct(comparison.grid[side]));
+      if (summary.available && comparison.grid[side]) {
+        autoMeasure(metrics, "Earlier windows with a move as large", `${summary.at_least_abs_return} of ${summary.available}`);
+      }
+      autoMeasure(metrics, "Earlier windows with volume as high", `${summary.at_least_volume} of ${summary.volume_available}`);
+      card.append(metrics);
+    }
+    const dates = el("details", null, "ce-iran-distribution");
+    const list = el("dl", null, "ce-audit-figures");
+    dates.append(el("summary", "Inspect the prior dates"), list);
+    for (const row of comparison.dates) {
+      if (sample.value === "closed" && !row.closed) continue;
+      autoMeasure(list, formatDay(row.date), `${pct(row.windows.before)} before · ${pct(row.windows.after)} after`);
+    }
+    card.append(dates);
+    return card;
+  }
+
+  function draw() {
+    const selected = data.clocks.find((item) => item.id === clock.value);
+    const markets = data.markets.filter((market) => market.asset === asset.value);
+    news.textContent = selected.note;
+    chart.replaceChildren(holidayPriceCurve(markets, data.focus + 72_000, data.through, selected),
+      el("figcaption", `Last trade in each active five-minute bar, Eastern time. ${markets.length === 2
+        ? "Hyperliquid is solid and Lighter is dashed. The vertical line marks the report."
+        : "The vertical line marks the report."}`));
+    grid.replaceChildren(...markets.map((market) => venueCard(market, market.windows.find(
+      (row) => row.clock === selected.id && row.minutes === Number(span.value)))));
+    citations.replaceChildren();
+    sourceLinks(citations, [["Public report", selected.url], ...markets.map((market) => [market.venue + " market data", market.url])]);
+  }
+  for (const control of [asset, clock, span, sample]) control.addEventListener("change", draw);
+  draw();
+}
+
+async function renderHolidayOil(through, container, requested, onSelect) {
+  const section = el("section", null, "ce-field-audit ce-iran-holiday-oil");
+  const title = el("h3", "How did oil trade while futures were closed?");
+  title.id = "ce-iran-holiday-oil";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+  if (through < "2027-01-01") {
+    section.append(el("p", "This comparison was unavailable by the selected date."));
+    return;
+  }
+  section.append(el("p", "Oil-linked perpetuals on Hyperliquid and Lighter executed trades during the January 1 futures holiday. Compare contract prices and turnover around the public reports."));
+  const content = el("div");
+  const start = el("button", "Compare holiday trading", "ce-action");
+  start.type = "button";
+  section.append(start, content);
+  async function show() {
+    start.disabled = true;
+    content.replaceChildren(el("p", "Loading holiday trades…"));
+    try {
+      const data = await load("iran-holiday-oil.json");
+      if (!section.isConnected) return;
+      start.remove();
+      drawHolidayOil(data, through, content);
+    } catch {
+      content.replaceChildren(el("p", "The market records could not load."));
+      start.disabled = false;
+    }
+  }
+  start.addEventListener("click", () => { onSelect(title.id); void show(); });
+  if (requested === title.id) await show();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
   if (caseId === "iran") {
     const [result, wallet, distribution] = through >= "2027-01-01"
@@ -14050,6 +14200,7 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     container.replaceChildren();
     renderIranNewYear(result, through, container);
     if (wallet) renderIranWalletCash(wallet, distribution, through, container);
+    await renderHolidayOil(through, container, requested, onSelect);
     return;
   }
   if (caseId === "greenland") {
