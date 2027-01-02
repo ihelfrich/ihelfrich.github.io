@@ -1,4 +1,5 @@
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
+import { renderCubaNewsTape } from "./cuba-evidence-news-tape.mjs";
 import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
 import { renderResort } from "./cuba-evidence-resort.mjs";
 import { renderConnectivity } from "./cuba-evidence-connectivity.mjs";
@@ -11391,6 +11392,9 @@ function cubaAnalyses(through, ledger) {
       ([audit, history], container) => renderVenueActivity(audit, through, container, history)],
     ["ce-matched-contract-panels", "How unusual was the strike night?", trading, ["matched-contract-panels.json", "venue-activity.json"],
       ([audit, activity], container) => renderMatchedContractPanels(audit, activity, through, container)],
+    ["ce-cuba-jan1-tape", "How did Cuba strike bets move on January 1?", trading,
+      through >= "2027-01-01" ? ["cuba-january-1-tape-audit.json"] : [],
+      ([data], container) => renderCubaNewsTape(data, through, container)],
     ["ce-cuba-followup-strikes", "What did traders price after the strike?", trading, through >= "2027-01-01" ? ["cuba-followup-strikes.json"] : [],
       ([data], container) => renderCubaFollowup(data, ledger, container)],
     ["ce-cuba-memo-trading", "Trading around the December 31 Cuba memo", trading,

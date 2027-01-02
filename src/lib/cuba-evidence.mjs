@@ -8,6 +8,7 @@ export const cases = {
 };
 
 const displayNames = {
+  "cuba-followup-strike-contracts": "Cuba follow-up strike contracts",
   "abdulla-ali-bin-haidar-group": "Abdulla Ali bin Haidar Group",
   "trump-organization": "Trump Organization",
   xwell: "XWELL",

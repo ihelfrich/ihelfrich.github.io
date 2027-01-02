@@ -3152,3 +3152,57 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   align-items: center;
   min-block-size: 44px;
 }
+
+.ce-news-controls {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-block-end: .8rem;
+}
+
+.ce-news-totals { font-weight: 640; }
+
+.ce-news-markets {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.ce-news-market {
+  padding: .9rem;
+  border: 1px solid var(--ce-line);
+  background: var(--ce-paper);
+}
+
+.ce-news-market :is(h4, p) { margin: 0 0 .5rem; }
+.ce-news-market p { font-size: .9rem; }
+
+.ce-news-prices {
+  display: grid;
+  gap: .3rem;
+  margin: .75rem 0;
+}
+
+.ce-news-price {
+  display: grid;
+  grid-template-columns: 3rem 5rem 1fr;
+  align-items: center;
+  gap: .4rem;
+  font: .85rem var(--font-sans);
+}
+
+.ce-news-track {
+  height: .38rem;
+  background: var(--ce-line);
+}
+
+.ce-news-track > span {
+  display: block;
+  block-size: 100%;
+  background: var(--ce-quiet);
+}
+
+.ce-news-price + .ce-news-price .ce-news-track > span { background: var(--cuba-action); }

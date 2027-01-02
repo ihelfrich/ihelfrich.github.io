@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 43);
+    assert.equal(await directory.getByRole("link").count(), 44);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5773,6 +5773,46 @@ test("Cayo Santa María keeps the reported proposal, legal authority and cash se
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await panel.getByRole("link", { name: /reported contacts in 3D/ }).tap();
     await page.locator(".ce-node.is-selected[data-entity='abdulla-ali-bin-haidar-group']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("January 1 replays both news clocks and separates the publication minute from later fills", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2027-01-01#ce-cuba-jan1-tape");
+  try {
+    const panel = page.getByRole("region", { name: "How did Cuba strike bets move on January 1?" });
+    const first = panel.locator(".ce-news-market").filter({ has: page.getByRole("heading", { name: "New strike by January 5, 2027" }) });
+    const picker = panel.getByLabel("Public report");
+    await first.getByText("21.6¢", { exact: true }).waitFor();
+    assert.match(await first.innerText(), /11\.0¢[\s\S]*18,584\.27 contracts in 53 fills[\s\S]*2,880\.99 pUSD[\s\S]*0 of 48 earlier windows/);
+    await first.getByText(/1 fill occurred during the publication minute/).waitFor();
+    assert.match(await first.innerText(), /5,000 contracts/);
+    assert.match(await panel.innerText(), /323 fills.*42,843\.10? pUSD before fees/);
+    assert.ok((await panel.getByLabel("Contracts", { exact: true }).boundingBox()).width >= 176);
+    assert.equal(await panel.locator(".ce-news-market").count(), 6);
+    assert.ok((await picker.boundingBox()).height >= 44);
+    await panel.getByLabel("Minutes on each side").selectOption("60");
+    await panel.getByRole("link", { name: "AP report" }).waitFor();
+    await panel.getByLabel("Minutes on each side").selectOption("30");
+    assert.equal(await panel.getByRole("link", { name: "AP report" }).count(), 0);
+    await picker.selectOption("nbc");
+    await first.getByText("20.6¢", { exact: true }).waitFor();
+    assert.match(await first.innerText(), /23\.0¢[\s\S]*3 of 48 earlier windows/);
+    assert.equal(new URL(page.url()).searchParams.get("news"), "nbc");
+    await panel.getByLabel("Contracts", { exact: true }).selectOption("other");
+    assert.equal(await panel.locator(".ce-news-market").count(), 4);
+    await panel.getByRole("heading", { name: "Moa restart authorization" }).waitFor();
+    assert.equal(await panel.getByText(/0 contracts in 0 fills after/).count(), 4);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Follow the contracts in 3D", exact: true }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='cuba-followup-strike-contracts']").waitFor();
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-cuba-jan1-tape");
+    await page.getByText("This analysis was unavailable by the selected date.").waitFor();
+    assert.equal(await picker.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

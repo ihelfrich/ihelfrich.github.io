@@ -544,6 +544,8 @@ function initialize(root, raw) {
         ["herz-electric-holding", "ce-cuban-electric-assets", "Compare the fund’s quarterly Cuban Electric holdings"],
         ["nonobjection", "ce-licensing-clock", "Compare the bidders’ agency disclosures"],
         ["gillon-ld1-date-revision", "ce-gillon-transition", "Compare the original and amended dates"],
+        ["cuba-jan1-after-dj-volume", "ce-cuba-jan1-tape", "Compare the six follow-up strike deadlines"],
+        ["cuba-jan1-nbc-market-followthrough", "ce-cuba-jan1-tape", "Compare trading around the NBC interview"],
         ["cuba-memo-threshold-comparison", "ce-cuba-memo-trading", "Compare the next-threshold trades"],
         ["cuba-memo-release-clock", "ce-cuba-memo-trading", "Read the White House publication clock"],
         ["sherritt-may7-rare-move", "ce-sherritt-may-trading", "Compare Toronto and U.S. OTC trading"],
@@ -571,6 +573,7 @@ function initialize(root, raw) {
         const params = new URLSearchParams({
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
+        if (recordId === "cuba-jan1-nbc-market-followthrough") params.set("news", "nbc");
         if (panel === "ce-cayo-resort") {
           const section = recordId === "cayo-developer-brand-contact" ? "branding"
             : recordId === "cayo-developer-budget" ? "payments" : "land";
