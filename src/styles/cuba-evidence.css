@@ -29,6 +29,65 @@ body.cuba-evidence-page {
   padding-block: 0 clamp(2.75rem, 6vw, 5rem);
 }
 .cuba-evidence [hidden] { display: none !important; }
+.cuba-evidence :is(.ce-iran-new-year, .ce-iran-wallet-cash) .ce-auto-controls select {
+  block-size: 44px;
+  font-size: 1rem;
+}
+.ce-iran-windows {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin-block: 0.75rem;
+}
+.ce-iran-window {
+  border: 1px solid var(--ce-line);
+  padding: 0.7rem 0.8rem;
+}
+.ce-iran-window h4 { margin-block: 0 0.5rem; }
+.ce-iran-window .ce-audit-figures { margin-block-end: 0; }
+.ce-iran-curve {
+  margin: 0.7rem 0 0.9rem;
+  max-inline-size: 32rem;
+  color: var(--ce-quiet);
+  font: 0.86rem/1.45 var(--font-sans);
+}
+.ce-iran-curve svg { display: block; inline-size: 100%; fill: var(--ce-quiet); font-size: 11px; }
+.ce-iran-price-line { stroke: var(--cuba-action); stroke-width: 1.6; }
+.ce-iran-price-dot { fill: var(--cuba-action); }
+.ce-cash-bars {
+  display: grid;
+  gap: 0.7rem;
+  max-inline-size: 42rem;
+  margin-block: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ce-cash-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.18rem 0.6rem;
+  font-size: 0.88rem;
+}
+.ce-cash-bar dd { margin: 0; text-align: end; }
+.ce-cash-track {
+  grid-column: 1 / -1;
+  background: var(--ce-line);
+  min-block-size: 0.34rem;
+}
+.ce-cash-fill { display: block; min-block-size: 0.34rem; }
+.ce-cash-debit { background: var(--cuba-action); }
+.ce-cash-credit { background: var(--cuba-documented); }
+.ce-iran-wallet-cash { scroll-margin-block-start: 1rem; }
+.ce-iran-distribution {
+  border-block-start: 1px solid var(--ce-line);
+  margin-block-start: 1rem;
+}
+.ce-iran-distribution summary {
+  align-content: center;
+  cursor: pointer;
+  min-block-size: 2.75rem;
+  font-weight: 650;
+}
 .cuba-evidence :is(input, button, select, a):focus-visible,
 .cuba-evidence .ce-node:focus-visible {
   outline: 2px solid var(--accent);
@@ -859,6 +918,12 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-strike-rule { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .ce-chart-observed, .ce-chart-forecast { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ce-chart-forecast { stroke: var(--accent); stroke-dasharray: 5 4; }
+.ce-xwell-event-chart {
+  max-inline-size: 35rem;
+  margin-inline: 0;
+}
+.ce-xwell-event-chart svg { display: block; inline-size: 100%; }
+.ce-xwell-event-chart figcaption { color: var(--ce-quiet); font: 0.83rem/1.35 var(--font-sans); }
 .ce-chart-hit { cursor: pointer; }
 .ce-chart-hit:focus-visible .ce-chart-halo, .ce-chart-hit[aria-pressed="true"] .ce-chart-halo {
   fill: var(--ce-selected);
@@ -1188,7 +1253,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-short-exposure .ce-register-actions button { min-block-size: 2.75rem; }
 .ce-venue-activity { border-block-start: 1px solid var(--ce-line); margin-block: 1.7rem 0.6rem; padding-block-start: 1rem; }
 .ce-venue-activity > label { display: grid; gap: 0.35rem; margin-block: 0.65rem; font: 0.82rem/1.35 var(--font-sans); }
-.ce-venue-activity select { inline-size: 100%; font: inherit; }
+.ce-venue-activity select { inline-size: 100%; block-size: max(44px, 2.75rem); font: inherit; }
 .ce-venue-windows, .ce-venue-comparisons { list-style: none; padding: 0; }
 .ce-venue-windows li {
   display: grid;
@@ -2218,6 +2283,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-auto-controls { display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; margin-block: 0.7rem; }
 .ce-auto-controls label { display: grid; gap: 0.25rem; flex: 1 1 11rem; min-inline-size: 0; font-weight: 650; }
 .ce-auto-controls :is(select, input) { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; font-size: 1rem; }
+.ce-maralago-payments .ce-auto-controls select { block-size: 44px; }
 .ce-auto-market-controls select { block-size: 2.75rem; }
 .ce-analysis-picker { max-inline-size: 30rem; margin-block: 0 1rem; }
 .ce-analysis-picker label { font: 650 0.95rem var(--font-sans); }
@@ -2460,7 +2526,7 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   color: var(--cuba-selection-ink);
 }
 
-.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing) select { block-size: 2.75rem; inline-size: 100%; }
+.cuba-evidence :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing, .ce-xwell-awards) select { block-size: 2.75rem; inline-size: 100%; }
 :is(.ce-techmet-finance, .ce-vault-credit, .ce-kazakhstan-tungsten, .ce-vulcan-financing, .ce-hadrian-financing) > div > label {
   display: grid;
   gap: 0.25rem;
@@ -2595,6 +2661,42 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 .ce-citation-rows h4 { margin: 0 0 0.2rem; font-size: 1rem; }
 .ce-citation-rows p { margin: 0.3rem 0; }
 .ce-citation-rows .ce-audit-sources { margin-block-end: 0; }
+.ce-havana-chart {
+  margin: 0.9rem 0;
+  max-inline-size: 28rem;
+}
+.ce-havana-chart svg {
+  display: block;
+  inline-size: 100%;
+  font: 11px var(--font-sans);
+  fill: var(--ce-quiet);
+}
+.ce-havana-chart polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ce-havana-company { stroke: var(--cuba-action); }
+.ce-havana-peer { stroke: var(--ce-quiet); stroke-dasharray: 4 3; }
+.ce-havana-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font: 0.88rem var(--font-sans);
+}
+.ce-havana-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ce-havana-legend span::before {
+  content: "";
+  inline-size: 1.25rem;
+  border-block-start: 2px solid var(--cuba-action);
+}
+.ce-havana-legend span + span::before { border-block-start: 2px dashed var(--ce-quiet); }
+.ce-cruise-shorts { margin-block-start: 1.4rem; }
+.ce-cruise-days { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.cuba-evidence .ce-cruise-days button { min-block-size: 44px; }
+
+.ce-diplomacy .ce-auto-controls select { block-size: 44px; }
+.ce-diplomacy-bars { max-inline-size: 36rem; margin-block: 0.65rem; }
 
 .ce-quantitative .ce-restart-funding-headline {
   margin-block: 1rem 0.5rem;

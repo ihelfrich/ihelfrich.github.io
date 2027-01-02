@@ -77,6 +77,82 @@ test("A mobile analysis link loads only its data and remembers the cutoff when s
   }
 });
 
+test("XpresTest separates obligations from payments, dates the market windows and links to its graph", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=xwell&view=data#ce-xwell-awards");
+  try {
+    const panel = page.getByRole("region", { name: "Who received money at XpresTest?" });
+    await panel.getByText("Reported award outlays").waitFor();
+    assert.ok((await panel.getByLabel("Federal instrument").boundingBox()).height >= 44);
+    assert.match(await panel.innerText(), /\$35,536,326\.68.*\$4,520,765\.00/s);
+    assert.match(await panel.innerText(), /\$18,815,410\.68/);
+    await panel.getByLabel("Federal instrument").selectOption({ label: "State Department cooperative agreement" });
+    await panel.getByText("Unreported in this snapshot").waitFor();
+    assert.match(await panel.innerText(), /\$20,000,000\.00/);
+    await panel.getByLabel("XpresTest research view").selectOption("payments");
+    assert.match(await panel.innerText(), /Named gross repurchase consideration\s+\$1,657,063\.45/);
+    assert.match(await panel.innerText(), /Estimated sale cash proceeds\s+\$11,225,000\.00/);
+    await panel.getByLabel("XpresTest research view").selectOption("market");
+    assert.ok((await panel.getByLabel("Trading sessions").boundingBox()).height >= 44);
+    await panel.getByText("4 of 186", { exact: true }).waitFor();
+    assert.match(await panel.innerText(), /-16\.87%/);
+    await panel.getByRole("img", { name: /returns through 1 trading session\./ }).waitFor();
+    await panel.getByLabel("Trading sessions").selectOption("2");
+    await panel.getByRole("img", { name: /returns through 2 trading sessions/ }).waitFor();
+    await panel.getByLabel("Public disclosure").selectOption("investigation");
+    await panel.getByText("64 of 151", { exact: true }).waitFor();
+    await page.getByLabel("Known by date").fill("2026-10-07");
+    await panel.getByText(/Dominari’s placement agreement/).waitFor();
+    assert.equal(await panel.getByText("Named gross repurchase consideration").count(), 0);
+    assert.equal(await panel.getByText("Federal obligations", { exact: true }).count(), 0);
+    await panel.getByRole("link", { name: "Trace Dominari’s placement role in 3D" }).tap();
+    await page.waitForURL(url => url.searchParams.get("item") === "xwell-placement-edge");
+    await page.locator(".ce-edge-group.is-selected").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("XpresTest distinguishes the October filing from the December cash and commission accounting", async () => {
+  const { context, page, errors } = await open({}, "?case=xwell&view=data&through=2026-10-08#ce-xwell-awards");
+  try {
+    const panel = page.getByRole("region", { name: "Who received money at XpresTest?" });
+    const date = page.getByLabel("Known by date");
+    const exhibit = panel.getByRole("link", { name: /December SEC exhibit/ });
+    await panel.getByText(/dates the repurchase October 8/).waitFor();
+    assert.match(await panel.innerText(), /Named gross repurchase consideration\s+\$1,657,063\.45/);
+    assert.match(await panel.innerText(), /The proxy gives October 5/);
+    assert.equal(await exhibit.count(), 0);
+
+    await date.fill("2026-12-28");
+    await panel.getByText("Commission cash paid through September").waitFor();
+    assert.match(await panel.innerText(), /Commission cash paid through September\s+\$1,753,000\.00/);
+    assert.doesNotMatch(await panel.innerText(), /939,000|Commission offset|7,736,000/);
+    assert.equal(await exhibit.count(), 0);
+
+    await date.fill("2026-12-29");
+    await exhibit.waitFor();
+    assert.match(await exhibit.getAttribute("href"), /tm2632864d1_ex99-1\.htm$/);
+    const accounting = await panel.innerText();
+    for (const expected of [
+      /Reported gross repurchase consideration\s+\$2,693,000\.00/,
+      /Cash used for repurchases\s+\$939,000\.00/,
+      /Commission offset\s+\$1,753,000\.00/,
+      /Rounding difference\s+\$1,000\.00/,
+      /Pro forma net increase in cash\s+\$7,736,000\.00/,
+    ]) assert.match(accounting, expected);
+    await panel.getByRole("link", { name: /View the settlement disclosure in the 3D/ }).click();
+    await page.waitForURL(url => url.searchParams.get("item") === "xwell-rsa-settlement-edge");
+    await page.locator(".ce-edge-group.is-selected").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("The dashboard leads phone readers to working research tools and keeps their cutoff", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
@@ -87,7 +163,12 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 28);
+    assert.equal(await directory.getByRole("link").count(), 34);
+    assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
+      .getAttribute("href"), /case=iran.*#ce-iran-wallet-cash$/);
+    await directory.getByRole("link", { name: /Who paid Mar-a-Lago/ }).waitFor();
+    await directory.getByRole("link", { name: /Who received money at XpresTest/ }).waitFor();
+    await directory.getByRole("link", { name: /What alternatives were on the table/ }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     const markets = directory.getByRole("link", { name: /Was strike-night trading unusual/ });
@@ -359,6 +440,197 @@ test("The fuel route explorer reconciles two export scopes and filters individua
     assert.equal(await panel.getByText("Matched public display rows", { exact: true }).count(), 0);
     assert.equal(await panel.getByRole("link", { name: "December 2 county announcement" }).count(), 0);
     assert.equal(await panel.getByRole("combobox", { name: "Export period" }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Havana Docks separates historical judgments, dated disclosures and cruise returns", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 },
+    isMobile: true, hasTouch: true }, "?case=cuba&view=data&through=2025-03-05#ce-havana-docks");
+  const panel = page.getByRole("region", { name: "What could Havana Docks recover?" });
+  const known = page.getByLabel("Known by date");
+  const court = panel.getByText("Inspect the four judgments", { exact: true });
+  const ethics = panel.getByText("Former counsel and disclosed fee interest", { exact: true });
+  const counsel = panel.getByText("Landau’s March 6 petition", { exact: true });
+  const market = panel.getByLabel("Market event", { exact: true });
+  try {
+    await court.tap();
+    assert.match(await panel.innerText(), /\$450,924,908\.82.*\$109,671,180\.90/s);
+    await ethics.tap();
+    assert.match(await panel.innerText(), /\$5,000,001–\$25 million.*leaves the case and client unnamed/s);
+    assert.equal(await counsel.count(), 0);
+    assert.equal(await panel.getByText("Conditions for recusal and forfeiture").count(), 0);
+    await known.fill("2025-03-06");
+    await counsel.waitFor({ state: "attached" });
+    assert.equal(await panel.getByText("Landau takes office").count(), 0);
+    const calendar = panel.getByText("Next appellate hearing", { exact: true });
+    await known.fill("2026-10-29");
+    await panel.getByText("Norwegian’s bond and accounting treatment").waitFor({ state: "attached" });
+    assert.match(await panel.textContent(), /January 19, 2027/);
+    assert.equal(await calendar.count(), 0);
+    await known.fill("2026-12-31");
+    await page.waitForURL(/through=2026-12-31/);
+    assert.equal(await calendar.count(), 0);
+    assert.equal(await market.count(), 0);
+    await known.fill("2027-01-01");
+    await market.waitFor();
+    await calendar.waitFor({ state: "attached" });
+    assert.match(await panel.textContent(), /2 p.m. Central in Birmingham/);
+    assert.match(await panel.innerText(), /−1\.93%/);
+    await panel.getByLabel("Cruise company").selectOption("NCLH");
+    assert.match(await panel.innerText(), /−2\.98%.*Of 40 earlier full sessions, 9 matched.*11 matched/s);
+    await panel.getByLabel("Comparison").selectOption("SPY");
+    await panel.getByLabel("Earlier full sessions").selectOption("20");
+    assert.match(await panel.innerText(), /−2\.76 pp.*Of 20 earlier full sessions/s);
+    assert.equal(await panel.getByRole("img", { name: /Norwegian and S&P 500 ETF/ }).count(), 1);
+    await market.selectOption("2026-05-21");
+    assert.match(await panel.innerText(), /\+2\.74%/);
+    await panel.getByText("Inspect closes and vendor differences", { exact: true }).tap();
+    assert.match(await panel.innerText(), /May 21.*shares/s);
+    assert.ok(await panel.locator(".ce-havana-return-controls select").evaluateAll((selects) =>
+      selects.length === 4 && selects.every((select) => select.getBoundingClientRect().height >= 44)));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await ethics.tap();
+    await panel.getByRole("link", { name: "Trace the documented representation in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='christopher-landau']").waitFor();
+    assert.equal(await page.locator(".ce-edge-group.is-selected").count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Cruise filings distinguish Lake’s notice from confirmation of a single sale", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } },
+    "?case=cuba&through=2026-12-11&item=lake-royal-proposed-sale");
+  try {
+    const detail = page.locator("[data-ce-detail]");
+    const notice = await detail.innerText();
+    assert.match(notice, /Form 144 lists 1,500/);
+    assert.doesNotMatch(notice, /matched Form 4|records one sale/);
+    assert.match(notice, /does not confirm execution/);
+    for (const date of ["2026-12-13", "2026-12-14"]) {
+      await page.goto(base + path + "?case=cuba&through=" + date + "&item=lake-royal-sale");
+      await page.locator("[data-ce-map-slot]:not([data-ce-map-pending]) .ce-map").waitFor();
+      assert.equal((await detail.innerText()).includes("Lake reported a December 11 sale"), date === "2026-12-14");
+    }
+    assert.match(await detail.innerText(), /\$518,115 gross/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Cruise filings keep their public dates and FINRA compares facility volumes across sessions", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 },
+    isMobile: true, hasTouch: true }, "?case=cuba&view=data&through=2026-12-22#ce-havana-docks");
+  const panel = page.getByRole("region", { name: "What could Havana Docks recover?" });
+  const through = page.getByLabel("Known by date");
+  const filings = panel.getByText("Review cruise ownership filings", { exact: true });
+  const short = panel.getByRole("region", { name: "How unusual was off-exchange short-sale volume?" });
+  try {
+    await filings.tap();
+    assert.match(await panel.innerText(), /4 verified Form 4 filings/);
+    assert.equal(await panel.getByText("Josh Weinstein · Carnival", { exact: true }).count(), 0);
+    assert.equal(await short.count(), 0);
+    await through.fill("2026-12-23");
+    await filings.tap();
+    await panel.getByLabel("Ownership filing issuer").selectOption("CCL");
+    assert.match(await panel.innerText(), /920,308.*362,220.*558,088/s);
+    assert.equal(await panel.getByText("Shares sold", { exact: true }).count(), 0);
+    await panel.getByLabel("Ownership filing issuer").selectOption("NCLH");
+    assert.match(await panel.innerText(), /Coverage remains incomplete/);
+    await through.fill("2027-01-01");
+    await short.waitFor();
+    assert.match(await short.innerText(), /68\.81%.*1 of 40 earlier full sessions.*2 matched.*9 matched/s);
+    await short.getByRole("button", { name: /Dec 18,/ }).tap();
+    assert.match(await short.innerText(), /of 37 earlier full sessions/);
+    await short.getByRole("button", { name: /Dec 31, 75\.91 percent/ }).tap();
+    assert.match(await short.innerText(), /75\.91%.*0 of 40 earlier full sessions.*42% of its projected 2027/s);
+    assert.match(await short.getByRole("link", { name: "Original FINRA daily file" }).getAttribute("href"), /20261231\.txt$/);
+    assert.match(await short.innerText(), /Total reported volume fell faster/);
+    await short.getByLabel("Short-sale reference sample").selectOption("20");
+    assert.match(await short.innerText(), /0 of 20 earlier full sessions/);
+    await short.getByLabel("Short-sale ticker").selectOption("VIK");
+    assert.match(await short.innerText(), /50\.32%/);
+    assert.doesNotMatch(await short.innerText(), /Total reported volume fell faster/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await filings.tap();
+    await panel.getByLabel("Ownership filing issuer").selectOption("CCL");
+    await panel.getByRole("link", { name: "Trace this filing in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='josh-weinstein']").waitFor();
+    assert.equal(await page.locator(".ce-edge-group.is-selected").count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Iran trading compares the blast and confirmation clocks without mixing venue terms", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 },
+    isMobile: true, hasTouch: true }, "?case=iran&view=data&through=2026-12-31#ce-iran-new-year-trading");
+  const panel = page.getByRole("region", { name: "When did Iran strike contracts move?" });
+  try {
+    await panel.getByText("This comparison was unavailable by the selected date.").waitFor();
+    const clock = panel.getByLabel("Public report");
+    assert.equal(await clock.count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await clock.waitFor();
+    assert.match(await panel.innerText(), /5:07:59 PM EST.*70\.00¢.*4,335\.10 USDC.*73\.00¢.*6,682\.26 USDC/s);
+    assert.match(await panel.innerText(), /before fees.*Later fee settings/s);
+    await clock.selectOption("reuters-attribution");
+    assert.match(await panel.innerText(), /5:48 PM EST.*14,708.68 to 14,903.44 USDC.*1,849.46 to 2,044.22 USDC/s);
+    assert.doesNotMatch(await panel.innerText(), /5:48:00/);
+    await clock.selectOption("president");
+    assert.match(await panel.innerText(), /23,003.70 USDC.*8,292.31 USDC.*14,711.39 USDC.*97 earlier windows, 1 matched/s);
+    assert.match(await panel.innerText(), /6:17:08 PM EST.*98\.80¢.*99\.90¢/s);
+    await panel.getByLabel("Minutes either side of the report").selectOption("30");
+    assert.match(await panel.innerText(), /Earlier|earlier windows/);
+    const market = panel.getByLabel("Iran market");
+    await market.selectOption("polymarket-jan3");
+    assert.doesNotMatch(await panel.innerText(), /shares the post’s timestamp/);
+    await market.selectOption("kxusiranmeeting-27-27feb01");
+    assert.match(await panel.innerText(), /These contracts concern diplomacy or shipping/);
+    assert.equal(await panel.getByText("Direct No purchases", { exact: true }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the presidential statement in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='donald-trump']").waitFor();
+    assert.equal(await page.locator(".ce-edge-group.is-selected").count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Iran wallet cash flows separate sale proceeds, collateral and Polygon fees", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 320, height: 740 },
+    isMobile: true, hasTouch: true }, "?case=iran&view=data&through=2027-01-01#ce-iran-wallet-cash");
+  const panel = page.getByRole("region", { name: "Where did the pre-report wallets’ cash go?" });
+  try {
+    await waitForPanelHeading(page, panel.getByRole("heading"));
+    assert.match(await panel.innerText(), /23 fills.*0\.109999 pUSD.*4,335\.10 USDC.*4,335\.21 USDC/s);
+    assert.match(await panel.innerText(), /No purchases\s+44,899\.48 USDC.*No sale proceeds\s+7,326\.50 USDC.*Redemption rows\s+0/s);
+    for (const select of await panel.getByRole("combobox").all()) {
+      assert.ok((await select.boundingBox()).height >= 44);
+    }
+    await panel.getByLabel("Cash-flow period").selectOption("all");
+    assert.match(await panel.innerText(), /Collateral returned by merges\s+1,384\.97 USDC.*Activity rows\s+250.*Collateral merges\s+23/s);
+    await panel.getByLabel("Ceasefire deadline").selectOption("4");
+    await panel.getByLabel("Cash-flow period").selectOption("1");
+    await panel.getByText("No activity was recorded for this selection.").waitFor();
+    await panel.getByText("Where did the fee wallet send its funds?", { exact: true }).tap();
+    assert.match(await panel.innerText(), /Treasury wallet\s+277,413\.49 pUSD.*Total sent\s+635,544\.83 pUSD/s);
+    await panel.getByLabel("Midnight distribution (UTC)").selectOption("2027-01-01T00:00:00+00:00");
+    assert.match(await panel.innerText(), /Total sent\s+638,909\.04 pUSD/);
+    const response = await page.request.get(await panel.getByRole("link", { name: "Download the Blood cash-flow audit" })
+      .evaluate((link) => link.href));
+    assert.ok(response.ok());
+    assert.equal((await response.body()).subarray(0, 2).toString(), "PK");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await panel.waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -1557,7 +1829,7 @@ test("The mobile chart separates reports from forecasts and the page fits its vi
     assert.equal(await benchmark.getByRole("button", { name: "Through Dec 30" }).getAttribute("aria-pressed"), "true");
     const trading = page.getByRole("region", { name: "Trading around the Cuba strike" });
     await trading.getByText("4,801.77 USDC in Yes buys", { exact: true }).waitFor();
-    assert.match(await trading.locator(".ce-venue-readout").innerText(), /^2 of 218 prior nights/);
+    assert.match(await trading.locator(".ce-venue-readout").innerText(), /^2 of 357 prior nights/);
     await trading.getByLabel("Contract").selectOption("KXTRADEDEALCUBA-27-B270101");
     await trading.getByText("44.28 USD in Yes buys", { exact: true }).waitFor();
     assert.match(await trading.locator(".ce-venue-readout").innerText(), /^1 of 14 prior nights/);
@@ -1769,6 +2041,7 @@ test("The wallet chart compares equally broad Polymarket nights and respects the
   try {
     await chooseCubaAnalysis(page, "ce-venue-activity-title");
     const region = page.getByRole("region", { name: "Trading around the Cuba strike" });
+    await region.getByLabel("Polymarket history").selectOption("original");
     const detail = region.getByText("Compare wallet concentration", { exact: true });
     await detail.tap();
     await region.getByText("1 of 10 prior nights", { exact: false }).waitFor();
@@ -1779,6 +2052,67 @@ test("The wallet chart compares equally broad Polymarket nights and respects the
     await region.getByText("44 of 58 prior nights", { exact: false }).waitFor();
     await region.getByRole("combobox", { name: "Contract", exact: true }).selectOption("KXTRADEDEALCUBA-27-B270101");
     assert.equal(await detail.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("An unavailable January history preserves the original Polymarket and Kalshi results", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-31#ce-venue-activity-title");
+  try {
+    const region = page.getByRole("region", { name: "Trading around the Cuba strike" });
+    await region.getByText(/2 of 218 prior nights reached/).waitFor();
+    await page.route("**/cuba-strike-history.json", route => route.fulfill({ status: 404 }), { times: 1 });
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    const retry = page.getByRole("button", { name: "Retry January history" });
+    await retry.waitFor();
+    await region.getByText(/2 of 218 prior nights reached/).waitFor();
+    assert.equal(await region.getByLabel("Polymarket history").isVisible(), false);
+    await region.getByLabel("Contract").selectOption("KXTRADEDEALCUBA-27-B270101");
+    await region.getByText(/1 of 14 prior nights/).waitFor();
+    await retry.tap();
+    await region.getByText(/2 of 357 prior nights reached/).waitFor();
+    assert.equal(await retry.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The full Cuba strike contract history can be compared with the original extract on a phone", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-31#ce-venue-activity-title");
+  try {
+    const region = page.getByRole("region", { name: "Trading around the Cuba strike" });
+    const sample = region.getByLabel("Polymarket history");
+    await region.getByText(/2 of 218 prior nights reached/).waitFor();
+    assert.equal(await sample.isVisible(), false);
+
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await region.getByText(/2 of 357 prior nights reached/).waitFor();
+    await region.getByText(/2 of 113 prior nights with direct Yes buying/).waitFor();
+    await region.getByText(/62 first seen in this sample/).waitFor();
+    assert.ok((await sample.boundingBox()).height >= 44);
+    const date = region.getByLabel("Inspect a prior night");
+    await region.getByText("Prior nights and source", { exact: true }).tap();
+    assert.ok((await date.boundingBox()).height >= 44);
+    assert.equal(await date.getAttribute("min"), "2026-01-05");
+    await region.getByText(/5.00 USDC in direct Yes buys · 5 total fills/).waitFor();
+    await date.fill("2026-05-30");
+    await region.getByText(/5,548.69 USDC in direct Yes buys/).waitFor();
+
+    await sample.selectOption("original");
+    await region.getByText(/2 of 218 prior nights reached/).waitFor();
+    await region.getByText(/2 of 58 prior nights with direct Yes buying/).waitFor();
+    await region.getByText(/66 first seen in this sample/).waitFor();
+    assert.equal(await date.getAttribute("min"), "2026-05-24");
+    assert.equal(await date.inputValue(), "2026-05-30");
+    await region.getByRole("link", { name: "Reproduce the Blood comparison" }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
@@ -4209,6 +4543,52 @@ test("Matched Cuba contracts expose missing age data and change both timing and 
   }
 });
 
+test("The signed Cuba intelligence letter opens from the dated claim and searches across the scanned pages", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=questions&item=strike-motive&through=2026-12-31#ce-explorer");
+  try {
+    const detail = page.locator("[data-ce-detail]");
+    const register = page.locator("[data-ce-list]");
+    const letter = detail.getByRole("button", { name: "Context · Joint intelligence letter to Congress on Cuba" });
+    const status = detail.getByText("No direct record. Counterevidence linked.", { exact: true }).first();
+    await status.waitFor();
+    assert.equal(await letter.count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await letter.nth(2).waitFor();
+    assert.equal(await letter.count(), 3);
+    await status.waitFor();
+    await letter.nth(2).tap();
+    await detail.getByText(/its ability to assess the status of Cuba’s unmanned systems program was limited/).waitFor();
+    await detail.getByRole("button", { name: "Search the signed intelligence letter" }).tap();
+    await register.getByRole("heading", { name: "Joint intelligence letter to Congress on Cuba" }).waitFor();
+    const download = register.getByRole("link", { name: "Download archived PDF (5 pages)" });
+    const pdfPath = await download.getAttribute("href");
+    assert.equal(pdfPath, "/data/cuba-evidence/documents/cuba-joint-ic-letter.pdf");
+    const pdf = await page.request.get(new URL(pdfPath, base).href);
+    assert.equal(pdf.status(), 200);
+    assert.equal(createHash("sha256").update(await pdf.body()).digest("hex"),
+      "c4ba3c1c184e01df93ac0aca75d40b1ce5e4b5ad21565db0ef83f86b14a83d69");
+
+    const search = page.getByRole("searchbox", { name: "Search document text" });
+    await search.fill('"ability to assess the status"');
+    const passage = register.locator(".ce-document-passage").filter({ has: page.locator("mark") });
+    const pageLink = passage.getByRole("link", { name: "Archived PDF page 5", exact: true });
+    await pageLink.waitFor();
+    assert.match(await pageLink.getAttribute("href"), /cuba-joint-ic-letter\.pdf#page=5$/);
+    const citation = passage.locator("[data-ce-passage-link]");
+    await page.goto(await citation.getAttribute("href"));
+    await page.locator("[data-ce-passage]:focus").getByText(/ability to assess the status/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByRole("button", { name: "Browse linked evidence" }).tap();
+    await register.getByText(/four|signed a December 31 letter/i).first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("document"), "cuba-joint-ic-letter");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Archived Senate PDFs are searchable, page-addressable and distinguishable from citations", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
@@ -4677,6 +5057,102 @@ test("Tool search filters by case and topic without losing the date or analysis 
     await link.tap();
     await page.locator("#ce-tanbreez").waitFor();
     assert.equal(await page.getByLabel("Known by date").inputValue(), "2026-12-30");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Mar-a-Lago links disbursements and refunds to the original reports after the audit cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-31#ce-maralago-payments");
+  const panel = page.getByRole("region", { name: "Who paid Mar-a-Lago?" });
+  try {
+    await panel.getByText("The campaign-spending audit was compiled January 1.").waitFor();
+    assert.equal(await panel.getByRole("combobox").count(), 0);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+      .some(({ name }) => name.endsWith("maralago-payments-audit.json"))), false);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    const year = panel.getByLabel("Transaction year");
+    const payer = panel.getByLabel("Committee");
+    const entry = panel.getByLabel("Filing entries");
+    await year.waitFor();
+    assert.equal(await year.inputValue(), "2026");
+    assert.match(await panel.innerText(), /\$911,597\.29/);
+    assert.match(await panel.innerText(), /\$50,122,259\.00/);
+    assert.match(await panel.innerText(), /Nov 6, 2026.*Jan 31, 2027/);
+    await payer.selectOption("C00003418");
+    assert.match(await panel.innerText(), /\$444,028\.26/);
+    await panel.getByText("Inspect 6 filing entries").tap();
+    assert.match(await panel.innerText(), /\$1,437\.75/);
+    assert.equal(await panel.getByRole("link", { name: /2057746/ }).getAttribute("href"),
+      "https://docquery.fec.gov/dcdev/posted/2057746.fec");
+    await entry.selectOption("memo");
+    assert.match(await panel.innerText(), /The disbursement totals exclude them/);
+    await entry.selectOption("refunds");
+    assert.match(await panel.innerText(), /\$17,998\.50/);
+    assert.match(await panel.innerText(), /The exact payment remains unresolved/);
+    await year.selectOption("2025");
+    assert.match(await panel.innerText(), /\$52,038\.92/);
+    assert.match(await panel.innerText(), /The same filing reports the matching disbursement/);
+    for (const control of [year, payer, entry]) assert.ok((await control.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("CARICOM diplomacy and matched Sunday trading follow the publication cutoff", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-26#ce-diplomatic-alternatives");
+  const panel = page.getByRole("region", { name: "What alternatives were on the table?" });
+  const through = page.getByLabel("Known by date");
+  try {
+    await panel.getByText("CARICOM and Rubio discuss Cuba").waitFor();
+    assert.equal(await panel.getByText("CARICOM offers to mediate").count(), 0);
+    await through.fill("2026-12-27");
+    await panel.getByText("CARICOM offers to mediate").waitFor();
+    assert.match(await panel.innerText(), /Guyana reserved its position.*Trinidad and Tobago disassociated/);
+    assert.equal(await panel.getByText("Trump announces the strike").count(), 0);
+    const graph = panel.getByRole("link", { name: "Follow the mediation offer in 3D" });
+    assert.match(await graph.getAttribute("href"), /through=2026-12-27.*entity=caribbean-community/);
+    await through.fill("2026-12-30");
+    await panel.getByText("Cuba acknowledges contact and denies ongoing negotiations").waitFor();
+    assert.equal(await panel.getByText("Reuters reports on deliberations before the strike").count(), 0);
+    await through.fill("2026-12-31");
+    await panel.getByText("Reuters reports on deliberations before the strike").waitFor();
+    assert.equal(await panel.getByLabel("Publication clock").count(), 0);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+      .some(({ name }) => name.endsWith("caricom-market-audit.json"))), false);
+
+    await through.fill("2027-01-01");
+    await panel.getByLabel("Publication clock").waitFor();
+    assert.match(await panel.innerText(), /15,009\.4/);
+    assert.match(await panel.innerText(), /10,553\.3/);
+    assert.match(await panel.innerText(), /9\.60¢ → 9\.40¢/);
+    await panel.getByLabel("Publication clock").selectOption("la");
+    assert.match(await panel.innerText(), /1:01 p\.m\. Eastern/);
+    assert.match(await panel.innerText(), /5,115\.68/);
+    assert.match(await panel.innerText(), /8,313\.14/);
+    assert.match(await panel.innerText(), /1 of 50 earlier Sundays reached the pre-publication volume/);
+    assert.match(await panel.innerText(), /9\.00¢ → 8\.90¢/);
+    await panel.getByLabel("Minutes on either side").selectOption("60");
+    await panel.getByLabel("Earlier Sundays").selectOption("recent");
+    assert.match(await panel.innerText(), /0 of 8 reached the post-publication volume/);
+    await panel.getByLabel("Diplomatic record").selectOption("Mediation");
+    assert.equal(await panel.getByText("Cuba acknowledges contact and denies ongoing negotiations").count(), 0);
+    assert.equal(await panel.getByText("CARICOM offers to mediate").count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await graph.tap();
+    await page.locator("[data-ce-focus-context]").filter({ hasText: "Offered conditional mediation" }).waitFor();
+    assert.match(await page.locator("[data-ce-focus]").innerText(), /Caribbean Community.*United States Government/i);
+    const svg = page.locator("#ce-graph");
+    const previousFrame = await svg.getAttribute("viewBox");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction((previous) => document.querySelector("#ce-graph").getAttribute("viewBox") !== previous, previousFrame);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

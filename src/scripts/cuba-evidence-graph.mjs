@@ -425,7 +425,14 @@ export function mountEvidenceGraph(svg, { selectEntity, selectEdge }) {
   }
 
   orbit.addEventListener("change", draw);
-  const sizeObserver = new ResizeObserver(resize);
+  let resizeFrame = 0;
+  const sizeObserver = new ResizeObserver(() => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      resize();
+    });
+  });
   sizeObserver.observe(svg);
   resize();
 

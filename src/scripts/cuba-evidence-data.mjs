@@ -501,7 +501,7 @@ function mountWalletComparison() {
   return { details, update(next) { market = next; redraw(); } };
 }
 
-function renderVenueActivity(result, through, container) {
+function renderVenueActivity(result, through, container, history) {
   const region = el("section", null, "ce-venue-activity");
   const heading = el("h3", "Trading around the Cuba strike");
   heading.id = "ce-venue-activity-title";
@@ -525,23 +525,55 @@ function renderVenueActivity(result, through, container) {
   field.append(contract);
   const readout = el("p", null, "ce-venue-readout");
   readout.setAttribute("aria-live", "polite");
+  const baselineSelection = el("div", null, "ce-auto-controls");
+  const [baselineField, sample] = autoSelect("Polymarket history", [
+    ["extended", "January–December · full public feed"],
+    ["original", "May–December · original capture"],
+  ]);
+  baselineSelection.append(baselineField);
+  const coverageNote = el("p", null, "ce-note");
+  const coverageSources = el("div");
   const rows = el("ul", null, "ce-venue-windows");
   const details = el("details", null, "ce-chart-table");
   const walletComparison = mountWalletComparison();
   const detailsTitle = el("summary");
   const comparisons = el("ul", null, "ce-venue-comparisons");
+  const dateControl = el("div", null, "ce-auto-controls");
+  const dateLabel = el("label", "Inspect a prior night");
+  const priorDate = el("input");
+  priorDate.type = "date";
+  dateLabel.append(priorDate);
+  dateControl.append(dateLabel);
+  const nightReadout = el("p");
+  nightReadout.setAttribute("aria-live", "polite");
   const citation = el("p");
-  details.append(detailsTitle, comparisons, citation);
-  region.append(field, rows, readout, walletComparison.details, details);
+  details.append(detailsTitle, comparisons, dateControl, nightReadout, citation);
+  region.append(field, baselineSelection, rows, readout, walletComparison.details, details, coverageNote, coverageSources);
   const localTime = new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
   });
   const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
   const price = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
+  let visibleNights = [];
+
+  function readNight() {
+    const day = visibleNights.find(({ label }) => label === priorDate.value);
+    nightReadout.textContent = day
+      ? `${formatDay(day.label)} · ${decimal.format(day.yes_buy_notional)} USDC in direct Yes buys · ${number.format(day.fills)} total fills`
+      : "Choose a date in the selected history.";
+  }
 
   function update() {
-    const market = result.markets.find(({ id }) => id === contract.value);
-    if (!market) return;
+    const original = result.markets.find(({ id }) => id === contract.value);
+    if (!original) return;
+    const hasExtension = history && history.as_of <= through && original.id === history.market.id;
+    const extended = hasExtension && sample.value === "extended";
+    const market = extended ? history.market : original;
+    baselineSelection.hidden = !hasExtension;
+    coverageNote.hidden = !hasExtension;
+    coverageSources.hidden = !hasExtension;
+    dateControl.hidden = !hasExtension;
+    nightReadout.hidden = !hasExtension;
     const windows = market.windows.slice(-3);
     const max = Math.max(1, ...windows.map(({ yes_buy_notional }) => yes_buy_notional));
     rows.replaceChildren();
@@ -557,14 +589,28 @@ function renderVenueActivity(result, through, container) {
       const time = `${localTime.format(new Date(window.start * 1000))} to ${localTime.format(new Date(window.end * 1000))} Eastern`;
       const closing = window.last_yes_price == null ? "" : ` · last Yes price ${price.format(window.last_yes_price)}`;
       const wallets = window.wallets ? ` · ${number.format(window.wallets.yes_buying_proxies)} Yes-buying wallets` : "";
+      const firstSeen = hasExtension && window.wallets
+        ? ` · ${number.format(window.wallets.first_seen_proxies)} first seen in this sample` : "";
       row.append(el("strong", window.label), el("span", `${amount} ${market.currency} in Yes buys`), bar,
-        el("small", `${time} · ${number.format(window.fills)} fills${wallets}${closing}`));
+        el("small", `${time} · ${number.format(window.fills)} fills${wallets}${firstSeen}${closing}`));
       rows.append(row);
     }
     const baseline = market.windows.slice(0, -3);
     readout.textContent = market.baseline_days
       ? `${market.baseline_days_at_least_as_high} of ${market.baseline_days} prior nights reached this pre-impact Yes buying total in the same midnight-to-1:57 a.m. window.`
       : "This contract opened too late for a full overnight comparison before the event.";
+    if (hasExtension) {
+      visibleNights = baseline;
+      priorDate.min = baseline[0].label;
+      priorDate.max = baseline.at(-1).label;
+      if (!baseline.some(({ label }) => label === priorDate.value)) priorDate.value = baseline[0].label;
+      readNight();
+      const active = baseline.filter(({ yes_buy_fills }) => yes_buy_fills > 0);
+      coverageNote.textContent = `${market.baseline_days_at_least_as_high} of ${active.length} prior nights with direct Yes buying reached the strike-night total. The ${extended ? "January 1 replay reached the final page of Polymarket’s public taker feed. It uses" : "original capture stopped after 40 pages. Both samples use"} the venue’s 0.01-share minimum.`;
+      coverageSources.replaceChildren();
+      sourceLinks(coverageSources, [["Download the history and nightly figures", resource + "cuba-strike-history.json"],
+        ["Reproduce the Blood comparison", resource + "cuba-strike-history-reproduction.zip"]]);
+    }
     walletComparison.update(market);
     detailsTitle.textContent = baseline.length ? "Prior nights and source" : "Source";
     comparisons.replaceChildren();
@@ -577,6 +623,8 @@ function renderVenueActivity(result, through, container) {
     appendLink(citation, "Trading feed", market.source);
   }
   contract.addEventListener("change", update);
+  sample.addEventListener("change", update);
+  priorDate.addEventListener("change", readNight);
   update();
 }
 
@@ -10644,6 +10692,531 @@ function renderMoaRestartFunding(data, through, container) {
   panel.append(download);
 }
 
+function renderMaralagoPayments(audit, through, container) {
+  const panel = el("section", null, "ce-venue-activity ce-field-audit ce-maralago-payments");
+  const heading = el("h3", "Who paid Mar-a-Lago?");
+  heading.id = "ce-maralago-payments";
+  panel.setAttribute("aria-labelledby", heading.id);
+  panel.append(heading);
+  container.append(panel);
+  if (!audit || through < audit.study.as_of) {
+    panel.append(el("p", "The campaign-spending audit was compiled January 1."));
+    return;
+  }
+  const { study, years } = audit;
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const money = (cents) => usd.format(cents / 100);
+  const pretty = (label) => label.toLowerCase().replace(/\b[\w]+\b/g, (part) =>
+    ["nrcc", "pac", "dc", "jfc", "us"].includes(part) ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1));
+  panel.append(el("p", `Federal committees reported ${money(audit.total_named_operating_cents)} in itemized disbursements naming Mar-a-Lago in the available 2025 and 2026 filings.`));
+
+  const [yearField, yearSelect] = autoSelect("Transaction year", [...years].reverse().map(({ year }) => [year, year]));
+  const [viewField, viewSelect] = autoSelect("Filing entries", [
+    ["payments", "Itemized disbursements"], ["memo", "Memo entries"], ["refunds", "Reported refunds"],
+  ]);
+  const [payerField, payerSelect] = autoSelect("Committee", []);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(yearField, viewField, payerField);
+  const figures = el("dl", null, "ce-audit-figures");
+  const rows = el("ol", null, "ce-venue-comparisons");
+  const details = el("details", null, "ce-chart-table");
+  const summary = el("summary");
+  details.append(summary, rows);
+  panel.append(controls, figures, details,
+    el("p", `The latest named 2026 payment in the extract was ${filingDate(years.at(-1).latest)}. The 2026 year-end reports are due ${filingDate(study.year_end_deadline)}. The extract leaves late December and strike-week spending unresolved.`, "ce-note"));
+  sourceLinks(panel, [["FEC operating expenditure file", study.bulk_source], ["FEC field definitions", study.bulk_description],
+    ["FEC reporting calendar", study.filing_calendar], ["Reproduce the Blood audit", resource + "maralago-payments-reproduction.zip"]]);
+  const annualRevenue = el("dl", null, "ce-audit-figures");
+  for (const item of study.disclosures) {
+    autoMeasure(annualRevenue, `${item.year} resort revenue in the ethics disclosure`, money(item.gross_cents));
+  }
+  panel.append(el("h4", "Ownership and reported resort revenue"), annualRevenue, el("p",
+    "Both ethics filings put the club interest above $50 million and list 99.99% ownership by Trump’s revocable trust. The financial disclosures report gross resort revenue."));
+  sourceLinks(panel, study.disclosures.map(({ year, pdf_page, source }) => [`${year} revenue · OGE PDF page ${pdf_page}`, source])
+    .concat([["Florida annual report", study.registry_source]]));
+  const claim = el("a", "Examine the strike-motive evidence");
+  claim.href = "?" + new URLSearchParams({ case: "cuba", view: "questions", item: "strike-motive", through }) + "#ce-explorer";
+  const claimLine = el("p");
+  claimLine.append(claim);
+  panel.append(claimLine);
+
+  function entries() {
+    const year = yearSelect.value;
+    if (viewSelect.value === "refunds") return study.refunds.filter(({ date }) => date.startsWith(year));
+    return study.rows.filter(({ date, memo }) => date.startsWith(year) && memo === (viewSelect.value === "memo"));
+  }
+  function draw() {
+    const report = years.find(({ year }) => String(year) === yearSelect.value);
+    const isRefund = viewSelect.value === "refunds";
+    const isMemo = viewSelect.value === "memo";
+    const selection = entries().filter(({ committee_id }) => !payerSelect.value || committee_id === payerSelect.value);
+    const total = selection.reduce((sum, row) => sum + row.amount_cents, 0);
+    figures.replaceChildren();
+    autoMeasure(figures, isRefund ? "Refund receipts in the reviewed filings" : isMemo ? "Amounts shown in memo entries"
+      : "Itemized disbursements naming the club", money(total));
+    if (!isMemo && !isRefund) {
+      const payer = report.payers.find(({ id }) => id === payerSelect.value);
+      autoMeasure(figures, "January 1 to November 23", money(payer?.matched_cents ?? report.matched_cents));
+      autoMeasure(figures, "Memo entries excluded for this selection",
+        number.format(study.rows.filter(({ date, memo, committee_id }) =>
+          date.startsWith(yearSelect.value) && memo && (!payerSelect.value || committee_id === payerSelect.value)).length));
+    }
+    summary.textContent = `Inspect ${number.format(selection.length)} ${selection.length === 1 ? "filing entry" : "filing entries"}`;
+    rows.replaceChildren(...[...selection].sort((a, b) => b.date.localeCompare(a.date)).map((row) => {
+      const li = el("li");
+      li.append(el("strong", `${filingDate(row.date)} · ${money(row.amount_cents)}`),
+        el("p", `${pretty(row.committee)} · ${row.purpose}`));
+      if (isRefund) li.append(el("p", row.original_id
+        ? "The same filing reports the matching disbursement."
+        : `${row.stated_payment_date ? `The refund cites a payment on ${filingDate(row.stated_payment_date)}. ` : ""}The exact payment remains unresolved.`, "ce-note"));
+      const source = el("p");
+      appendLink(source, `FEC report ${row.report} · ${row.transaction}`, row.source);
+      source.append(document.createTextNode(` · filed ${filingDate(row.published)}`));
+      li.append(source);
+      return li;
+    }));
+    if (isMemo) rows.prepend(el("li", "The filings flag these as memo entries. The disbursement totals exclude them."));
+  }
+  function selectSample() {
+    const options = new Map(entries().map(({ committee_id, committee }) => [committee_id, pretty(committee)]));
+    payerSelect.replaceChildren(new Option("All committees", ""), ...[...options].sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([id, label]) => new Option(label, id)));
+    draw();
+  }
+  yearSelect.addEventListener("change", selectSample);
+  viewSelect.addEventListener("change", selectSample);
+  payerSelect.addEventListener("change", draw);
+  selectSample();
+}
+
+function renderDiplomaticAlternatives(ledger, through, market, container) {
+  const panel = el("section", null, "ce-venue-activity ce-field-audit ce-diplomacy");
+  const heading = el("h3", "What alternatives were on the table?");
+  heading.id = "ce-diplomatic-alternatives";
+  panel.setAttribute("aria-labelledby", heading.id);
+  panel.append(heading);
+  container.append(panel);
+  const dated = [
+    ["caricom-rubio-february-channel", "CARICOM and Rubio discuss Cuba", "Contacts"],
+    ["asset-auction-reported-dec14", "Reported proposal for state assets", "Terms"],
+    ["cuba-cossio-dec16-channels", "Cuba describes open channels", "Contacts"],
+    ["caricom-dec27-conditional-mediation", "CARICOM offers to mediate", "Mediation"],
+    ["caricom-dec27-guyana-reservation", "Guyana reserves its position", "Mediation"],
+    ["caricom-dec27-trinidad-disassociation", "Trinidad and Tobago disassociates", "Mediation"],
+    ["cuba-strike-truth-post-time", "Trump announces the strike", "Use of force"],
+    ["cuba-trump-eve-contact", "Trump describes contact on the eve of the strike", "Contacts"],
+    ["cuba-rubio-rod-castro-poststrike", "Reported call after the strike", "Contacts"],
+    ["cuba-trump-poststrike-terms-claim", "Trump says Rubio was sent to convey terms", "Terms"],
+    ["cuba-cossio-dec30-contact-not-talks", "Cuba acknowledges contact and denies ongoing negotiations", "Contacts"],
+    ["cuba-ap-dialogue-publication", "Cuba describes conditions for structured talks", "Contacts"],
+    ["cuba-reuters-rubio-alternatives", "Reuters reports on deliberations before the strike", "Mediation"],
+  ].flatMap(([id, title, type]) => {
+    const row = ledger.evidenceById.get(id);
+    const source = row && ledger.sourceById.get(row.source);
+    return row && source && row.date <= through && source.published <= through ? [{ row, source, title, type }] : [];
+  });
+  const offer = dated.find(({ row }) => row.id === "caricom-dec27-conditional-mediation");
+  if (offer) {
+    panel.append(el("p", offer.row.observation), el("p",
+      "Guyana reserved its position. Trinidad and Tobago disassociated itself. A reply or agreement from either government remains unverified.", "ce-note"));
+    const graph = el("a", "Follow the mediation offer in 3D");
+    graph.href = `?${new URLSearchParams({ case: "cuba", through, entity: "caribbean-community",
+      item: "caricom-us-cuba-mediation-us" })}`;
+    const line = el("p");
+    line.append(graph);
+    panel.append(line);
+  }
+
+  if (market && through >= market.as_of) {
+    const [clockField, clock] = autoSelect("Publication clock", market.clocks.map(({ clock }) => [clock.id, clock.label]));
+    const [durationField, duration] = autoSelect("Minutes on either side", [[15, 15], [30, 30], [60, 60]]);
+    duration.value = "30";
+    const [sampleField, sample] = autoSelect("Earlier Sundays", [["all", "All 50"], ["recent", "Most recent 8"]]);
+    const controls = el("div", null, "ce-auto-controls");
+    controls.append(clockField, durationField, sampleField);
+    const figures = el("dl", null, "ce-audit-figures");
+    const statement = el("p");
+    const annotatedClock = el("p", null, "ce-note");
+    const tradeBars = el("div", null, "ce-diplomacy-bars");
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Compare the diplomatic record and the trade window"),
+      el("p", "The two timestamps date coverage of the same offer. The first public release and readership are unknown. These are executions for the Polymarket contract on a U.S. strike by December 31. Earlier Sundays use the same Eastern time and include zero-trade windows. The market was close to expiration on December 27."));
+    const supporting = el("div");
+    sourceLinks(supporting, market.clocks.map(({ clock }) => [clock.label, clock.url]).concat([
+      ["Polymarket contract", market.market], ["Exchange tape", market.tape],
+      ["Reproduce the Blood comparison", resource + "caricom-market-reproduction.zip"],
+    ]));
+    details.append(supporting);
+    panel.append(el("h4", "Trading around news of the offer"), controls, annotatedClock, figures, tradeBars, statement, details);
+    const shares = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const price = (value) => value === null ? "Unavailable" : (value / 10000).toFixed(2) + "¢";
+    function drawMarket() {
+      const series = market.clocks.find((item) => item.clock.id === clock.value);
+      const result = series.comparisons.find(({ minutes }) => String(minutes) === duration.value);
+      const { before, after } = result;
+      const ref = result[sample.value];
+      const [hour, minute, second] = series.clock.local.split(":");
+      const formattedClock = `${Number(hour) % 12 || 12}:${minute}${second === "00" ? "" : ":" + second} ${Number(hour) < 12 ? "a.m." : "p.m."}`;
+      annotatedClock.textContent = `December 27, ${formattedClock} Eastern. Each side covers ${result.minutes} minutes.`;
+      figures.replaceChildren();
+      autoMeasure(figures, "Shares traded before", shares.format(before.volume_micro / 1e6));
+      autoMeasure(figures, "Shares traded after", shares.format(after.volume_micro / 1e6));
+      autoMeasure(figures, "Last Yes execution before and after", `${price(before.last_yes_micro)} → ${price(after.last_yes_micro)}`);
+      autoMeasure(figures, "Direct Yes buys after", shares.format(after.direct_yes_micro / 1e6));
+      const total = before.volume_micro + after.volume_micro;
+      if (total) tradeBars.replaceChildren(shareBar(before.volume_micro, total));
+      statement.textContent = `${ref.at_least_before} of ${ref.sundays} earlier Sundays reached the pre-publication volume. ${ref.at_least_after} of ${ref.sundays} reached the post-publication volume. ${ref.at_least_direct_yes_after} reached the post-publication volume of direct Yes buys.`;
+    }
+    for (const select of [clock, duration, sample]) select.addEventListener("change", drawMarket);
+    drawMarket();
+  }
+
+  const [filterField, filter] = autoSelect("Diplomatic record", [
+    ["all", "All records"], ["Mediation", "Mediation"], ["Contacts", "Contacts"],
+    ["Terms", "Terms"], ["Use of force", "Use of force"],
+  ]);
+  const records = el("ol", null, "ce-citation-rows");
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(filterField);
+  panel.append(el("h4", "What was public at the time?"), controls, records);
+  function drawRecords() {
+    const shown = dated.filter(({ type }) => filter.value === "all" || type === filter.value);
+    records.replaceChildren(...shown.map(({ row, source, title }) => {
+      const entry = el("li");
+      const date = row.date === source.published ? filingDate(row.date)
+        : `${filingDate(row.date)} · published ${filingDate(source.published)}`;
+      entry.append(el("small", date), el("h4", title), el("p", row.observation), el("p", row.qualification, "ce-note"));
+      sourceLinks(entry, [[source.publisher, source.url]]);
+      return entry;
+    }));
+    if (!shown.length) records.append(el("li", "No matching records were available by the selected date."));
+  }
+  filter.addEventListener("change", drawRecords);
+  drawRecords();
+}
+function havanaDocksReturns(baseline, company, benchmark, labels) {
+  const trajectories = [company, benchmark].map((series) => [0, ...series.daily.map((row) => row.cumulative_pct)]);
+  const low = Math.floor(Math.min(0, ...trajectories.flat()));
+  const high = Math.ceil(Math.max(0, ...trajectories.flat()));
+  const x = (i) => 39 + i * 258 / company.daily.length;
+  const y = (r) => 19 + 106 * (high - r) / (high - low || 1);
+  const chart = svg("svg", {
+    viewBox: "0 0 320 149", role: "img",
+    "aria-label": `Price returns from the ${formatDay(baseline)} close for ${labels.join(" and ")}. Exact values follow in the table.`,
+  });
+  for (const level of new Set([high, 0, low])) {
+    chart.append(svg("line", { x1: 36, x2: 300, y1: y(level), y2: y(level), class: "ce-axis-rule" }));
+    chart.append(svg("text", { x: 32, y: y(level) + 4, "text-anchor": "end" }, `${level}%`));
+  }
+  for (const [index, values] of trajectories.entries()) {
+    chart.append(svg("polyline", { points: values.map((value, i) => `${x(i)},${y(value)}`).join(" "),
+      class: index ? "ce-havana-peer" : "ce-havana-company" }));
+  }
+  chart.append(svg("text", { x: x(0), y: 143 }, formatDay(baseline)),
+    svg("text", { x: x(company.daily.length), y: 143, "text-anchor": "end" }, formatDay(company.daily.at(-1).date)));
+  const legend = el("figcaption", null, "ce-havana-legend");
+  legend.append(...labels.map((label) => el("span", label)));
+  return [chart, legend];
+}
+
+const cruiseNames = { CCL: "Carnival", RCL: "Royal Caribbean", NCLH: "Norwegian", VIK: "Viking", SPY: "S&P 500 ETF" };
+const cruiseMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const fractionalShares = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 });
+const cruiseFilerLinks = {
+  "0000815097-26-000124": ["josh-weinstein", "weinstein-carnival-vesting"],
+  "0001568915-26-000016": ["jason-liberty", "liberty-royal-gift"],
+  "0001193125-26-499931": ["richard-marnell", "marnell-viking-sales"],
+  "0001697820-26-000014": ["robert-alexander-lake", "lake-royal-sale"],
+  "0001193125-26-494777": ["richard-marnell", "marnell-viking-dec11-sales"],
+};
+
+function renderCruiseFilings(forms, through, panel) {
+  const visible = forms.filter(({ original }) => original.filed <= through);
+  if (!visible.length) return;
+  const details = el("details", null, "ce-chart-table");
+  const [companyField, company] = autoSelect("Ownership filing issuer", [["all", "All four cruise lines"],
+    ...Object.entries(cruiseNames).filter(([ticker]) => ticker !== "SPY")]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(companyField);
+  const list = el("ol", null, "ce-citation-rows");
+  const count = el("p");
+  count.setAttribute("aria-live", "polite");
+  details.append(el("summary", "Review cruise ownership filings"), controls, count, list,
+    el("p", "The screen covers retrieved public records. Filing windows can remain open for two business days, and the records cover specified insiders and transactions.", "ce-note"));
+  sourceLinks(details, [["SEC Form 4 instructions", "https://www.sec.gov/file/form4pdf#page=6"]]);
+
+  function draw() {
+    const matches = visible.filter(({ original }) => company.value === "all" || original.symbol === company.value);
+    count.textContent = matches.length ? `${matches.length} verified Form 4 ${matches.length === 1 ? "filing" : "filings"} by ${filingDate(through)}.`
+      : `No Form 4 for ${cruiseNames[company.value]} was verified in this screen by ${filingDate(through)}. Coverage remains incomplete.`;
+    list.replaceChildren(...matches.map((record) => {
+      const { original } = record;
+      const item = el("li");
+      const measures = el("dl", null, "ce-audit-figures");
+      if (record.sale_shares) {
+        autoMeasure(measures, "Shares sold", number.format(record.sale_shares));
+        autoMeasure(measures, "Gross at reported prices", cruiseMoney.format(record.sale_gross_usd_10000 / 10_000));
+      }
+      if (record.awarded_shares) autoMeasure(measures, "Shares vested", number.format(record.awarded_shares));
+      if (record.withheld_shares) {
+        autoMeasure(measures, "Shares withheld for taxes", number.format(record.withheld_shares));
+        autoMeasure(measures, "Shares remaining from vesting", number.format(record.awarded_shares - record.withheld_shares));
+      }
+      if (record.gifted_shares) autoMeasure(measures, "Shares given", number.format(record.gifted_shares));
+      const days = [...new Set(original.transactions.map(({ date }) => formatDay(date)))].join(", ");
+      const title = el("h4", `${original.owner} · ${cruiseNames[original.symbol]}`);
+      item.append(title, el("p", `Transaction dates ${days} · filed ${filingDate(original.filed)} at ${original.accepted_et} ET`),
+        measures, el("p", original.explanation, "ce-note"));
+      const links = [["Form 4", original.detail_url], ["EDGAR filing detail", original.filing_url]];
+      if (original.accession === "0000815097-26-000124") {
+        links.push(["November 27 award disclosure", "https://www.sec.gov/Archives/edgar/data/815097/000081509726000117/ccl-20261124.htm"]);
+      }
+      if (original.accession === "0001697820-26-000014") {
+        links.push(["December 11 Form 144 notice", "https://www.sec.gov/Archives/edgar/data/884887/000195004726012152/xsl144X01/primary_doc.xml"]);
+      }
+      sourceLinks(item, links);
+      const target = cruiseFilerLinks[original.accession];
+      if (target) {
+        const [entity, relationship] = target;
+        const graph = el("a", "Trace this filing in 3D");
+        graph.href = `?${new URLSearchParams({ case: "cuba", through, entity, item: relationship })}`;
+        item.append(graph);
+      }
+      return item;
+    }));
+  }
+  company.addEventListener("change", draw);
+  draw();
+  panel.append(details);
+}
+
+function renderCruiseShorts(shorts, panel) {
+  const section = el("section", null, "ce-cruise-shorts");
+  section.setAttribute("aria-labelledby", "ce-cruise-shorts");
+  const title = el("h4", "How unusual was off-exchange short-sale volume?");
+  title.id = "ce-cruise-shorts";
+  const [tickerField, ticker] = autoSelect("Short-sale ticker", shorts.map(({ symbol }) => [symbol, cruiseNames[symbol]]));
+  const [lookbackField, lookback] = autoSelect("Short-sale reference sample", [["40", "Up to 40 earlier full sessions"], ["20", "20 earlier full sessions"]]);
+  ticker.value = "NCLH";
+  let selectedDay = "2026-12-28";
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(tickerField, lookbackField);
+  const chart = el("div", null, "ce-profile-chart ce-cruise-days");
+  chart.setAttribute("role", "group");
+  chart.setAttribute("aria-label", "Daily share sold short in FINRA-reported trading");
+  const readout = el("div");
+  readout.setAttribute("aria-live", "polite");
+  section.append(title, controls, chart, readout,
+    el("p", "FINRA covers trades publicly reported through its facilities. The short-volume column includes short-exempt trades. The files leave account identities, open positions and executions reported by exchanges outside this comparison.", "ce-note"));
+  sourceLinks(section, [["FINRA’s guide to short-sale volume", "https://www.finra.org/rules-guidance/notices/information-notice-051019"]]);
+  const archive = el("a", "Reproduce the short-volume and ownership audit");
+  archive.href = resource + "cruise-ownership-reproduction.zip";
+  archive.download = "";
+  section.append(archive);
+  panel.append(section);
+
+  function show(row) {
+    selectedDay = row.date;
+    for (const button of chart.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.date === selectedDay));
+    }
+    const comparison = lookback.value === "20" ? row.previous_20 : row.previous_40;
+    const measures = el("dl", null, "ce-audit-figures");
+    autoMeasure(measures, "Reported short share", `${row.short_pct.toFixed(2)}%`);
+    autoMeasure(measures, "Reported short volume", fractionalShares.format(row.activity.short_micros / 1_000_000));
+    autoMeasure(measures, "Total volume reported to FINRA", fractionalShares.format(row.activity.total_micros / 1_000_000));
+    const summary = el("p", `On ${filingDate(row.date)}${row.short_session ? ", a shortened session," : ""} ${comparison.as_high_short_share} of ${comparison.sessions} earlier full sessions had a short share at least this high. ${comparison.as_high_short_volume} matched or exceeded the short volume, and ${comparison.as_high_total_volume} matched or exceeded the total volume.`);
+    readout.replaceChildren(measures, summary);
+    const links = [["Original FINRA daily file", row.source_url]];
+    if (row.date === "2026-12-31") {
+      if (ticker.value === "NCLH") {
+        readout.append(el("p", "Compared with December 28, short volume fell from 6.166 million to 6.108 million shares. Total reported volume fell faster, from 8.961 million to 8.047 million, so the short share rose."));
+      }
+      readout.append(el("p", "Oil rose sharply that day as reports of possible new U.S. strikes on Iran circulated. Norwegian reported that as of October 15 it had hedged about 42% of its projected 2027 fuel consumption.", "ce-note"));
+      links.push(["December 31 oil reporting", "https://uk.marketscreener.com/news/oil-prices-up-over-4-after-report-that-us-is-weighing-new-iran-strikes-ce7959d9d980ff20"],
+        ["Norwegian’s fuel disclosure", "https://www.nclhltd.com/news-media/press-releases/detail/835/norwegian-cruise-line-holdings-reports-third-quarter-2026"]);
+    }
+    sourceLinks(readout, links);
+  }
+
+  function draw() {
+    const { rows } = shorts.find(({ symbol }) => symbol === ticker.value);
+    chart.replaceChildren(...rows.map((row) => {
+      const button = el("button");
+      button.type = "button";
+      button.dataset.date = row.date;
+      button.setAttribute("aria-label", `${formatDay(row.date)}, ${row.short_pct.toFixed(2)} percent`);
+      const track = el("span", null, "ce-profile-track");
+      track.setAttribute("aria-hidden", "true");
+      const fill = el("span", null, "ce-profile-dated");
+      fill.style.inlineSize = `${row.short_pct}%`;
+      track.append(fill);
+      button.append(el("span", formatDay(row.date)), el("span", `${row.short_pct.toFixed(1)}%`, "ce-profile-rate"), track);
+      button.addEventListener("click", () => show(row));
+      return button;
+    }));
+    show(rows.find(({ date }) => date === selectedDay));
+  }
+  ticker.addEventListener("change", draw);
+  lookback.addEventListener("change", () => show(shorts.find(({ symbol }) => symbol === ticker.value).rows.find(({ date }) => date === selectedDay)));
+  draw();
+}
+
+function renderHavanaDocks(ledger, through, court, forms, market, shorts, container) {
+  const panel = el("section", null, "ce-field-audit ce-venue-activity ce-havana-docks");
+  const title = el("h3", "What could Havana Docks recover?");
+  title.id = "ce-havana-docks";
+  panel.setAttribute("aria-labelledby", title.id);
+  panel.append(title);
+  container.append(panel);
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const dollars = (value) => usd.format(value / 100);
+  const publicRecord = (id) => {
+    const row = ledger.evidenceById.get(id);
+    const source = row && ledger.sourceById.get(row.source);
+    return row && source && row.date <= through && source.published <= through ? { row, source } : null;
+  };
+  if (court) {
+    const measures = el("dl", null, "ce-audit-figures");
+    autoMeasure(measures, "Certified principal", dollars(court.original.certified_principal_cents));
+    autoMeasure(measures, "Four district court judgments from 2022", dollars(court.combined_cents));
+    autoMeasure(measures, "Fees and costs included in that total", dollars(court.fees_cents + court.costs_cents));
+    panel.append(measures, el("p", "The district court amounts preceded appeal and exclude post-judgment interest. The amount ultimately collectible and any cash recovery remain unresolved.", "ce-note"));
+    const original = el("details", null, "ce-chart-table");
+    const cases = el("ol", null, "ce-citation-rows");
+    for (const row of court.original.rows) {
+      const entry = el("li");
+      entry.append(el("h4", row.name), el("p", `Damages ${dollars(row.damages_cents)} · agreed fees ${dollars(row.fees_cents)} · costs ${dollars(row.costs_cents)}`));
+      cases.append(entry);
+    }
+    original.append(el("summary", "Inspect the four judgments"), cases);
+    sourceLinks(original, [["District court order, pages 2–3", court.original.source]]);
+    panel.append(original);
+  }
+
+  const ethics = el("ol", null, "ce-citation-rows");
+  const rows = [
+    ["havana-docks-landau-counsel", "Landau’s March 6 petition"],
+    ["landau-deputy-secretary-entry", "Landau takes office"],
+    ["landau-nominee-fee-interest", "An unnamed contingency interest"],
+    ["landau-ethics-fee-conditions", "Conditions for recusal and forfeiture"],
+    ["landau-july-compliance", "July compliance filing"],
+    ["landau-august-compliance", "August compliance filing"],
+    ["us-amicus-havana", "The United States supports the petitioner"],
+    ["havana-docks-house-support", "Six House members support the petitioner"],
+  ];
+  const filings = [
+    ["havana-docks-bond-separation", "Appeal security"],
+    ["havana-docks-scotus-scope", "Supreme Court opinion"],
+    ["havana-docks-carnival-sept-note", "Carnival’s quarterly disclosure"],
+    ["havana-docks-october-posture", "Request to reinstate the judgments"],
+    ["havana-docks-rcl-booking", "Royal Caribbean’s charge and release"],
+    ["havana-docks-ncl-accounting-hearing", "Norwegian’s bond and accounting treatment"],
+    ["havana-docks-jan19-hearing", "Next appellate hearing"],
+  ];
+  function records(list, entries) {
+    for (const [id, heading] of entries) {
+      const current = publicRecord(id);
+      if (!current) continue;
+      const { row, source } = current;
+      const item = el("li");
+      item.append(el("h4", heading), el("p", row.observation), el("p", row.qualification, "ce-note"));
+      sourceLinks(item, [[`${source.publisher} · ${filingDate(source.published)}`, source.url]]);
+      list.append(item);
+    }
+  }
+  records(ethics, rows);
+  if (ethics.childElementCount) {
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Former counsel and disclosed fee interest"), ethics);
+    if (publicRecord("havana-docks-landau-counsel")) {
+      const graph = el("a", "Trace the documented representation in 3D");
+      graph.href = `?${new URLSearchParams({ case: "cuba", through, entity: "christopher-landau",
+        item: "landau-havana-docks-prior-counsel" })}`;
+      const openQuestion = el("a", "Review the unresolved fee and participation questions");
+      openQuestion.href = `?${new URLSearchParams({ case: "cuba", through, view: "questions",
+        item: "havana-docks-landau-interest" })}#ce-explorer`;
+      const links = el("div", null, "ce-audit-sources");
+      links.append(graph, openQuestion);
+      details.append(links);
+    }
+    panel.append(details);
+  }
+  const accounting = el("ol", null, "ce-citation-rows");
+  records(accounting, filings);
+  if (accounting.childElementCount) {
+    const details = el("details", null, "ce-chart-table");
+    details.append(el("summary", "Read the court and company filings"), accounting);
+    panel.append(details);
+  }
+  if (forms) renderCruiseFilings(forms, through, panel);
+  if (!market) {
+    if (!court && !ethics.childElementCount && !accounting.childElementCount) {
+      panel.append(el("p", "No records in this analysis were available by the selected date."));
+    }
+    return;
+  }
+  const [eventField, event] = autoSelect("Market event", [...market.episodes].reverse().map(({ event, label }) => [event, label]));
+  const [stockField, stock] = autoSelect("Cruise company", market.listings.slice(0, 3).map(({ symbol, name }) => [symbol, name]));
+  const [peerField, peer] = autoSelect("Comparison", [["VIK", "Viking"], ["SPY", "S&P 500 ETF"]]);
+  const [sampleField, sample] = autoSelect("Earlier full sessions", [["40", "40 sessions"], ["20", "20 sessions"]]);
+  const controls = el("div", null, "ce-auto-controls ce-havana-return-controls");
+  controls.append(eventField, stockField, peerField, sampleField);
+  const metrics = el("dl", null, "ce-audit-figures");
+  const ranks = el("p");
+  ranks.setAttribute("aria-live", "polite");
+  const chart = el("figure", null, "ce-havana-chart");
+  const detail = el("details", null, "ce-chart-table");
+  const list = el("ol", null, "ce-citation-rows");
+  detail.append(el("summary", "Inspect closes and vendor differences"), list);
+  const sources = el("div");
+  panel.append(el("h4", "How did cruise shares trade?"), controls, metrics, ranks, chart, detail, sources);
+  const pct = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(2)}`;
+
+  function draw() {
+    const study = market.episodes.find((entry) => entry.event === event.value);
+    const series = study.listings.find((entry) => entry.symbol === stock.value);
+    const other = study.listings.find((entry) => entry.symbol === peer.value);
+    const earlier = sample.value === "20" ? series.prior_20 : series.prior_40;
+    const againstVik = peer.value === "VIK";
+    const priceRank = againstVik ? earlier.at_least_absolute_vik_spread : earlier.at_least_absolute_spy_spread;
+    metrics.replaceChildren();
+    autoMeasure(metrics, "Event session return", pct(series.daily[0].daily_pct) + "%");
+    autoMeasure(metrics, "Opening gap from prior close", pct(series.overnight_pct) + "%");
+    autoMeasure(metrics, "Open to close", pct(series.regular_pct) + "%");
+    autoMeasure(metrics, "Difference from selected comparison", pct(againstVik ? series.vik_spread_pp : series.spy_spread_pp) + " pp");
+    ranks.textContent = `Of ${earlier.sessions} earlier full sessions, ${earlier.at_least_volume} matched or exceeded the stock’s volume, and ${priceRank} matched or exceeded the absolute gap against the comparison. The return starts from the ${filingDate(study.baseline_date)} close${study.baseline_short ? " after a shortened session" : ""}.`;
+    list.replaceChildren(...series.daily.map(({ date, price, cumulative_pct }, i) => {
+      const item = el("li");
+      item.append(el("h4", filingDate(date)), el("p",
+        `${dollars(price.close)} close · ${number.format(price.volume)} shares · ${pct(cumulative_pct)}% since prior close · comparison ${pct(other.daily[i].cumulative_pct)}%`));
+      if (price.yahoo_close !== null && price.yahoo_close !== price.close) {
+        item.append(el("p", `Yahoo Finance shows a ${dollars(price.yahoo_close)} close. The comparison uses the ChartExchange table.`, "ce-note"));
+      }
+      return item;
+    }));
+    const listing = market.listings.find(({ symbol }) => symbol === series.symbol);
+    const benchmark = market.listings.find(({ symbol }) => symbol === other.symbol);
+    chart.replaceChildren(...havanaDocksReturns(study.baseline_date, series, other, [listing.name, benchmark.name]));
+    sources.replaceChildren();
+    sourceLinks(sources, [["ChartExchange for " + listing.symbol, listing.chart], ["Yahoo Finance for " + listing.symbol, listing.yahoo],
+      ["ChartExchange for " + benchmark.symbol, benchmark.chart],
+      ["NYSE trading calendar", "https://www.nyse.com/trade/hours-calendars"]]);
+    if (study.event === "2026-12-28") {
+      sources.append(el("p", "Carnival filed earnings and guidance on December 18. Investors also faced wider uncertainty about Caribbean itineraries after the strike. This comparison uses daily market prices and leaves individual accounts and motives unresolved.", "ce-note"));
+      sourceLinks(sources, [["Carnival’s earnings filing", "https://www.sec.gov/Archives/edgar/data/815097/000081509726000121/a20264qearningsrelease8-k.htm"],
+        ["Reporting on Caribbean itinerary risks", "https://www.axios.com/2026/12/29/cruise-line-cuba"]]);
+    }
+  }
+  for (const picker of [event, stock, peer, sample]) picker.addEventListener("change", draw);
+  draw();
+  const reproduce = el("a", "Reproduce the Blood audit");
+  reproduce.href = resource + "havana-docks-reproduction.zip";
+  reproduce.download = "";
+  panel.append(reproduce);
+  if (shorts) renderCruiseShorts(shorts, panel);
+}
+
 function cubaAnalyses(through, ledger) {
   const publicServices = "Infrastructure, trade and oversight";
   const companies = "Companies, financing and ownership";
@@ -10658,9 +11231,20 @@ function cubaAnalyses(through, ledger) {
     ["ce-electricity-grid", "Cuba’s electricity shortfall", publicServices, ...one("cuba-grid-daily.json", renderGrid)],
     ["ce-oversight-production", "Oversight requests and responses", publicServices, ["oversight-production.json"],
       ([data], container) => renderLicensingClock(data, through, container, "cuba")],
+    ["ce-diplomatic-alternatives", "Diplomacy before and after", disclosures,
+      through >= "2027-01-01" ? ["caricom-market-audit.json"] : [],
+      ([market], container) => renderDiplomaticAlternatives(ledger, through, market, container)],
+    ["ce-havana-docks", "Havana Docks claims and trading", disclosures,
+      through >= "2027-01-01" ? ["havana-docks-court.json", "cruise-ownership-forms.json", "havana-docks-market.json", "cruise-short-volume.json"]
+        : through >= "2026-12-11" ? ["havana-docks-court.json", "cruise-ownership-forms.json"]
+          : through >= "2022-12-30" ? ["havana-docks-court.json"] : [],
+      ([court, forms, market, shorts], container) => renderHavanaDocks(ledger, through, court, forms, market, shorts, container)],
     ["ce-fuel-routes", "Fuel shipments and route evidence", publicServices, ...one("fuel-routes-audit.json", renderFuelRoutes)],
     ["ce-mesa-transactions", "Florida property transactions", companies, ["mesa-property-audit.json", "mesa-mortgage-benchmark.json"],
       ([audit, benchmark], container) => renderMesaProperty(audit, benchmark, through, container)],
+    ["ce-maralago-payments", "Mar-a-Lago campaign spending", companies,
+      through >= "2027-01-01" ? ["maralago-payments-audit.json"] : [],
+      ([audit], container) => renderMaralagoPayments(audit, through, container)],
     ["ce-fuel-trade", "Fuel exports to Cuba", publicServices, ["fuel-trade-audit.json", "cuba-us-fuel.json"],
       ([audit, eia], container) => renderFuelTrade(audit, eia, through, container)],
     ["ce-moa-restart-funding", "Moa warrant proceeds and restart costs", companies,
@@ -10718,7 +11302,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-moa-market-milestones", "Moa and Sherritt prediction markets", trading, ...one("moa-market-milestones.json", renderMoaMarketMilestones)],
     ["ce-polymarket-followup", "Polymarket contracts before and after the strike", trading, ...one("polymarket-followup-audit.json", renderPolymarketFollowup)],
     ["ce-cuba-office", "Díaz-Canel departure trades", trading, ...one("cuba-office-audit.json", renderCubaOfficeMarkets)],
-    ["ce-venue-activity-title", "Trading around the Cuba strike", trading, ...one("venue-activity.json", renderVenueActivity)],
+    ["ce-venue-activity-title", "Trading around the Cuba strike", trading,
+      through >= "2027-01-01" ? ["venue-activity.json", "cuba-strike-history.json"] : ["venue-activity.json"],
+      ([audit, history], container) => renderVenueActivity(audit, through, container, history)],
     ["ce-matched-contract-panels", "How unusual was the strike night?", trading, ["matched-contract-panels.json", "venue-activity.json"],
       ([audit, activity], container) => renderMatchedContractPanels(audit, activity, through, container)],
     ["ce-cuba-followup-strikes", "What did traders price after the strike?", trading, through >= "2027-01-01" ? ["cuba-followup-strikes.json"] : [],
@@ -10819,12 +11405,20 @@ async function drawAnalysis([id, title, , files, draw], target) {
   try {
     const data = await Promise.all(files.map((file) => {
       const optional = file === "mesa-mortgage-benchmark.json" || file === "spacex-award-market.json" ||
-        file === "cuba-settlement-audit.json";
+        file === "cuba-settlement-audit.json" || file === "cuba-strike-history.json";
       return optional ? load(file).catch(() => null) : load(file);
     }));
     if (!target.isConnected) return;
     status.remove();
     draw(data, target);
+    if (files.includes("cuba-strike-history.json") && !data[files.indexOf("cuba-strike-history.json")]) {
+      const notice = el("p", "The January extension could not load. The original Polymarket comparison covers 218 earlier nights.");
+      notice.setAttribute("role", "status");
+      const retry = el("button", "Retry January history");
+      retry.type = "button";
+      retry.addEventListener("click", () => drawAnalysis([id, title, null, files, draw], target));
+      target.append(notice, retry);
+    }
     if (target.childElementCount) return;
     const heading = el("h3", title);
     heading.id = id;
@@ -11275,6 +11869,204 @@ function renderVaultCredit(data, through, container) {
   }
   if (through >= input.as_of) sourceLinks(section, [["Download the Blood audit", resource + "vault-credit.json"]]);
   container.append(section);
+}
+
+function renderXwellAwards(data, through, container) {
+  const section = el("section", null, "ce-market-benchmark ce-field-audit ce-xwell-awards");
+  const heading = el("h3", "Who received money at XpresTest?");
+  heading.id = "ce-xwell-awards";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  container.append(section);
+
+  if (!data) {
+    section.append(el("p", "This analysis was unavailable by the selected date."));
+    return;
+  }
+
+  const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const usd = (value) => cents.format(value / 100);
+  const signed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2, signDisplay: "exceptZero" });
+  const point = (value) => signed.format(value);
+  const { company, awards, markets, as_of: asOf } = data;
+  const visibleMarkets = markets.filter(({ event }) => event.first_session <= through);
+  const choices = [
+    ...(through >= asOf ? [["awards", "Federal obligations and outlays"]] : []),
+    ...(through >= "2026-02-25" ? [["payments", "Equity and company payments"]] : []),
+    ...(visibleMarkets.length ? [["market", "Trading around public disclosures"]] : []),
+  ];
+  const [field, selected] = autoSelect("XpresTest research view", choices);
+  const viewControl = el("div", null, "ce-auto-controls");
+  viewControl.append(field);
+  const body = el("div");
+  section.append(viewControl, body);
+
+  function graphLink(parent, label, entity, item) {
+    const link = el("a", label);
+    const params = new URLSearchParams({ case: "xwell", entity, item, through });
+    link.href = "?" + params + "#ce-explorer";
+    const line = el("p");
+    line.append(link);
+    parent.append(line);
+  }
+
+  function showAwards() {
+    const [awardField, awardSelect] = autoSelect("Federal instrument", awards.map(({ id, label }) => [id, label]));
+    const awardControl = el("div", null, "ce-auto-controls");
+    awardControl.append(awardField);
+    const details = el("div");
+    body.append(el("p", `USAspending recorded ${usd(data.total_obligation_cents)} in obligations across these two awards as of ${filingDate(asOf)}.`), awardControl, details);
+    function showInstrument() {
+      const award = awards.find(({ id }) => id === awardSelect.value);
+      const cdc = award === awards[0];
+      const figures = el("dl", null, "ce-audit-figures");
+      autoMeasure(figures, "Federal obligations", usd(award.obligation_cents));
+      autoMeasure(figures, "Reported award outlays", award.outlay_cents == null ? "Unreported in this snapshot" : usd(award.outlay_cents));
+      if (cdc) autoMeasure(figures, "Obligated before the November option", usd(data.cdc_preoption_cents));
+      const history = el("dl", null, "ce-audit-figures");
+      for (const action of award.actions) {
+        autoMeasure(history, `${filingDate(action.date)} · ${action.label.toLowerCase()}`, usd(action.cents));
+      }
+      details.replaceChildren(figures, el("h4", "Dated award actions"), history);
+      details.append(el("p", cdc
+        ? "CDC used a sole-source urgency justification and recorded one offer. The November 6 action exercised an option and added $16.72 million."
+        : "The State Department told ProPublica it selected XpresTest through competition. The award snapshot records no outlay amount."));
+      sourceLinks(details, [[cdc ? "CDC contract record" : "State Department assistance record", award.url]]);
+      if (cdc) sourceLinks(details, [["Sole-source justification", "https://sam.gov/opp/a78529b71ad5492da7ff65f053b4daed/view"]]);
+      graphLink(details, "View this award in the 3D evidence graph", "xprestest", cdc ? "xwell-cdc-payments" : "xwell-state-funding");
+    }
+    awardSelect.addEventListener("change", showInstrument);
+    showInstrument();
+  }
+
+  function showPayments() {
+    const figures = el("dl", null, "ce-audit-figures");
+    if (through >= "2026-11-23") {
+      autoMeasure(figures, "XWELL placement gross", usd(company.placement_gross_cents));
+      autoMeasure(figures, "Dominari base fee at the disclosed rate", usd(data.placement_fee_cents));
+      autoMeasure(figures, "Expense allowance at the disclosed rate", usd(data.placement_allowance_cents));
+      autoMeasure(figures, "Commission cash paid through September", usd(company.commission_paid_cents));
+      autoMeasure(figures, "Commission expense through September", usd(company.commission_expense_cents));
+    }
+    if (through >= "2026-10-08") {
+      for (const row of company.named_repurchases) autoMeasure(figures, row.name + " · gross repurchase consideration", usd(row.gross_cents));
+      autoMeasure(figures, "Named gross repurchase consideration", usd(data.named_repurchase_gross_cents));
+    }
+    if (through >= "2026-12-21") {
+      autoMeasure(figures, "Combined sale base price", usd(company.base_sale_cents));
+      autoMeasure(figures, "Held in escrow", usd(company.escrow_cents));
+    }
+    body.append(el("p", "Dominari’s placement agreement called for an 8% cash fee, a 1% expense allowance and warrants. The published terms describe compensation to the placement agent."));
+    if (figures.childElementCount) body.append(figures);
+    if (through >= "2026-10-08") {
+      body.append(el("p", "The October 8 filing describes about $2.7 million in aggregate cash and dates the repurchase October 8. The proxy gives October 5. The October disclosures leave cash by holder unspecified."));
+    }
+    if (through >= "2026-11-23") {
+      body.append(el("p", "October amendments made certain prior commissions repayable. Individual net commission receipts remain undisclosed."));
+    }
+    if (through >= "2026-11-09") {
+      body.append(el("p", "The Trump brothers’ spokesperson acknowledged passive investments in a fund that invested in XWELL and denied involvement in the award process. Individual allocations and distributions remain undisclosed."));
+    }
+    const sec = "https://www.sec.gov/Archives/edgar/data/1410428/";
+    sourceLinks(body, [["Placement terms", sec + "000110465926019431/tm267239d1_ex10-3.htm"],
+      ...(through >= "2026-10-08" ? [["October 8-K", sec + "000110465926114456/tm2621012d3_8k.htm"],
+        ["October proxy", sec + "000110465926114457/tm2621012d2_def14a.htm"]] : []),
+      ...(through >= "2026-11-23" ? [["September 10-Q", sec + "000110465926131163/xwel-20260930x10q.htm"]] : []),
+      ...(through >= "2026-12-21" ? [["Sale closing", sec + "000110465926139730/tm2632453d1_8k.htm"]] : [])]);
+    graphLink(body, "Trace Dominari’s placement role in 3D", "dominari-securities", "xwell-placement-edge");
+
+    const settlement = company.repurchase_settlement;
+    if (through >= settlement.published) {
+      const repurchase = el("dl", null, "ce-audit-figures");
+      autoMeasure(repurchase, "Reported gross repurchase consideration", usd(settlement.reported_gross_cents));
+      autoMeasure(repurchase, "Cash used for repurchases", usd(settlement.cash_cents));
+      autoMeasure(repurchase, "Commission offset", usd(settlement.commission_offset_cents));
+      autoMeasure(repurchase, "Rounding difference", usd(data.repurchase_rounding_difference_cents));
+      const sale = el("dl", null, "ce-audit-figures");
+      autoMeasure(sale, "Estimated sale cash proceeds", usd(company.estimated_cash_proceeds_cents));
+      autoMeasure(sale, "Closing cash transferred to buyer", usd(settlement.closing_cash_transfer_cents));
+      autoMeasure(sale, "Pro forma net increase in cash", usd(settlement.net_pro_forma_cash_increase_cents));
+      body.append(el("h4", "How XWELL settled the share repurchase"), repurchase,
+        el("p", `The December exhibit dates the repurchase ${filingDate(settlement.repurchase_date)} and reports amounts rounded to thousands. The commission offset settled commissions due back to XWELL. Cash and offsets by holder remain undisclosed.`),
+        el("h4", "How XWELL estimated the sale’s effect on cash"), sale,
+        el("p", "The estimate deducts both the closing cash transferred to the buyer and the cash used for repurchases from estimated sale cash proceeds."));
+      sourceLinks(body, [["December SEC exhibit, Note 1(A), (b), (d) and (f)", settlement.url]]);
+      graphLink(body, "View the settlement disclosure in the 3D evidence graph", "xprestest", "xwell-rsa-settlement-edge");
+    }
+  }
+
+  function showMarket() {
+    const [eventField, eventSelect] = autoSelect("Public disclosure", visibleMarkets.map(({ event }) => [event.id, event.label]));
+    const [horizonField, horizonSelect] = autoSelect("Trading sessions", []);
+    const details = el("div");
+    details.setAttribute("aria-live", "polite");
+    const form = el("div", null, "ce-auto-controls");
+    form.append(eventField, horizonField);
+    body.append(form, details);
+    eventSelect.value = visibleMarkets.at(-1).event.id;
+    function marketChart(windows, chosen) {
+      const values = windows.flatMap(({ actual_pct, expected_pct }) => [actual_pct, expected_pct]);
+      const low = Math.min(0, ...values);
+      const high = Math.max(0, ...values);
+      const padding = Math.max(1, (high - low) * 0.12);
+      const y = (value) => 112 - (value - low + padding) * 90 / (high - low + 2 * padding);
+      const x = (step) => 54 + 300 * step / windows.length;
+      const graphic = svg("svg", { viewBox: "0 0 374 151", role: "img",
+        "aria-label": `Cumulative XWEL and benchmark returns through ${chosen.horizon} trading ${chosen.horizon === 1 ? "session" : "sessions"}. Selected values are listed above.` });
+      graphic.append(svg("line", { x1: x(0), y1: y(0), x2: x(windows.length), y2: y(0), class: "ce-axis-rule" }),
+        svg("text", { x: 10, y: y(0) + 4 }, "0%"),
+        svg("line", { x1: x(chosen.horizon), y1: 19, x2: x(chosen.horizon), y2: 116, class: "ce-axis-rule" }),
+        svg("text", { x: x(0), y: 137, "text-anchor": "middle" }, "Prior close"));
+      for (const window of windows) {
+        graphic.append(svg("text", { x: x(window.horizon), y: 137, "text-anchor": "middle" }, `Day ${window.horizon}`));
+      }
+      for (const [key, style] of [["actual_pct", "ce-chart-observed"], ["expected_pct", "ce-chart-forecast"]]) {
+        const coords = [`${x(0)},${y(0)}`, ...windows.map((window) => `${x(window.horizon)},${y(window[key])}`)];
+        graphic.append(svg("polyline", { points: coords.join(" "), class: style }),
+          svg("circle", { cx: x(chosen.horizon), cy: y(chosen[key]), r: 4, class: style }));
+      }
+      const frame = el("figure", null, "ce-chart ce-xwell-event-chart");
+      frame.append(graphic, el("figcaption", "Solid line shows XWEL. Dashed line shows the IWM and SPY model."));
+      return frame;
+    }
+    function drawMarket() {
+      const row = visibleMarkets.find(({ event }) => event.id === eventSelect.value);
+      const windows = row.windows.filter(({ end_date }) => end_date <= through);
+      const result = windows.find(({ horizon }) => String(horizon) === horizonSelect.value);
+      const figures = el("dl", null, "ce-audit-figures");
+      autoMeasure(figures, "XWEL return", point(result.actual_pct) + "%");
+      autoMeasure(figures, "IWM and SPY model", point(result.expected_pct) + "%");
+      autoMeasure(figures, "Difference", point(result.difference_pp) + " percentage points");
+      autoMeasure(figures, "Earlier absolute gaps at least this large", `${result.earlier_at_least} of ${result.earlier_count}`);
+      autoMeasure(figures, "First session volume vs prior 20-session median", row.first_volume_multiple.toFixed(2) + "×");
+      details.replaceChildren(el("p", row.event.published + ". " + row.event.detail), figures, marketChart(windows, result),
+        el("p", `The window ends ${filingDate(result.end_date)}. The 60-session model was fitted through ${filingDate(row.last_fit)} and conditioned on the observed ETF returns. Earlier windows can overlap. Daily bars give neither trade attribution nor causal effects.`));
+      sourceLinks(details, [["Disclosure source", row.event.url]]);
+    }
+    function chooseEvent() {
+      const row = visibleMarkets.find(({ event }) => event.id === eventSelect.value);
+      horizonSelect.replaceChildren(...row.windows.filter(({ end_date }) => end_date <= through)
+        .map(({ horizon }) => new Option(horizon === 1 ? "1 session" : `${horizon} sessions`, horizon)));
+      drawMarket();
+    }
+    eventSelect.addEventListener("change", chooseEvent);
+    horizonSelect.addEventListener("change", drawMarket);
+    chooseEvent();
+    if (through >= asOf) {
+      body.append(el("p", "The Polymarket searches and Kalshi series snapshot found broader Ebola questions. The returned titles included no contract naming XWELL or XpresTest."));
+    }
+  }
+
+  function show() {
+    body.replaceChildren();
+    if (selected.value === "awards") showAwards();
+    else if (selected.value === "payments") showPayments();
+    else showMarket();
+  }
+  selected.addEventListener("change", show);
+  show();
+  if (through >= asOf) sourceLinks(section, [["Download the Blood results", resource + "xwell-award-audit.json"],
+    ["Download the Blood reproduction package", resource + "xwell-award-reproduction.zip"]]);
 }
 
 function renderHadrianFinancing(data, through, container) {
@@ -12998,7 +13790,268 @@ function renderTanbreez(data, audit, through, ledger, container, requested, onSe
   ]);
 }
 
+function iranExecutionCurve(market, seriesEnd, clock) {
+  const start = seriesEnd - 7200;
+  const x = (time) => 39 + 258 * (time - start) / 7200;
+  const y = (price) => 114 - 99 * price / 1_000_000;
+  const format = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  const graphic = svg("svg", { role: "img", viewBox: "0 0 320 139",
+    "aria-label": `Recent ${market.price_label} execution prices for ${market.title}, with ${clock.label} marked` });
+  for (const level of [0, 500_000, 1_000_000]) {
+    graphic.append(svg("line", { x1: 36, x2: 298, y1: y(level), y2: y(level), class: "ce-axis-rule" }),
+      svg("text", { x: 32, y: y(level) + 4, "text-anchor": "end" }, `${level / 10_000}¢`));
+  }
+  graphic.append(svg("line", { x1: x(clock.time), x2: x(clock.time), y1: 9, y2: 118, class: "ce-strike-rule" }));
+  let previous = null;
+  for (const price of market.curve) {
+    const center = (price.low + price.high) / 2;
+    if (previous && price.time - previous.time <= 300) {
+      graphic.append(svg("line", { x1: x(previous.time), x2: x(price.time), y1: y(previous.center), y2: y(center),
+        class: "ce-iran-price-line" }));
+    }
+    graphic.append(svg("line", { x1: x(price.time), x2: x(price.time), y1: y(price.low), y2: y(price.high),
+      class: "ce-iran-price-line" }), svg("circle", { cx: x(price.time), cy: y(center), r: 2.2, class: "ce-iran-price-dot" }));
+    previous = { time: price.time, center };
+  }
+  for (const [time, align] of [[start, "start"], [seriesEnd, "end"]]) {
+    graphic.append(svg("text", { x: x(time), y: 133, "text-anchor": align }, format.format(new Date(time * 1000))));
+  }
+  return graphic;
+}
+
+function renderIranNewYear(data, through, container) {
+  const section = el("section", null, "ce-field-audit ce-iran-new-year");
+  const title = el("h3", "When did Iran strike contracts move?");
+  title.id = "ce-iran-new-year-trading";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+  if (!data) {
+    section.append(el("p", "This comparison was unavailable by the selected date."));
+    return;
+  }
+  const contracts = data.markets.map((market) => market.venue === "Kalshi"
+    ? { ...market, title: market.title.replace(" by February 1", " before February 1") } : market);
+  const [contractField, contract] = autoSelect("Iran market", contracts.map(({ id, venue, title }) => [id, `${venue} · ${title}`]));
+  const [clockField, clock] = autoSelect("Public report", data.clocks.map(({ id, label }) => [id, label]));
+  const [spanField, span] = autoSelect("Minutes either side of the report", [["15", "15 minutes"], ["5", "5 minutes"], ["30", "30 minutes"]]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(contractField, clockField, spanField);
+  const headline = el("p", null, "ce-note");
+  const chart = el("figure", null, "ce-iran-curve");
+  const periods = el("div", null, "ce-iran-windows");
+  periods.setAttribute("aria-live", "polite");
+  const baseline = el("p");
+  const citations = el("div");
+  const dollars = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const amount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const east = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit",
+    second: "2-digit", timeZoneName: "short" });
+  const timing = el("p", null, "ce-note");
+  timing.setAttribute("aria-live", "polite");
+  section.append(controls, headline, chart, periods, timing, baseline, citations);
+  const graph = el("a", "Trace the presidential statement in 3D");
+  graph.href = `?${new URLSearchParams({ case: "iran", through, entity: "donald-trump", item: "trump-iran-newyear-strike" })}`;
+  const claim = el("a", "Review the evidence on trading and prior knowledge");
+  claim.href = `?${new URLSearchParams({ case: "iran", through, view: "questions", item: "iran-newyear-trade-attribution" })}#ce-explorer`;
+  const archive = el("a", "Download the Blood audit");
+  archive.href = resource + "iran-new-year-reproduction.zip";
+  archive.download = "";
+  const related = el("div", null, "ce-audit-sources");
+  related.append(graph, claim, archive);
+  section.append(related);
+
+  function period(label, values, poly) {
+    const group = el("div", null, "ce-iran-window");
+    const metrics = el("dl", null, "ce-audit-figures");
+    const cents = (price) => `${(price / 10_000).toFixed(2)}¢`;
+    const last = values.last;
+    const price = !last ? "No execution in window" : last.low === last.high
+      ? cents(last.low) : `${cents(last.low)} to ${cents(last.high)}`;
+    autoMeasure(metrics, "Price in last execution second", price);
+    autoMeasure(metrics, "Fills", number.format(values.fills));
+    autoMeasure(metrics, "Contracts traded", amount.format(values.shares_micros / 1_000_000));
+    if (poly) {
+      autoMeasure(metrics, "Direct No purchases", `${dollars.format(values.direct_amount_micros / 1_000_000)} USDC`);
+      autoMeasure(metrics, "No-buying wallets", number.format(values.direct_buyers));
+      if (values.direct_amount_micros > 0) {
+        autoMeasure(metrics, "Largest wallet’s share", `${(100 * values.top_direct_buyer_micros / values.direct_amount_micros).toFixed(1)}%`);
+      }
+    }
+    group.append(el("h4", label), metrics);
+    return group;
+  }
+
+  function draw() {
+    const market = contracts.find(({ id }) => id === contract.value);
+    const reference = data.clocks.find(({ id }) => id === clock.value);
+    const observation = market.comparisons.find((row) => row.clock === clock.value && row.minutes === Number(span.value));
+    const poly = market.venue === "Polymarket";
+    const minuteOnly = reference.id === "reuters-attribution";
+    const instant = new Date(reference.time * 1000);
+    const displayTime = minuteOnly
+      ? instant.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+      : east.format(instant);
+    headline.textContent = `${reference.publisher} · ${displayTime}. ${reference.note}`;
+    const boundary = data.boundaries?.[market.id]?.[`${reference.id}-${observation.minutes}`];
+    const money = (micros) => dollars.format(micros / 1_000_000);
+    timing.textContent = "";
+    if (minuteOnly) {
+      timing.textContent = "The comparison uses the start of the published minute. The exact second is unknown.";
+      if (boundary) {
+        const range = ([a, b]) => a === b ? money(a) : `${money(a)} to ${money(b)}`;
+        timing.textContent += ` Across all 60 possible seconds, direct No purchases were ${range(boundary.before)} USDC before the cutoff and ${range(boundary.after)} USDC from the cutoff onward.`;
+      }
+    } else if (boundary?.same_second) {
+      timing.textContent = `One purchase of ${money(boundary.same_second)} USDC shares the post’s timestamp to the second. The records cannot tell which came first. Excluding that second and keeping the end time fixed gives ${money(boundary.later)} USDC. Of ${observation.history.windows} earlier windows, ${boundary.at_least_later} matched or exceeded that amount.`;
+    }
+    timing.hidden = !timing.textContent;
+    chart.replaceChildren(iranExecutionCurve(market, data.through, reference),
+      el("figcaption", "Each five-minute interval shows its last execution second. A line through a point spans the observed prices in that second. Times are Eastern. The dashed line marks the comparison cutoff."));
+    periods.replaceChildren(period(`Before · ${market.price_label}`, observation.before, poly),
+      period(`From cutoff · ${market.price_label}`, observation.after, poly));
+    const { history } = observation;
+    baseline.textContent = poly
+      ? `Of ${history.windows} earlier windows of the same length, ${history.at_least_pre_direct} matched or exceeded the direct No purchases immediately before this report and ${history.at_least_post_direct} matched or exceeded the total from the cutoff. Fills in the cutoff second enter the second window.`
+      : `These contracts concern diplomacy or shipping. Of ${history.windows} earlier windows, ${history.nonempty_windows} contained a trade. The January 1 NYSE holiday closed the U.S. cash session.`;
+    citations.replaceChildren();
+    sourceLinks(citations, [["Public report", reference.url], ["Contract", market.url], ["Venue record", market.source_url]]);
+    citations.append(el("p", poly
+      ? "No pays if a qualifying U.S. strike occurs inside the contract’s Tehran-time window. Direct No purchases sum the price times the quantity of each taker fill, before fees. Later fee settings cannot establish what traders paid on earlier fills. The feed leaves beneficial ownership, net exposure, gains and order-entry times unresolved."
+      : "Kalshi’s public trade feed supplies execution prices and quantities. It leaves trader identity and exposure unresolved.", "ce-note"));
+  }
+  for (const control of [contract, clock, span]) control.addEventListener("change", draw);
+  draw();
+}
+
+function renderIranFeeDistribution(data) {
+  const details = el("details", null, "ce-iran-distribution");
+  const title = el("summary", "Where did the fee wallet send its funds?");
+  const fmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cash = (micros) => `${fmt.format(micros / 1_000_000)} pUSD`;
+  const labelByAddress = new Map(data.transfers.map(({ to, label }) => [to, label]));
+  const days = data.daily_windows;
+  const [dayField, day] = autoSelect("Midnight distribution (UTC)",
+    days.map(({ midnight_utc }) => [midnight_utc, midnight_utc.slice(0, 10)]));
+  const control = el("div", null, "ce-auto-controls");
+  control.append(dayField);
+  const metrics = el("dl", null, "ce-audit-figures");
+  metrics.setAttribute("aria-live", "polite");
+  const transactions = el("div", null, "ce-audit-sources");
+  const notes = el("div");
+  sourceLinks(notes, [["DefiLlama’s address labels", data.labels_url]]);
+  details.append(title,
+    el("p", `The fee address sent ${cash(data.total)} in four transfers around 7 p.m. Eastern on January 1. The same four addresses received transfers in the same order shortly after midnight UTC on each of the preceding seven days. Six of those rounds moved more money.`),
+    control, metrics, transactions,
+    el("p", "The address labels describe the apparent payment roles. The pooled transfers leave the source of individual funds, ultimate recipients and any payment to an investor or official unresolved.", "ce-note"), notes);
+  function draw() {
+    const record = days.find(({ midnight_utc }) => midnight_utc === day.value);
+    metrics.replaceChildren();
+    transactions.replaceChildren();
+    for (const row of record.transfers) {
+      const label = labelByAddress.get(row.to);
+      autoMeasure(metrics, label, cash(row.micros));
+      appendLink(transactions, `${label} transaction`, `https://polygonscan.com/tx/${row.tx}`);
+    }
+    autoMeasure(metrics, "Total sent", cash(record.total));
+  }
+  day.addEventListener("change", draw);
+  draw();
+  return details;
+}
+
+function renderIranWalletCash(data, distribution, through, container) {
+  const section = el("section", null, "ce-field-audit ce-iran-wallet-cash");
+  const title = el("h3", "Where did the pre-report wallets’ cash go?");
+  title.id = "ce-iran-wallet-cash";
+  section.setAttribute("aria-labelledby", title.id);
+  const [contractField, contract] = autoSelect("Ceasefire deadline", [
+    ["all", "All three deadlines"], ...[2, 3, 4].map((day) => [String(day), `January ${day}`]),
+  ]);
+  const [periodField, period] = autoSelect("Cash-flow period", [
+    ["2", "After the first verified blast post"], ["1", "15 minutes before the blast post"],
+    ["0", "Earlier contract activity"], ["all", "All observed contract activity"],
+  ]);
+  const [proxyField, proxy] = autoSelect("Proxy wallet", [
+    ["all", "All 20 wallets"], ...Array.from({ length: data.proxies }, (_, i) => [String(i + 1), `Wallet ${i + 1}`]),
+  ]);
+  const controls = el("div", null, "ce-auto-controls");
+  controls.append(contractField, periodField, proxyField);
+  const output = el("div");
+  output.setAttribute("aria-live", "polite");
+  const dollars = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (value) => `${dollars.format(value / 1_000_000)} USDC`;
+  const labels = [
+    ["No purchases", "buy_no", "debit"], ["Yes purchases", "buy_yes", "debit"], ["Collateral committed by splits", "split", "debit"],
+    ["No sale proceeds", "sell_no", "credit"], ["Yes sale proceeds", "sell_yes", "credit"],
+    ["Collateral returned by merges", "merge", "credit"], ["Settlement redemptions", "redeem", "credit"],
+  ];
+  const sources = el("div");
+  sourceLinks(sources, [
+    ["Wallet activity reference", "https://docs.polymarket.com/trading/wallet-activity"],
+    ["How splits, merges and redemptions work", "https://docs.polymarket.com/trading/positions/manage"],
+    ["Example Polygon fee receipt", `https://polygonscan.com/tx/${data.fee_example}`],
+    ["Address that received the fees", `https://polygonscan.com/address/${data.fee_recipient}`],
+    ["Evidence on payouts and attribution", `?${new URLSearchParams({ case: "iran", through, view: "questions", item: "iran-newyear-trade-attribution" })}#ce-explorer`],
+  ]);
+  const archive = el("a", "Download the Blood cash-flow audit");
+  archive.href = resource + "iran-wallet-cash-reproduction.zip";
+  archive.download = "";
+  sources.querySelector(".ce-audit-sources").append(archive);
+  section.append(title, el("p", `The cohort includes every proxy wallet that bought No as a taker in the January 2 contract in the 15 minutes before the 5:07:59 p.m. Eastern blast post. The account feed and Polygon receipts match all ${data.match_rows} fills. Four carried fees totaling ${(data.fee_paid / 1_000_000).toFixed(6)} pUSD, which accounts for the difference between ${usd(data.tape_spend)} in trade value and ${usd(data.account_spend)} in account debits.`),
+    el("p", "Two maker-side No buys added 15.21 USDC in the account feed. The January 2 account view includes all 25 purchases.", "ce-note"),
+    controls, output, el("p", `Earlier activity is verified for ${data.earlier_proxies} of the ${data.proxies} proxies. The accounting stops at 7:32 p.m. Eastern on January 1. Gamma showed all three contracts open and fees disabled at 7:34 p.m. Eastern. The earlier fee transfers went to one address whose beneficial owner remains unverified.`),
+    el("p", "A merge returns collateral for paired Yes and No tokens. The feed labels cash amounts in USDC. Opening balances, transfers and unsold positions are needed to calculate realized profit.", "ce-note"), sources);
+  if (distribution) section.append(renderIranFeeDistribution(distribution));
+  container.append(section);
+
+  function draw() {
+    const rows = data.flows.filter((row) => (contract.value === "all" || Number(contract.value) === row.day)
+      && (period.value === "all" || Number(period.value) === row.period)
+      && (proxy.value === "all" || Number(proxy.value) === row.proxy));
+    if (!rows.length) {
+      output.replaceChildren(el("p", "No activity was recorded for this selection."));
+      return;
+    }
+    const sum = (key) => rows.reduce((total, row) => total + row[key], 0);
+    const amounts = labels.map(([label, key, direction]) => ({ label, amount: sum(key), direction }));
+    const scale = Math.max(1, ...amounts.map(({ amount }) => amount));
+    const bars = el("dl", null, "ce-cash-bars");
+    for (const { label, amount, direction } of amounts) {
+      const pair = el("div", null, "ce-cash-bar");
+      const track = el("dd", null, "ce-cash-track");
+      const fill = el("span", null, `ce-cash-fill ce-cash-${direction}`);
+      track.setAttribute("aria-hidden", "true");
+      fill.style.inlineSize = `${100 * amount / scale}%`;
+      track.append(fill);
+      pair.append(el("dt", label), el("dd", usd(amount)), track);
+      bars.append(pair);
+    }
+    const net = sum("sell_no") + sum("sell_yes") + sum("merge") + sum("redeem")
+      - sum("buy_no") - sum("buy_yes") - sum("split");
+    const metrics = el("dl", null, "ce-audit-figures");
+    autoMeasure(metrics, "Activity rows", number.format(sum("rows")));
+    autoMeasure(metrics, "Collateral merges", number.format(sum("merges")));
+    autoMeasure(metrics, "Redemption rows", number.format(sum("redemptions")));
+    autoMeasure(metrics, "Net of recorded cash flows", usd(net));
+    output.replaceChildren(bars, metrics);
+  }
+  for (const control of [contract, period, proxy]) control.addEventListener("change", draw);
+  draw();
+}
+
 export async function renderQuantitative(caseId, through, ledger, container, requested = "", onSelect = () => {}) {
+  if (caseId === "iran") {
+    const [result, wallet, distribution] = through >= "2027-01-01"
+      ? await Promise.all([load("iran-new-year-market.json"), load("iran-wallet-cash.json").catch(() => null),
+        load("iran-wallet-distribution.json").catch(() => null)])
+      : [null, null, null];
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderIranNewYear(result, through, container);
+    if (wallet) renderIranWalletCash(wallet, distribution, through, container);
+    return;
+  }
   if (caseId === "greenland") {
     const [records, audit] = await Promise.all([load("tanbreez-records.json"), load("tanbreez-audit.json")]);
     if (!container.isConnected) return;
@@ -13043,6 +14096,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "xwell") {
+    const result = through >= "2026-02-25" ? await load("xwell-award-audit.json") : null;
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderXwellAwards(result, through, container);
+    return;
+  }
   if (caseId === "hadrian") {
     const result = through >= "2025-07-17" ? await load("hadrian-financing.json") : null;
     if (!container.isConnected) return;

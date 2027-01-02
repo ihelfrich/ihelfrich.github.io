@@ -98,6 +98,9 @@ function recordDetails(record, container) {
     document.createTextNode(` (${record.citation.publisher}, ${dateLabel(record.citation.published)})`));
   if (record.locator) cite.append(document.createElement("br"), document.createTextNode(record.locator));
   container.append(cite, button("Browse this document", "document", record.id));
+  if (record.source === "cuba-joint-ic-letter") {
+    container.append(button("Search the signed intelligence letter", "catalog-read", record.source));
+  }
 }
 
 function claimDetails(claim, scoped, ledger, container) {
@@ -497,6 +500,11 @@ function initialize(root, raw) {
         ["moa-market-milestones-overlap", "ce-moa-market-milestones", "Compare the Moa license and production markets"],
         ["tradegate-sherritt-dec28-late-preview", "ce-venue-timing", "See the exchange and announcement times together"],
         ["cuba-poly-followup-moa", "ce-polymarket-followup", "Compare the Moa license and other Cuba contracts"],
+        ["caricom-dec27-conditional-mediation", "ce-diplomatic-alternatives", "Compare the mediation offer, contacts and trading"],
+        ["caricom-offer-polymarket-comparison", "ce-diplomatic-alternatives", "Recalculate the Sunday trading comparison"],
+        ["havana-docks-court-reconstruction", "ce-havana-docks", "Compare judgments, company filings and cruise-share trading"],
+        ["havana-docks-landau-counsel", "ce-havana-docks", "Trace prior counsel and the ethics disclosure"],
+        ["havana-docks-strike-equities", "ce-havana-docks", "Compare the cruise-share returns with Viking and the S&P 500 ETF"],
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],
         ["vca-chevron-license-change", "ce-chevron-timing", "Compare Chevron’s licenses, filings and share prices"],
@@ -505,6 +513,7 @@ function initialize(root, raw) {
         ["bare-gilinski-control", "ce-bare-block", "Compare the GeoPark share issuance, tax clause and trading"],
         ["oge-trump-chevron-signing-buy", "ce-executive-trades", "Search the executive branch trade filings"],
         ["oge-trump-spacex-aug-bond", "ce-executive-trades", "Search the executive branch trade filings"],
+        ["maralago-fec-operating-summary", "ce-maralago-payments", "Inspect the original campaign disbursements"],
         ["cuba-spacex-house-screen", "ce-house-trades", "Search the House trade disclosures"],
         ["cuba-spacex-market-dec28", "ce-spacex-strike", "Compare SpaceX trading around the strike"],
         ["herz-dec21-buy", "ce-herz-holdings", "Compare the Herzfeld portfolio and trading disclosures"],
@@ -1047,7 +1056,7 @@ function initialize(root, raw) {
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
     const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route, state.item) : initial;
-    dataTab.hidden = Boolean(state.documentId) || !["cuba", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan", "vulcan", "hadrian", "ukraine", "greenland"].includes(state.caseId);
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "iran", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan", "vulcan", "hadrian", "ukraine", "greenland", "xwell"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;
