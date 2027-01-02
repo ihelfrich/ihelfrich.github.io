@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 36);
+    assert.equal(await directory.getByRole("link").count(), 37);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -1318,6 +1318,49 @@ test("Moa’s commercial rights trace separates title, voting shares and dated f
   }
 });
 
+test("Cobalt Swap separates cash interest, principal settlement, customer cash and valuations as of filing dates", async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    "?case=cuba&view=data&through=2027-01-01#ce-moa-swap");
+  try {
+    const section = page.getByRole("region", { name: "Where did the Cobalt Swap payments go?" });
+    await section.waitFor();
+    const archive = section.locator('a[href$="moa-swap-reproduction.zip"]');
+    assert.equal(await archive.count(), 1);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-12#ce-moa-swap");
+    await section.waitFor();
+    assert.equal(await archive.count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-13#ce-moa-swap");
+    await section.waitFor();
+    assert.equal(await archive.count(), 1);
+    assert.match(await section.innerText(), /C\$43\.9m cash · C\$47m cobalt · C\$277\.1m still owed/);
+    assert.match(await section.innerText(), /−C\$30\.5m/);
+    await section.getByLabel("Financial reporting period").selectOption("2025-12-31");
+    assert.match(await section.innerText(), /Cash from cobalt customers\s+C\$6\.2m/);
+    assert.match(await section.innerText(), /Cash against principal\s+C\$0m/);
+    await section.getByLabel("Financial reporting period").selectOption("2023-12-31");
+    assert.match(await section.innerText(), /C\$32m cash · C\$44m cobalt · C\$292m still owed/);
+    assert.match(await section.innerText(), /C\$3\.4 million in cash interest/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const claim = section.getByRole("link", { name: "See the repayment claim and missing records" });
+    await claim.tap();
+    await page.getByRole("heading", { name: /How much of the Cobalt Swap debt was actually repaid/ }).waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2023-07-25#ce-moa-swap");
+    await section.waitFor();
+    assert.match(await section.innerText(), /C\$368m in opening principal/);
+    assert.doesNotMatch(await section.innerText(), /cash interest/);
+    await page.goto(base + path + "?case=cuba&view=data&through=2023-07-26#ce-moa-swap");
+    await section.waitFor();
+    assert.match(await section.innerText(), /C\$3\.4 million in cash interest/);
+    assert.equal(await section.getByLabel("Financial reporting period").count(), 0);
+    await section.getByRole("link", { name: "Trace the payment in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='sherritt-junior-pik-noteholders']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Moa’s historical contract model links the allocation, original text and 3D graph", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true,
@@ -2397,7 +2440,17 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     await event("touchEnd", []);
     assert.ok(Number(await scene.getAttribute("data-distance")) < distance);
     assert.equal(await scene.locator(".ce-node.is-selected").getAttribute("data-entity"), "sherritt");
-    await page.getByRole("button", { name: "Reset view" }).tap();
+    const reset = page.getByRole("button", { name: "Reset view" });
+    const resetBox = await reset.boundingBox();
+    assert.ok(resetBox.y >= bounds.y + bounds.height && resetBox.y + resetBox.height <= 844);
+    await reset.tap();
+    assert.equal(Number(await scene.getAttribute("data-distance")), distance);
+    const restored = await node.locator(".ce-node-dot").boundingBox();
+    assert.ok(restored.y >= bounds.y && restored.y + restored.height <= bounds.y + bounds.height);
+    assert.equal(await node.evaluate((n) => {
+      const r = n.querySelector(".ce-node-dot").getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".ce-node") === n;
+    }), true, "the restored node should receive the next tap without scrolling");
     await node.locator(".ce-node-dot").tap();
     assert.equal(await scene.locator(".ce-node.is-selected").getAttribute("data-entity"), "gillon-capital");
   } finally {

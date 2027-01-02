@@ -1,4 +1,4 @@
-import { renderMoaOfftake } from "./cuba-evidence-moa.mjs";
+import { renderMoaOfftake, renderMoaSwap } from "./cuba-evidence-moa.mjs";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 const number = new Intl.NumberFormat("en-US");
@@ -11314,6 +11314,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-moa-offtake", "Who would control Moa’s metal?", companies,
       through >= "2025-03-25" ? ["moa-offtake-audit.json"] : [],
       ([data], container) => renderMoaOfftake(data, through, ledger, container)],
+    ["ce-moa-swap", "Where did the Cobalt Swap payments go?", companies,
+      through >= "2023-02-08" ? ["moa-swap-audit.json"] : [],
+      ([data], container) => renderMoaSwap(data, through, ledger, container)],
     ["ce-moa-capital-title", "Sherritt ownership and warrants", companies, ...one("moa-capital-structure.json", renderMoaCapital)],
     ["ce-gillon-ownership", "Gillon ownership and supply links", companies, ["gillon-texas-register.json", "glencore-cobalt-orders-audit.json"],
       (data, container) => renderGillonRecords(data, through, container)],

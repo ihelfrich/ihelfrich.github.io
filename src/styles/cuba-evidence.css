@@ -99,6 +99,37 @@ body.cuba-evidence-page {
   font-weight: 650;
   padding-block: 0.6rem;
 }
+.ce-moa-swap-summary {
+  max-inline-size: 49rem;
+  margin-block: 0.9rem;
+}
+.ce-moa-swap-totals > strong {
+  font: 560 clamp(1.8rem, 5vw, 2.7rem)/1.2 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+.ce-moa-swap-bar {
+  display: flex;
+  block-size: 0.65rem;
+  background: var(--ce-line);
+  margin-block: 0.65rem 1.1rem;
+}
+.ce-moa-swap-bar::before, .ce-moa-swap-bar::after { content: ""; }
+.ce-moa-swap-bar::before { background: var(--ce-documented); inline-size: var(--swap-cash); }
+.ce-moa-swap-bar::after { background: var(--ce-reported); inline-size: var(--swap-metal); }
+.ce-moa-swap-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.45rem 1.25rem;
+}
+.ce-moa-swap-figures > div {
+  border-block-start: 1px solid var(--ce-line);
+  padding-block-start: 0.45rem;
+}
+.ce-data .ce-moa-swap-figures > div + div { margin-block-start: 0; }
+.ce-moa-swap-figures dd {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 0;
+}
 .cuba-evidence :is(.ce-iran-new-year, .ce-iran-wallet-cash, .ce-iran-holiday-oil) .ce-auto-controls select {
   block-size: 44px;
   font-size: 1rem;
@@ -426,7 +457,9 @@ line.ce-holiday-lt { stroke-dasharray: 3 2; }
 .ce-scene-zoom {
   grid-area: 3 / 2;
   display: flex;
+  justify-content: flex-end;
   gap: 0.25rem;
+  touch-action: manipulation;
   padding: 0.25rem clamp(0.45rem, 1.5vw, 1rem) 0.25rem 0;
 }
 .ce-scene .ce-scene-zoom button {
@@ -484,6 +517,10 @@ line.ce-holiday-lt { stroke-dasharray: 3 2; }
   color: var(--ce-muted-dark);
   font: 650 0.76rem/1 var(--font-sans);
 }
+@media (max-width: 389px) {
+  .ce-map .ce-orientation { inline-size: 2.75rem; justify-content: center; padding-inline: 0; }
+  .ce-map .ce-orientation span { display: none; }
+}
 .ce-map .ce-orientation:hover { border-color: var(--cuba-guide); color: var(--ce-plot-text); }
 .ce-orientation svg { inline-size: 1.9rem; block-size: 1.9rem; overflow: visible; }
 .ce-orientation svg path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; }
@@ -528,6 +565,8 @@ line.ce-holiday-lt { stroke-dasharray: 3 2; }
 [data-ce-focus-state="conditional"] { --ce-light: var(--ce-conditional); }
 [data-ce-focus-state="historical"] { --ce-light: var(--ce-historical); }
 .ce-edge-hit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
+/* The graph projects SVG coordinates on each camera update. Keep hit targets on the same frame. */
+.ce-scene .ce-node, .ce-scene .ce-node * { transition-property: none; }
 .ce-node { cursor: pointer; touch-action: none; }
 .ce-node-target { fill: transparent; }
 .ce-label-leader {
@@ -845,6 +884,11 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
     overflow: hidden;
   }
   .ce-scene { block-size: clamp(16rem, 75vw, 24rem); }
+  .ce-scene .ce-scene-zoom :is([data-ce-fit], .ce-expand) {
+    font-size: 0.875rem;
+    padding-inline: 0.46rem;
+    white-space: nowrap;
+  }
   .ce-map-key { padding: 0.04rem 0.25rem; }
   .ce-legend { gap: 0; }
   .cuba-evidence .ce-legend button {

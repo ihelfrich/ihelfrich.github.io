@@ -173,3 +173,103 @@ export function renderMoaOfftake(audit, through, ledger, container) {
   section.append(model, chain);
   if (known("moa-refinery-feed-2025")) section.append(replay);
 }
+
+export function renderMoaSwap(audit, through, ledger, container) {
+  const section = element("section", null, "ce-market-benchmark ce-moa-swap");
+  const title = element("h3", "Where did the Cobalt Swap payments go?");
+  title.id = "ce-moa-swap";
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  container.append(section);
+
+  const known = (id) => {
+    const record = ledger.evidenceById.get(id);
+    const source = record && ledger.sourceById.get(record.source);
+    return source && (!through || (record.date <= through && source.published <= through)) ? source : null;
+  };
+  const signed = known("moa-swap-signed-2022");
+  if (!signed) {
+    section.append(element("p", "Sherritt announced the swap on October 13, 2022."));
+    return;
+  }
+  section.append(element("p", "General Nickel Company assumed debts from Energas and CUPET. Its share of qualifying cobalt and cash distributions would go to Sherritt to repay that debt."));
+  const agreement = element("p");
+  agreement.append(link("Read the original agreement announcement", signed.url));
+  section.append(agreement);
+
+  const payment = known("moa-swap-2023-junior-cash-interest");
+  if (payment) {
+    const creditor = element("p");
+    creditor.append(element("strong", "C$3.4 million in cash interest"),
+      " went from Sherritt to holders of its 10.75% junior notes in July 2023. In June, Sherritt said the dividend and cobalt sales supported its plan to pay cash interest. The filings leave the individual holders and bank transfers unidentified. ",
+      link("Read the payment confirmation", payment.url), " · ",
+      link("Trace the payment in 3D", "?" + new URLSearchParams({
+        case: "cuba", entity: "sherritt-junior-pik-noteholders",
+        item: "sherritt-july-2023-pik-interest", ...(through ? { through } : {}),
+      }) + "#ce-map-title"));
+    section.append(creditor);
+  }
+
+  if (!audit) return;
+  const money = (value) => `${value < 0 ? "−" : ""}C$${percentage.format(Math.abs(value) * audit.cad_per_unit / 1_000_000)}m`;
+  const rows = audit.periods.filter((row) => !through || row.filing.known_by <= through);
+  if (!rows.length) {
+    section.append(element("p", `Sherritt reported ${money(audit.opening_principal)} in opening principal and a carrying value of ${money(audit.opening_carrying_value)}. The audited repayment history enters in February 2024.`));
+    return;
+  }
+
+  const field = element("select");
+  for (const { filing } of rows) {
+    const option = element("option", filing.label);
+    option.value = filing.period_end;
+    field.append(option);
+  }
+  field.value = rows.at(-1).filing.period_end;
+  const controls = element("div", null, "ce-moa-offtake-controls");
+  controls.append(labelControl("Financial reporting period", field));
+  section.append(controls);
+
+  const summary = element("div", null, "ce-moa-swap-summary");
+  summary.setAttribute("aria-live", "polite");
+  const totals = element("div", null, "ce-moa-swap-totals");
+  const bar = element("div", null, "ce-moa-swap-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const figures = element("dl", null, "ce-moa-swap-figures");
+  const datedSource = element("p");
+  const series = [
+    ["Cash against principal", (row) => row.filing.cash_principal],
+    ["Cobalt against principal", (row) => row.filing.in_kind_principal],
+    ["Cash from cobalt customers", (row) => row.filing.downstream_sales_cash],
+    ["Change from revaluation", (row) => row.filing.revaluation],
+    ["Closing carrying value", (row) => row.filing.closing_carrying_value],
+  ];
+  function draw() {
+    const row = rows.find(({ filing }) => filing.period_end === field.value);
+    totals.replaceChildren(
+      element("strong", money(row.cumulative_settlements)),
+      element("span", " cumulative principal repaid"),
+      element("p", `${money(row.cumulative_cash_principal)} cash · ${money(row.cumulative_in_kind_principal)} cobalt · ${money(row.filing.closing_principal)} still owed`),
+    );
+    bar.style.setProperty("--swap-cash", `${row.cumulative_cash_principal * 100 / audit.opening_principal}%`);
+    bar.style.setProperty("--swap-metal", `${row.cumulative_in_kind_principal * 100 / audit.opening_principal}%`);
+    figures.replaceChildren();
+    for (const [label, value] of series) {
+      const cell = element("div");
+      cell.append(element("dt", label), element("dd", money(value(row))));
+      figures.append(cell);
+    }
+    datedSource.replaceChildren(link(`Read the ${row.filing.label} financial statements`, row.filing.source_url));
+  }
+  field.addEventListener("change", draw);
+  summary.append(totals, bar, figures, datedSource);
+  draw();
+  section.append(summary, element("p", `The bar starts from the ${money(audit.opening_principal)} opening principal. Cash from selling distributed cobalt is shown separately from principal repayment.`));
+  const follow = element("p");
+  follow.append(link("See the repayment claim and missing records", "?" + new URLSearchParams({
+    case: "cuba", view: "questions", item: "moa-swap-repayment", ...(through ? { through } : {}),
+  }) + "#ce-explorer"));
+  const replay = link("Download the Blood model and inputs", "/data/cuba-evidence/moa-swap-reproduction.zip");
+  replay.download = "";
+  if (known("moa-cobalt-swap-q3-net-valuation")) follow.append(" · ", replay);
+  section.append(follow);
+}

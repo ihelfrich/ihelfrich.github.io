@@ -17,6 +17,7 @@ const researchTools = [
   { caseId: "cuba", anchor: "ce-cuba-memo-trading", title: "How did markets trade around the Cuba memo?", detail: "Compare the December 31 Kalshi trades with earlier White House publications." },
   { caseId: "cuba", anchor: "ce-moa-financing", title: "How much nickel could the U.S. claim?", detail: "Vary the federal call under the historical Moa contract." },
   { caseId: "cuba", anchor: "ce-moa-offtake", title: "Who would control Moa’s metal?", detail: "Trace product ownership from Cuba to Canada and the Bahamas, compare feed supplies and test a parent voting stake." },
+  { caseId: "cuba", anchor: "ce-moa-swap", title: "Where did the Cobalt Swap payments go?", detail: "Compare cash and cobalt repayments with later sales, carrying values and the junior note payment." },
   { caseId: "cuba", anchor: "ce-havana-docks", title: "What could Havana Docks recover?", detail: "Trace the judgments, prior counsel, ownership filings and cruise-share trading." },
   { caseId: "greenland", anchor: "ce-greenland-territory", title: "Did Greenland sovereignty bets move with the news?", detail: "Compare Kalshi and Polymarket around the defense agreement and the Christmas Eve remarks." },
   { caseId: "greenland", anchor: "ce-tanbreez", title: "Who controls Greenland’s Tanbreez project?", detail: "Trace the mine shares and the lapsed U.S. financing letter. Compare ownership filings and benchmark Critical Metals trading." },
@@ -95,6 +96,7 @@ const researchTools = [
             <div class="ce-scene-zoom" role="group" aria-label="Graph zoom">
               <button type="button" data-ce-zoom="out" aria-label="Zoom out">−</button>
               <button type="button" data-ce-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" aria-label="Reset view" data-ce-fit>Reset</button>
               <button class="ce-expand" type="button" data-ce-expand>Expand view</button>
             </div>
             <p class="ce-empty" data-ce-graph-empty hidden>These records have no mapped relationships. Read them in the evidence list below.</p>
@@ -132,7 +134,6 @@ const researchTools = [
           </div>
           <div class="ce-camera-panel">
             <div class="ce-map-actions" aria-label="Graph controls">
-              <button type="button" data-ce-fit>Reset view</button>
               <button type="button" data-ce-lens aria-pressed="true" aria-controls="ce-graph">Dim other links</button>
               <button type="button" data-ce-motion aria-pressed="false">Pause motion</button>
             </div>
