@@ -1,3 +1,4 @@
+import { renderWorldLiberty } from "./cuba-evidence-world-liberty.mjs";
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
 import { renderCubaNewsTape } from "./cuba-evidence-news-tape.mjs";
 import { renderVietnam } from "./cuba-evidence-vietnam.mjs";
@@ -14306,6 +14307,11 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     if (!container.isConnected) return;
     container.replaceChildren();
     renderTanbreez(records, audit, through, ledger, container, requested, onSelect);
+    return;
+  }
+  if (caseId === "uae") {
+    const result = await load("world-liberty-audit.json");
+    if (container.isConnected) renderWorldLiberty(result, through, container);
     return;
   }
   if (caseId === "ukraine") {

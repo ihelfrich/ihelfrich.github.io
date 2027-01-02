@@ -9,6 +9,11 @@ export const cases = {
 };
 
 const displayNames = {
+  "ai-financial": "AI Financial",
+  "alt5-digital-holdings": "ALT5 Digital Holdings",
+  "dolomite": "Dolomite",
+  "bitgo-bank-trust": "BitGo Bank & Trust",
+  "usd1": "USD1",
   "kinh-bac-city-development": "Kinh Bac City",
   "hung-yen-investment-and-development": "Hưng Yên Investment and Development",
   "hung-yen-hospitality-services": "Hưng Yên Hospitality Services",

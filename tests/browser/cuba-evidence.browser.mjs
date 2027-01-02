@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 45);
+    assert.equal(await directory.getByRole("link").count(), 46);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5864,6 +5864,56 @@ test("Vietnam distinguishes the two companies, the fee, the trading clock and co
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await panel.getByRole("link", { name: "Trace the Hanoi developer in 3D" }).tap();
     await page.locator(".ce-node.is-selected[data-entity='trump-international-vietnam']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("World Liberty distinguishes the amended filing, issuer statement and adjusted option contract", async () => {
+  const route = "?case=uae&view=data&wl=treasury&through=";
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, route + "2026-11-30#ce-world-liberty");
+  try {
+    const panel = page.getByRole("region", { name: "What do records show about the World Liberty exits?" });
+    const view = panel.getByLabel("World Liberty analysis");
+    for (const day of ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-07", "2026-12-08"]) {
+      await page.goto(new URL(route + day + "#ce-world-liberty", page.url()).href);
+      const record = await panel.innerText();
+      assert.ok(record.includes("$136,200,000") && record.includes("32.63%"));
+      assert.ok(record.includes("343,400,000"));
+      assert.doesNotMatch(record, /The filing identifies Concrete’s owner/);
+      assert.equal(record.includes("AI Financial amended the Concrete and Dolomite disclosure"), day >= "2026-12-01");
+      assert.equal(record.includes("AI Financial issued a separate statement about Concrete"), day >= "2026-12-02");
+      assert.ok((await view.boundingBox()).height >= 44);
+      await view.selectOption("equity");
+      assert.equal((await panel.innerText()).includes("three-share AIFC1 deliverable"), day >= "2026-12-08");
+    }
+    await page.goto(new URL("?case=uae&view=documents&q=Dolomite&document=wl-ai-q3-amendment#ce-records", page.url()).href);
+    await page.getByText(/Amended Note 21 disclosure of the platform.*Archived text/).first().waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("World Liberty keeps the trust transfer distinct from the later bank-parent report", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=uae&view=data&wl=ownership&through=2026-12-23#ce-world-liberty");
+  try {
+    const panel = page.locator("#ce-world-liberty");
+    assert.match(await panel.innerText(), /UAE confirms gift/);
+    assert.doesNotMatch(await panel.innerText(), /separate bank-parent exit/);
+    await page.goto(new URL("?case=uae&view=data&wl=ownership&through=2026-12-24#ce-world-liberty", page.url()).href);
+    assert.match(await panel.innerText(), /separate bank-parent exit/);
+    assert.doesNotMatch(await panel.innerText(), /Public bank application shows two actions/);
+    await page.goto(new URL("?case=uae&view=data&wl=equity&wl-event=gift#ce-world-liberty", page.url()).href);
+    const equity = await panel.innerText();
+    for (const value of ["-13.97%", "84,651", "11 of 30"]) assert.ok(equity.includes(value), value);
+    await panel.getByRole("link", { name: "Explore AI Financial in the 3D network" }).click();
+    await page.locator(".ce-node[data-entity=ai-financial]").waitFor({ state: "visible" });
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
