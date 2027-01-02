@@ -526,6 +526,9 @@ function initialize(root, raw) {
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
         ["cuba-senate-trade-coverage", "ce-senate-trades", "Search the Senate trade reports"],
         ["moa-historical-termination", "ce-moa-financing", "Explore the historical nickel contracts and consent disclosures"],
+        ["cuba-starlink-state-confirmation", "ce-starlink-access", "Trace the offer and telecom licenses"],
+        ["cuba-starlink-terminal-signed-jan8", "ce-starlink-access", "Compare signing, publication and operating authority"],
+        ["cuba-krey-starlink-customer-claim", "ce-starlink-access", "Follow the reseller and payment records"],
         ["moa-2003-citibank-record", "ce-fcsc-register", "Compare Moa Bay and bank claims"],
         ["cuba-venue-timing-audit", "ce-venue-timing", "Compare U.S. and Australian trading"],
         ["cec-december-market-coverage", "ce-cuban-electric-assets", "Inspect the Cuban Electric holdings and market coverage"],
@@ -562,6 +565,11 @@ function initialize(root, raw) {
         const params = new URLSearchParams({
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
+        if (panel === "ce-starlink-access") {
+          const view = recordId === "cuba-starlink-terminal-signed-jan8" ? "authority"
+            : recordId === "cuba-krey-starlink-customer-claim" ? "business" : "proposal";
+          params.set("connectivity", view);
+        }
         if (panel === "ce-nabep-suppliers") {
           const route = recordId === "incanal-lake-maracaibo-agreement" ? "dredging"
             : recordId === "nabep-sulzer-petrocedeno-agreement" ? "sulzer" : "orders";

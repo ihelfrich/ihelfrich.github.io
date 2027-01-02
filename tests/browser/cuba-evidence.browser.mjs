@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 40);
+    assert.equal(await directory.getByRole("link").count(), 41);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5583,6 +5583,77 @@ test("NABEP links supplier and PAC records to the original filings and 3D entiti
     await picker.selectOption("dredging");
     await panel.getByLabel("Market event").selectOption("deme-20261128");
     assert.deepEqual(await panel.getByLabel("Trading window").locator("option").allTextContents(), ["1 session"]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Starlink traces reported service and payments without leaking later filings into the replay", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-05-20#ce-starlink-access");
+  try {
+    const panel = page.getByRole("region", { name: "Could Starlink sell service in Cuba?" });
+    const chooser = panel.getByLabel("Follow the evidence");
+    await panel.getByRole("heading", { name: "The April delegation proposed Starlink" }).waitFor();
+    await chooser.selectOption("business");
+    await panel.getByText("KREY reported more than 300 customers in March").waitFor();
+    assert.doesNotMatch(await panel.innerText(), /November interview|later State Department talks/);
+    assert.equal(new URL(page.url()).searchParams.get("connectivity"), "business");
+    assert.ok((await chooser.boundingBox()).height >= 44);
+    await chooser.selectOption("authority");
+    await panel.getByText("May 10, 2026", { exact: true }).waitFor();
+    assert.equal(await panel.getByText("Cuba signed its terminal rule before the April talks").count(), 0);
+    await page.getByLabel("Known by date").fill("2026-05-21");
+    await chooser.selectOption("authority");
+    await panel.getByText("Cuba signed its terminal rule before the April talks").waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-29#ce-starlink-access");
+    await chooser.selectOption("business");
+    await panel.getByText("10,000,000 shares", { exact: true }).waitFor();
+    assert.equal(await panel.getByText("4,112,128 shares", { exact: true }).count(), 0);
+    assert.equal(await panel.getByText("The federal buying records we checked").count(), 0);
+    await page.getByLabel("Known by date").fill("2026-12-30");
+    await chooser.selectOption("business");
+    await panel.getByText("14,112,128", { exact: true }).waitFor();
+    assert.equal(await panel.getByText("Starlink’s country data had no announced Cuban retail start").count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await chooser.selectOption("business");
+    await panel.getByText("The federal buying records we checked").waitFor();
+    assert.match(await panel.innerText(), /Fourteen contracts met both search criteria, leaving 52 distinct awards/);
+    assert.match(await panel.innerText(), /performance\s+0[\s\S]*\$45,467\.50[\s\S]*no outlay figure/);
+
+    await chooser.selectOption("authority");
+    const start = panel.getByLabel("Hypothetical day an eligible provider began service");
+    assert.ok((await start.boundingBox()).height >= 44);
+    await start.fill("2026-07-01");
+    await panel.getByText("Jul 31, 2026", { exact: true }).waitFor();
+    assert.equal(await panel.getByText("Jan 15, 2027", { exact: true }).count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Follow these relationships in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='starlink']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Starlink evidence includes an exact Cuba Gazette passage with an original page citation", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=documents");
+  try {
+    const query = page.getByRole("searchbox", { name: "Search document text" });
+    await query.fill('"acuerdos entre sus proveedores"');
+    const source = page.getByRole("button", { name: "Cuban Gazette, Resolution 1/2026 on terminal imports" });
+    await source.tap();
+    const hit = page.locator("[data-ce-passage]:focus");
+    await hit.locator("mark").waitFor();
+    assert.match(await hit.locator("mark").innerText(), /acuerdos entre sus proveedores/i);
+    assert.match(await hit.getByRole("link", { name: "Original PDF page 3" }).getAttribute("href"),
+      /goc-2026-ex66\.pdf#page=3$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {

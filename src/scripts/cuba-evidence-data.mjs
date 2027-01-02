@@ -1,4 +1,5 @@
 import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
+import { renderConnectivity } from "./cuba-evidence-connectivity.mjs";
 import { renderCitiDisclosures } from "./cuba-evidence-citi.mjs";
 import { renderCitiMarket } from "./cuba-evidence-citi-market.mjs";
 import { renderMoaOfftake, renderMoaSwap } from "./cuba-evidence-moa.mjs";
@@ -11411,6 +11412,9 @@ function cubaAnalyses(through, ledger) {
       ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container)],
     ["ce-ice-disclosures", "ICE trades and divestiture records", disclosures, ["oge-ptr-audit.json", "spacex-award-market.json"],
       ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container, true)],
+    ["ce-starlink-access", "Could Starlink sell service in Cuba?", companies,
+      through >= "2015-01-16" ? ["starlink-access-audit.json"] : [],
+      ([data], container) => renderConnectivity(data, through, container)],
     ["ce-spacex-strike", "SpaceX shares around the strike", trading, ...one("spcx-strike-market.json", renderSpacexMarket)],
   ];
 }

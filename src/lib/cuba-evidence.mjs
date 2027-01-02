@@ -202,6 +202,12 @@ const displayNames = {
   "ackermans-van-haaren": "Ackermans & van Haaren",
   "great-lakes-pac": "Great Lakes PAC",
   "saltchuk-pac": "Saltchuk PAC",
+  "krey-networks": "KREY Networks & Communications",
+  "etecsa": "ETECSA",
+  "idt-telecom": "IDT Telecom",
+  "cuban-ministry-communications": "Cuba’s Ministry of Communications",
+  "cuban-ministry-foreign-affairs": "Cuba’s Ministry of Foreign Affairs",
+  "cuba-state-budget": "Cuban state budget",
 };
 
 const abbreviations = { llc: "LLC", api: "API", ofac: "OFAC", us: "U.S.", uae: "UAE", dfc: "DFC",
