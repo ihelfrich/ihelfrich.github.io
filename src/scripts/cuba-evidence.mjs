@@ -1486,6 +1486,7 @@ function initialize(root, raw) {
   mapSlot.removeAttribute("data-ce-map-pending");
   // Fragment navigation may have run before the ledger revealed these controls.
   if (location.hash === "#ce-records") form.closest(".ce-controls").scrollIntoView({ block: "start" });
+  if (location.hash === "#ce-tools") root.querySelector("#ce-tools").scrollIntoView({ block: "start" });
 }
 
 const app = document.querySelector("[data-evidence-app]");

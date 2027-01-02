@@ -3861,6 +3861,38 @@ test("The Díaz-Canel trading panel recovers when the host briefly rate-limits i
   }
 });
 
+test("The tool directory waits for the historical cutoff before accepting searches", async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  let release;
+  const waiting = new Promise((resolve) => { release = resolve; });
+  await page.route("**/data/cuba-evidence/ledger.json", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  try {
+    await page.goto(base + path + "?case=venezuela&through=2026-05-05#ce-tools", { waitUntil: "domcontentloaded" });
+    const directory = page.locator("#ce-tools");
+    const input = directory.locator("[data-ce-find-tool]");
+    const mine = directory.locator('a[href*="#ce-siembra-spinout"]');
+    assert.equal(await input.isVisible(), false);
+    assert.equal(await mine.isVisible(), false);
+    release();
+    await input.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const top = (await directory.boundingBox()).y;
+    assert.ok(top >= 66 && top < 400, String(top));
+    await input.fill("gold reserve");
+    assert.equal(await mine.isVisible(), false);
+    await page.getByLabel("Known by date").fill("2026-05-06");
+    await mine.waitFor();
+    assert.equal(await input.inputValue(), "gold reserve");
+  } finally {
+    release();
+    await context.close();
+  }
+});
+
 test("The mobile stage stays in place while the evidence ledger loads", async () => {
   const context = await browser.newContext({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
