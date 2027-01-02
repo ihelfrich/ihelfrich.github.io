@@ -4,10 +4,23 @@ export const cases = {
   kazakhstan: "Kazakhstan", uae: "United Arab Emirates", saudi: "Saudi Arabia", iran: "Iran",
   gaza: "Gaza", lesotho: "Lesotho", gambia: "The Gambia",
   "truth-api": "Truth Social data access", vulcan: "Vulcan Elements", hadrian: "Hadrian Automation", xwell: "XWELL and XpresTest",
+  vietnam: "Vietnam",
   "cross-country": "Cross-country evidence",
 };
 
 const displayNames = {
+  "kinh-bac-city-development": "Kinh Bac City",
+  "hung-yen-investment-and-development": "Hưng Yên Investment and Development",
+  "hung-yen-hospitality-services": "Hưng Yên Hospitality Services",
+  "trump-international-vietnam": "Trump International Vietnam",
+  "dt-marks-vietnam": "DT Marks Vietnam",
+  "hanoi-trump-tower": "Hanoi Trump Tower",
+  "hung-yen-golf-development": "Hưng Yên golf development",
+  "hanoi-peoples-committee": "Hanoi People’s Committee",
+  "hung-yen-peoples-committee": "Hưng Yên People’s Committee",
+  "to-lam": "Tô Lâm",
+  "vietnamese-government": "Government of Vietnam",
+  "vietnam-trade-event-contracts": "Vietnam trade contracts",
   "cuba-followup-strike-contracts": "Cuba follow-up strike contracts",
   "abdulla-ali-bin-haidar-group": "Abdulla Ali bin Haidar Group",
   "trump-organization": "Trump Organization",

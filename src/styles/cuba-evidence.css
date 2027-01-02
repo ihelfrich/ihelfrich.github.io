@@ -3206,3 +3206,10 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
 }
 
 .ce-news-price + .ce-news-price .ce-news-track > span { background: var(--cuba-action); }
+
+.ce-vn-controls {
+  display: grid;
+  gap: .7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-block-end: .7rem;
+}

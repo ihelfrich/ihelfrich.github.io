@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 44);
+    assert.equal(await directory.getByRole("link").count(), 45);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -2444,6 +2444,9 @@ test("A one-finger orbit on mobile changes depth and a two-finger pinch changes 
     const resetBox = await reset.boundingBox();
     assert.ok(resetBox.y >= bounds.y + bounds.height && resetBox.y + resetBox.height <= 844);
     await reset.tap();
+    // A CDP touch can finish before the synthetic click reaches the graph.
+    await page.waitForFunction(expected => Number(document.querySelector("[data-ce-svg]").dataset.distance) === expected,
+      distance, { timeout: 3000 });
     assert.equal(Number(await scene.getAttribute("data-distance")), distance);
     const restored = await node.locator(".ce-node-dot").boundingBox();
     assert.ok(restored.y >= bounds.y && restored.y + restored.height <= bounds.y + bounds.height);
@@ -5813,6 +5816,54 @@ test("January 1 replays both news clocks and separates the publication minute fr
     await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-cuba-jan1-tape");
     await page.getByText("This analysis was unavailable by the selected date.").waitFor();
     assert.equal(await picker.count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Vietnam distinguishes the two companies, the fee, the trading clock and contract settlement", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=vietnam&view=data&through=2026-12-11#ce-vietnam-trade");
+  try {
+    const panel = page.getByRole("region", { name: "What rights and fees did the Vietnam filings disclose?" });
+    const view = panel.getByLabel("Evidence to inspect");
+    await panel.getByRole("heading", { name: "KBC approved dealings with its Hanoi project company" }).waitFor();
+    assert.equal(await panel.getByRole("heading", { name: "AP dated the Hanoi investment approval to December 11" }).count(), 0);
+    assert.ok((await view.boundingBox()).height >= 44);
+    await view.selectOption("fees");
+    await panel.getByText(/underlying-asset description includes a US\$4 million intercompany receivable/).waitFor();
+    assert.equal(await panel.getByText(/dated Hanoi licensing to September 2024/).count(), 0);
+    await page.getByLabel("Known by date").fill("2026-12-14");
+    await panel.getByRole("heading", { name: "Trump Organization dated Hanoi licensing to September 2024" }).waitFor();
+    await view.selectOption("trading");
+    await panel.getByLabel("Market date").selectOption("approval");
+    assert.match(await panel.innerText(), /December 11 is a decision-date comparison/);
+    assert.ok(await panel.getByLabel("Market date").evaluate(select => {
+      const cv = document.createElement("canvas").getContext("2d");
+      const style = getComputedStyle(select);
+      cv.font = style.fontSize + " " + style.fontFamily;
+      return Array.from(select.options).every(o => cv.measureText(o.text).width + 36 < select.clientWidth);
+    }));
+    assert.equal(await panel.getByText("+1.90%", { exact: true }).count(), 1);
+    await panel.getByText(/2,462,700 shares via order matching and 24,658,000/).waitFor();
+    assert.deepEqual(await panel.getByLabel("Trading sessions").locator("option").allTextContents(), ["1"]);
+    await page.getByLabel("Known by date").fill("2026-12-17");
+    await panel.getByLabel("Market date").selectOption("statement");
+    assert.equal(await panel.getByText("−0.75%", { exact: true }).count() + await panel.getByText("-0.75%", { exact: true }).count(), 1);
+    await panel.getByLabel("Trading sessions").selectOption("3");
+    await panel.getByText("-1.31%", { exact: true }).waitFor();
+    await panel.getByLabel("Event contract").selectOption("666824");
+    assert.equal(await panel.getByText("Exchange result: No.", { exact: true }).count(), 0);
+    await page.getByLabel("Known by date").fill("2027-01-01");
+    await panel.getByText("Exchange result: No.", { exact: true }).waitFor();
+    await panel.getByLabel("Event contract").selectOption("KXVIETNAMDEAL-27JUL01-26DEC16");
+    await panel.getByText("Exchange result: Yes.", { exact: true }).waitFor();
+    await panel.getByText(/after window includes 10\.2 minutes/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the Hanoi developer in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='trump-international-vietnam']").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

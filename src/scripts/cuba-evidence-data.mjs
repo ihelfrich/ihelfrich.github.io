@@ -1,5 +1,6 @@
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
 import { renderCubaNewsTape } from "./cuba-evidence-news-tape.mjs";
+import { renderVietnam } from "./cuba-evidence-vietnam.mjs";
 import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
 import { renderResort } from "./cuba-evidence-resort.mjs";
 import { renderConnectivity } from "./cuba-evidence-connectivity.mjs";
@@ -14344,6 +14345,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
   }
   if (caseId === "venezuela") return renderAnalysisPicker(venezuelaAnalyses(through, ledger), "Venezuela analysis", "ce-all-analyses",
     container, requested, onSelect);
+  if (caseId === "vietnam") {
+    const result = await load("vietnam-project-trade-audit.json");
+    if (!container.isConnected) return;
+    container.replaceChildren();
+    renderVietnam(result, through, container);
+    return;
+  }
   if (caseId === "xwell") {
     const result = through >= "2026-02-25" ? await load("xwell-award-audit.json") : null;
     if (!container.isConnected) return;

@@ -529,6 +529,9 @@ function initialize(root, raw) {
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
         ["cuba-senate-trade-coverage", "ce-senate-trades", "Search the Senate trade reports"],
         ["moa-historical-termination", "ce-moa-financing", "Explore the historical nickel contracts and consent disclosures"],
+        ["vn-hanoi-approval-delivered", "ce-vietnam-trade", "Follow the Hanoi approval and developer"],
+        ["vn-oge-2026-fee", "ce-vietnam-trade", "Check the Hưng Yên fee disclosure"],
+        ["vn-kbc-market-approval-day", "ce-vietnam-trade", "Compare KBC’s returns and trading volumes"],
         ["cayo-developer-land-letter", "ce-cayo-resort", "Inspect the reported land letter"],
         ["cayo-developer-brand-contact", "ce-cayo-resort", "Inspect the reported naming-rights approach"],
         ["cayo-developer-budget", "ce-cayo-resort", "Inspect the developer’s budget account"],
@@ -574,6 +577,11 @@ function initialize(root, raw) {
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
         if (recordId === "cuba-jan1-nbc-market-followthrough") params.set("news", "nbc");
+        if (recordId === "vn-oge-2026-fee") params.set("vnsection", "fees");
+        if (recordId === "vn-kbc-market-approval-day") {
+          params.set("vnsection", "trading");
+          params.set("vnevent", "approval");
+        }
         if (panel === "ce-cayo-resort") {
           const section = recordId === "cayo-developer-brand-contact" ? "branding"
             : recordId === "cayo-developer-budget" ? "payments" : "land";
@@ -1086,7 +1094,7 @@ function initialize(root, raw) {
     state.focus = initial.focusId;
     route = shortestEvidencePath(scoped.relationships, state.focus, state.destination, state.directed);
     const network = route.length ? relationshipGraph(scoped.relationships, state.focus, limit, route, state.item) : initial;
-    dataTab.hidden = Boolean(state.documentId) || !["cuba", "iran", "south-korea", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan", "vulcan", "hadrian", "ukraine", "greenland", "xwell"].includes(state.caseId);
+    dataTab.hidden = Boolean(state.documentId) || !["cuba", "iran", "south-korea", "vietnam", "venezuela", "copper-tariff", "canada-auto", "drc", "techmet", "kazakhstan", "vulcan", "hadrian", "ukraine", "greenland", "xwell"].includes(state.caseId);
     if (dataTab.hidden && state.tab === "data") state.tab = "records";
     state.focus = network.focusId;
     graphEmpty.hidden = network.nodes.length > 0;
