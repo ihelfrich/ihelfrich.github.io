@@ -1,3 +1,4 @@
+import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
 import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
 import { renderConnectivity } from "./cuba-evidence-connectivity.mjs";
 import { renderCitiDisclosures } from "./cuba-evidence-citi.mjs";
@@ -11370,6 +11371,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-atlas-exposure", "Atlas fund exposure", companies, ...one("atlas-exposure.json", renderAtlasExposure)],
     ["ce-polymarket-wave", "Early Polymarket buyer activity", trading, ...one("polymarket-early-wave.json", renderPolymarketWave)],
     ["ce-order-sides", "Polymarket buying around the strike", trading, ...one("order-sides-audit.json", renderOrderSides)],
+    ["ce-fresh-settlement", "What did the new wallets receive?", trading,
+      through >= "2027-01-01" ? ["cuba-fresh-settlement-audit.json"] : [],
+      ([data], container) => renderFreshSettlement(data, through, container)],
     ["ce-fresh-cohort", "New Polymarket profiles and Cuba strike positions", trading, ...one("fresh-cohort-audit.json", renderFreshCohort)],
     ["ce-profile-panel", "New buyers across five Cuba contracts", trading, ...one("profile-panel.json", renderProfilePanel)],
     ["ce-cuba-announcement", "Trades around Trump’s strike announcement", trading,

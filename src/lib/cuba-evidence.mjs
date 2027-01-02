@@ -192,6 +192,7 @@ const displayNames = {
   "glencore-plc": "Glencore plc",
   "ubs-london": "UBS AG, London Branch",
   "donald-trump-jr": "Donald Trump Jr.",
+  "cuba-strike-december-contract": "December 31 Cuba strike contract",
   "sulzer-ag": "Sulzer Ltd",
   "tiwel-holding": "Tiwel Holding AG",
   "incanal": "INCanal",

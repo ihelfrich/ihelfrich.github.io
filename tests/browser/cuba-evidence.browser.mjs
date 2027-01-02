@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 41);
+    assert.equal(await directory.getByRole("link").count(), 42);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5654,6 +5654,81 @@ test("Starlink evidence includes an exact Cuba Gazette passage with an original 
     assert.match(await hit.locator("mark").innerText(), /acuerdos entre sus proveedores/i);
     assert.match(await hit.getByRole("link", { name: "Original PDF page 3" }).getAttribute("href"),
       /goc-2026-ex66\.pdf#page=3$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Cuba wallet settlement compares cash receipts, selection and chained balances on mobile", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2027-01-01#ce-fresh-settlement");
+  try {
+    const region = page.getByRole("region", { name: "What did the new wallets receive?" });
+    const selection = region.getByLabel("Wallet selection");
+    const horizon = region.getByLabel("Observe cash through");
+    await region.getByText("105,901.63 pUSD", { exact: true }).waitFor();
+    assert.match(await region.innerText(), /67,941.25 pUSD[\s\S]*37,634.40 pUSD/);
+    assert.match(await region.innerText(), /93,230.76 collateral units/);
+    for (const input of [selection, horizon, region.getByLabel("Position measured before")]) {
+      assert.ok((await input.boundingBox()).height >= 44);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    for (const input of [selection, horizon, region.getByLabel("Position measured before")]) {
+      const fits = await input.evaluate((select) => {
+        const style = getComputedStyle(select);
+        const context = document.createElement("canvas").getContext("2d");
+        context.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+        const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        // Allow for the native picker arrows and inset on mobile WebKit.
+        return Array.from(select.options).every((option) =>
+          context.measureText(option.text).width + padding + 32 <= select.clientWidth);
+      });
+      assert.ok(fits, "Every wallet option fits at 390px including native picker space");
+    }
+    await page.setViewportSize({ width: 320, height: 740 });
+
+    await horizon.selectOption("three");
+    await region.getByText("37,922.42", { exact: true }).waitFor();
+    assert.match(await region.innerText(), /10 sold after the selected clock · 0 redeemed/);
+    await region.getByText("Cash accounting and original records").tap();
+    await region.getByText("The balance reconciles to the Polygon checkpoint.").waitFor();
+    assert.match(await region.getByRole("link", { name: "Polygon checkpoint block 99826178" }).getAttribute("href"),
+      /polygonscan.com\/block\/99826178$/);
+    await selection.selectOption("earlier");
+    await region.getByText("249,057.55 pUSD", { exact: true }).waitFor();
+    await horizon.selectOption("end");
+    await region.getByText("353.209", { exact: true }).waitFor();
+    assert.match(await region.innerText(), /199,338.42 collateral units/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await page.getByLabel("Known by date").fill("2026-12-31");
+    await page.getByText("This analysis was unavailable by the selected date.", { exact: true }).waitFor();
+    assert.equal(await region.count(), 0);
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2027-01-01#ce-fresh-settlement");
+    await region.getByRole("link", { name: "Follow Polymarket’s relationships in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='polymarket']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The searchable BETINT source preserves the publisher’s projected payout wording", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=documents");
+  try {
+    await page.getByRole("searchbox", { name: "Search document text" }).fill('"on track to pay about"');
+    await page.getByRole("button", { name: "BETINT screen of newly opened Cuba strike accounts" }).tap();
+    const match = page.locator("[data-ce-passage]:focus");
+    await match.locator("mark").waitFor();
+    assert.match(await match.innerText(), /on track to pay about \$143K/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {

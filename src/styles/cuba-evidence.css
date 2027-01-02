@@ -3070,3 +3070,75 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   font: 0.86rem var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+
+.ce-fresh-settlement-controls, .ce-fresh-settlement-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.65rem;
+}
+
+.ce-fresh-settlement-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.ce-fresh-settlement-controls label {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.ce-fresh-settlement-controls select {
+  block-size: 2.75rem;
+  max-inline-size: 100%;
+}
+
+.ce-fresh-settlement-caption {
+  color: var(--ce-quiet);
+  margin-block: 1rem 0.5rem;
+  font-family: var(--font-sans);
+}
+
+.ce-fresh-settlement-time {
+  color: var(--ce-quiet);
+  font: 0.84rem/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.ce-fresh-settlement-figures > div {
+  border-block-start: 1px solid var(--ce-line);
+  padding-block: 0.46rem;
+}
+
+.ce-fresh-settlement-figures dd {
+  color: var(--cuba-link);
+  font-size: clamp(1rem, 3vw, 1.22rem);
+}
+
+.ce-fresh-settlement-cashbar {
+  background: var(--ce-paper);
+  padding: clamp(0.7rem, 2vw, 1rem);
+  max-inline-size: 40rem;
+  margin-block: 0.8rem;
+}
+
+.ce-fresh-settlement-bar {
+  display: flex;
+  overflow: hidden;
+  block-size: 0.6rem;
+  border-radius: 0.6rem;
+}
+
+.ce-fresh-settlement-sale { background: var(--cuba-action); }
+.ce-fresh-settlement-redemption { background: var(--ce-documented); }
+
+.ce-fresh-settlement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.15rem;
+}
+.ce-fresh-settlement-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

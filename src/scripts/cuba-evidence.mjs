@@ -465,6 +465,9 @@ function initialize(root, raw) {
       for (const [recordId, panel, label] of [
         ["cuba-poly-both-sides-pre-impact", "ce-order-sides", "Compare the taker and resting orders"],
         ["cuba-poly-both-sides-comparison", "ce-order-sides", "See Yes buying before and after the statement"],
+        ["cuba-poly-fresh-settlement-cash", "ce-fresh-settlement", "Compare verified sales and redemptions"],
+        ["cuba-poly-fresh-settlement-clock", "ce-fresh-settlement", "Compare wallet balances at each checkpoint"],
+        ["cuba-poly-fresh-settlement-press", "ce-fresh-settlement", "Compare the reported projection with observed payments"],
         ["cuba-poly-new-profile-cutoffs", "ce-fresh-cohort", "Compare profiles before impact and the statement"],
         ["cuba-poly-new-profile-coverage", "ce-fresh-cohort", "Inspect account coverage across comparison dates"],
         ["cuba-poly-retained-lot-bounds", "ce-fresh-cohort", "Try the floor on retained purchase lots"],
