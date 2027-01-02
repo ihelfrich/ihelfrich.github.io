@@ -3098,7 +3098,8 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   margin-block: 0.4rem;
 }
 
-.ce-connectivity-actions a {
+.ce-connectivity-actions a,
+.ce-crs-return {
   min-block-size: 44px;
   display: inline-flex;
   align-items: center;

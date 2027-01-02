@@ -41,7 +41,7 @@ function documentLink(text, source, through) {
   return link(text, `?${query}#ce-records`);
 }
 
-function compare(data, editionState, through, params) {
+function compare(data, editionState, through, params, rememberFilter) {
   const wrapper = el("div", null, "ce-crs-section");
   const target = el("div", null, "ce-crs-editions");
   target.id = "ce-crs-comparison";
@@ -57,7 +57,10 @@ function compare(data, editionState, through, params) {
       const panel = el("article", null, "ce-crs-edition");
       const actions = el("div", null, "ce-connectivity-actions");
       const pdf = `/data/cuba-evidence/documents/${row.source}.pdf#page=${row.page}`;
-      actions.append(link(`PDF page ${row.page}`, pdf), documentLink("Search this edition", row.source, through));
+      const text = new URLSearchParams({ case: "cuba", view: "documents", document: row.source, through,
+        pdfpage: String(row.page), crstopic: topic.id });
+      if (params.has("crstrack")) text.set("crstrack", params.get("crstrack"));
+      actions.append(link(`PDF page ${row.page}`, pdf), link(`Read indexed page ${row.page}`, `?${text}#ce-records`));
       const heading = el("h4");
       heading.append(dateNode(row.date));
       panel.append(heading, el("p", row.summary), actions);
@@ -65,12 +68,12 @@ function compare(data, editionState, through, params) {
     });
     target.replaceChildren(...panels);
   }
-  select.select.addEventListener("change", draw);
+  select.select.addEventListener("change", () => rememberFilter("crstopic", select.select.value));
   draw();
-  return wrapper;
+  return { wrapper, draw };
 }
 
-function chronology(records, sources, through, params) {
+function chronology(records, sources, through, params, rememberFilter) {
   const wrapper = el("div", null, "ce-crs-section");
   const target = el("ul", null, "ce-citation-rows ce-connectivity-records");
   target.id = "ce-crs-chronology";
@@ -94,7 +97,10 @@ function chronology(records, sources, through, params) {
     });
     target.replaceChildren(...entries);
   }
-  select.select.addEventListener("change", draw);
+  select.select.addEventListener("change", () => {
+    rememberFilter("crstrack", select.select.value);
+    draw();
+  });
   draw();
   return wrapper;
 }
@@ -112,8 +118,16 @@ export function renderCubaCrs(data, ledger, through, target) {
   section.append(heading);
   const sources = new Map(ledger.sources.map((row) => [row.id, row]));
   const records = data.records.filter((row) => window.actions.includes(row.id) && sources.get(row.source)?.published <= through);
-  if (window.editions.length) section.append(compare(data, new Set(window.editions), through, params));
-  section.append(chronology(records, sources, through, params));
+  function rememberFilter(key, value) {
+    params.set(key, value);
+    const url = new URL(location.href);
+    url.searchParams.set(key, value);
+    history.replaceState(history.state, "", url);
+    comparison?.draw();
+  }
+  const comparison = window.editions.length ? compare(data, new Set(window.editions), through, params, rememberFilter) : null;
+  if (comparison) section.append(comparison.wrapper);
+  section.append(chronology(records, sources, through, params, rememberFilter));
   if (through >= data.as_of) {
     const related = el("div", null, "ce-connectivity-actions");
     const replay = link("Download the Blood replay", "/data/cuba-evidence/cuba-crs-editions-replay.zip");

@@ -39,7 +39,7 @@ export async function prepareDocuments(snapshot) {
   }));
 }
 
-export function resolveDocumentPassage(passages, { passageCitation, passageLines, passage }) {
+export function resolveDocumentPassage(passages, { passageCitation, passageLines, passage, pdfPage }) {
   const atLines = (entry) => entry.extraction_lines.join("-") === passageLines;
   if (passageCitation) {
     const matches = passages.filter((entry) => entry.citation === passageCitation && (!passageLines || atLines(entry)));
@@ -52,6 +52,10 @@ export function resolveDocumentPassage(passages, { passageCitation, passageLines
   }
   if (passage) {
     const selected = passages[Number(passage)];
+    return selected ? { selected } : { missing: true };
+  }
+  if (pdfPage) {
+    const selected = passages.find((entry) => entry.pdf_page === Number(pdfPage));
     return selected ? { selected } : { missing: true };
   }
   return {};

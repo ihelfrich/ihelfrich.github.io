@@ -6134,6 +6134,75 @@ test("Congressional editions distinguish the procedural vote, enrollment and sig
   }
 });
 
+test("CRS comparison keeps the topic and opens the cited text and PDF page for each edition", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 782 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-12-30#ce-cuba-crs");
+  try {
+    const panel = page.getByRole("region", { name: "How did the congressional record change?" });
+    const topic = panel.getByLabel("Compare by topic");
+    const track = panel.getByLabel("Congressional record");
+    const focused = page.locator("[data-ce-passage]:focus");
+    const back = page.getByRole("link", { name: "Return to the CRS comparison" });
+    await track.selectOption("authority");
+    for (const [key, pages] of [["use-of-force", [12, 11]], ["congressional-outlook", [13, 15]], ["sanctions", [8, 23]]]) {
+      await topic.selectOption(key);
+      for (const [index, number] of pages.entries()) {
+        const edition = panel.locator(".ce-crs-edition").nth(index);
+        const pdf = edition.getByRole("link", { name: `PDF page ${number}`, exact: true });
+        const pdfURL = new URL(await pdf.getAttribute("href"), base);
+        const id = index ? "cuba-crs-dec30-pdf" : "cuba-crs-dec02-pdf";
+        assert.equal(pdfURL.pathname, `/data/cuba-evidence/documents/${id}.pdf`);
+        assert.equal(pdfURL.hash, `#page=${number}`);
+        const response = await page.request.get(pdfURL.href, { headers: { Range: "bytes=0-4" } });
+        assert.ok(response.ok());
+        assert.equal((await response.body()).subarray(0, 5).toString(), "%PDF-");
+        await edition.getByRole("link", { name: `Read indexed page ${number}` }).tap();
+        const exactPDF = focused.getByRole("link", { name: `Archived PDF page ${number}`, exact: true });
+        await exactPDF.waitFor();
+        assert.equal(await focused.getByRole("link", { name: "Return to the CRS comparison" }).count(), 1);
+        assert.ok((await back.boundingBox()).height >= 44);
+        assert.equal(new URL(await exactPDF.getAttribute("href"), base).href, pdfURL.href);
+        let url = new URL(page.url());
+        assert.equal(url.searchParams.get("document"), id);
+        assert.equal(url.searchParams.get("through"), "2026-12-30");
+        assert.equal(url.searchParams.get("crstopic"), key);
+        assert.equal(url.searchParams.get("crstrack"), "authority");
+        if (key === "sanctions" && index === 1) {
+          await page.reload();
+          await exactPDF.waitFor();
+          await focused.locator("[data-ce-passage-link]").tap();
+          url = new URL(page.url());
+          assert.match(url.searchParams.get("citation"), /^[a-f0-9]{64}$/);
+          assert.equal(url.searchParams.get("crstopic"), key);
+          await back.tap();
+        } else if (index === 0) {
+          await page.goBack();
+        } else {
+          await back.tap();
+        }
+        assert.equal(await topic.inputValue(), key);
+        assert.equal(await track.inputValue(), "authority");
+        assert.equal(new URL(page.url()).searchParams.get("through"), "2026-12-30");
+      }
+    }
+    await page.getByLabel("Known by date").fill("2026-12-29");
+    await panel.getByRole("link", { name: "Read indexed page 8" }).waitFor();
+    assert.equal(await panel.locator(".ce-crs-edition").count(), 1);
+    await page.goto(base + path + "?case=cuba&view=documents&document=cuba-crs-dec30-pdf&through=2026-12-29&pdfpage=23#ce-records");
+    await page.locator("[data-ce-list]").getByText("The archived edition is outside these filters.").waitFor();
+    assert.equal(await page.getByRole("link", { name: "Archived PDF page 23" }).count(), 0);
+    await page.goto(base + path + "?case=cuba&view=documents&document=cuba-crs-dec02-pdf&through=2026-12-29&pdfpage=99999#ce-records");
+    await page.getByText("This PDF page has no indexed text in this edition.").waitFor();
+    await page.getByRole("button", { name: "Read the available edition" }).tap();
+    await page.locator("[data-ce-passage]").first().getByRole("link", { name: "Archived PDF page 1" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("Waltz dates separate the UN certification, Metis sale and two TC Energy trading calendars", async () => {
   const { context, page, errors } = await open({
     viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true,
