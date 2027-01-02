@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 46);
+    assert.equal(await directory.getByRole("link").count(), 47);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5943,6 +5943,46 @@ test("Dolomite separates custody, internal collateral credits and stablecoin obl
     assert.equal(await panel.getByRole("link", { name: /View transaction receipt/ }).count(), 4);
     assert.ok(await panel.getByRole("link", { name: "Download the Dolomite Blood replay" }).isVisible());
     assert.ok((await snapshot.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("The USD1 replay reconciles the two withdrawals and gates the OCC testimony", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, "?case=uae&view=data&through=2026-12-04#ce-dolomite-liquidity");
+  const panel = page.getByRole("region", { name: "How did USD1 move through Dolomite?" });
+  try {
+    await panel.getByText("The reconciled repayment window ends on December 5 UTC.").waitFor();
+    assert.equal(await panel.getByLabel("Trace a balance").count(), 0);
+    assert.equal(await panel.getByRole("link", { name: /December 15 Senate Banking hearing/ }).count(), 0);
+    await panel.getByRole("link", { name: /Four House members/ }).waitFor();
+
+    await page.goto(base + path + "?case=uae&view=data&through=2026-12-05#ce-dolomite-liquidity");
+    const view = panel.getByLabel("Trace a balance");
+    await view.waitFor();
+    assert.equal(await view.inputValue(), "pool");
+    await panel.getByRole("heading", { name: "USD1 balance after each transfer" }).waitFor();
+    await panel.getByText(/zero|36 seconds after the repayment/).first().waitFor();
+    await panel.getByRole("button", { name: "USD1 repayment reached the pool 3,049,285.43" }).tap();
+    await panel.getByText("Balance 3,049,285.43 USD1").waitFor();
+    const contrast = await panel.locator(".ce-liquidity-point[aria-pressed=true]").evaluate((button) => ({
+      valueColor: getComputedStyle(button.querySelector(".ce-liquidity-amount")).color,
+      labelColor: getComputedStyle(button).color,
+    }));
+    assert.equal(contrast.valueColor, contrast.labelColor);
+    assert.equal(await panel.getByRole("link", { name: /Download the funding/ }).count(), 0);
+    await view.selectOption("borrower-usdc");
+    await panel.getByText(/3,060,999.98612/).waitFor();
+
+    await page.goto(base + path + "?case=uae&view=data#ce-dolomite-liquidity");
+    await panel.getByText("The January 1 UTC snapshot returned 0.45 USD1.").waitFor();
+    await panel.getByRole("link", { name: /December 15 Senate Banking hearing/ }).waitFor();
+    await panel.getByRole("link", { name: /Download the funding/ }).waitFor();
+    assert.ok((await panel.getByLabel("Trace a balance").boundingBox()).height >= 44);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {

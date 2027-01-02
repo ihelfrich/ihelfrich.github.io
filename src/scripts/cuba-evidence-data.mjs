@@ -14310,11 +14310,13 @@ export async function renderQuantitative(caseId, through, ledger, container, req
     return;
   }
   if (caseId === "uae") {
-    const [result, collateral] = await Promise.all([
+    const [result, collateral, tape] = await Promise.all([
       load("world-liberty-audit.json"),
       through >= "2026-12-01" ? load("dolomite-collateral-audit.json").catch(() => null) : null,
+      through >= "2026-12-05" ? load("usd1-liquidity-audit.json").catch(() => null) : null,
     ]);
-    if (container.isConnected) renderWorldLiberty(result, through, container, collateral);
+    const records = [...ledger.evidenceById.values()].filter((record) => record.id.startsWith("wl-liq-oversight-"));
+    if (container.isConnected) renderWorldLiberty(result, through, container, collateral, { tape, records });
     return;
   }
   if (caseId === "ukraine") {

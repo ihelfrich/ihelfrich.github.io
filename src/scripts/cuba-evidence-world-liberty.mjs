@@ -1,3 +1,4 @@
+import { renderDolomiteLiquidity } from "./cuba-evidence-liquidity.mjs";
 import { renderDolomiteCollateral } from "./cuba-evidence-dolomite.mjs";
 const figuresClass = "ce-audit-figures ce-connectivity-figures";
 const number = new Intl.NumberFormat("en-US");
@@ -266,7 +267,7 @@ function prediction(audit, cutoff, params) {
   return group;
 }
 
-export function renderWorldLiberty(audit, cutoff, target, collateral) {
+export function renderWorldLiberty(audit, cutoff, target, collateral, liquidity) {
   const group = el("section", null, "ce-connectivity");
   group.id = "ce-world-liberty";
   const heading = el("h3", "What do records show about the World Liberty exits?");
@@ -276,7 +277,8 @@ export function renderWorldLiberty(audit, cutoff, target, collateral) {
     el("p", "Follow the two reported stake changes, then inspect AI Financial’s SEC filings and the equity, token and prediction-market tapes."));
   const initial = new URLSearchParams(location.search);
   const view = picker("World Liberty analysis", [["ownership","Ownership and the bank charter"],["treasury","Token treasury and collateral"],
-    ["equity","AIFC and WLFI trading"],["prediction","Prediction-market tape"],["collateral","Dolomite balances and receipts"]], initial.get("wl"));
+    ["equity","AIFC and WLFI trading"],["prediction","Prediction-market tape"],["collateral","Dolomite balances and receipts"],["liquidity","USD1 funding and pool withdrawals"]],
+    initial.get("wl") ?? (location.hash === "#ce-dolomite-liquidity" ? "liquidity" : null));
   const panel = el("div");
   function draw() {
     const lane = view.field.value;
@@ -286,6 +288,7 @@ export function renderWorldLiberty(audit, cutoff, target, collateral) {
     if (lane === "equity") panel.append(stock(audit, cutoff, params), spot(audit, cutoff, params));
     if (lane === "prediction") panel.append(prediction(audit, cutoff, params));
     if (lane === "collateral") panel.append(renderDolomiteCollateral(collateral, cutoff, params));
+    if (lane === "liquidity") panel.append(renderDolomiteLiquidity(liquidity, cutoff, params));
     const dated = audit.records.filter((row) => row.lane === lane && row.date <= cutoff && row.known_by <= cutoff);
     if (dated.length) panel.append(records(dated));
     if (!dated.length && (lane === "ownership" || lane === "treasury")) panel.append(el("p", "No records in this view were available by the selected date."));
@@ -299,7 +302,14 @@ export function renderWorldLiberty(audit, cutoff, target, collateral) {
     }
     panel.append(actions);
   }
-  view.field.addEventListener("change", () => { updateParam("wl", view.field.value); draw(); });
+  view.field.addEventListener("change", () => {
+    updateParam("wl", view.field.value);
+    const url = new URL(location.href);
+    if (view.field.value === "liquidity") url.hash = "ce-dolomite-liquidity";
+    else if (url.hash === "#ce-dolomite-liquidity") url.hash = "ce-world-liberty";
+    history.replaceState(null, "", url);
+    draw();
+  });
   draw();
   group.append(view.label, panel);
   target.replaceChildren(group);

@@ -3222,3 +3222,33 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   block-size: clamp(6.25rem, 18vw, 11.25rem);
   margin-block: 0.75rem 0.25rem;
 }
+
+#ce-dolomite-liquidity { scroll-margin-block-start: 5rem; }
+
+.ce-liquidity-flow { margin-block: 0.65rem; }
+.ce-liquidity-rows { display: grid; gap: 0.35rem; margin-block: 0.75rem; }
+.ce-liquidity-point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.28rem 0.75rem;
+  align-items: center;
+  min-block-size: 44px;
+  inline-size: 100%;
+  padding: 0.5rem 0.62rem;
+  border: 1px solid var(--ce-line);
+  background: var(--ce-paper);
+  color: var(--ink);
+  text-align: start;
+  font: 0.88rem/1.35 var(--font-sans);
+}
+.ce-liquidity-flow .ce-liquidity-point,
+.ce-liquidity-flow .ce-liquidity-amount { transition: none; }
+.ce-liquidity-point[aria-pressed="true"] { border-color: var(--cuba-action); }
+.ce-liquidity-label { overflow-wrap: anywhere; }
+.ce-liquidity-amount { color: var(--cuba-link); font-variant-numeric: tabular-nums; }
+.ce-liquidity-point[aria-pressed="true"] .ce-liquidity-amount { color: inherit; }
+.ce-liquidity-track { grid-column: 1 / -1; block-size: 0.22rem; background: var(--ce-line); }
+.ce-liquidity-track > span { display: block; block-size: 100%; background: var(--cuba-action); }
+.ce-liquidity-reading { padding: 0.6rem 0.75rem; border-inline-start: 2px solid var(--cuba-action); }
+.ce-liquidity-reading h5 { margin: 0; }
+.ce-liquidity-reading p { margin-block: 0.35rem; }
