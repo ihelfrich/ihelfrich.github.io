@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 39);
+    assert.equal(await directory.getByRole("link").count(), 40);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5526,6 +5526,64 @@ test("Citi market dates gate the retrospective trade and expose both benchmarks"
     await archive.waitFor({ state: "attached" });
     await panel.getByText("Benchmarks, comparisons and sources").tap();
     await archive.waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("NABEP links supplier and PAC records to the original filings and 3D entities on mobile", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=venezuela&view=data#ce-nabep-suppliers");
+  try {
+    const panel = page.getByRole("region", { name: "Who could receive money from NABEP?" });
+    const picker = panel.getByLabel("Follow a record");
+    await panel.getByText("more than US$400 million", { exact: true }).waitFor();
+    assert.equal(await panel.locator(".ce-nabep-bars li").count(), 5);
+    assert.ok((await picker.boundingBox()).height >= 44);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await picker.selectOption("sulzer");
+    await panel.getByText("CHF 276.4 million", { exact: true }).waitFor();
+    assert.match(await panel.innerText(), /CHF 167\.2 million[\s\S]*CHF 197\.0 million/);
+    assert.match(await panel.getByRole("link", { name: "Note 5, significant shareholders" }).getAttribute("href"),
+      /notes-to-the-financial-statements-of-sulzer-ltd$/);
+
+    await picker.selectOption("dredging");
+    assert.equal(new URL(page.url()).searchParams.get("supplier"), "dredging");
+    const heights = await panel.locator("select").evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().height));
+    assert.equal(heights.length, 3);
+    assert.ok(heights.every((height) => height >= 44), heights.join(", "));
+    await panel.getByText(/Formal suspension took effect April 2/).waitFor();
+    await panel.getByText(/Observed Jan 1, 2027/).waitFor();
+    await panel.getByText("US$15,907.68", { exact: true }).waitFor();
+    assert.equal(await panel.getByText("US$15,907.68", { exact: true }).count(), 1);
+    assert.match(await panel.getByRole("link", { name: /Schedule B, affiliated transfer/ }).getAttribute("href"), /#page=11$/);
+    assert.match(await panel.getByRole("link", { name: /Schedule A, A2026/ }).getAttribute("href"), /#page=43$/);
+    await panel.getByLabel("Market event").selectOption("deme-20261128");
+    assert.match(await panel.innerText(), /Shares traded\s+12,471[\s\S]*Earlier windows with as much volume\s+1 of 40/);
+    await panel.getByLabel("Trading window").selectOption("3");
+    assert.match(await panel.innerText(), /Shares traded\s+29,345[\s\S]*Earlier windows with as much volume\s+2 of 40/);
+    await panel.getByRole("link", { name: "Explore Lake Maracaibo dredging in 3D" }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='gldd-deme-dredging']").waitFor();
+
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-07-19#ce-nabep-suppliers");
+    await picker.selectOption("dredging");
+    await panel.getByRole("heading", { name: "Great Lakes reports the committee disbursement" }).waitFor();
+    assert.doesNotMatch(await panel.innerText(), /Formal suspension took effect/);
+    assert.match(await panel.innerText(), /asked Nasdaq to suspend trading/);
+    assert.equal(await panel.getByText("One transfer matched in two FEC filings").count(), 0);
+    await page.getByLabel("Known by date").fill("2026-07-20");
+    await picker.selectOption("dredging");
+    await panel.getByText("One transfer matched in two FEC filings").waitFor();
+    assert.equal(await panel.getByText("US$15,907.68", { exact: true }).count(), 1);
+    assert.equal(await panel.getByRole("link", { name: "Download the Blood reproduction" }).count(), 0);
+    await page.goto(base + path + "?case=venezuela&view=data&through=2026-11-30#ce-nabep-suppliers");
+    await picker.selectOption("dredging");
+    await panel.getByLabel("Market event").selectOption("deme-20261128");
+    assert.deepEqual(await panel.getByLabel("Trading window").locator("option").allTextContents(), ["1 session"]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -508,6 +508,9 @@ function initialize(root, raw) {
         ["mariel-workbook-matched-freight", "ce-mariel-freight", "Compare Mariel’s carriers and the Seaboard trading record"],
         ["carrier-crowley-fec-total", "ce-carrier-political", "Compare the carrier PAC and lobbying filings"],
         ["vca-chevron-license-change", "ce-chevron-timing", "Compare Chevron’s licenses, filings and share prices"],
+        ["nabep-december-orders-record", "ce-nabep-suppliers", "Compare the supplier orders and linked records"],
+        ["nabep-sulzer-petrocedeno-agreement", "ce-nabep-suppliers", "Trace Sulzer’s ownership and dividend records"],
+        ["incanal-lake-maracaibo-agreement", "ce-nabep-suppliers", "Trace the dredging agreement and PAC filings"],
         ["vca-staged", "ce-venezuela-custody", "Explore the custody balances and payments"],
         ["pcec-operating-disclosure", "ce-pacific-coast", "Trace Pacific Coast’s oil-field transfers and finances"],
         ["bare-gilinski-control", "ce-bare-block", "Compare the GeoPark share issuance, tax clause and trading"],
@@ -559,6 +562,11 @@ function initialize(root, raw) {
         const params = new URLSearchParams({
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
+        if (panel === "ce-nabep-suppliers") {
+          const route = recordId === "incanal-lake-maracaibo-agreement" ? "dredging"
+            : recordId === "nabep-sulzer-petrocedeno-agreement" ? "sulzer" : "orders";
+          params.set("supplier", route);
+        }
         if (recordId === "cuba-mesa-hmda-amount-bands") params.set("mortgage", "sizes");
         if (["cuba-mesa-later-mortgages", "cuba-mesa-collier-later-financing"].includes(recordId)) params.set("mortgage", "records");
         figures.href = `?${params}#${panel}`;

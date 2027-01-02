@@ -1,3 +1,4 @@
+import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
 import { renderCitiDisclosures } from "./cuba-evidence-citi.mjs";
 import { renderCitiMarket } from "./cuba-evidence-citi-market.mjs";
 import { renderMoaOfftake, renderMoaSwap } from "./cuba-evidence-moa.mjs";
@@ -11425,6 +11426,9 @@ function venezuelaAnalyses(through, ledger) {
     ] : []),
     ["ce-oversight-production", "Oversight requests and responses", "", ["oversight-production.json"],
       ([data], container) => renderLicensingClock(data, through, container, "venezuela")],
+    ["ce-nabep-suppliers", "Who could receive money from NABEP?", "",
+      through >= "2022-03-11" ? ["nabep-supplier-audit.json"] : [],
+      ([data], container) => renderNabepSuppliers(data, through, container)],
     ["ce-venezuela-custody", "Venezuela custody account", "", custodyFiles,
       (data, container) => renderVenezuelaCustody(data, through, container)],
     ...(through >= "2027-01-01" ? [

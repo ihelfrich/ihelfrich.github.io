@@ -192,6 +192,16 @@ const displayNames = {
   "glencore-plc": "Glencore plc",
   "ubs-london": "UBS AG, London Branch",
   "donald-trump-jr": "Donald Trump Jr.",
+  "sulzer-ag": "Sulzer Ltd",
+  "tiwel-holding": "Tiwel Holding AG",
+  "incanal": "INCanal",
+  "gldd-deme-dredging": "GLDD DEME Dredging US LLC",
+  "great-lakes-dredge-dock": "Great Lakes Dredge & Dock",
+  "saltchuk-resources": "Saltchuk Resources",
+  "deme-group": "DEME Group",
+  "ackermans-van-haaren": "Ackermans & van Haaren",
+  "great-lakes-pac": "Great Lakes PAC",
+  "saltchuk-pac": "Saltchuk PAC",
 };
 
 const abbreviations = { llc: "LLC", api: "API", ofac: "OFAC", us: "U.S.", uae: "UAE", dfc: "DFC",
