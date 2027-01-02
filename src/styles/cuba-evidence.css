@@ -2829,3 +2829,31 @@ body:has(.ce-expanded[open]) { overflow: hidden; }
   font: 650 clamp(1.15rem, 3vw, 1.65rem)/1.2 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+
+.ce-citi-disclosures h4 { margin-block: 1.3rem 0.55rem; }
+.ce-citi-controls, .ce-citi-ranges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0.65rem;
+  margin-block: 0.7rem;
+}
+.ce-citi-disclosures label { display: grid; align-content: start; gap: 0.25rem; min-inline-size: 0; }
+.ce-citi-disclosures select { min-block-size: 44px; max-inline-size: 100%; }
+.ce-citi-disclosures .ce-citi-ranges > div { margin-block-start: 0; }
+.ce-citi-ranges > div {
+  padding: 0.75rem;
+  border-inline-start: 2px solid var(--ce-documented);
+  background: color-mix(in srgb, var(--ce-documented) 7%, transparent);
+}
+.ce-citi-ranges dd { margin: 0; font-size: clamp(1rem, 3.5vw, 1.3rem); font-variant-numeric: tabular-nums; }
+.ce-citi-position-lines { display: grid; gap: 0.65rem; padding-inline-start: 1.2rem; }
+.ce-citi-trades { list-style: none; padding: 0; display: grid; gap: 0.65rem; }
+.ce-citi-trades li {
+  display: grid;
+  gap: 0.15rem;
+  border-inline-start: 2px solid var(--ce-documented);
+  padding: 0.55rem 0.75rem;
+}
+.ce-citi-trades li[data-timing="before"] { border-inline-start-color: var(--ce-reported); }
+.ce-citi-offset { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.ce-citi-disclosures :is(li, a, dd) { overflow-wrap: anywhere; }

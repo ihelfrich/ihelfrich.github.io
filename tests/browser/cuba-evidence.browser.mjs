@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 37);
+    assert.equal(await directory.getByRole("link").count(), 38);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5439,5 +5439,47 @@ test("The heading and tab title follow the case through direct links, filters an
     } finally {
       await context.close();
     }
+  }
+});
+
+test("Citigroup disclosures preserve position scenarios and the trade publication clock", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-11-18#ce-citi-disclosures");
+  try {
+    const panel = page.getByRole("region", { name: "Citigroup positions and trade dates" });
+    const archive = panel.getByRole("link", { name: /Reproduce the disclosure/ });
+    await panel.waitFor();
+    assert.equal(await archive.count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2025-12-20#ce-citi-disclosures");
+    await panel.getByText(/5.174% note due 2030/).waitFor();
+    assert.equal(await panel.getByRole("listitem").count(), 2);
+    assert.equal(await panel.getByRole("combobox").count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-18#ce-citi-disclosures");
+    await panel.getByText("Citigroup bonds · 4 entries counted").waitFor();
+    assert.equal(await panel.getByText(/Donald Trump · Purchase/).count(), 0);
+    await panel.getByLabel("2032 bond entries").selectOption("one");
+    await panel.getByText("$1,150,003–$5,350,000", { exact: true }).waitFor();
+    await panel.getByLabel("Reference date").selectOption("citi-moa-agreement");
+    await panel.getByText("Moa Bay consent agreement dated", { exact: true }).waitFor();
+    await panel.getByLabel("Trade window").selectOption("14");
+    await panel.getByText(/María Elvira Salazar · Partial sale/).waitFor();
+    await panel.getByText("1 day after", { exact: true }).waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-19#ce-citi-disclosures");
+    await panel.getByLabel("Trade window").selectOption("14");
+    const trade = panel.getByRole("listitem").filter({ hasText: "Donald Trump · Purchase · $15,001–$50,000" });
+    await trade.getByText("1 day before", { exact: true }).waitFor();
+    assert.match(await trade.getByRole("link").getAttribute("href"), /#page=14$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.match(await trade.innerText(), /19 other purchases/);
+    assert.equal(await archive.count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2027-01-01#ce-citi-disclosures");
+    await archive.waitFor();
+    await panel.getByRole("link", { name: /Open Citigroup in the evidence graph/ }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='citigroup']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
   }
 });

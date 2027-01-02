@@ -1,3 +1,4 @@
+import { renderCitiDisclosures } from "./cuba-evidence-citi.mjs";
 import { renderMoaOfftake, renderMoaSwap } from "./cuba-evidence-moa.mjs";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -11314,6 +11315,9 @@ function cubaAnalyses(through, ledger) {
     ["ce-moa-offtake", "Who would control Moa’s metal?", companies,
       through >= "2025-03-25" ? ["moa-offtake-audit.json"] : [],
       ([data], container) => renderMoaOfftake(data, through, ledger, container)],
+    ["ce-citi-disclosures", "Citigroup positions and trade dates", disclosures,
+      through >= "2025-12-20" ? ["citi-disclosure-audit.json"] : [],
+      ([data], container) => renderCitiDisclosures(data, through, ledger, container)],
     ["ce-moa-swap", "Where did the Cobalt Swap payments go?", companies,
       through >= "2023-02-08" ? ["moa-swap-audit.json"] : [],
       ([data], container) => renderMoaSwap(data, through, ledger, container)],
