@@ -147,6 +147,8 @@ export function renderCitiDisclosures(audit, through, ledger, container) {
     positions(section, audit.position_totals, audit.positions);
   }
   tradeView(section, audit, through);
+  const market = new URLSearchParams({ case: "cuba", view: "data", ...(through ? { through } : {}) });
+  section.append(link("Compare returns and volume around the same dates", `?${market}#ce-citi-market`));
   const available = (id) => {
     const evidence = ledger.evidenceById.get(id);
     const source = evidence && ledger.sourceById.get(evidence.source);

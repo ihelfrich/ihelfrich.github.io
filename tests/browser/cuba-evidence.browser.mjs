@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 38);
+    assert.equal(await directory.getByRole("link").count(), 39);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5478,6 +5478,54 @@ test("Citigroup disclosures preserve position scenarios and the trade publicatio
     await archive.waitFor();
     await panel.getByRole("link", { name: /Open Citigroup in the evidence graph/ }).tap();
     await page.locator(".ce-node.is-selected[data-entity='citigroup']").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Citi market dates gate the retrospective trade and expose both benchmarks", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-11-18#ce-citi-market");
+  try {
+    const panel = page.getByRole("region", { name: "Citigroup trading around Cuba decisions" });
+    const event = panel.getByLabel("Reference date");
+    const archive = panel.locator('a[href$="citi-market-reproduction.zip"]');
+    await event.selectOption("sep14");
+    await panel.getByText(/The benchmark changes the sign/).waitFor();
+    assert.match(await panel.locator(".ce-citi-market-sensitivity").innerText(), /\+1\.09 pp.*−1\.01 pp/);
+    assert.equal(await archive.count(), 0);
+    await event.selectOption("sep3");
+    assert.equal(await event.locator('option[value="sep-trade"]').count(), 0);
+    await panel.getByText("21 of 102 earlier sessions", { exact: false }).waitFor();
+    await panel.getByText("39.4%", { exact: false }).first().waitFor();
+    await panel.getByLabel("Return benchmark").selectOption("sector");
+    await panel.getByText("56 of 102 earlier sessions", { exact: false }).waitFor();
+    await panel.getByLabel("Return window").selectOption("5");
+    await panel.getByText("9 of 98 earlier windows", { exact: false }).waitFor();
+    await panel.getByRole("button", { name: /^Sep 2/ }).tap();
+    await panel.getByRole("heading", { name: "Sep 2 · Session −1" }).waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-11-19#ce-citi-market");
+    await event.selectOption("sep-trade");
+    await panel.getByText("This date comes from a transaction report released November 19", { exact: false }).waitFor();
+
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-28#ce-citi-market");
+    await event.selectOption("dec28");
+    assert.equal(await panel.getByLabel("Return window").locator("option").count(), 1);
+    await panel.getByText("0.57× median", { exact: true }).waitFor();
+    assert.equal(await panel.locator('[data-market-date="2026-12-29"]').count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2026-12-31#ce-citi-market");
+    await event.selectOption("dec28");
+    await panel.getByLabel("Return window").selectOption("4");
+    await panel.getByText("−2.25%", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await archive.count(), 0);
+    await page.goto(base + path + "?case=cuba&view=data&through=2027-01-01#ce-citi-market");
+    await archive.waitFor({ state: "attached" });
+    await panel.getByText("Benchmarks, comparisons and sources").tap();
+    await archive.waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
