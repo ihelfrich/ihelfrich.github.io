@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 47);
+    assert.equal(await directory.getByRole("link").count(), 48);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5984,6 +5984,42 @@ test("The USD1 replay reconciles the two withdrawals and gates the OCC testimony
     await panel.getByRole("link", { name: /Download the funding/ }).waitFor();
     assert.ok((await panel.getByLabel("Trace a balance").boundingBox()).height >= 44);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Mexico fuel distinguishes the affiliate receivable, dated permits and trade volume", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-04-29#ce-mexico-fuel");
+  try {
+    const panel = page.getByRole("region", { name: "What did Mexico sell or ship to Cuba?" });
+    const period = panel.getByLabel("Accounting period");
+    const deadline = panel.getByLabel("Kalshi deadline");
+    await period.waitFor();
+    assert.equal(await period.locator("option").count(), 2);
+    for (const day of ["2026-04-30", "2026-10-11", "2026-10-12", "2026-12-30", "2027-01-01"]) {
+      await page.goto(base + path + "?case=cuba&view=data&through=" + day + "#ce-mexico-fuel");
+      await period.waitFor();
+      assert.equal(await period.inputValue(), "2025q1");
+      const text = await panel.innerText();
+      assert.ok(text.includes("3,799.185") && text.includes("2,934.432") && text.includes("due from its affiliate"));
+      assert.equal(text.includes("Cuba published requirements"), day >= "2026-10-12");
+      assert.equal(text.includes("Asked when Mexico last sold"), day >= "2026-12-30");
+      assert.equal(await deadline.count(), Number(day === "2027-01-01"));
+      assert.equal(await panel.getByRole("link", { name: "Download the Blood replay" }).count(), Number(day === "2027-01-01"));
+    }
+    for (const [key,price] of [["feb", "14.96¢"], ["apr", "26.55¢"], ["jul", "36.38¢"]]) {
+      await deadline.selectOption(key);
+      assert.ok((await panel.getByRole("row", { name: /Dec 30/ }).innerText()).includes(price));
+    }
+    await deadline.selectOption("apr");
+    assert.match(await panel.getByRole("row", { name: /Dec 31/ }).innerText(), /—/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: "Trace the Pemex affiliate in 3D" }).click();
+    await page.locator(".ce-node[data-entity=servicios-logisticos-y-recursos-estrategicos]").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

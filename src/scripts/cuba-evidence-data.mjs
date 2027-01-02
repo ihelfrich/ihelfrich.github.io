@@ -1,3 +1,4 @@
+import { renderMexicoFuel } from "./cuba-evidence-mexico-fuel.mjs";
 import { renderWorldLiberty } from "./cuba-evidence-world-liberty.mjs";
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
 import { renderCubaNewsTape } from "./cuba-evidence-news-tape.mjs";
@@ -11310,6 +11311,9 @@ function cubaAnalyses(through, ledger) {
           : through >= "2022-12-30" ? ["havana-docks-court.json"] : [],
       ([court, forms, market, shorts], container) => renderHavanaDocks(ledger, through, court, forms, market, shorts, container)],
     ["ce-fuel-routes", "Fuel shipments and route evidence", publicServices, ...one("fuel-routes-audit.json", renderFuelRoutes)],
+    ["ce-mexico-fuel", "Pemex sales and payments", publicServices,
+      through >= "2025-04-30" ? ["mexico-fuel-audit.json"] : [],
+      ([data], container) => renderMexicoFuel(data, ledger, through, container)],
     ["ce-mesa-transactions", "Florida property transactions", companies, ["mesa-property-audit.json", "mesa-mortgage-benchmark.json"],
       ([audit, benchmark], container) => renderMesaProperty(audit, benchmark, through, container)],
     ["ce-maralago-payments", "Mar-a-Lago campaign spending", companies,
