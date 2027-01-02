@@ -163,7 +163,7 @@ test("The dashboard leads phone readers to working research tools and keeps thei
     await entry.tap();
     const directory = page.getByRole("region", { name: "Research tools" });
     await waitForPanelHeading(page, directory.getByRole("heading"));
-    assert.equal(await directory.getByRole("link").count(), 42);
+    assert.equal(await directory.getByRole("link").count(), 43);
     assert.match(await directory.getByRole("link", { name: /Who would control Moa’s metal/ })
       .getAttribute("href"), /case=cuba.*#ce-moa-offtake$/);
     assert.match(await directory.getByRole("link", { name: /Where did the pre-report wallets’ cash go/ })
@@ -5730,6 +5730,49 @@ test("The searchable BETINT source preserves the publisher’s projected payout 
     await match.locator("mark").waitFor();
     assert.match(await match.innerText(), /on track to pay about \$143K/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Cayo Santa María keeps the reported proposal, legal authority and cash separate", async () => {
+  const { context, page, errors } = await open({
+    viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true,
+  }, "?case=cuba&view=data&through=2026-06-16#ce-cayo-resort");
+  try {
+    const panel = page.getByRole("region", { name: "What became of the Cayo Santa María proposal?" });
+    const chooser = panel.getByLabel("Records to inspect");
+    await panel.getByRole("heading", { name: "Who can authorize a development?" }).waitFor();
+    assert.equal(await panel.getByText("Letter reported", { exact: true }).count(), 0);
+    assert.equal(await panel.getByRole("link", { name: /reported contacts in 3D/ }).count(), 0);
+    assert.ok((await chooser.boundingBox()).height >= 44);
+    await page.getByLabel("Known by date").fill("2026-06-17");
+    await panel.getByText("Letter reported", { exact: true }).waitFor();
+    await chooser.selectOption("branding");
+    await panel.getByRole("heading", { name: "Developer describes a naming-rights approach" }).waitFor();
+    assert.equal(await panel.getByText(/2008-0571/).count(), 0);
+    assert.equal(new URL(page.url()).searchParams.get("resort"), "branding");
+    await page.getByLabel("Known by date").fill("2026-06-30");
+    await panel.getByText(/2008-0571/).waitFor();
+    await chooser.selectOption("payments");
+    await panel.getByRole("heading", { name: "Developer says the budget was open" }).waitFor();
+    assert.equal(await panel.getByText("Unverified", { exact: true }).count(), 2);
+    await chooser.selectOption("land");
+    assert.equal(await panel.getByRole("heading", { name: /acknowledges the idea/ }).count(), 0);
+    await page.getByLabel("Known by date").fill("2026-08-06");
+    await panel.getByRole("heading", { name: /acknowledges the idea/ }).waitFor();
+    assert.equal(await panel.getByRole("heading", { name: /publishes amendments/ }).count(), 0);
+    await page.getByLabel("Known by date").fill("2026-09-03");
+    await panel.getByRole("heading", { name: /publishes amendments/ }).waitFor();
+    await chooser.selectOption("authorization");
+    assert.equal(await panel.getByRole("heading", { name: /restricted-list exclusion/ }).count(), 0);
+    await page.getByLabel("Known by date").fill("2026-09-30");
+    await panel.getByRole("heading", { name: /restricted-list exclusion/ }).waitFor();
+    assert.equal(await panel.getByRole("link", { name: /Download the Blood/ }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await panel.getByRole("link", { name: /reported contacts in 3D/ }).tap();
+    await page.locator(".ce-node.is-selected[data-entity='abdulla-ali-bin-haidar-group']").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

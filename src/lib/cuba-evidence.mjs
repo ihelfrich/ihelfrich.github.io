@@ -8,6 +8,8 @@ export const cases = {
 };
 
 const displayNames = {
+  "abdulla-ali-bin-haidar-group": "Abdulla Ali bin Haidar Group",
+  "trump-organization": "Trump Organization",
   xwell: "XWELL",
   xprestest: "XpresTest",
   "american-ventures-series-xxiv-xwell": "American Ventures, Series XXIV XWELL",

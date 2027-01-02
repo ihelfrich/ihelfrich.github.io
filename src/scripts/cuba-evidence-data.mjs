@@ -1,5 +1,6 @@
 import { renderFreshSettlement } from "./cuba-evidence-fresh-settlement.mjs";
 import { renderNabepSuppliers } from "./cuba-evidence-nabep.mjs";
+import { renderResort } from "./cuba-evidence-resort.mjs";
 import { renderConnectivity } from "./cuba-evidence-connectivity.mjs";
 import { renderCitiDisclosures } from "./cuba-evidence-citi.mjs";
 import { renderCitiMarket } from "./cuba-evidence-citi-market.mjs";
@@ -11416,6 +11417,9 @@ function cubaAnalyses(through, ledger) {
       ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container)],
     ["ce-ice-disclosures", "ICE trades and divestiture records", disclosures, ["oge-ptr-audit.json", "spacex-award-market.json"],
       ([audit, market], container) => renderExecutiveTrades(audit, market, through, "cuba", ledger, container, true)],
+    ["ce-cayo-resort", "What became of the Cayo Santa María proposal?", companies,
+      through >= "2026-06-01" ? ["cayo-resort-audit.json"] : [],
+      ([data], container) => renderResort(data, through, container)],
     ["ce-starlink-access", "Could Starlink sell service in Cuba?", companies,
       through >= "2015-01-16" ? ["starlink-access-audit.json"] : [],
       ([data], container) => renderConnectivity(data, through, container)],

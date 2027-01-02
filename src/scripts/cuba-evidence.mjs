@@ -529,6 +529,9 @@ function initialize(root, raw) {
         ["cuba-fcsc-decision-reconcile", "ce-fcsc-register", "Search the Commission’s claims workbook"],
         ["cuba-senate-trade-coverage", "ce-senate-trades", "Search the Senate trade reports"],
         ["moa-historical-termination", "ce-moa-financing", "Explore the historical nickel contracts and consent disclosures"],
+        ["cayo-developer-land-letter", "ce-cayo-resort", "Inspect the reported land letter"],
+        ["cayo-developer-brand-contact", "ce-cayo-resort", "Inspect the reported naming-rights approach"],
+        ["cayo-developer-budget", "ce-cayo-resort", "Inspect the developer’s budget account"],
         ["cuba-starlink-state-confirmation", "ce-starlink-access", "Trace the offer and telecom licenses"],
         ["cuba-starlink-terminal-signed-jan8", "ce-starlink-access", "Compare signing, publication and operating authority"],
         ["cuba-krey-starlink-customer-claim", "ce-starlink-access", "Follow the reseller and payment records"],
@@ -568,6 +571,11 @@ function initialize(root, raw) {
         const params = new URLSearchParams({
           case: claim.case_id, entity: state.focus, item: claim.id, view: "data", through: state.through,
         });
+        if (panel === "ce-cayo-resort") {
+          const section = recordId === "cayo-developer-brand-contact" ? "branding"
+            : recordId === "cayo-developer-budget" ? "payments" : "land";
+          params.set("resort", section);
+        }
         if (panel === "ce-starlink-access") {
           const view = recordId === "cuba-starlink-terminal-signed-jan8" ? "authority"
             : recordId === "cuba-krey-starlink-customer-claim" ? "business" : "proposal";
